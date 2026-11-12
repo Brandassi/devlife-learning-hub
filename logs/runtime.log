@@ -281,3 +281,6 @@
 2026-11-12T18:09:40.762Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
 2026-11-12T18:09:55.764Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
 2026-11-12T18:10:10.767Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:10:25.770Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:10:40.773Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:10:55.776Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)

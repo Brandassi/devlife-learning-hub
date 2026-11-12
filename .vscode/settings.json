@@ -1,0 +1,32 @@
+{
+    "java.configuration.updateBuildConfiguration": "automatic",
+    "java.jdt.ls.java.home": "/usr/lib/jvm/java-25-openjdk-amd64",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-25",
+            "path": "/usr/lib/jvm/java-25-openjdk-amd64",
+            "default": true
+        }
+    ],
+    "[java]": {
+        "editor.defaultFormatter": "redhat.java"
+    },
+    "remote.autoForwardPortsFallback": 0,
+    "sqltools.connections": [
+        {
+            "mysqlOptions": {
+                "authProtocol": "default",
+                "enableSsl": "Disabled"
+            },
+            "ssh": "Disabled",
+            "previewLimit": 50,
+            "server": "127.0.0.1",
+            "port": 3306,
+            "driver": "MySQL",
+            "name": "Devlife",
+            "database": "devlife",
+            "username": "devlife",
+            "askForPassword": true
+        }
+    ]
+}

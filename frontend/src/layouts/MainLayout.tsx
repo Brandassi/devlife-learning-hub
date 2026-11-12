@@ -1,0 +1,24 @@
+import Sidebar from "../components/navigation/Sidebar";
+import CommandBarProvider from "../components/search/CommandBarProvider";
+import {colors} from "../theme";
+interface MainLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function MainLayout({
+  children,
+}: MainLayoutProps) {
+  return (
+    <CommandBarProvider>
+    <div className="main-layout" style={{ background: colors.canvas, color: colors.textPrimary }}>
+      <Sidebar />
+
+      <main className="main-layout__content">
+        <div className="main-layout__inner">
+          {children}
+        </div>
+      </main>
+    </div>
+    </CommandBarProvider>
+  );
+}

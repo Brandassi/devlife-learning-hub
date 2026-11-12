@@ -1,0 +1,1182 @@
+[
+  {
+    "concept": "Introdução",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre introdução no desenvolvimento Java.",
+    "dependsOn": [],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Hardware e Software",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre hardware e software no desenvolvimento Java.",
+    "dependsOn": [
+      "Introdução"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Instalação e Configuração",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre instalação e configuração no desenvolvimento Java.",
+    "dependsOn": [
+      "Introdução"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Hello World",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre hello world no desenvolvimento Java.",
+    "dependsOn": [
+      "Introdução"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Fundamentos Java",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre fundamentos java no desenvolvimento Java.",
+    "dependsOn": [
+      "Hello World"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Variáveis e Sintaxe",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre variáveis e sintaxe no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Tipos Primitivos",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre tipos primitivos no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Introdução ao Garbage Collector",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre introdução ao garbage collector no desenvolvimento Java.",
+    "dependsOn": [
+      "Tipos Primitivos"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Constantes e Modificador final",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre constantes e modificador final no desenvolvimento Java.",
+    "dependsOn": [
+      "Introdução ao Garbage Collector"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Wrapper Classes Envólucros de Tipos Primitivos",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre wrapper classes envólucros de tipos primitivos no desenvolvimento Java.",
+    "dependsOn": [
+      "Constantes e Modificador final"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Entrada de Dados com Scanner",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre entrada de dados com scanner no desenvolvimento Java.",
+    "dependsOn": [
+      "Wrapper Classes Envólucros de Tipos Primitivos"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Entrada Gráfica de Dados com JOptionPane",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre entrada gráfica de dados com joptionpane no desenvolvimento Java.",
+    "dependsOn": [
+      "Entrada de Dados com Scanner"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Operadores",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre operadores no desenvolvimento Java.",
+    "dependsOn": [
+      "Entrada Gráfica de Dados com JOptionPane"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Operadores Matemáticos",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre operadores matemáticos no desenvolvimento Java.",
+    "dependsOn": [
+      "Operadores"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Operadores de Comparação",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre operadores de comparação no desenvolvimento Java.",
+    "dependsOn": [
+      "Operadores Matemáticos"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Operadores Lógicos",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre operadores lógicos no desenvolvimento Java.",
+    "dependsOn": [
+      "Operadores de Comparação"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Operadores de Atribuição",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre operadores de atribuição no desenvolvimento Java.",
+    "dependsOn": [
+      "Operadores Lógicos"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Operadores Especiais",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre operadores especiais no desenvolvimento Java.",
+    "dependsOn": [
+      "Operadores de Atribuição"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Desafio do Cálculo do IMC",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre desafio do cálculo do imc no desenvolvimento Java.",
+    "dependsOn": [
+      "Operadores Especiais"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Array",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre array no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "Desafio do Cálculo do IMC"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Array Multidimensional",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre array multidimensional no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "Array"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "ArrayList",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre arraylist no desenvolvimento Java.",
+    "dependsOn": [
+      "Array"
+    ],
+    "relatedConcepts": [
+      "Array",
+      "Collection List"
+    ]
+  },
+  {
+    "concept": "if else",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre if else no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "ArrayList"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "switch",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre switch no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "if else"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Desafio dos Dados",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre desafio dos dados no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "switch"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "for",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre for no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "Desafio dos Dados"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "foreach",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre foreach no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "for"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "while, do while",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre while, do while no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "foreach"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Fibonacci",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre fibonacci no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "while, do while"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Label, Break e Continue",
+    "area": "structures",
+    "description": "Conceitos e práticas sobre label, break e continue no desenvolvimento Java.",
+    "dependsOn": [
+      "Variáveis e Sintaxe",
+      "Fibonacci"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "AutoBoxing",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre autoboxing no desenvolvimento Java.",
+    "dependsOn": [
+      "Label, Break e Continue"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "IDE Eclipse - Instalação",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre ide eclipse - instalação no desenvolvimento Java.",
+    "dependsOn": [
+      "AutoBoxing"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "IDE Eclipse, Atalhos",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre ide eclipse, atalhos no desenvolvimento Java.",
+    "dependsOn": [
+      "IDE Eclipse - Instalação"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Orientação a Objetos OO",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre orientação a objetos oo no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Pacotes package",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre pacotes package no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Orientação a Objetos OO"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Métodos com Parâmetros",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre métodos com parâmetros no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Pacotes package"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Métodos com Retorno",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre métodos com retorno no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Métodos com Parâmetros"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Desafio Raiz Quadra com Equação Pell",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre desafio raiz quadra com equação pell no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Métodos com Retorno"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Modificadores de Acesso",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre modificadores de acesso no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Desafio Raiz Quadra com Equação Pell"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Métodos get e set Encapsulamento",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre métodos get e set encapsulamento no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Modificadores de Acesso"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Variáveis e Métodos Estáticos",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre variáveis e métodos estáticos no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Métodos get e set Encapsulamento"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "VarArgs Argumentos Variáveis",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre varargs argumentos variáveis no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Variáveis e Métodos Estáticos"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Métodos Sobrecarregados",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre métodos sobrecarregados no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "VarArgs Argumentos Variáveis"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Construtores",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre construtores no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Métodos Sobrecarregados"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Relacionamento tem um, Composição",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre relacionamento tem um, composição no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Construtores"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Enumeração enum Constantes Java",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre enumeração enum constantes java no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Relacionamento tem um, Composição"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Herança extends",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre herança extends no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Enumeração enum Constantes Java"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Heranca e Construtor super",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre heranca e construtor super no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Herança extends"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Polimorfismo, Sobrescrita de Métodos",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre polimorfismo, sobrescrita de métodos no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Heranca e Construtor super"
+    ],
+    "relatedConcepts": [
+      "Collection Introdução"
+    ]
+  },
+  {
+    "concept": "Polimorfismo, Classes abstract",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre polimorfismo, classes abstract no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Polimorfismo, Sobrescrita de Métodos"
+    ],
+    "relatedConcepts": [
+      "Collection Introdução"
+    ]
+  },
+  {
+    "concept": "Polimorfismo, Classes final",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre polimorfismo, classes final no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Polimorfismo, Classes abstract"
+    ],
+    "relatedConcepts": [
+      "Collection Introdução"
+    ]
+  },
+  {
+    "concept": "Polimorfismo, Interfaces",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre polimorfismo, interfaces no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Polimorfismo, Classes final"
+    ],
+    "relatedConcepts": [
+      "Collection Introdução"
+    ]
+  },
+  {
+    "concept": "Exception, try, catch e finally",
+    "area": "exceptions",
+    "description": "Conceitos e práticas sobre exception, try, catch e finally no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Exception, multi catch, stacktrace e throws",
+    "area": "exceptions",
+    "description": "Conceitos e práticas sobre exception, multi catch, stacktrace e throws no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Exception, try, catch e finally"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Exception, Hierarquia das Classes",
+    "area": "exceptions",
+    "description": "Conceitos e práticas sobre exception, hierarquia das classes no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Exception, multi catch, stacktrace e throws",
+      "Herança extends"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Assertion",
+    "area": "exceptions",
+    "description": "Conceitos e práticas sobre assertion no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Exception, Hierarquia das Classes"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Debug no Eclipse",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre debug no eclipse no desenvolvimento Java.",
+    "dependsOn": [
+      "Assertion"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "String, Principais Operações",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre string, principais operações no desenvolvimento Java.",
+    "dependsOn": [
+      "Debug no Eclipse"
+    ],
+    "relatedConcepts": [
+      "Regular Expression regex Expressão Regular"
+    ]
+  },
+  {
+    "concept": "String, split, Tokens e Delimitadores",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre string, split, tokens e delimitadores no desenvolvimento Java.",
+    "dependsOn": [
+      "String, Principais Operações"
+    ],
+    "relatedConcepts": [
+      "Regular Expression regex Expressão Regular"
+    ]
+  },
+  {
+    "concept": "Stringbuffer e Stringbuilder",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre stringbuffer e stringbuilder no desenvolvimento Java.",
+    "dependsOn": [
+      "String, split, Tokens e Delimitadores"
+    ],
+    "relatedConcepts": [
+      "Regular Expression regex Expressão Regular"
+    ]
+  },
+  {
+    "concept": "Regular Expression regex Expressão Regular",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre regular expression regex expressão regular no desenvolvimento Java.",
+    "dependsOn": [
+      "Stringbuffer e Stringbuilder"
+    ],
+    "relatedConcepts": [
+      "Regular Expression regex Expressão Regular"
+    ]
+  },
+  {
+    "concept": "I O, Path, Leitura e Escrita",
+    "area": "io",
+    "description": "Conceitos e práticas sobre i o, path, leitura e escrita no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "I O, Hierarquia, Buffer, try, Closable Interface",
+    "area": "io",
+    "description": "Conceitos e práticas sobre i o, hierarquia, buffer, try, closable interface no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Path, Leitura e Escrita"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Desafio I O Armazenar Contas em Arquivo Sequencial",
+    "area": "io",
+    "description": "Conceitos e práticas sobre desafio i o armazenar contas em arquivo sequencial no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Hierarquia, Buffer, try, Closable Interface"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "I O, Check, Delete, Create, Copy e Move",
+    "area": "io",
+    "description": "Conceitos e práticas sobre i o, check, delete, create, copy e move no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "Desafio I O Armazenar Contas em Arquivo Sequencial"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "I O, Directory e Filesystem",
+    "area": "io",
+    "description": "Conceitos e práticas sobre i o, directory e filesystem no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Check, Delete, Create, Copy e Move"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Serialização, transient",
+    "area": "io",
+    "description": "Conceitos e práticas sobre serialização, transient no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Directory e Filesystem"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Serialização de Contas",
+    "area": "io",
+    "description": "Conceitos e práticas sobre serialização de contas no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "Serialização, transient"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Date, Calendar, get, set, clear, add e roll",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre date, calendar, get, set, clear, add e roll no desenvolvimento Java.",
+    "dependsOn": [
+      "Serialização de Contas"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Date, Formatação, DateFormat, format e parse",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre date, formatação, dateformat, format e parse no desenvolvimento Java.",
+    "dependsOn": [
+      "Date, Calendar, get, set, clear, add e roll"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Date, Internacionalização, Locale",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre date, internacionalização, locale no desenvolvimento Java.",
+    "dependsOn": [
+      "Date, Formatação, DateFormat, format e parse"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "NumberFormat, parse, Internacionalização",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre numberformat, parse, internacionalização no desenvolvimento Java.",
+    "dependsOn": [
+      "Date, Internacionalização, Locale"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Math",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre math no desenvolvimento Java.",
+    "dependsOn": [
+      "NumberFormat, parse, Internacionalização"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "GUI, Introdução JFrame",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, introdução jframe no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, BorderLayout e FlowLayout",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, borderlayout e flowlayout no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, Introdução JFrame"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, GridLayout e Composição",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, gridlayout e composição no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, BorderLayout e FlowLayout"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, Eventos e Listeners",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, eventos e listeners no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, GridLayout e Composição",
+      "Polimorfismo, Interfaces"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, Jlabel e ImageIcon",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, jlabel e imageicon no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, Eventos e Listeners"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, JTextField, JPasswordField e InnerClass",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, jtextfield, jpasswordfield e innerclass no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, Jlabel e ImageIcon"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "Desafio Calculadora",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre desafio calculadora no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, JTextField, JPasswordField e InnerClass"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, JCheckBox e ItemListener",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, jcheckbox e itemlistener no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Desafio Calculadora"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, JComboBox e Álbum de Fotos",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, jcombobox e álbum de fotos no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, JCheckBox e ItemListener"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, JTextArea e JFilechooser",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, jtextarea e jfilechooser no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, JComboBox e Álbum de Fotos"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, Plugin WindowBuilder Pro GUI Designer",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, plugin windowbuilder pro gui designer no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, JTextArea e JFilechooser"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "GUI, Conversor de Fahrenheit para Celsius",
+    "area": "gui",
+    "description": "Conceitos e práticas sobre gui, conversor de fahrenheit para celsius no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "GUI, Plugin WindowBuilder Pro GUI Designer"
+    ],
+    "relatedConcepts": [
+      "Classes Aninhadas e Anônimas"
+    ]
+  },
+  {
+    "concept": "Collection Introdução",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre collection introdução no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Collection List",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre collection list no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array",
+      "Collection Introdução"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Collection Utilitário Collections",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre collection utilitário collections no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array",
+      "Collection List"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Collection Set",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre collection set no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array",
+      "Collection Utilitário Collections"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Collection Queue",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre collection queue no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array",
+      "Collection Set"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Collection Map",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre collection map no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array",
+      "Collection Queue"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Genéricos",
+    "area": "collections",
+    "description": "Conceitos e práticas sobre genéricos no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Array",
+      "Collection Map"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Threads, start, sleep e Ciclo de Vida",
+    "area": "threads",
+    "description": "Conceitos e práticas sobre threads, start, sleep e ciclo de vida no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Threads, runnable",
+    "area": "threads",
+    "description": "Conceitos e práticas sobre threads, runnable no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Threads, start, sleep e Ciclo de Vida"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Threads, synchronized",
+    "area": "threads",
+    "description": "Conceitos e práticas sobre threads, synchronized no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Threads, runnable"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Threads, wait e notifyAll",
+    "area": "threads",
+    "description": "Conceitos e práticas sobre threads, wait e notifyall no desenvolvimento Java.",
+    "dependsOn": [
+      "Orientação a Objetos OO",
+      "Threads, synchronized"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Garbage Collector",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre garbage collector no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Threads, wait e notifyAll",
+      "Introdução ao Garbage Collector"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Classes Aninhadas e Anônimas",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre classes aninhadas e anônimas no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Garbage Collector"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Recursividade",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre recursividade no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Classes Aninhadas e Anônimas"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Organização do Projeto, src, bin",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre organização do projeto, src, bin no desenvolvimento Java.",
+    "dependsOn": [
+      "Recursividade",
+      "Pacotes package"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Documentação, javadoc e marcas",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre documentação, javadoc e marcas no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Organização do Projeto, src, bin"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Annotations",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre annotations no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Documentação, javadoc e marcas"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Reflection",
+    "area": "oop",
+    "description": "Conceitos e práticas sobre reflection no desenvolvimento Java.",
+    "dependsOn": [
+      "Fundamentos Java",
+      "Annotations"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Socket e SocketServer",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre socket e socketserver no desenvolvimento Java.",
+    "dependsOn": [
+      "Reflection",
+      "I O, Path, Leitura e Escrita"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Socket, Chat I",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre socket, chat i no desenvolvimento Java.",
+    "dependsOn": [
+      "Socket e SocketServer"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Socket Chat II",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre socket chat ii no desenvolvimento Java.",
+    "dependsOn": [
+      "Socket, Chat I"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "jar, classpath e versão",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre jar, classpath e versão no desenvolvimento Java.",
+    "dependsOn": [
+      "Socket Chat II"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "System, Runtime, Properties e Console",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre system, runtime, properties e console no desenvolvimento Java.",
+    "dependsOn": [
+      "jar, classpath e versão"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "JDBC Banco, SGBD, Tabela, SQL, Instalação do oracle",
+    "area": "jdbc",
+    "description": "Conceitos e práticas sobre jdbc banco, sgbd, tabela, sql, instalação do oracle no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Path, Leitura e Escrita"
+    ],
+    "relatedConcepts": [
+      "Exception, try, catch e finally"
+    ]
+  },
+  {
+    "concept": "JDBC Select, Driver, Connection, Statement e Resultset",
+    "area": "jdbc",
+    "description": "Conceitos e práticas sobre jdbc select, driver, connection, statement e resultset no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Path, Leitura e Escrita",
+      "JDBC Banco, SGBD, Tabela, SQL, Instalação do oracle"
+    ],
+    "relatedConcepts": [
+      "Exception, try, catch e finally"
+    ]
+  },
+  {
+    "concept": "JDBC Insert, Batch, add e executeBatch",
+    "area": "jdbc",
+    "description": "Conceitos e práticas sobre jdbc insert, batch, add e executebatch no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Path, Leitura e Escrita",
+      "JDBC Select, Driver, Connection, Statement e Resultset"
+    ],
+    "relatedConcepts": [
+      "Exception, try, catch e finally"
+    ]
+  },
+  {
+    "concept": "JDBC CRUD, Create, Read, Update e Delete",
+    "area": "jdbc",
+    "description": "Conceitos e práticas sobre jdbc crud, create, read, update e delete no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Path, Leitura e Escrita",
+      "JDBC Insert, Batch, add e executeBatch"
+    ],
+    "relatedConcepts": [
+      "Exception, try, catch e finally"
+    ]
+  },
+  {
+    "concept": "JDBC Transação, Commit, Rollback",
+    "area": "jdbc",
+    "description": "Conceitos e práticas sobre jdbc transação, commit, rollback no desenvolvimento Java.",
+    "dependsOn": [
+      "Exception, try, catch e finally",
+      "I O, Path, Leitura e Escrita",
+      "JDBC CRUD, Create, Read, Update e Delete"
+    ],
+    "relatedConcepts": [
+      "Exception, try, catch e finally"
+    ]
+  },
+  {
+    "concept": "Teste Unitário com JUnit",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre teste unitário com junit no desenvolvimento Java.",
+    "dependsOn": [
+      "JDBC Transação, Commit, Rollback",
+      "Annotations"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "TestSuite com JUnit",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre testsuite com junit no desenvolvimento Java.",
+    "dependsOn": [
+      "Teste Unitário com JUnit"
+    ],
+    "relatedConcepts": []
+  },
+  {
+    "concept": "Conclusão",
+    "area": "fundamentals",
+    "description": "Conceitos e práticas sobre conclusão no desenvolvimento Java.",
+    "dependsOn": [
+      "TestSuite com JUnit"
+    ],
+    "relatedConcepts": []
+  }
+]

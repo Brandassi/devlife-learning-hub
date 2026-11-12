@@ -1,0 +1,12 @@
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/ConceptDto.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/CourseDto.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/GraphDto.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/GraphEdgeDto.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/GraphNodeDto.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/KnowledgeAreaDto.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/KnowledgeConcept.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/LearningProgress.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/service/KnowledgeProgressResolver.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/service/KnowledgeStructureLoader.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/service/KnowledgeStructureMapper.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/util/KnowledgeStructureExportRunner.java

@@ -1,0 +1,197 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { ROOT } from "../../runtime/lib/config.mjs";
+import { javaArgs } from "../../runtime/lib/java.mjs";
+import { call, login, registerStudent } from "../lib/api.mjs";
+import { API_PORT, MYSQL_PORT, harnessPaths, sql } from "../lib/stack.mjs";
+
+// Regression baseline of what Sprint 21, 21.5, 22 and 22.1 guarantee. Sprint 23 must keep every one of these
+// passing: it is the "no regressions" half of the audit. Pure API, no browser.
+
+const LEARNING_TABLES = ["progress", "timeline_events", "exercise_attempts", "review_schedule", "review_history", "mastery", "xp_history", "notes"];
+const progressBody = (ids) => ({ lastConceptId: ids[0] ?? null, concepts: Object.fromEntries(ids.map((id) => [id, { currentTime: 10, duration: 100, watchedPercent: 10, status: "IN_PROGRESS" }])) });
+
+export const scenarios = [
+  {
+    name: "health contract: status/database/authentication/sync/deviceRegistry/platformServices are UP",
+    area: "Runtime Health",
+    async run() {
+      const { status, body } = await call("GET", "/api/health");
+
+      assert.equal(status, 200);
+
+      for (const field of ["status", "database", "authentication", "sync", "deviceRegistry", "platformServices"]) {
+        assert.equal(body[field], "UP", field);
+      }
+
+      assert.ok(body.timestamp);
+    },
+  },
+  {
+    name: "bootstrap: the first administrator is created once; a second attempt is refused",
+    area: "Bootstrap Administrator",
+    async run({ admin }) {
+      assert.equal((await call("GET", "/api/auth/bootstrap")).body.available, false);
+
+      const again = await call("POST", "/api/auth/bootstrap", { body: { ...admin, username: "second_admin", email: "second@example.com" } });
+
+      assert.ok(again.status >= 400, `a second bootstrap answered ${again.status}`);
+      assert.equal(sql("SELECT COUNT(*) FROM users WHERE role='ADMIN'")[0][0], "1");
+    },
+  },
+  {
+    name: "registration always creates a student, whatever role is requested",
+    area: "Authentication",
+    async run() {
+      const response = await call("POST", "/api/auth/register", {
+        body: { firstName: "Role", lastName: "Try", username: `role_try_${Date.now()}`, email: `role_${Date.now()}@example.com`, phone: "(11) 91234-5678", password: "Harness-pass-1!", role: "ADMIN" },
+        deviceId: "harness-role",
+      });
+
+      assert.equal(response.status, 201);
+      assert.equal(response.body.user.role, "STUDENT");
+    },
+  },
+  {
+    name: "wrong password is refused and the session endpoint needs a token",
+    area: "Authentication",
+    async run({ student }) {
+      assert.equal((await call("POST", "/api/auth/login", { body: { identifier: student.username, password: "nope" } })).status, 401);
+      assert.equal((await call("GET", "/api/auth/session")).status, 401);
+
+      const session = await call("GET", "/api/auth/session", { token: student.token });
+
+      assert.equal(session.status, 200);
+      assert.equal(session.body.user.id, student.id);
+    },
+  },
+  {
+    name: "every section needs a session",
+    area: "Route Protection",
+    async run() {
+      for (const section of ["progress", "timeline", "reviews", "notes", "xp", "practice", "mastery"]) {
+        assert.equal((await call("GET", `/api/${section}`)).status, 401, section);
+      }
+    },
+  },
+  {
+    name: "a user only ever sees their own rows (isolation across two students)",
+    area: "User Ownership",
+    async run({ student, other, concepts }) {
+      const put = await call("PUT", "/api/progress", { token: student.token, deviceId: "iso-a", body: progressBody([concepts[0]]) });
+
+      assert.equal(put.status, 200, put.text);
+
+      const mine = await call("GET", "/api/progress", { token: student.token });
+      const theirs = await call("GET", "/api/progress", { token: other.token });
+
+      assert.ok(mine.body.concepts[concepts[0]], "own data comes back");
+      assert.equal(Object.keys(theirs.body.concepts ?? {}).length, 0, "the other student sees nothing");
+    },
+  },
+  {
+    name: "the same browser (device id) used by two users is two devices, one per owner",
+    area: "Device Ownership",
+    async run({ student, other }) {
+      await login(student, "shared-browser");
+      await login(other, "shared-browser");
+
+      const owners = sql("SELECT owner_user_id FROM devices WHERE id='shared-browser'").map((row) => row[0]);
+
+      assert.deepEqual(owners.sort(), [student.id, other.id].sort());
+    },
+  },
+  {
+    name: "a session is bound to a device its own user owns (composite foreign key)",
+    area: "Session Ownership",
+    async run() {
+      const keys = sql(`SELECT COUNT(*) FROM information_schema.key_column_usage WHERE table_schema='devlife_harness' AND table_name='auth_sessions' AND constraint_name='fk_sessions_device'`);
+
+      assert.ok(Number(keys[0][0]) >= 2, "fk_sessions_device spans (user_id, device_id)");
+    },
+  },
+  {
+    name: "platform health and ownership: ADMIN only",
+    area: "Admin / Student Permissions",
+    async run({ admin, student }) {
+      for (const path of ["/api/platform/health", "/api/platform/ownership"]) {
+        assert.equal((await call("GET", path)).status, 401, `${path} anonymous`);
+        assert.equal((await call("GET", path, { token: student.token })).status, 403, `${path} student`);
+        assert.equal((await call("GET", path, { token: admin.token })).status, 200, `${path} admin`);
+      }
+
+      assert.equal((await call("GET", "/api/users", { token: student.token })).status, 403);
+    },
+  },
+  {
+    name: "user_id is NOT NULL and a foreign key to users on every learning table",
+    area: "Database ownership",
+    async run() {
+      for (const table of LEARNING_TABLES) {
+        const nullable = sql(`SELECT is_nullable FROM information_schema.columns WHERE table_schema='devlife_harness' AND table_name='${table}' AND column_name='user_id'`)[0]?.[0];
+        const fk = sql(`SELECT COUNT(*) FROM information_schema.key_column_usage WHERE table_schema='devlife_harness' AND table_name='${table}' AND column_name='user_id' AND referenced_table_name='users'`)[0][0];
+
+        assert.equal(nullable, "NO", `${table}.user_id is NOT NULL`);
+        assert.ok(Number(fk) >= 1, `${table}.user_id references users`);
+      }
+    },
+  },
+  {
+    name: "the migration can run again without changing anything",
+    area: "Migration Idempotency",
+    async run() {
+      const count = () => LEARNING_TABLES.map((table) => `${table}=${sql(`SELECT COUNT(*) FROM ${table}`)[0][0]}`).join(",");
+      const before = count();
+      const run = () => spawnSync("java", javaArgs("com.devlife.persistence.StorageServerRunner", "--init-schema"), {
+        cwd: ROOT,
+        encoding: "utf8",
+        env: { ...process.env, DEVLIFE_MYSQL_HOST: "127.0.0.1", DEVLIFE_MYSQL_PORT: String(MYSQL_PORT), DEVLIFE_MYSQL_DATABASE: "devlife_harness", DEVLIFE_MYSQL_USER: "devlife", DEVLIFE_MYSQL_PASSWORD: "harness-pw", DEVLIFE_API_PORT: String(API_PORT), DEVLIFE_STORAGE_MODE: "hybrid", DEVLIFE_RUNTIME_LOG: harnessPaths.runtimeLog },
+      });
+
+      assert.equal(run().status, 0);
+      assert.equal(run().status, 0);
+      assert.equal(count(), before);
+    },
+  },
+  {
+    name: "a push is audited with user and device; a student's manual pull is refused, an administrator's is audited",
+    area: "Sync Events",
+    async run({ student, admin, concepts }) {
+      const { token } = await login(student, "audit-dev");
+      const put = await call("PUT", "/api/notes", { token, deviceId: "audit-dev", body: { concepts: { [concepts[0]]: "audit" } } });
+
+      assert.equal(put.status, 200, put.text);
+
+      const rows = sql(`SELECT operation, status FROM sync_events WHERE user_id='${student.id}' AND device_id='audit-dev' ORDER BY id`);
+
+      assert.ok(rows.some((row) => row[0] === "push" && row[1] === "success"), "push audited");
+
+      const manual = { "X-DevLife-Sync-Intent": "manual" };
+
+      assert.equal((await call("GET", "/api/notes", { token, headers: manual })).status, 403, "a student cannot pull on purpose");
+
+      const adminSession = await login(admin, "audit-admin");
+
+      assert.equal((await call("GET", "/api/notes", { token: adminSession.token, headers: manual })).status, 200);
+      assert.ok(sql(`SELECT operation FROM sync_events WHERE user_id='${admin.id}' AND device_id='audit-admin'`).some((row) => row[0] === "pull"), "manual pull audited");
+    },
+  },
+  {
+    name: "conflict_records exists and, today, nothing writes it (Sprint 23 will)",
+    area: "Conflict Records",
+    async run() {
+      assert.equal(sql("SELECT COUNT(*) FROM conflict_records")[0][0], "0");
+    },
+  },
+  {
+    name: "a freshly registered account cannot read an existing user's data",
+    area: "Ownership isolation",
+    async run({ student }) {
+      const fresh = await registerStudent("fresh");
+      const notes = await call("GET", "/api/notes", { token: fresh.token });
+
+      assert.equal(Object.keys(notes.body.concepts ?? {}).length, 0);
+      assert.notEqual(fresh.id, student.id);
+    },
+  },
+];

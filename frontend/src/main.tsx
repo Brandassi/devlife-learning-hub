@@ -1,0 +1,140 @@
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { BrowserRouter } from "react-router-dom";
+import Toaster from "./components/ui/Toaster";
+import { persistenceConfig } from "./persistence/config";
+import "./index.css";
+
+// What happens, in this order, every time DevLife opens:
+//
+//   0. the browser's storage is brought up to date if an earlier version wrote it (never touching
+//      the learner's data), and the API URL this browser can really reach is settled: the
+//      configured one, or this page's own origin when the dev server proxies /api. The console
+//      gets the diagnostics (window.devlifeDiagnostics()) so "unavailable" is never a guess;
+//   1. this browser is registered as a device;
+//   2. the session is checked with the server;
+//   3. nobody signed in: the login page, alone. The learning app, its stores and
+//      the synchronization are not loaded at all;
+//   4. somebody signed in: the browser's learning data is bound to them (the data of
+//      whoever used the browser before is set aside, never deleted), the synchronization
+//      starts as that user, and only then
+//      the app, so the stores read the browser's storage after MySQL's data is in
+//      it (with MySQL down this still resolves: the app starts on the browser's copy).
+async function start() {
+  const { migrateStorage } = await import("./platform/ownership/localOwnership");
+  const { installDiagnosticsHelper, updateDiagnostics } = await import("./platform/runtime/startupDiagnostics");
+  const { resolveApiUrl } = await import("./platform/runtime/apiUrl");
+
+  installDiagnosticsHelper();
+  updateDiagnostics({ migration: migrateStorage() });
+
+  const { startDeviceRegistry, takeNewRegistration } = await import("./platform/device/deviceStore");
+
+  startDeviceRegistry();
+  await resolveApiUrl();
+
+  const { restoreSession, startSessionWatch } = await import("./platform/auth/sessionService");
+  const { queueFlash, showFlashes } = await import("./platform/notifications/notify");
+  const auth = await restoreSession();
+
+  updateDiagnostics(
+    { signedInAs: auth.status === "authenticated" ? auth.session.user.id : null },
+    auth.status === "authenticated" ? "signed in" : "not signed in",
+  );
+
+  const root = ReactDOM.createRoot(document.getElementById("root")!);
+
+  // The toasts that were waiting for this page (signed in, session expired...).
+  const announce = () => window.setTimeout(showFlashes, 350);
+  const { startHealthMonitor } = await import("./platform/runtime/healthMonitor");
+
+  if (auth.status !== "authenticated") {
+    const { default: LoginApp } = await import("./pages/Login/LoginApp");
+
+    root.render(
+      <React.StrictMode>
+        <BrowserRouter>
+          <LoginApp />
+        </BrowserRouter>
+        <Toaster />
+      </React.StrictMode>
+    );
+    announce();
+    startHealthMonitor();
+
+    return;
+  }
+
+  // Every piece of learning data belongs to a user: before any store reads the browser's
+  // storage, it must hold this user's data and nobody else's.
+  const { bindLocalDataToUser, watchLocalOwner } = await import("./platform/ownership/localOwnership");
+
+  const bound = bindLocalDataToUser(auth.session.user);
+
+  watchLocalOwner(auth.session.user.id);
+  updateDiagnostics(
+    { binding: `binding at sign-in: ${bound.result}${bound.previousOwner ? ` (browser belonged to ${bound.previousOwner})` : ""}` },
+    "data bound to the signed-in user",
+  );
+  startSessionWatch();
+
+  const device = takeNewRegistration();
+
+  if (device) {
+    queueFlash({ kind: "device-registered", name: device.name });
+  }
+
+  if (persistenceConfig.mode !== "local") {
+    const { startSyncAudit } = await import("./platform/sync/syncAudit");
+    const { startPersistence } = await import("./persistence/syncService");
+
+    startSyncAudit();
+
+    // Technical news about synchronization is for administrators.
+    if (auth.session.user.role === "ADMIN") {
+      const { startSyncToasts } = await import("./platform/sync/syncToasts");
+
+      startSyncToasts();
+    }
+
+    await startPersistence();
+
+    const { getSyncStatus } = await import("./persistence/syncService");
+
+    updateDiagnostics(
+      {
+        sync: () => {
+          const sync = getSyncStatus();
+
+          return `${sync.state}; last sync ${sync.lastSyncedAt ?? "never"}${sync.error ? `; error ${sync.error.code}` : ""}${sync.conflict ? "; conflict waiting for a decision" : ""}`;
+        },
+      },
+      "synchronization started",
+    );
+  } else {
+    updateDiagnostics({ sync: () => "local mode (no synchronization)" });
+  }
+
+  const [{ default: App }, { startWeeklyTracking }, { startDailyMissions }] =
+    await Promise.all([
+      import("./App"),
+      import("./services/learningCoachService"),
+      import("./services/missionService"),
+    ]);
+
+  startWeeklyTracking();
+  startDailyMissions();
+
+  root.render(
+    <React.StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+      <Toaster />
+    </React.StrictMode>
+  );
+  announce();
+  startHealthMonitor();
+}
+
+void start();

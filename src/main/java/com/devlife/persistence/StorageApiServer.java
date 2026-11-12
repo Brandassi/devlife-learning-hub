@@ -1,0 +1,595 @@
+package com.devlife.persistence;
+
+import com.devlife.auth.AuthApi;
+import com.devlife.auth.AuthService;
+import com.devlife.auth.OwnershipStore;
+import com.devlife.auth.Permission;
+import com.devlife.auth.Principal;
+import com.devlife.runtime.BridgeWatchdog;
+import com.devlife.runtime.RuntimeLog;
+import com.devlife.runtime.RuntimeMonitor;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.sun.net.httpserver.Headers;
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.Semaphore;
+import java.util.concurrent.TimeUnit;
+import java.util.regex.Pattern;
+
+// The bridge between the browser and the JDBC provider: the browser cannot
+// speak JDBC, so it talks JSON over HTTP to this server, which runs on the
+// learner's own machine and listens on the loopback address only.
+//
+//   GET  /api/health              always answers, even with MySQL down: the state of every part, as the watchdog saw it
+//   GET  /api/snapshot            every section (the backup schema)
+//   PUT  /api/snapshot            replaces every section, in one transaction
+//   GET|PUT /api/{progress|timeline|reviews|practice|xp|mastery|notes}
+//   /api/auth, /api/users, /api/platform   accounts and sessions (com.devlife.auth.AuthApi)
+//   GET  /api/platform/health     ADMIN: the same health, with the numbers, the pool and the watchdog's counters
+//
+// Only pages served from localhost may call it (CORS), and every learner-data
+// endpoint needs a signed-in user: a session token in "Authorization: Bearer".
+// A person pushing or pulling on purpose sends "X-DevLife-Sync-Intent: manual",
+// which only an administrator may do; the automatic sync needs no such header.
+// Health stays open, but only an administrator sees where the database is, and the
+// platform health is for administrators only.
+public final class StorageApiServer implements BridgeWatchdog.Http {
+
+    private static final int MAX_BODY_BYTES = 16 * 1024 * 1024;
+    private static final Pattern LOCAL_ORIGIN =
+            Pattern.compile("^https?://(localhost|127\\.0\\.0\\.1|\\[::1])(:\\d+)?$");
+
+    private interface Loader {
+        JsonNode load(StorageProvider provider, String userId) throws StorageException;
+    }
+
+    private interface Saver {
+        void save(StorageProvider provider, String userId, JsonNode body) throws StorageException;
+    }
+
+    private record Section(Loader loader, Saver saver) {
+    }
+
+    private static final Map<String, Section> SECTIONS = Map.of(
+            "progress", new Section(StorageProvider::loadProgress, StorageProvider::saveProgress),
+            "timeline", new Section(StorageProvider::loadTimeline, StorageProvider::saveTimeline),
+            "reviews", new Section(StorageProvider::loadReviews, StorageProvider::saveReviews),
+            "practice", new Section(StorageProvider::loadExercises, StorageProvider::saveExercises),
+            "xp", new Section(StorageProvider::loadXp, StorageProvider::saveXp),
+            "mastery", new Section(StorageProvider::loadMastery, StorageProvider::saveMastery),
+            "notes", new Section(StorageProvider::loadNotes, StorageProvider::saveNotes),
+            "snapshot", new Section(StorageProvider::loadSnapshot, StorageProvider::saveSnapshot));
+
+    private static final int MAX_AUTH_BODY_BYTES = 64 * 1024;
+    private static final String BODY = "devlife.body";
+    static final int REQUEST_DEADLINE_SECONDS = 30;
+    private static final int MAX_DATABASE_REQUESTS = 32;
+    private static final int SLOT_WAIT_SECONDS = 2;
+
+    static {
+        // The JDK server's own guards, on before it is first used: a request must be fully received within
+        // 20 s and a response sent within 60 s, or the connection is closed.
+        System.setProperty("sun.net.httpserver.maxReqTime", "20");
+        System.setProperty("sun.net.httpserver.maxRspTime", "60");
+    }
+
+    private final StorageConfig config;
+    private final StorageProvider provider;
+    private final RuntimeMonitor monitor;
+    private final OwnershipStore ownership;
+    // Null when MySQL is not used (storage.mode=local): there are no accounts to check.
+    private final AuthService auth;
+    private final ObjectMapper json = new ObjectMapper();
+    private HttpServer server;
+    // Where requests run. One cheap virtual thread per request: a few stalled clients can never take the
+    // threads away from /api/health or from everybody else (the fixed pool of 4 it replaces could be starved
+    // by four requests that never finished sending their body).
+    private ExecutorService workers;
+    // No request may hold a thread longer than this: the exchange is closed under it, which unblocks a read
+    // that waits for a body that is never coming (a half-open connection, a vanished tunnel).
+    private final ScheduledExecutorService deadlines = Executors.newSingleThreadScheduledExecutor(task -> {
+        Thread thread = new Thread(task, "devlife-http-deadline");
+
+        thread.setDaemon(true);
+        return thread;
+    });
+    // Requests that touch MySQL, at most this many at once; the rest are told "busy" at once instead of
+    // queueing behind a slow database. Health and CORS never wait for a slot.
+    private final Semaphore databaseSlots = new Semaphore(MAX_DATABASE_REQUESTS);
+    // Bodies larger than an account request, at most this many being received at once.
+    private final Semaphore largeBodies = new Semaphore(4);
+    private volatile long restarts;
+
+    // Authentication problems worth a line in logs/runtime.log (an anonymous request is not one).
+    private static final Set<StorageErrorCode> LOGGED_AUTH_ERRORS = EnumSet.of(
+            StorageErrorCode.LOGIN_FAILED, StorageErrorCode.ACCOUNT_DISABLED, StorageErrorCode.TOO_MANY_ATTEMPTS,
+            StorageErrorCode.SESSION_EXPIRED, StorageErrorCode.FORBIDDEN);
+
+    public StorageApiServer(StorageConfig config, StorageProvider provider, AuthService auth, RuntimeMonitor monitor,
+            OwnershipStore ownership) {
+        this.config = config;
+        this.provider = provider;
+        this.auth = auth;
+        this.monitor = monitor;
+        this.ownership = ownership;
+    }
+
+    public void start() throws IOException {
+        HttpServer created = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), config.apiPort()), 0);
+
+        workers = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("devlife-http-", 0).factory());
+        created.createContext("/api/", this::handle);
+        created.setExecutor(workers);
+        created.start();
+        server = created;
+    }
+
+    // Brings the HTTP layer back without restarting the JVM: the watchdog's first remedy.
+    @Override
+    public void restart() throws IOException {
+        RuntimeLog.warn("http-restart", "reiniciando o servidor HTTP em 127.0.0.1:" + config.apiPort());
+        stopServer();
+        restarts++;
+        start();
+    }
+
+    @Override
+    public long restarts() {
+        return restarts;
+    }
+
+    @Override
+    public int port() {
+        return config.apiPort();
+    }
+
+    // A server that is broken can fail or hang when asked to stop: it is asked on a thread of its own and given
+    // 3 seconds, so neither the watchdog nor the shutdown can ever be held by it.
+    private void stopServer() {
+        HttpServer old = server;
+        ExecutorService oldWorkers = workers;
+
+        server = null;
+        workers = null;
+
+        if (old != null) {
+            Thread stopper = new Thread(() -> old.stop(0), "devlife-http-stopper");
+
+            stopper.setDaemon(true);
+            stopper.start();
+
+            try {
+                stopper.join(3_000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+
+            if (stopper.isAlive()) {
+                RuntimeLog.error("http-stop-hung", "o servidor HTTP não parou em 3s; seguindo sem ele");
+            }
+        }
+
+        if (oldWorkers != null) {
+            oldWorkers.shutdownNow();
+        }
+    }
+
+    public void stop() {
+        stopServer();
+        deadlines.shutdownNow();
+    }
+
+    private void handle(HttpExchange exchange) throws IOException {
+        ScheduledFuture<?> deadline = deadlines.schedule(() -> expire(exchange), REQUEST_DEADLINE_SECONDS, TimeUnit.SECONDS);
+        boolean slot = false;
+
+        try {
+            addCors(exchange);
+
+            if (exchange.getRequestMethod().equals("OPTIONS")) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+
+            String path = exchange.getRequestURI().getPath();
+            String method = exchange.getRequestMethod();
+
+            // The body is received first, on a thread of its own (a virtual one): a client that stalls here holds
+            // nothing but that thread, until the deadline closes it. No database slot is taken for it.
+            if (method.equals("POST") || method.equals("PUT") || method.equals("PATCH")) {
+                int limit = bodyLimit(path);
+
+                if (limit <= MAX_AUTH_BODY_BYTES) {
+                    exchange.setAttribute(BODY, receive(exchange, limit));
+                } else if (bearerToken(exchange) != null) {
+                    // A large body is only taken from somebody who says who they are (the session itself is checked
+                    // right after), and only a few at a time: it is the one thing that costs memory.
+                    boolean large = acquire(largeBodies);
+
+                    try {
+                        exchange.setAttribute(BODY, receive(exchange, limit));
+                    } finally {
+                        if (large) {
+                            largeBodies.release();
+                        }
+                    }
+                }
+            }
+
+            // Health answers without waiting for anything else: it must work precisely when the rest does not.
+            if (!path.equals("/api/health")) {
+                slot = acquireSlot();
+            }
+
+            route(exchange);
+        } catch (StorageException e) {
+            error(exchange, e);
+        } catch (RuntimeException e) {
+            error(exchange, new StorageException(StorageErrorCode.INTERNAL, String.valueOf(e.getMessage()), e));
+        } finally {
+            deadline.cancel(false);
+
+            if (slot) {
+                databaseSlots.release();
+            }
+
+            exchange.close();
+        }
+    }
+
+    // A request that overstayed: closing its exchange wakes whatever it is blocked on.
+    private void expire(HttpExchange exchange) {
+        RuntimeLog.warn("request-deadline", exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath() + " de "
+                + exchange.getRemoteAddress() + " passou de " + REQUEST_DEADLINE_SECONDS + "s; conexão encerrada");
+        exchange.close();
+    }
+
+    private boolean acquireSlot() throws StorageException {
+        return acquire(databaseSlots);
+    }
+
+    private static boolean acquire(Semaphore semaphore) throws StorageException {
+        try {
+            if (semaphore.tryAcquire(SLOT_WAIT_SECONDS, TimeUnit.SECONDS)) {
+                return true;
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        throw new StorageException(StorageErrorCode.DATABASE_UNAVAILABLE,
+                "O DevLife está ocupado agora. Tente de novo em instantes.");
+    }
+
+    private void route(HttpExchange exchange) throws IOException, StorageException {
+        String name = exchange.getRequestURI().getPath().substring("/api/".length());
+        String method = exchange.getRequestMethod();
+
+        if (name.equals("health")) {
+            reply(exchange, 200, health(isAdministrator(exchange)));
+            return;
+        }
+
+        if (AuthApi.handles(name)) {
+            routeAuth(exchange, name, method);
+            return;
+        }
+
+        Section section = SECTIONS.get(name);
+
+        if (section == null) {
+            throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: /api/" + name);
+        }
+
+        // Every request runs as the user the session proves, and only ever touches that user's rows.
+        Principal principal = authorize(exchange);
+        String userId = principal == null ? null : principal.user().id();
+
+        if (method.equals("GET")) {
+            JsonNode data;
+
+            try {
+                data = section.loader().load(provider, userId);
+            } catch (StorageException e) {
+                auditManual(exchange, principal, "pull", name, "failed", 0, e.code().name());
+                throw e;
+            }
+
+            auditManual(exchange, principal, "pull", name, "success", countRecords(data), null);
+            reply(exchange, 200, data);
+        } else if (method.equals("PUT")) {
+            JsonNode body = readBody(exchange);
+
+            try {
+                section.saver().save(provider, userId, body);
+            } catch (StorageException e) {
+                audit(principal, "push", name, "failed", 0, e.code().name());
+                throw e;
+            }
+
+            audit(principal, "push", name, "success", countRecords(body), null);
+            reply(exchange, 200, json.createObjectNode().put("saved", name));
+        } else {
+            throw new StorageException(StorageErrorCode.NOT_FOUND, "Method " + method + " is not supported");
+        }
+    }
+
+    // Accounts, sessions and the platform's own endpoints.
+    private void routeAuth(HttpExchange exchange, String name, String method) throws IOException, StorageException {
+        if (auth == null) {
+            throw new StorageException(StorageErrorCode.STORAGE_DISABLED,
+                    "Accounts need MySQL: set storage.mode=hybrid or mysql in the bridge.");
+        }
+
+        if (name.equals("platform/health")) {
+            if (!method.equals("GET")) {
+                throw new StorageException(StorageErrorCode.NOT_FOUND, "Method " + method + " is not supported");
+            }
+
+            AuthService.require(auth.authenticate(bearerToken(exchange)), Permission.PLATFORM_VIEW);
+            reply(exchange, 200, monitor.platformHealth());
+            return;
+        }
+
+        boolean hasBody = method.equals("POST") || method.equals("PATCH") || method.equals("PUT");
+        AuthApi.Reply reply = new AuthApi(auth).handle(new AuthApi.Request(
+                method,
+                name,
+                query(exchange),
+                hasBody ? readBody(exchange, MAX_AUTH_BODY_BYTES) : null,
+                bearerToken(exchange),
+                exchange.getRequestHeaders().getFirst("X-DevLife-Device"),
+                decodedName(exchange.getRequestHeaders().getFirst("X-DevLife-Device-Name")),
+                exchange.getRequestHeaders().getFirst("User-Agent")));
+
+        reply(exchange, reply.status(), reply.body());
+    }
+
+    // The device's name travels URL-encoded (it is free text, and headers are not); a name that
+    // does not decode is no name.
+    private static String decodedName(String header) {
+        if (header == null) {
+            return null;
+        }
+
+        try {
+            return java.net.URLDecoder.decode(header.replace("+", "%2B"), StandardCharsets.UTF_8).strip();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static Map<String, String> query(HttpExchange exchange) {
+        Map<String, String> values = new HashMap<>();
+        String raw = exchange.getRequestURI().getRawQuery();
+
+        if (raw == null || raw.isBlank()) {
+            return values;
+        }
+
+        for (String pair : raw.split("&")) {
+            int at = pair.indexOf('=');
+            String key = at < 0 ? pair : pair.substring(0, at);
+            String value = at < 0 ? "" : pair.substring(at + 1);
+
+            values.put(java.net.URLDecoder.decode(key, StandardCharsets.UTF_8),
+                    java.net.URLDecoder.decode(value, StandardCharsets.UTF_8));
+        }
+
+        return values;
+    }
+
+    private static String bearerToken(HttpExchange exchange) {
+        String header = exchange.getRequestHeaders().getFirst("Authorization");
+
+        return header != null && header.regionMatches(true, 0, "Bearer ", 0, 7) ? header.substring(7).trim() : null;
+    }
+
+    // Every learner-data request needs a signed-in user. Pushing or pulling on
+    // purpose (the manual intent) needs an administrator; the browser keeping
+    // itself in step with MySQL is the system's own work and needs only a session.
+    private Principal authorize(HttpExchange exchange) throws StorageException {
+        if (auth == null) {
+            return null;
+        }
+
+        Principal principal = auth.authenticate(bearerToken(exchange));
+
+        AuthService.require(principal, Permission.SYSTEM_AUTO_SYNC);
+
+        if ("manual".equalsIgnoreCase(exchange.getRequestHeaders().getFirst("X-DevLife-Sync-Intent"))) {
+            AuthService.require(principal, Permission.ADMIN_MANUAL_SYNC);
+        }
+
+        return principal;
+    }
+
+    // The sync trail: who (user), where (device) and under which session. A failure to write
+    // it never fails the request it describes.
+    private void audit(Principal principal, String operation, String section, String status, int records, String detail) {
+        if (principal == null || ownership == null) {
+            return;
+        }
+
+        try {
+            ownership.recordSync(principal.user().id(), principal.deviceId(), principal.sessionId(), operation, section,
+                    status, records, detail);
+        } catch (StorageException e) {
+            RuntimeLog.warn("sync-audit-failed", "não foi possível registrar o evento de sync: " + e.code());
+        }
+    }
+
+    // Reads happen all the time (the automatic sync); only a person's own pull is worth a line.
+    private void auditManual(HttpExchange exchange, Principal principal, String operation, String section, String status,
+            int records, String detail) {
+        if ("manual".equalsIgnoreCase(exchange.getRequestHeaders().getFirst("X-DevLife-Sync-Intent"))) {
+            audit(principal, operation, section, status, records, detail);
+        }
+    }
+
+    // How many records a section holds: the entries of its collections.
+    static int countRecords(JsonNode section) {
+        if (section == null || !section.isObject()) {
+            return 0;
+        }
+
+        int total = 0;
+
+        for (JsonNode child : section) {
+            total += child.isContainerNode() ? child.size() : 1;
+        }
+
+        return total;
+    }
+
+    private boolean isAdministrator(HttpExchange exchange) {
+        if (auth == null) {
+            return false;
+        }
+
+        try {
+            return auth.authenticate(bearerToken(exchange)).can(Permission.SYNC_VIEW);
+        } catch (StorageException e) {
+            return false;
+        }
+    }
+
+    // Anyone may ask whether the platform is up and which part is not; the answer is
+    // what the watchdog last saw, so it comes at once even when MySQL does not answer.
+    // What it says about the database and the errors behind it is for administrators.
+    private JsonNode health(boolean detailed) {
+        StorageHealth health = monitor.storageHealth();
+        ObjectNode body = monitor.publicHealth();
+
+        body.put("mode", config.mode().id());
+        body.put("provider", health.provider());
+        body.put("accounts", auth != null);
+
+        if (detailed) {
+            ObjectNode details = body.putObject("details");
+
+            details.put("database", config.database());
+            details.put("host", config.host() + ":" + config.port());
+        }
+
+        if (health.errorCode() != null) {
+            ObjectNode error = body.putObject("error");
+
+            error.put("code", health.errorCode().name());
+
+            if (detailed) {
+                error.put("message", health.message());
+                health.missingTables().forEach(error.putArray("missingTables")::add);
+            }
+        }
+
+        return body;
+    }
+
+    private JsonNode readBody(HttpExchange exchange) throws IOException, StorageException {
+        return readBody(exchange, MAX_BODY_BYTES);
+    }
+
+    private JsonNode readBody(HttpExchange exchange, int limit) throws IOException, StorageException {
+        // handle() has already read it, before the request took a database slot.
+        byte[] bytes = (byte[]) exchange.getAttribute(BODY);
+
+        if (bytes == null) {
+            bytes = receive(exchange, limit);
+        }
+
+        try {
+            return json.readTree(new String(bytes, StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new StorageException(StorageErrorCode.INVALID_DATA, "The body is not valid JSON", e);
+        }
+    }
+
+    // The body as it arrives, within its limit. This is where a client that stalls would hold a thread:
+    // it happens before a database slot is taken, and the request deadline closes the exchange under it.
+    private static byte[] receive(HttpExchange exchange, int limit) throws IOException, StorageException {
+        try (InputStream in = exchange.getRequestBody()) {
+            byte[] bytes = in.readNBytes(limit + 1);
+
+            if (bytes.length > limit) {
+                throw new StorageException(StorageErrorCode.PAYLOAD_TOO_LARGE,
+                        "The request is larger than " + limit / 1024 + " KB");
+            }
+
+            return bytes;
+        }
+    }
+
+    // Accounts, users and the platform take small bodies; the learner's data takes up to MAX_BODY_BYTES.
+    private static int bodyLimit(String path) {
+        return path.startsWith("/api/auth/") || path.startsWith("/api/users") || path.startsWith("/api/platform/")
+                ? MAX_AUTH_BODY_BYTES
+                : MAX_BODY_BYTES;
+    }
+
+    // CORS: only pages served from this machine may call the bridge.
+    private void addCors(HttpExchange exchange) {
+        String origin = exchange.getRequestHeaders().getFirst("Origin");
+        Headers headers = exchange.getResponseHeaders();
+
+        headers.add("Vary", "Origin");
+
+        if (origin != null && LOCAL_ORIGIN.matcher(origin).matches()) {
+            headers.add("Access-Control-Allow-Origin", origin);
+            headers.add("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS");
+            headers.add("Access-Control-Allow-Headers",
+                    "Content-Type, Authorization, X-DevLife-Device, X-DevLife-Device-Name, X-DevLife-Sync-Intent");
+        }
+    }
+
+    private void error(HttpExchange exchange, StorageException failure) throws IOException {
+        if (LOGGED_AUTH_ERRORS.contains(failure.code())) {
+            RuntimeLog.warn("authentication-error", failure.code() + " em " + exchange.getRequestMethod()
+                    + " " + exchange.getRequestURI().getPath());
+        } else if (failure.code() == StorageErrorCode.INTERNAL) {
+            RuntimeLog.error("internal-error", exchange.getRequestMethod() + " " + exchange.getRequestURI().getPath()
+                    + ": " + failure.getMessage());
+        }
+
+        ObjectNode body = json.createObjectNode();
+        ObjectNode error = body.putObject("error");
+
+        error.put("code", failure.code().name());
+        error.put("message", String.valueOf(failure.getMessage()));
+
+        if (failure.field() != null) {
+            error.put("field", failure.field());
+        }
+
+        reply(exchange, failure.code().httpStatus(), body);
+    }
+
+    private void reply(HttpExchange exchange, int status, JsonNode body) throws IOException {
+        byte[] bytes = json.writeValueAsBytes(body);
+
+        exchange.getResponseHeaders().set("Content-Type", "application/json; charset=utf-8");
+        exchange.getResponseHeaders().set("Cache-Control", "no-store");
+        exchange.sendResponseHeaders(status, bytes.length);
+
+        try (OutputStream out = exchange.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
+}

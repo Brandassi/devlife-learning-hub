@@ -1,0 +1,140 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import ts from "typescript";
+
+// localOwnership.ts has no value imports, so the project's own TypeScript turns it into JavaScript here.
+const source = readFileSync(new URL("../src/platform/ownership/localOwnership.ts", import.meta.url), "utf8");
+const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+const own = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+
+// A localStorage in memory.
+class MemoryStorage {
+  map = new Map();
+  get length() { return this.map.size; }
+  key(index) { return [...this.map.keys()][index] ?? null; }
+  getItem(key) { return this.map.has(key) ? this.map.get(key) : null; }
+  setItem(key, value) { this.map.set(key, String(value)); }
+  removeItem(key) { this.map.delete(key); }
+  snapshot() { return Object.fromEntries([...this.map.entries()].sort()); }
+}
+
+const ADMIN = { id: "admin-1", role: "ADMIN", createdBy: null };
+const ANA = { id: "ana-2", role: "STUDENT", createdBy: null };
+const learner = (storage, tag) => {
+  storage.setItem("devlife.progress.v2", `{"tag":"${tag}"}`);
+  storage.setItem("devlife.sync.v1", '{"version":1,"localSignature":"a","remoteSignature":"b","lastSyncedAt":"2026-11-10T00:00:00.000Z"}');
+  storage.setItem("notes:java-vars", `nota ${tag}`);
+};
+const shared = (storage) => {
+  storage.setItem("devlife.auth.token.v1", "tok");
+  storage.setItem("devlife.devices.v1", "{}");
+};
+
+test("fresh browser: nothing to bind, owner stamped", () => {
+  const s = new MemoryStorage();
+  assert.equal(own.readStorageState(s).generation, "fresh");
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "fresh");
+  assert.equal(s.getItem("devlife.owner.v1"), "ana-2");
+});
+
+test("Sprint 21 / 21.5 browser (data, no owner, no marker): the bootstrap administrator keeps it in place", () => {
+  const s = new MemoryStorage(); learner(s, "admin"); shared(s);
+  assert.equal(own.readStorageState(s).generation, "legacy");
+  const before = s.snapshot();
+  assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "claimed");
+  assert.equal(s.getItem("devlife.progress.v2"), before["devlife.progress.v2"]);
+  assert.equal(s.getItem("notes:java-vars"), "nota admin");
+  assert.equal(s.getItem("devlife.owner.v1"), "admin-1");
+});
+
+test("Sprint 21 browser, a student signs in first: she starts clean, the data waits for the administrator", () => {
+  const s = new MemoryStorage(); learner(s, "admin"); shared(s);
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "switched");
+  assert.equal(s.getItem("devlife.progress.v2"), null);
+  assert.equal(s.getItem("notes:java-vars"), null);
+  assert.ok(s.getItem("devlife.stash.legacy.devlife.progress.v2"));
+  // ...and the administrator gets it back.
+  assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+  assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"admin"}');
+  assert.equal(s.getItem("notes:java-vars"), "nota admin");
+});
+
+test("two people on one browser never see each other's data, and nothing is lost on the way back", () => {
+  const s = new MemoryStorage(); shared(s);
+  own.bindLocalDataToUser(ADMIN, s); learner(s, "admin");
+  own.bindLocalDataToUser(ANA, s); assert.equal(s.getItem("devlife.progress.v2"), null); learner(s, "ana");
+  own.bindLocalDataToUser(ADMIN, s);
+  assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"admin"}');
+  assert.equal(s.getItem("notes:java-vars"), "nota admin");
+  own.bindLocalDataToUser(ANA, s);
+  assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"ana"}');
+});
+
+test("the credential and the device registry stay put whoever signs in", () => {
+  const s = new MemoryStorage(); shared(s); learner(s, "admin");
+  own.bindLocalDataToUser(ANA, s);
+  assert.equal(s.getItem("devlife.auth.token.v1"), "tok");
+  assert.equal(s.getItem("devlife.devices.v1"), "{}");
+});
+
+test("the same owner again changes nothing", () => {
+  const s = new MemoryStorage(); own.bindLocalDataToUser(ADMIN, s); learner(s, "admin");
+  const before = s.snapshot();
+  assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "same");
+  assert.deepEqual(s.snapshot(), before);
+});
+
+test("migrating: a legacy browser is marked, its data untouched; running it again does nothing", () => {
+  const s = new MemoryStorage(); learner(s, "admin");
+  const data = { p: s.getItem("devlife.progress.v2"), n: s.getItem("notes:java-vars"), m: s.getItem("devlife.sync.v1") };
+  const first = own.migrateStorage(s);
+  assert.equal(first.before.generation, "legacy");
+  assert.equal(first.after.version, own.STORAGE_VERSION);
+  assert.equal(first.after.migratedFrom, 1);
+  assert.deepEqual({ p: s.getItem("devlife.progress.v2"), n: s.getItem("notes:java-vars"), m: s.getItem("devlife.sync.v1") }, data);
+  const again = own.migrateStorage(s);
+  assert.deepEqual(again.actions, []);
+});
+
+test("migrating: a Sprint 22 browser (owner, no marker) is current and just gets the marker", () => {
+  const s = new MemoryStorage(); own.bindLocalDataToUser(ADMIN, s); learner(s, "admin");
+  assert.equal(own.readStorageState(s).generation, "current");
+  assert.equal(own.migrateStorage(s).after.version, own.STORAGE_VERSION);
+});
+
+test("migrating: an unreadable sync record is dropped (it is rebuilt), the data is kept", () => {
+  const s = new MemoryStorage(); learner(s, "admin"); s.setItem("devlife.sync.v1", "{not json");
+  const result = own.migrateStorage(s);
+  assert.equal(s.getItem("devlife.sync.v1"), null);
+  assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"admin"}');
+  assert.ok(result.actions.some((a) => a.includes("devlife.sync.v1")));
+});
+
+test("migrating: a sync record of an unknown version is dropped; a valid one is kept", () => {
+  const s = new MemoryStorage(); s.setItem("devlife.sync.v1", '{"version":99}');
+  own.migrateStorage(s); assert.equal(s.getItem("devlife.sync.v1"), null);
+  const t = new MemoryStorage(); learner(t, "x"); const meta = t.getItem("devlife.sync.v1");
+  own.migrateStorage(t); assert.equal(t.getItem("devlife.sync.v1"), meta);
+});
+
+test("the ownership description for the diagnostics", () => {
+  const s = new MemoryStorage();
+  assert.match(own.describeOwnership(s), /^unbound: no learning data yet/);
+  learner(s, "x");
+  assert.match(own.describeOwnership(s), /legacy data without owner/);
+  own.bindLocalDataToUser(ADMIN, s);
+  assert.equal(own.describeOwnership(s, "admin-1"), "bound to admin-1");
+  assert.match(own.describeOwnership(s, "ana-2"), /^NOT bound/);
+});
+
+test("the storage marker is bookkeeping, not learner data: a fresh browser stays fresh and the marker never moves", () => {
+  const s = new MemoryStorage();
+  own.migrateStorage(s);
+  assert.equal(own.readStorageState(s).generation, "current");
+  assert.match(own.describeOwnership(s), /^unbound: no learning data yet/);
+  own.bindLocalDataToUser(ANA, s);
+  own.bindLocalDataToUser(ADMIN, s);
+  assert.ok(s.getItem("devlife.storage.v1"));
+  assert.equal([...s.map.keys()].filter((k) => k.startsWith("devlife.stash.")).length, 0);
+});

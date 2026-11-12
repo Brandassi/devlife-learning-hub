@@ -1,0 +1,28 @@
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { paths } from "../../routes";
+import Login from "./Login";
+
+// What runs before anyone is signed in: the login page and nothing else. The
+// learning app, its stores and the synchronization are not even loaded, so
+// nothing of the platform is reachable, or reads the browser's data, until the
+// server has accepted a session.
+export default function LoginApp() {
+  const location = useLocation();
+  const next = `${location.pathname}${location.search}`;
+
+  return (
+    <Routes>
+      <Route path={paths.login} element={<Login />} />
+
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to={next === "/" ? paths.login : `${paths.login}?next=${encodeURIComponent(next)}`}
+            replace
+          />
+        }
+      />
+    </Routes>
+  );
+}

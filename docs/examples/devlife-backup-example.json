@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "createdAt": "2026-11-09T15:41:07.412Z",
+  "progress": {
+    "lastConceptId": "hardware-e-software",
+    "concepts": {
+      "introducao": {
+        "currentTime": 0,
+        "duration": 600,
+        "watchedPercent": 100,
+        "status": "COMPLETED"
+      },
+      "hardware-e-software": {
+        "currentTime": 30,
+        "duration": 500,
+        "watchedPercent": 40,
+        "status": "IN_PROGRESS"
+      }
+    }
+  },
+  "reviews": {
+    "history": {
+      "introducao": [
+        {
+          "at": "2026-11-08T15:36:21.392Z",
+          "outcome": "passed",
+          "correct": 3,
+          "total": 4,
+          "scoreBefore": 40,
+          "scoreAfter": 80
+        }
+      ]
+    },
+    "schedule": {
+      "introducao": {
+        "lastReviewedAt": "2026-11-08T15:36:21.392Z",
+        "lastInteractionAt": "2026-11-08T15:36:21.392Z",
+        "reviewCount": 1,
+        "successfulReviews": 1,
+        "failedReviews": 0,
+        "reviewScore": 80
+      }
+    }
+  },
+  "practice": {
+    "results": {
+      "introducao-1": {
+        "correct": true,
+        "attempts": 2,
+        "score": 10,
+        "lastAnswer": "0",
+        "lastAttemptAt": "2026-11-08T15:36:21.392Z",
+        "conceptId": "introducao"
+      }
+    }
+  },
+  "mastery": {
+    "snapshotAt": "2026-11-09T15:41:07.412Z",
+    "concepts": {
+      "introducao": {
+        "percentage": 50,
+        "status": "IN_PROGRESS",
+        "videoCompleted": true,
+        "practiceCorrect": 0,
+        "practiceTotal": 3,
+        "reviewPassed": 1,
+        "reviewTotal": 1,
+        "xpEarned": 0,
+        "xpAvailable": 40
+      },
+      "hardware-e-software": {
+        "percentage": 0,
+        "status": "IN_PROGRESS",
+        "videoCompleted": false,
+        "practiceCorrect": 0,
+        "practiceTotal": 3,
+        "reviewPassed": 0,
+        "reviewTotal": 0,
+        "xpEarned": 0,
+        "xpAvailable": 40
+      }
+    }
+  },
+  "timeline": {
+    "lessons": [
+      {
+        "conceptId": "introducao",
+        "startedAt": "2026-11-06T15:36:21.392Z",
+        "completedAt": "2026-11-08T15:36:21.392Z"
+      },
+      {
+        "conceptId": "hardware-e-software",
+        "startedAt": "2026-11-08T15:36:21.392Z"
+      }
+    ]
+  },
+  "xp": {
+    "awards": {}
+  },
+  "notes": {
+    "concepts": {
+      "introducao": "Minha anotação sobre a JVM"
+    }
+  }
+}

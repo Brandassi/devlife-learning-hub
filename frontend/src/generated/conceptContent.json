@@ -1,0 +1,2410 @@
+{
+  "introducao": {
+    "summary": "Java é uma linguagem de programação orientada a objetos cujo código-fonte é compilado para bytecode e executado pela JVM. Esse modelo dá portabilidade entre sistemas operacionais e sustenta o lema de escrever uma vez e executar em qualquer lugar.",
+    "topics": [
+      "Características da linguagem Java",
+      "Bytecode independente de plataforma",
+      "Papel da JVM",
+      "Portabilidade entre sistemas",
+      "Argumentos da linha de comando"
+    ],
+    "objectives": [
+      "Explicar por que o bytecode Java é portável entre sistemas operacionais",
+      "Identificar as etapas entre o código-fonte e a execução",
+      "Utilizar args.length para verificar argumentos recebidos pelo main"
+    ],
+    "takeaways": [
+      "O compilador gera bytecode e cada sistema usa sua própria JVM para executá-lo",
+      "O array args do método main nunca é null; sem argumentos, seu tamanho é 0",
+      "Distinguir código-fonte (.java) de bytecode (.class) evita confusão ao compilar e executar"
+    ]
+  },
+  "hardware-e-software": {
+    "summary": "Hardware é a parte física do computador e software é o conjunto de programas que o controla. Em Java, o bytecode é executado pela JVM, que o traduz para instruções do hardware real, por interpretação e compilação JIT.",
+    "topics": [
+      "Hardware e software",
+      "Sistema operacional como intermediário",
+      "Código-fonte e bytecode",
+      "Compilador javac",
+      "Comando java e a JVM"
+    ],
+    "objectives": [
+      "Distinguir hardware de software",
+      "Explicar o papel da JVM entre o bytecode e o hardware",
+      "Relacionar javac e java às etapas de compilação e execução"
+    ],
+    "takeaways": [
+      "O javac recebe arquivos .java e produz arquivos .class com bytecode",
+      "O comando java recebe o nome da classe, sem a extensão do arquivo",
+      "A JVM combina interpretação e compilação JIT para executar o bytecode com bom desempenho"
+    ]
+  },
+  "instalacao-e-configuracao": {
+    "summary": "Instalar o JDK fornece o compilador javac, a JVM e as bibliotecas necessárias para desenvolver em Java. A configuração das variáveis JAVA_HOME e PATH permite que terminais, IDEs e ferramentas de build localizem esses executáveis.",
+    "topics": [
+      "JDK e JRE",
+      "Download e instalação do JDK",
+      "Variável de ambiente JAVA_HOME",
+      "Variável PATH e pasta bin",
+      "Verificação com javac -version"
+    ],
+    "objectives": [
+      "Distinguir JDK de JRE",
+      "Configurar JAVA_HOME e PATH apontando para o JDK",
+      "Verificar a instalação pelo terminal"
+    ],
+    "takeaways": [
+      "JAVA_HOME deve apontar para a raiz do JDK, não para a pasta bin",
+      "Incluir a pasta bin do JDK no PATH permite chamar java e javac de qualquer diretório",
+      "Executar javac -version confirma que o compilador está acessível no terminal atual"
+    ]
+  },
+  "hello-world": {
+    "summary": "Primeiro programa Java: uma classe com o método main, que a JVM usa como ponto de entrada, e uma instrução que imprime texto no console. Estabelece o ciclo básico de escrever, compilar com javac e executar com java.",
+    "topics": [
+      "Classe pública e nome do arquivo",
+      "Método main como ponto de entrada",
+      "System.out.println",
+      "Diferença entre print e println",
+      "Compilação e execução"
+    ],
+    "objectives": [
+      "Escrever e executar um programa Java completo",
+      "Identificar a assinatura do método main",
+      "Distinguir print de println"
+    ],
+    "takeaways": [
+      "O nome do arquivo deve coincidir com o da classe pública",
+      "Use println para quebrar linha e print para manter o cursor na mesma linha",
+      "Erros de compilação aparecem antes de o programa rodar"
+    ]
+  },
+  "fundamentos-java": {
+    "summary": "Os fundamentos de Java reúnem a estrutura básica de um programa: classes, métodos, instruções terminadas por ponto e vírgula, blocos entre chaves e comentários. A linguagem é sensível a maiúsculas e minúsculas e fortemente tipada.",
+    "topics": [
+      "Estrutura de classe e método",
+      "Blocos e ponto e vírgula",
+      "Comentários de linha e de bloco",
+      "Sensibilidade a maiúsculas",
+      "Concatenação com o operador +",
+      "Conversão explícita com cast"
+    ],
+    "objectives": [
+      "Identificar os elementos que compõem a estrutura de um programa Java",
+      "Aplicar comentários e convenções básicas de nomenclatura",
+      "Diferenciar concatenação de soma em expressões com +"
+    ],
+    "takeaways": [
+      "Classes públicas ficam em arquivos com o mesmo nome da classe",
+      "Após uma String, o operador + concatena em vez de somar; use parênteses para somar antes",
+      "Dividir dois inteiros descarta a parte decimal; converta um operando para double quando necessário"
+    ]
+  },
+  "variaveis-e-sintaxe": {
+    "summary": "Variáveis são espaços nomeados na memória que armazenam valores de um tipo definido. Em Java, a declaração informa tipo e identificador, e a atribuição define o valor, o que torna o código verificável pelo compilador.",
+    "topics": [
+      "Declaração com tipo e identificador",
+      "Atribuição e inicialização",
+      "Regras para nomes de variáveis",
+      "Convenção camelCase",
+      "Escopo de variável local",
+      "Atribuição composta com +="
+    ],
+    "objectives": [
+      "Declarar e inicializar variáveis de diferentes tipos",
+      "Aplicar as regras e convenções de nomes de identificadores",
+      "Avaliar o valor de uma variável após uma sequência de atribuições"
+    ],
+    "takeaways": [
+      "Variáveis locais devem ser inicializadas antes do uso, ou o código não compila",
+      "Use nomes descritivos em camelCase, iniciando com letra minúscula",
+      "Palavras reservadas como class e int não podem ser usadas como identificadores"
+    ]
+  },
+  "tipos-primitivos": {
+    "summary": "Java possui oito tipos primitivos: byte, short, int, long, float, double, char e boolean. Cada um tem tamanho fixo em qualquer plataforma, o que garante resultados previsíveis e permite escolher o tipo conforme faixa de valores e precisão.",
+    "topics": [
+      "Tipos inteiros byte short int long",
+      "Tipos de ponto flutuante",
+      "Tipo char e tipo boolean",
+      "Tamanho e faixa de valores",
+      "Divisão inteira e decimal",
+      "Conversão entre tipos"
+    ],
+    "objectives": [
+      "Listar os oito tipos primitivos e suas categorias",
+      "Escolher o tipo adequado para cada valor",
+      "Prever o resultado de operações que misturam int e double"
+    ],
+    "takeaways": [
+      "Literais long exigem o sufixo L e literais float exigem o sufixo f",
+      "A divisão entre dois int descarta a parte fracionária",
+      "Use double para decimais comuns, mas evite-o para valores monetários exatos"
+    ]
+  },
+  "introducao-ao-garbage-collector": {
+    "summary": "O Garbage Collector é o mecanismo da JVM que libera automaticamente a memória de objetos que não podem mais ser alcançados pelo programa. Com isso, o desenvolvedor não precisa desalocar memória manualmente, reduzindo vazamentos e erros de acesso.",
+    "topics": [
+      "Gerenciamento automático de memória",
+      "Heap e criação de objetos",
+      "Alcançabilidade e GC Roots",
+      "Objetos elegíveis para coleta",
+      "Método System.gc()"
+    ],
+    "objectives": [
+      "Explicar como a JVM decide que um objeto pode ser coletado",
+      "Identificar quando um objeto perde todas as suas referências",
+      "Distinguir solicitar a coleta de garantir a coleta"
+    ],
+    "takeaways": [
+      "Um objeto só é elegível para coleta quando nenhuma referência alcançável o acessa",
+      "System.gc() é apenas uma sugestão; a JVM decide quando coletar",
+      "Atribuir null a referências que não são mais necessárias ajuda a evitar retenção indevida de memória"
+    ]
+  },
+  "constantes-e-modificador-final": {
+    "summary": "O modificador final impede que uma variável receba um novo valor depois de inicializada. Combinado com static, define constantes de classe, que evitam números mágicos e tornam o código mais legível e seguro.",
+    "topics": [
+      "Modificador final em variáveis",
+      "Constantes com static final",
+      "Convenção de nomes em maiúsculas",
+      "Blank final em variáveis locais",
+      "Erro de reatribuição no compilador"
+    ],
+    "objectives": [
+      "Declarar constantes com final e static final",
+      "Explicar por que a reatribuição de uma variável final não compila",
+      "Substituir valores literais repetidos por constantes nomeadas"
+    ],
+    "takeaways": [
+      "Nomeie constantes em MAIÚSCULAS com sublinhado, como TAXA_JUROS",
+      "Prefira constantes nomeadas a números mágicos espalhados pelo código",
+      "Final em referência impede reatribuir a variável, mas não torna o objeto imutável"
+    ]
+  },
+  "wrapper-classes-envolucros-de-tipos-primitivos": {
+    "summary": "Wrapper classes são classes como Integer, Double e Boolean que encapsulam tipos primitivos em objetos. São necessárias em Generics e coleções, aceitam null e oferecem métodos de conversão, como Integer.parseInt.",
+    "topics": [
+      "Classes Integer Double Boolean",
+      "Autoboxing e unboxing",
+      "Conversão de texto com parseInt",
+      "Métodos utilitários dos wrappers",
+      "Wrappers em coleções genéricas",
+      "Valor null em wrappers"
+    ],
+    "objectives": [
+      "Relacionar cada tipo primitivo à sua classe wrapper",
+      "Converter Strings em valores numéricos com os métodos parse",
+      "Explicar autoboxing e unboxing"
+    ],
+    "takeaways": [
+      "Use Integer.parseInt e Double.parseDouble para converter texto, tratando NumberFormatException",
+      "Comparar wrappers com == compara referências; use equals para comparar valores",
+      "Unboxing de um wrapper null lança NullPointerException"
+    ]
+  },
+  "entrada-de-dados-com-scanner": {
+    "summary": "A classe Scanner, do pacote java.util, lê dados de uma fonte como o teclado, representado por System.in, e os converte em tipos como int, double e String. Permite criar programas interativos que reagem ao que o usuário digita.",
+    "topics": [
+      "Importação de java.util.Scanner",
+      "Criação com System.in",
+      "Métodos nextInt e nextDouble",
+      "Diferença entre next e nextLine",
+      "Leitura de tokens",
+      "Fechamento com close"
+    ],
+    "objectives": [
+      "Criar um Scanner para ler dados do teclado",
+      "Utilizar o método de leitura adequado a cada tipo de dado",
+      "Distinguir next de nextLine"
+    ],
+    "takeaways": [
+      "Após nextInt ou nextDouble, chame nextLine para consumir a quebra de linha restante",
+      "next lê até o primeiro espaço, enquanto nextLine lê a linha inteira",
+      "Feche o Scanner ao terminar, mas evite fechar um Scanner sobre System.in antes do fim das leituras"
+    ]
+  },
+  "entrada-grafica-de-dados-com-joptionpane": {
+    "summary": "JOptionPane é uma classe do Swing que exibe caixas de diálogo prontas para mostrar mensagens e capturar dados do usuário. É uma alternativa gráfica ao console, e suas entradas chegam sempre como texto.",
+    "topics": [
+      "Pacote javax.swing",
+      "Método showInputDialog",
+      "Método showMessageDialog",
+      "Retorno de entrada como String",
+      "Conversão para tipos numéricos",
+      "Cancelamento do diálogo"
+    ],
+    "objectives": [
+      "Exibir mensagens e solicitar dados com JOptionPane",
+      "Converter o texto digitado para tipos numéricos",
+      "Tratar o retorno nulo quando o diálogo é cancelado"
+    ],
+    "takeaways": [
+      "showInputDialog sempre retorna String, então converta com Integer.parseInt ou Double.parseDouble",
+      "Cancelar o diálogo faz showInputDialog retornar null; teste antes de usar o valor",
+      "Importe javax.swing.JOptionPane para usar os diálogos"
+    ]
+  },
+  "operadores": {
+    "summary": "Operadores são símbolos que realizam operações sobre valores e variáveis, formando expressões. Java os organiza em categorias, como aritméticos, de comparação, lógicos e de atribuição, e define precedência para a ordem de avaliação.",
+    "topics": [
+      "Categorias de operadores",
+      "Operandos e expressões",
+      "Precedência de operadores",
+      "Operador de resto %",
+      "Incremento e decremento",
+      "Atribuição composta"
+    ],
+    "objectives": [
+      "Classificar os operadores em suas categorias",
+      "Avaliar expressões respeitando a precedência",
+      "Diferenciar pré-incremento de pós-incremento"
+    ],
+    "takeaways": [
+      "Use parênteses para deixar a ordem de avaliação explícita e legível",
+      "No pós-incremento o valor atual é usado antes de incrementar",
+      "Em int, a divisão descarta a parte fracionária, e o operador % retorna o resto"
+    ]
+  },
+  "operadores-matematicos": {
+    "summary": "Os operadores matemáticos de Java são soma, subtração, multiplicação, divisão e resto, além do incremento e do decremento. Seu resultado depende dos tipos dos operandos, o que torna essencial entender a divisão inteira.",
+    "topics": [
+      "Soma subtração multiplicação",
+      "Divisão inteira e decimal",
+      "Operador de resto %",
+      "Incremento ++ e decremento --",
+      "Promoção numérica de tipos",
+      "Classe Math para cálculos"
+    ],
+    "objectives": [
+      "Aplicar os cinco operadores aritméticos em expressões",
+      "Prever o resultado da divisão entre inteiros",
+      "Utilizar % para obter resto e último dígito de um número"
+    ],
+    "takeaways": [
+      "Dividir por zero inteiro lança ArithmeticException, enquanto em double resulta em Infinity ou NaN",
+      "n % 10 retorna o último dígito decimal de um inteiro positivo",
+      "Prefira incrementos em linha própria para evitar ambiguidade entre a++ e ++a"
+    ]
+  },
+  "operadores-de-comparacao": {
+    "summary": "Os operadores de comparação, como ==, !=, >, <, >= e <=, comparam dois valores e produzem um resultado boolean. São a base das condições em estruturas de decisão e repetição, e exigem cuidado ao comparar objetos.",
+    "topics": [
+      "Operadores relacionais",
+      "Resultado do tipo boolean",
+      "Igualdade com == e !=",
+      "Comparação de tipos de referência",
+      "Método equals para Strings",
+      "Uso em condições"
+    ],
+    "objectives": [
+      "Aplicar operadores relacionais para construir condições",
+      "Distinguir == de equals em tipos de referência",
+      "Avaliar o resultado booleano de uma comparação"
+    ],
+    "takeaways": [
+      "Compare Strings com equals, nunca com ==, para comparar o conteúdo",
+      "Não confunda = de atribuição com == de comparação",
+      "Em tipos primitivos, == compara valores; em objetos, compara referências"
+    ]
+  },
+  "operadores-logicos": {
+    "summary": "Os operadores lógicos &&, || e ! combinam ou invertem expressões boolean, permitindo montar condições compostas. As versões && e || usam avaliação em curto-circuito, o que evita cálculos desnecessários e erros.",
+    "topics": [
+      "Operadores &&, || e !",
+      "Tabela verdade",
+      "Avaliação em curto-circuito",
+      "Operadores & e | sem curto-circuito",
+      "Condições compostas",
+      "Precedência dos operadores lógicos"
+    ],
+    "objectives": [
+      "Combinar condições com &&, || e !",
+      "Explicar a avaliação em curto-circuito",
+      "Diferenciar && de & e || de |"
+    ],
+    "takeaways": [
+      "Verifique x != null antes de chamar métodos de x, combinando as condições com &&",
+      "O operador ! tem precedência maior que && e ||; use parênteses para clareza",
+      "O curto-circuito não executa o lado direito, então evite efeitos colaterais nele"
+    ]
+  },
+  "operadores-de-atribuicao": {
+    "summary": "Operadores de atribuição armazenam o valor de uma expressão em uma variável. Além do simples =, as formas compostas como +=, -=, *=, /= e %= combinam uma operação com a atribuição, simplificando o código.",
+    "topics": [
+      "Atribuição simples com =",
+      "Atribuição composta +=",
+      "Operadores -= *= /= %=",
+      "Forma expandida da atribuição composta",
+      "Precedência na atribuição composta",
+      "Conversão implícita do resultado"
+    ],
+    "objectives": [
+      "Utilizar operadores de atribuição composta",
+      "Converter uma atribuição composta em sua forma expandida",
+      "Avaliar o valor final de variáveis após várias atribuições"
+    ],
+    "takeaways": [
+      "Em x *= y + 2, a expressão à direita é calculada primeiro e depois multiplicada por x",
+      "Com variável int, x /= 3 realiza divisão inteira",
+      "A atribuição composta inclui um cast implícito para o tipo da variável à esquerda"
+    ]
+  },
+  "operadores-especiais": {
+    "summary": "Entre os operadores especiais de Java estão o ternário ? :, que escolhe entre dois valores conforme uma condição, e o instanceof, que verifica o tipo de um objeto. O ternário reduz um if/else simples a uma única expressão.",
+    "topics": [
+      "Operador ternário ? :",
+      "Sintaxe condição ? a : b",
+      "Ternário aninhado",
+      "Substituição de if else simples",
+      "Operador instanceof",
+      "Operador de concatenação +"
+    ],
+    "objectives": [
+      "Escrever expressões com o operador ternário",
+      "Converter um if else simples em ternário",
+      "Avaliar ternários aninhados"
+    ],
+    "takeaways": [
+      "Os dois resultados do ternário devem ter tipos compatíveis com o contexto de uso",
+      "Evite ternários aninhados profundos, pois prejudicam a legibilidade",
+      "Apenas a expressão do ramo escolhido é avaliada"
+    ]
+  },
+  "desafio-do-calculo-do-imc": {
+    "summary": "O desafio do cálculo do IMC aplica a leitura de dados, variáveis, tipos primitivos e operadores matemáticos para calcular o índice de massa corporal, dado por peso dividido pela altura ao quadrado. Exige atenção à precedência e aos tipos numéricos.",
+    "topics": [
+      "Fórmula peso / (altura * altura)",
+      "Leitura de peso e altura",
+      "Uso de double nos cálculos",
+      "Parênteses e precedência",
+      "Cast para int e truncamento",
+      "Formatação do resultado"
+    ],
+    "objectives": [
+      "Aplicar tipos primitivos e operadores aritméticos em um cálculo completo",
+      "Utilizar parênteses para garantir a ordem correta da fórmula",
+      "Interpretar o resultado numérico conforme a faixa do IMC"
+    ],
+    "takeaways": [
+      "Escreva peso / (altura * altura) com parênteses para dividir pelo quadrado inteiro",
+      "O cast (int) trunca a parte decimal sem arredondar",
+      "Use double para peso e altura, evitando perda de precisão com divisão inteira"
+    ]
+  },
+  "array": {
+    "summary": "Array é uma estrutura de tamanho fixo que armazena elementos do mesmo tipo em posições numeradas a partir de zero. Permite agrupar valores relacionados em uma única variável e percorrê-los de forma organizada.",
+    "topics": [
+      "Declaração e criação com new",
+      "Inicialização com chaves",
+      "Índices a partir de zero",
+      "Propriedade length",
+      "Acesso e alteração de elementos",
+      "Erro de índice fora dos limites"
+    ],
+    "objectives": [
+      "Declarar, criar e inicializar arrays",
+      "Acessar elementos por índice usando a propriedade length",
+      "Identificar acessos fora dos limites do array"
+    ],
+    "takeaways": [
+      "O último índice válido é length - 1; acessar fora dele lança ArrayIndexOutOfBoundsException",
+      "length em array é propriedade, sem parênteses, ao contrário de size() em coleções",
+      "O tamanho do array é fixo após a criação; para tamanho variável use ArrayList"
+    ]
+  },
+  "array-multidimensional": {
+    "summary": "Array multidimensional é um array cujos elementos são outros arrays, como a matriz bidimensional em linhas e colunas. Em Java, cada linha pode ter tamanho próprio, o que permite estruturas irregulares.",
+    "topics": [
+      "Matriz como array de arrays",
+      "Declaração com dois pares de colchetes",
+      "Acesso por linha e coluna",
+      "Percorrer com laços aninhados",
+      "Arrays irregulares",
+      "length por dimensão"
+    ],
+    "objectives": [
+      "Declarar e inicializar arrays bidimensionais",
+      "Acessar elementos pela combinação de linha e coluna",
+      "Utilizar length para percorrer cada dimensão"
+    ],
+    "takeaways": [
+      "Use matriz.length para linhas e matriz[i].length para colunas da linha i",
+      "Acessos fora dos limites em qualquer dimensão lançam ArrayIndexOutOfBoundsException",
+      "Linhas de uma matriz podem ter tamanhos diferentes, então evite assumir colunas fixas"
+    ]
+  },
+  "arraylist": {
+    "summary": "ArrayList é uma classe do pacote java.util que implementa uma lista redimensionável baseada em array. Diferente do array comum, cresce e encolhe dinamicamente e oferece métodos como add, get, set, remove e size.",
+    "topics": [
+      "Pacote java.util e importação",
+      "Generics com ArrayList<Tipo>",
+      "Métodos add get set remove",
+      "Método size",
+      "Wrappers em vez de primitivos",
+      "Remoção por índice ou por objeto"
+    ],
+    "objectives": [
+      "Criar e manipular um ArrayList com tipo genérico",
+      "Comparar ArrayList com array de tamanho fixo",
+      "Distinguir remove por índice de remove por objeto"
+    ],
+    "takeaways": [
+      "Use List<String> lista = new ArrayList<>() para programar pela interface",
+      "Em ArrayList<Integer>, remove(1) remove pelo índice; use Integer.valueOf(1) para remover o valor",
+      "Para remover itens durante a iteração, prefira removeIf ou o Iterator"
+    ]
+  },
+  "if-else": {
+    "summary": "A estrutura if else executa blocos de código conforme uma condição boolean seja verdadeira ou falsa. É a base da tomada de decisão em Java, permitindo que o programa siga caminhos diferentes conforme os dados.",
+    "topics": [
+      "Estrutura if simples",
+      "Ramo else",
+      "Encadeamento com else if",
+      "Condições com operadores lógicos",
+      "Blocos com chaves",
+      "if aninhado"
+    ],
+    "objectives": [
+      "Escrever decisões com if, else if e else",
+      "Compor condições com operadores relacionais e lógicos",
+      "Determinar qual ramo é executado para determinado valor"
+    ],
+    "takeaways": [
+      "Em if / else if, apenas o primeiro ramo verdadeiro é executado, então ordene as condições com cuidado",
+      "Use sempre chaves nos blocos, mesmo com uma única instrução",
+      "A condição deve ser boolean; if (x = 5) não compila para int"
+    ]
+  },
+  "switch": {
+    "summary": "A estrutura switch seleciona um bloco de código conforme o valor de uma expressão, comparado com vários rótulos case. É uma alternativa mais legível a longas sequências de if else if que testam igualdade.",
+    "topics": [
+      "Sintaxe de switch e case",
+      "Instrução break",
+      "Fall-through sem break",
+      "Rótulo default",
+      "Tipos aceitos no switch",
+      "Switch com String e enum"
+    ],
+    "objectives": [
+      "Escrever um switch com case, break e default",
+      "Explicar o comportamento de fall-through",
+      "Identificar os tipos aceitos como seletor do switch"
+    ],
+    "takeaways": [
+      "Sem break, a execução continua nos cases seguintes",
+      "Inclua default para tratar valores inesperados",
+      "O switch clássico não aceita long, float, double nem boolean"
+    ]
+  },
+  "desafio-dos-dados": {
+    "summary": "O desafio dos dados simula lançamentos de dados com números aleatórios, aplicando a classe Random, arrays e estruturas de decisão e repetição. Os resultados são contados para analisar a frequência de cada face.",
+    "topics": [
+      "Classe Random e nextInt",
+      "Intervalo de 1 a 6",
+      "Array de contadores por face",
+      "Simulação de vários lançamentos",
+      "Soma de dois dados",
+      "Laços e condições"
+    ],
+    "objectives": [
+      "Gerar valores aleatórios dentro de um intervalo definido",
+      "Aplicar arrays e laços para contar ocorrências",
+      "Combinar operadores e decisões em uma simulação completa"
+    ],
+    "takeaways": [
+      "nextInt(6) retorna de 0 a 5; some 1 para obter faces de 1 a 6",
+      "Crie uma única instância de Random e reutilize-a em vez de recriá-la a cada lançamento",
+      "Use um array de contadores indexado pela face para acumular frequências"
+    ]
+  },
+  "for": {
+    "summary": "O laço for repete um bloco de código com inicialização, condição e atualização declaradas em uma única linha. É a estrutura preferida quando o número de repetições é conhecido, como no percurso de arrays por índice.",
+    "topics": [
+      "Inicialização condição atualização",
+      "Variável de controle",
+      "Passo diferente de um",
+      "Percurso de arrays por índice",
+      "Acumuladores em laços",
+      "Laços for aninhados"
+    ],
+    "objectives": [
+      "Escrever laços for com contadores crescentes e decrescentes",
+      "Percorrer arrays usando o índice e length",
+      "Calcular somas e contagens com acumuladores"
+    ],
+    "takeaways": [
+      "A condição é avaliada antes de cada iteração, e a atualização ocorre após o bloco",
+      "Use i < array.length para evitar ArrayIndexOutOfBoundsException",
+      "Evite alterar a variável de controle dentro do corpo do laço"
+    ]
+  },
+  "foreach": {
+    "summary": "O foreach, ou for aprimorado, percorre cada elemento de um array ou coleção sem uso de índice. A sintaxe é mais concisa e reduz erros de limite, sendo ideal quando se precisa apenas ler os elementos.",
+    "topics": [
+      "Sintaxe tipo variável : coleção",
+      "Percurso de arrays",
+      "Percurso de coleções",
+      "Variável de iteração como cópia",
+      "Limitações sem acesso ao índice",
+      "Comparação com o for tradicional"
+    ],
+    "objectives": [
+      "Escrever laços for-each sobre arrays e listas",
+      "Explicar por que alterar a variável de iteração não modifica o array",
+      "Escolher entre for tradicional e for-each conforme a necessidade"
+    ],
+    "takeaways": [
+      "Em arrays de primitivos, atribuir à variável do for-each não altera o array",
+      "Use o for tradicional quando precisar do índice ou modificar posições",
+      "Remover elementos de uma coleção dentro do for-each lança ConcurrentModificationException"
+    ]
+  },
+  "while-do-while": {
+    "summary": "Os laços while e do while repetem um bloco enquanto uma condição boolean for verdadeira. O while testa antes de executar, e o do while testa ao final, garantindo ao menos uma execução do corpo.",
+    "topics": [
+      "Laço while",
+      "Laço do while",
+      "Teste no início e no fim",
+      "Condição de parada",
+      "Laços infinitos",
+      "Uso de break e continue"
+    ],
+    "objectives": [
+      "Escrever laços while e do while com condição de parada",
+      "Distinguir o número mínimo de execuções de cada laço",
+      "Evitar laços infinitos por atualização incorreta da condição"
+    ],
+    "takeaways": [
+      "O do while executa o corpo ao menos uma vez, mesmo com condição inicialmente falsa",
+      "Atualize dentro do laço a variável testada na condição, senão ele não termina",
+      "O do while termina com ponto e vírgula depois de while (condicao)"
+    ]
+  },
+  "fibonacci": {
+    "summary": "A sequência de Fibonacci começa com 0 e 1, e cada termo seguinte é a soma dos dois anteriores. Gerá-la em Java aplica variáveis, laços e atribuições, e ilustra como atualizar o estado a cada repetição.",
+    "topics": [
+      "Definição da sequência",
+      "Termos iniciais 0 e 1",
+      "Soma dos dois termos anteriores",
+      "Implementação com laço",
+      "Variáveis auxiliares",
+      "Uso de long para valores grandes"
+    ],
+    "objectives": [
+      "Descrever a regra de formação da sequência de Fibonacci",
+      "Implementar a geração dos termos com um laço",
+      "Rastrear os valores das variáveis a cada iteração"
+    ],
+    "takeaways": [
+      "Atualize as variáveis na ordem correta para não perder o valor anterior",
+      "Termos grandes estouram int; use long ou BigInteger quando necessário",
+      "Defina claramente se a contagem de termos começa em 0 ou em 1 antes de implementar"
+    ]
+  },
+  "label-break-e-continue": {
+    "summary": "Instruções de desvio de fluxo em laços: break encerra o laço, continue pula para a próxima iteração e rótulos permitem controlar laços aninhados. Evitam condições auxiliares excessivas e tornam a saída antecipada explícita.",
+    "topics": [
+      "Instrução break em laços",
+      "Instrução continue",
+      "Rótulos em laços aninhados",
+      "Break rotulado",
+      "Continue rotulado",
+      "Break em switch"
+    ],
+    "objectives": [
+      "Explicar a diferença entre break e continue",
+      "Aplicar break e continue na interrupção de laços for e while",
+      "Utilizar rótulos para sair de laços aninhados"
+    ],
+    "takeaways": [
+      "Sem rótulo, break e continue atuam apenas sobre o laço ou switch mais interno",
+      "Use rótulos com moderação, pois o excesso de desvios dificulta a leitura do código",
+      "Em while, confirme que o continue não pule o incremento, para evitar laço infinito"
+    ]
+  },
+  "autoboxing": {
+    "summary": "Conversão automática entre tipos primitivos e suas classes wrapper, como int e Integer, feita pelo compilador. Simplifica o uso de primitivos em coleções e métodos genéricos, mas traz riscos com null e com comparação de referências.",
+    "topics": [
+      "Classes wrapper",
+      "Autoboxing e unboxing",
+      "Integer.valueOf e cache",
+      "Comparação com equals",
+      "Unboxing de valor null"
+    ],
+    "objectives": [
+      "Explicar o que são autoboxing e unboxing",
+      "Identificar situações em que a conversão automática causa NullPointerException",
+      "Comparar objetos wrapper com equals em vez de =="
+    ],
+    "takeaways": [
+      "Nunca compare wrappers com ==, pois o cache só cobre valores de -128 a 127 em Integer",
+      "Unboxing de referência null lança NullPointerException, então valide antes de operar",
+      "Em laços intensivos, prefira primitivos para evitar a criação desnecessária de objetos"
+    ]
+  },
+  "ide-eclipse-instalacao": {
+    "summary": "O Eclipse é uma IDE gratuita muito usada em Java que reúne editor, compilação e execução em um único ambiente. Depende de um JDK instalado e organiza os projetos em um workspace, o que facilita o desenvolvimento em relação ao uso isolado do javac.",
+    "topics": [
+      "Papel de uma IDE",
+      "Pré-requisito do JDK",
+      "Instalação do Eclipse",
+      "Arquivo eclipse.ini",
+      "Workspace de projetos",
+      "Criação de projeto Java"
+    ],
+    "objectives": [
+      "Explicar o papel de uma IDE no desenvolvimento Java",
+      "Identificar a função do workspace e do arquivo eclipse.ini",
+      "Configurar o Eclipse para criar e executar um projeto Java"
+    ],
+    "takeaways": [
+      "Instale um JDK compatível antes do Eclipse, pois apenas o JRE não compila código",
+      "Mantenha o workspace em uma pasta organizada e com backup regular",
+      "Ajuste a memória da JVM no eclipse.ini somente quando houver lentidão comprovada"
+    ]
+  },
+  "ide-eclipse-atalhos": {
+    "summary": "Atalhos de teclado do Eclipse automatizam tarefas repetitivas como completar código, organizar imports e gerar trechos padrão. Dominá-los aumenta a produtividade e reduz erros de digitação em projetos Java.",
+    "topics": [
+      "Content Assist com Ctrl+Espaço",
+      "Organização de imports",
+      "Template sysout",
+      "Formatação de código",
+      "Correção rápida de erros",
+      "Navegação entre classes"
+    ],
+    "objectives": [
+      "Identificar os principais atalhos de edição do Eclipse",
+      "Utilizar Content Assist para gerar código e chamadas de método",
+      "Aplicar o atalho de organização de imports em uma classe"
+    ],
+    "takeaways": [
+      "Use Ctrl+Shift+O para limpar imports em vez de editá-los manualmente",
+      "Digite sysout e Ctrl+Espaço para gerar System.out.println sem erro de digitação",
+      "Preste atenção às sugestões de correção rápida, mas entenda o erro antes de aceitar a solução"
+    ]
+  },
+  "orientacao-a-objetos-oo": {
+    "summary": "Paradigma que modela software por meio de objetos, que reúnem estado e comportamento, criados a partir de classes. É a base do Java e favorece reutilização, organização e manutenção de sistemas grandes por meio de abstração e encapsulamento.",
+    "topics": [
+      "Classes e objetos",
+      "Atributos e métodos",
+      "Instanciação com new",
+      "Referências a objetos",
+      "Abstração do mundo real",
+      "Pilares da orientação a objetos"
+    ],
+    "objectives": [
+      "Explicar a relação entre classe e objeto",
+      "Declarar uma classe com atributos e métodos",
+      "Instanciar objetos e acessar seus membros"
+    ],
+    "takeaways": [
+      "Modele classes a partir de conceitos do domínio, com nomes iniciados em maiúscula",
+      "Cada objeto criado com new possui o próprio estado, independente dos demais",
+      "Variáveis de objeto guardam referências, então duas variáveis podem apontar para o mesmo objeto"
+    ]
+  },
+  "pacotes-package": {
+    "summary": "Pacotes agrupam classes relacionadas em espaços de nomes, evitando conflitos de nomes e organizando o código. Em Java, o pacote declarado com package corresponde a uma estrutura de pastas e é acessado em outras classes com import.",
+    "topics": [
+      "Declaração package",
+      "Estrutura de pastas do pacote",
+      "Instrução import",
+      "Nome totalmente qualificado",
+      "Convenção de nomes de pacotes",
+      "Pacote java.lang implícito"
+    ],
+    "objectives": [
+      "Explicar a finalidade dos pacotes em Java",
+      "Declarar uma classe dentro de um pacote",
+      "Utilizar import para acessar classes de outros pacotes"
+    ],
+    "takeaways": [
+      "A declaração package deve ser a primeira instrução do arquivo, antes dos imports",
+      "Use nomes de pacote em minúsculas, geralmente baseados em domínio invertido",
+      "Evite import com asterisco quando houver classes de mesmo nome em pacotes diferentes"
+    ]
+  },
+  "metodos-com-parametros": {
+    "summary": "Parâmetros permitem que um método receba dados de fora para trabalhar sobre eles, tornando o código reutilizável e flexível. Em Java, os argumentos são sempre passados por valor, inclusive as referências a objetos.",
+    "topics": [
+      "Declaração de parâmetros",
+      "Argumentos na chamada",
+      "Ordem e tipos dos argumentos",
+      "Passagem por valor",
+      "Parâmetros de tipo primitivo",
+      "Parâmetros de tipo objeto"
+    ],
+    "objectives": [
+      "Distinguir parâmetro de argumento",
+      "Declarar métodos que recebem um ou mais parâmetros",
+      "Explicar o efeito da passagem por valor sobre primitivos e objetos"
+    ],
+    "takeaways": [
+      "Os argumentos devem coincidir com os parâmetros em quantidade, ordem e tipo compatível",
+      "Alterar um parâmetro primitivo dentro do método não afeta a variável original",
+      "Alterar o estado de um objeto recebido é visível ao chamador, pois a referência é copiada"
+    ]
+  },
+  "metodos-com-retorno": {
+    "summary": "Métodos com retorno devolvem um valor ao ponto de chamada por meio da instrução return, com tipo declarado na assinatura. Permitem encapsular cálculos e reutilizar o resultado em expressões, atribuições e outras chamadas.",
+    "topics": [
+      "Tipo de retorno na assinatura",
+      "Instrução return",
+      "Método void",
+      "Uso do valor retornado",
+      "Retorno em todos os caminhos",
+      "Retorno de objetos"
+    ],
+    "objectives": [
+      "Declarar métodos com tipo de retorno definido",
+      "Utilizar o valor retornado em expressões e atribuições",
+      "Identificar erros de compilação por ausência de return"
+    ],
+    "takeaways": [
+      "Todo caminho de execução de um método não void deve terminar em return",
+      "O valor retornado deve ser compatível com o tipo declarado na assinatura",
+      "Métodos que apenas calculam e retornam são mais simples de testar do que os que imprimem"
+    ]
+  },
+  "desafio-raiz-quadra-com-equacao-pell": {
+    "summary": "Desafio prático que calcula a parte inteira da raiz quadrada de um número positivo subtraindo ímpares sucessivos (1, 3, 5, 7...) até zerar. Aplica variáveis, laços, condições e métodos com retorno em um algoritmo matemático.",
+    "topics": [
+      "Soma de ímpares consecutivos",
+      "Raiz quadrada inteira",
+      "Laço com subtração",
+      "Contador de iterações",
+      "Método com retorno",
+      "Teste com números quadrados perfeitos"
+    ],
+    "objectives": [
+      "Explicar a lógica do algoritmo de subtração de ímpares",
+      "Implementar o cálculo da raiz inteira com laço e contador",
+      "Aplicar métodos com parâmetros e retorno na solução"
+    ],
+    "takeaways": [
+      "Teste o algoritmo com quadrados perfeitos e com números intermediários antes de concluí-lo",
+      "Garanta que o laço tenha condição de parada clara para não gerar repetição infinita",
+      "Isole o cálculo em um método com retorno, separado da leitura e da impressão"
+    ]
+  },
+  "modificadores-de-acesso": {
+    "summary": "Modificadores de acesso definem quais classes podem enxergar os membros de outra: public, protected, padrão (sem modificador) e private. Controlam a visibilidade e sustentam o encapsulamento ao esconder detalhes internos.",
+    "topics": [
+      "Modificador public",
+      "Modificador private",
+      "Modificador protected",
+      "Acesso padrão de pacote",
+      "Visibilidade entre pacotes",
+      "Acesso a atributos e métodos"
+    ],
+    "objectives": [
+      "Distinguir os quatro níveis de acesso em Java",
+      "Escolher o modificador adequado para atributos e métodos",
+      "Prever erros de compilação por acesso indevido a membros"
+    ],
+    "takeaways": [
+      "Declare atributos como private e exponha apenas o necessário por métodos",
+      "Adote o menor nível de visibilidade que atenda ao uso real do membro",
+      "Sem modificador, o membro fica visível apenas para classes do mesmo pacote"
+    ]
+  },
+  "metodos-get-e-set-encapsulamento": {
+    "summary": "Encapsulamento protege o estado de um objeto mantendo atributos privados e expondo-os por métodos get e set. Permite validar valores, controlar o acesso e alterar a implementação interna sem afetar quem usa a classe.",
+    "topics": [
+      "Atributos privados",
+      "Métodos getter",
+      "Métodos setter",
+      "Validação de valores no set",
+      "Convenção de nomes get e set",
+      "Getter booleano com is"
+    ],
+    "objectives": [
+      "Explicar a finalidade do encapsulamento",
+      "Implementar métodos get e set para atributos privados",
+      "Aplicar validação dentro de um método set"
+    ],
+    "takeaways": [
+      "Mantenha atributos private e dê acesso apenas por métodos quando necessário",
+      "Valide os dados no set para impedir objetos em estado inconsistente",
+      "Não crie set para todo atributo por padrão, pois isso expõe o estado sem necessidade"
+    ]
+  },
+  "variaveis-e-metodos-estaticos": {
+    "summary": "Membros estáticos pertencem à classe, e não a cada objeto, e existem em uma única cópia compartilhada, acessível sem instanciar a classe. São usados em constantes, contadores e métodos utilitários, como os da classe Math.",
+    "topics": [
+      "Palavra-chave static",
+      "Variáveis de classe",
+      "Métodos estáticos",
+      "Acesso pelo nome da classe",
+      "Constantes com static final",
+      "Restrição ao acessar membros de instância"
+    ],
+    "objectives": [
+      "Distinguir membros de classe de membros de instância",
+      "Declarar e acessar variáveis e métodos static",
+      "Explicar por que métodos estáticos não acessam diretamente membros de instância"
+    ],
+    "takeaways": [
+      "Acesse membros estáticos pelo nome da classe, e não por uma referência de objeto",
+      "Use static final com nomes em maiúsculas para constantes compartilhadas",
+      "Evite estado estático mutável, pois é compartilhado e dificulta testes e o uso com threads"
+    ]
+  },
+  "varargs-argumentos-variaveis": {
+    "summary": "Varargs permitem que um método receba uma quantidade variável de argumentos do mesmo tipo, declarada com reticências (tipo...). O compilador os trata como um array dentro do método, o que simplifica chamadas com número indefinido de valores.",
+    "topics": [
+      "Sintaxe com reticências",
+      "Parâmetro como array",
+      "Chamada sem argumentos",
+      "Varargs com outros parâmetros",
+      "Varargs como último parâmetro",
+      "Um varargs por método"
+    ],
+    "objectives": [
+      "Declarar um método com parâmetro varargs",
+      "Percorrer os valores recebidos como array",
+      "Identificar as restrições de posição e quantidade de varargs"
+    ],
+    "takeaways": [
+      "O parâmetro varargs deve ser o último da lista, e cada método admite apenas um",
+      "Valide o caso de zero argumentos, pois o array recebido terá tamanho zero",
+      "Use varargs quando o número de valores realmente variar, e não por mera conveniência"
+    ]
+  },
+  "metodos-sobrecarregados": {
+    "summary": "Sobrecarga é a definição de vários métodos com o mesmo nome na mesma classe, diferenciados pela lista de parâmetros. Permite oferecer variações de uma operação com nomes coerentes, e o compilador escolhe a versão pelos argumentos da chamada.",
+    "topics": [
+      "Mesmo nome e parâmetros distintos",
+      "Assinatura do método",
+      "Resolução em tempo de compilação",
+      "Conversão automática de tipos",
+      "Retorno não diferencia sobrecarga",
+      "Sobrecarga e varargs"
+    ],
+    "objectives": [
+      "Explicar o que caracteriza a sobrecarga de métodos",
+      "Implementar versões sobrecarregadas de um mesmo método",
+      "Prever qual versão o compilador escolhe em uma chamada"
+    ],
+    "takeaways": [
+      "Mudar apenas o tipo de retorno não cria sobrecarga e gera erro de compilação",
+      "Reaproveite a lógica chamando a versão mais completa a partir das mais simples",
+      "Cuidado com sobrecargas ambíguas quando há conversões automáticas entre tipos"
+    ]
+  },
+  "construtores": {
+    "summary": "Construtores são blocos especiais executados na criação de um objeto com new, com o mesmo nome da classe e sem tipo de retorno. Garantem que o objeto nasça com estado válido e podem ser sobrecarregados e encadeados com this(...).",
+    "topics": [
+      "Nome igual ao da classe",
+      "Construtor sem retorno",
+      "Construtor padrão implícito",
+      "Construtores sobrecarregados",
+      "Encadeamento com this()",
+      "Inicialização de atributos"
+    ],
+    "objectives": [
+      "Explicar a função de um construtor na criação de objetos",
+      "Implementar construtores com e sem parâmetros",
+      "Utilizar this(...) para reaproveitar outro construtor"
+    ],
+    "takeaways": [
+      "Ao declarar qualquer construtor, o construtor padrão deixa de ser gerado automaticamente",
+      "Use o construtor para garantir que o objeto seja criado em estado válido",
+      "Chame this(...) na primeira linha do construtor para evitar repetição de código"
+    ]
+  },
+  "relacionamento-tem-um-composicao": {
+    "summary": "A relação tem-um ocorre quando uma classe possui como atributo uma referência a objeto de outra classe, formando composição. É a forma mais flexível de reutilização, pois modela partes e todo sem recorrer à herança.",
+    "topics": [
+      "Relação tem-um",
+      "Objeto como atributo",
+      "Composição de classes",
+      "Delegação de chamadas",
+      "Inicialização do objeto interno",
+      "Tem-um versus é-um"
+    ],
+    "objectives": [
+      "Distinguir relacionamento tem-um de é-um",
+      "Implementar uma classe que contém objetos de outra classe",
+      "Acessar métodos de objetos compostos por delegação"
+    ],
+    "takeaways": [
+      "Prefira composição à herança quando a relação for de posse e não de especialização",
+      "Inicialize o objeto composto antes de usá-lo para evitar NullPointerException",
+      "Esconda o objeto interno e exponha apenas os métodos necessários ao cliente da classe"
+    ]
+  },
+  "enumeracao-enum-constantes-java": {
+    "summary": "Enum define um conjunto fixo de constantes nomeadas e seguras quanto a tipo, substituindo o uso de inteiros ou strings soltas. Em Java, um enum é uma classe especial, que pode ter atributos, construtores e métodos.",
+    "topics": [
+      "Declaração de enum",
+      "Constantes nomeadas",
+      "Atributos e construtor em enum",
+      "Método values",
+      "Método ordinal",
+      "Enum com switch"
+    ],
+    "objectives": [
+      "Declarar um enum com um conjunto fixo de constantes",
+      "Utilizar values e ordinal para percorrer e identificar constantes",
+      "Implementar atributos e métodos em um enum"
+    ],
+    "takeaways": [
+      "Use enum em vez de constantes int ou String para valores fixos, ganhando segurança de tipo",
+      "O construtor de um enum é sempre privado, e as constantes são criadas na própria declaração",
+      "Compare constantes de enum com ==, pois cada constante é uma instância única"
+    ]
+  },
+  "heranca-extends": {
+    "summary": "Herança permite que uma classe aproveite atributos e métodos de outra por meio de extends, formando a relação é-um. Favorece a reutilização e a especialização, e em Java cada classe tem apenas uma superclasse direta.",
+    "topics": [
+      "Palavra-chave extends",
+      "Superclasse e subclasse",
+      "Relação é-um",
+      "Reaproveitamento de membros",
+      "Herança simples em Java",
+      "Classe Object como raiz"
+    ],
+    "objectives": [
+      "Explicar a relação entre superclasse e subclasse",
+      "Implementar uma subclasse com extends",
+      "Identificar quais membros a subclasse herda"
+    ],
+    "takeaways": [
+      "Use herança apenas quando existir uma relação é-um verdadeira entre as classes",
+      "Membros private não são acessíveis diretamente na subclasse, embora façam parte do objeto",
+      "Toda classe herda de Object, direta ou indiretamente, e uma classe estende apenas uma superclasse"
+    ]
+  },
+  "heranca-e-construtor-super": {
+    "summary": "Na herança, o construtor da superclasse é executado antes do da subclasse, e a palavra-chave super o invoca explicitamente. Garante que a parte herdada do objeto seja inicializada corretamente antes da parte especializada.",
+    "topics": [
+      "Ordem de execução dos construtores",
+      "Chamada super(...)",
+      "Super implícito",
+      "Superclasse sem construtor padrão",
+      "Acesso a membros com super",
+      "Diferença entre this e super"
+    ],
+    "objectives": [
+      "Explicar a ordem de execução dos construtores na herança",
+      "Utilizar super(...) para escolher o construtor da superclasse",
+      "Identificar o erro de compilação quando falta o construtor padrão"
+    ],
+    "takeaways": [
+      "super(...) deve ser a primeira instrução do construtor da subclasse",
+      "Se a superclasse não tiver construtor sem argumentos, a subclasse deve chamar super com argumentos",
+      "Sem chamada explícita, o compilador insere super() automaticamente no construtor"
+    ]
+  },
+  "polimorfismo-sobrescrita-de-metodos": {
+    "summary": "Polimorfismo permite tratar objetos de subclasses por meio do tipo da superclasse, com a versão do método definida em tempo de execução pelo objeto real. A sobrescrita, que redefine na subclasse um método herdado, é o mecanismo que o viabiliza.",
+    "topics": [
+      "Sobrescrita de métodos",
+      "Anotação @Override",
+      "Ligação dinâmica",
+      "Objeto da subclasse como superclasse",
+      "Sobrescrita versus sobrecarga",
+      "Chamada super.método()"
+    ],
+    "objectives": [
+      "Distinguir sobrescrita de sobrecarga",
+      "Implementar a sobrescrita de métodos herdados com @Override",
+      "Explicar como a JVM escolhe a versão do método em execução"
+    ],
+    "takeaways": [
+      "Use sempre @Override para o compilador detectar assinaturas digitadas incorretamente",
+      "A sobrescrita não pode reduzir a visibilidade do método da superclasse",
+      "Programe para o tipo mais genérico e deixe o objeto real decidir o comportamento"
+    ]
+  },
+  "polimorfismo-classes-abstract": {
+    "summary": "Classes abstract representam conceitos genéricos que não podem ser instanciados e podem declarar métodos abstratos, sem corpo, a serem implementados pelas subclasses. Definem um contrato parcial e viabilizam o polimorfismo com código compartilhado.",
+    "topics": [
+      "Palavra-chave abstract",
+      "Classe que não instancia",
+      "Métodos abstratos",
+      "Implementação obrigatória na subclasse",
+      "Métodos concretos em classe abstrata",
+      "Construtores em classes abstratas"
+    ],
+    "objectives": [
+      "Explicar a finalidade de uma classe abstrata",
+      "Declarar classes e métodos abstract",
+      "Implementar uma subclasse concreta de uma classe abstrata"
+    ],
+    "takeaways": [
+      "Uma subclasse concreta deve implementar todos os métodos abstratos herdados",
+      "Classes abstratas não podem ser instanciadas, mas podem ter construtores chamados por super",
+      "Use abstract quando houver código comum a compartilhar entre classes parecidas"
+    ]
+  },
+  "polimorfismo-classes-final": {
+    "summary": "O modificador final restringe a extensão e a mudança: uma classe final não pode ser herdada, um método final não pode ser sobrescrito e uma variável final recebe valor uma única vez. Protege o projeto contra alterações indevidas.",
+    "topics": [
+      "Classe final",
+      "Método final",
+      "Variável final",
+      "Impedimento de herança",
+      "Impedimento de sobrescrita",
+      "Classe String como final"
+    ],
+    "objectives": [
+      "Explicar o efeito de final em classes, métodos e variáveis",
+      "Aplicar final para impedir herança ou sobrescrita",
+      "Identificar os erros de compilação causados por violações de final"
+    ],
+    "takeaways": [
+      "Marque como final a classe ou o método cujo comportamento não deve ser alterado por subclasses",
+      "Uma referência final não pode ser reatribuída, mas o objeto apontado pode ter o estado alterado",
+      "Final e abstract são incompatíveis em uma mesma classe, pois uma exige herança e a outra a proíbe"
+    ]
+  },
+  "polimorfismo-interfaces": {
+    "summary": "Interfaces definem contratos de comportamento, com métodos que as classes se comprometem a implementar usando implements. Permitem polimorfismo entre classes sem relação hierárquica e superam a limitação de herança simples de classes.",
+    "topics": [
+      "Declaração de interface",
+      "Palavra-chave implements",
+      "Métodos públicos implícitos",
+      "Implementação de várias interfaces",
+      "Constantes em interfaces",
+      "Métodos default"
+    ],
+    "objectives": [
+      "Explicar a diferença entre interface e classe abstrata",
+      "Implementar uma ou mais interfaces em uma classe",
+      "Utilizar a interface como tipo de variável e parâmetro"
+    ],
+    "takeaways": [
+      "Programe voltado a interfaces para reduzir o acoplamento entre as classes",
+      "Os métodos de uma interface são públicos, então a implementação deve declará-los como public",
+      "Uma classe pode implementar várias interfaces, mas estende apenas uma superclasse"
+    ]
+  },
+  "exception-try-catch-e-finally": {
+    "summary": "Exceções são eventos que interrompem o fluxo normal do programa, tratados com try, catch e finally. Permitem reagir a erros de forma controlada, separando a lógica principal do tratamento e garantindo a liberação de recursos.",
+    "topics": [
+      "Bloco try",
+      "Bloco catch",
+      "Bloco finally",
+      "Fluxo de execução com exceção",
+      "Ordem dos blocos catch",
+      "Liberação de recursos"
+    ],
+    "objectives": [
+      "Explicar o fluxo de execução entre try, catch e finally",
+      "Escrever blocos try-catch para tratar exceções comuns",
+      "Aplicar finally para liberar recursos"
+    ],
+    "takeaways": [
+      "Capture a exceção mais específica possível, evitando catch genérico sem necessidade",
+      "O bloco finally executa havendo ou não exceção, mesmo com return no try",
+      "Nunca deixe um catch vazio, pois isso esconde falhas e dificulta a depuração"
+    ]
+  },
+  "exception-multi-catch-stacktrace-e-throws": {
+    "summary": "Multi-catch trata vários tipos de exceção em um único bloco, o stacktrace mostra a sequência de chamadas até o erro e throws declara exceções que um método repassa a quem o chama. Compõem o tratamento e o diagnóstico de erros em Java.",
+    "topics": [
+      "Multi-catch com barra vertical",
+      "Leitura do stacktrace",
+      "Método printStackTrace",
+      "Cláusula throws",
+      "Instrução throw",
+      "Propagação de exceções"
+    ],
+    "objectives": [
+      "Escrever um catch que trata múltiplas exceções",
+      "Interpretar o stacktrace para localizar a origem de um erro",
+      "Distinguir throw de throws"
+    ],
+    "takeaways": [
+      "No multi-catch, os tipos não podem ter relação de herança entre si",
+      "Leia o stacktrace de cima para baixo: a primeira linha indica onde a exceção foi lançada",
+      "Declare throws quando o método não souber tratar a exceção, repassando-a ao chamador"
+    ]
+  },
+  "exception-hierarquia-das-classes": {
+    "summary": "As exceções em Java formam uma hierarquia que parte de Throwable, com Error e Exception, e dentro desta, RuntimeException. Essa estrutura distingue exceções verificadas das não verificadas e define como o compilador exige o tratamento.",
+    "topics": [
+      "Classe Throwable",
+      "Error e Exception",
+      "Subclasses de RuntimeException",
+      "Exceções verificadas",
+      "Exceções não verificadas",
+      "Exceções personalizadas"
+    ],
+    "objectives": [
+      "Descrever a hierarquia de classes de exceção",
+      "Distinguir exceções verificadas de não verificadas",
+      "Criar uma exceção personalizada estendendo Exception"
+    ],
+    "takeaways": [
+      "Exceções verificadas exigem catch ou throws, e as que herdam de RuntimeException não exigem",
+      "Não capture Error nem Throwable, pois são falhas graves da JVM que a aplicação não recupera",
+      "Em vários catch, coloque as subclasses antes das superclasses, ou o código não compila"
+    ]
+  },
+  "assertion": {
+    "summary": "Assertions verificam premissas internas do código com a instrução assert, lançando AssertionError quando a condição é falsa. Servem para validação durante o desenvolvimento e ficam desativadas por padrão, sendo ativadas pela opção -ea da JVM.",
+    "topics": [
+      "Instrução assert",
+      "Condição booleana",
+      "Mensagem após dois-pontos",
+      "Erro AssertionError",
+      "Ativação com -ea",
+      "Assert versus exceções"
+    ],
+    "objectives": [
+      "Explicar a finalidade da instrução assert",
+      "Escrever assertions com condição e mensagem",
+      "Utilizar a opção -ea para ativar assertions na execução"
+    ],
+    "takeaways": [
+      "Não use assert para validar argumentos de métodos públicos nem entradas do usuário",
+      "Como podem estar desativadas, assertions não devem conter efeitos colaterais necessários",
+      "Use assert para invariantes internas e premissas que nunca deveriam falhar"
+    ]
+  },
+  "debug-no-eclipse": {
+    "summary": "A depuração permite executar o programa passo a passo, pausando em pontos escolhidos para inspecionar variáveis e o fluxo. No Eclipse, a perspectiva Debug oferece breakpoints e comandos de passo, essenciais para localizar erros de lógica.",
+    "topics": [
+      "Pontos de parada (breakpoints)",
+      "Perspectiva Debug",
+      "Step Over e Step Into",
+      "Inspeção de variáveis",
+      "Retomada da execução",
+      "Breakpoints condicionais"
+    ],
+    "objectives": [
+      "Explicar a finalidade da depuração em relação ao uso de println",
+      "Definir breakpoints e iniciar uma sessão de debug",
+      "Utilizar Step Over e Step Into para acompanhar a execução"
+    ],
+    "takeaways": [
+      "Prefira o debugger a println espalhados, pois ele mostra o estado real sem alterar o código",
+      "Use Step Into para entrar no método chamado e Step Over para executar a linha por inteiro",
+      "Remova os breakpoints desnecessários ao terminar a investigação para não interromper outras execuções"
+    ]
+  },
+  "string-principais-operacoes": {
+    "summary": "String representa texto em Java e é imutável: cada operação gera um novo objeto em vez de alterar o original. A classe oferece métodos para medir, buscar, comparar, extrair e transformar texto, usados em praticamente todos os programas.",
+    "topics": [
+      "Imutabilidade de String",
+      "Método length e charAt",
+      "Comparação com equals",
+      "Busca com indexOf e contains",
+      "Extração com substring",
+      "Transformações com replace e trim"
+    ],
+    "objectives": [
+      "Explicar o que significa a imutabilidade de String",
+      "Utilizar os principais métodos de busca, extração e transformação",
+      "Comparar textos corretamente com equals e equalsIgnoreCase"
+    ],
+    "takeaways": [
+      "Compare conteúdo de Strings com equals, e nunca com ==",
+      "Os métodos de String retornam um novo valor, então é preciso atribuir o resultado a uma variável",
+      "Em concatenações dentro de laços, prefira StringBuilder para evitar muitos objetos temporários"
+    ]
+  },
+  "string-split-tokens-e-delimitadores": {
+    "summary": "O método split da classe String divide um texto em partes (tokens) a partir de um delimitador e devolve um array de String. O argumento é interpretado como expressão regular, o que torna essencial escapar caracteres especiais como o ponto.",
+    "topics": [
+      "Método split da classe String",
+      "Tokens e delimitadores",
+      "Array de String resultante",
+      "Escape de caracteres especiais",
+      "Barra invertida dupla em literais"
+    ],
+    "objectives": [
+      "Explicar como split transforma um texto em um array de tokens",
+      "Escrever chamadas de split com delimitadores literais escapados",
+      "Prever a quantidade de elementos gerados por uma divisão"
+    ],
+    "takeaways": [
+      "Escape o ponto e a barra vertical com duas barras invertidas, como em split(\"\\\\.\")",
+      "Strings vazias ao final do texto são descartadas pelo split, o que altera o tamanho do array",
+      "Valide o tamanho do array antes de acessar índices ao processar linhas delimitadas"
+    ]
+  },
+  "stringbuffer-e-stringbuilder": {
+    "summary": "StringBuilder e StringBuffer são classes de texto mutável que alteram um buffer interno sem criar novos objetos a cada modificação. Como String é imutável, concatenações repetidas em laços geram muitas alocações, e essas classes resolvem o problema.",
+    "topics": [
+      "Imutabilidade de String",
+      "Buffer mutável de caracteres",
+      "Métodos append, insert e reverse",
+      "Encadeamento de chamadas",
+      "StringBuilder versus StringBuffer"
+    ],
+    "objectives": [
+      "Explicar por que a concatenação com + em laços é ineficiente",
+      "Utilizar append, insert e reverse para montar textos",
+      "Distinguir StringBuilder de StringBuffer quanto à sincronização"
+    ],
+    "takeaways": [
+      "Prefira StringBuilder para montar textos em laços em vez de concatenar String com +",
+      "StringBuffer é sincronizado e mais lento, e só se justifica com objeto compartilhado entre threads",
+      "Chame toString ao final para obter a String imutável resultante do buffer"
+    ]
+  },
+  "regular-expression-regex-expressao-regular": {
+    "summary": "Expressões regulares descrevem padrões de texto por meio de uma sintaxe compacta com classes de caracteres e quantificadores. Em Java, as classes Pattern e Matcher do pacote java.util.regex permitem validar, localizar e extrair trechos de entradas.",
+    "topics": [
+      "Classes Pattern e Matcher",
+      "Classes de caracteres predefinidas",
+      "Quantificadores +, * e ?",
+      "Métodos matches e find",
+      "Escape de metacaracteres"
+    ],
+    "objectives": [
+      "Explicar a função dos metacaracteres e quantificadores básicos",
+      "Escrever padrões para validar entradas numéricas e de texto",
+      "Distinguir matches de find em um Matcher"
+    ],
+    "takeaways": [
+      "Use matches para validar a entrada inteira e find para procurar ocorrências parciais",
+      "Duplique a barra invertida nos literais Java, como em \"\\\\d+\"",
+      "Compile o Pattern uma única vez quando ele for reutilizado em muitas verificações"
+    ]
+  },
+  "i-o-path-leitura-e-escrita": {
+    "summary": "A API java.nio.file representa caminhos com Path e oferece a classe utilitária Files para ler e gravar arquivos com poucas linhas. Operações simples de texto, como carregar linhas e salvar listas, tornam-se diretas e legíveis.",
+    "topics": [
+      "Interface Path e método Path.of",
+      "Classe utilitária Files",
+      "Leitura com Files.readAllLines",
+      "Escrita com Files.write",
+      "Codificação de caracteres UTF-8"
+    ],
+    "objectives": [
+      "Explicar o papel de Path e de Files na API java.nio.file",
+      "Escrever código que lê todas as linhas de um arquivo de texto",
+      "Aplicar Files.write para gravar uma lista de linhas em disco"
+    ],
+    "takeaways": [
+      "Path.of está disponível desde o Java 9 e substitui Paths.get em código novo",
+      "readAllLines carrega o arquivo inteiro na memória, então evite-o em arquivos muito grandes",
+      "Trate IOException, pois toda operação de leitura e escrita em disco pode falhar"
+    ]
+  },
+  "i-o-hierarquia-buffer-try-closable-interface": {
+    "summary": "A API de I/O organiza streams, readers e writers em hierarquias que podem ser combinadas, e o uso de buffers reduz acessos ao disco. A interface AutoCloseable, usada com try-with-resources, garante o fechamento dos recursos mesmo em caso de exceção.",
+    "topics": [
+      "Hierarquia de Reader e Writer",
+      "Buffers com BufferedReader",
+      "Leitura de linhas com readLine",
+      "Instrução try-with-resources",
+      "Interfaces AutoCloseable e Closeable"
+    ],
+    "objectives": [
+      "Explicar como as classes de I/O se combinam por decoração",
+      "Utilizar BufferedReader para ler texto linha a linha",
+      "Aplicar try-with-resources para fechar recursos automaticamente"
+    ],
+    "takeaways": [
+      "Prefira try-with-resources a blocos finally escritos manualmente para fechar streams",
+      "readLine devolve null no fim do arquivo, e esse valor encerra o laço de leitura",
+      "Envolva leitores e escritores em buffers para evitar acessos frequentes ao disco"
+    ]
+  },
+  "desafio-i-o-armazenar-contas-em-arquivo-sequencial": {
+    "summary": "Desafio que aplica a persistência de contas em arquivo de texto sequencial, uma linha por registro e campos separados por delimitador. Combina os conceitos de split, Path, Files e try-with-resources para gravar e recarregar dados.",
+    "topics": [
+      "Registro por linha com delimitador",
+      "Gravação com Files e Path",
+      "Leitura e conversão com split",
+      "Verificação de existência do arquivo",
+      "Conversão de texto para números"
+    ],
+    "objectives": [
+      "Identificar o formato de um registro delimitado de conta",
+      "Implementar a gravação de uma lista de contas em arquivo",
+      "Implementar a leitura que reconstrói objetos a partir das linhas"
+    ],
+    "takeaways": [
+      "Escolha um delimitador que não apareça nos dados, ou trate o caso de forma explícita",
+      "Verifique se o arquivo existe antes de lê-lo para evitar exceções inesperadas",
+      "Converta cada campo para o tipo correto e trate NumberFormatException em dados corrompidos"
+    ]
+  },
+  "i-o-check-delete-create-copy-e-move": {
+    "summary": "A classe Files reúne operações de gerenciamento de arquivos: verificar existência, criar, copiar, mover e apagar. Essas operações usam opções explícitas para evitar a perda acidental de dados e lançam exceções quando algo falha.",
+    "topics": [
+      "Verificação com Files.exists",
+      "Criação com Files.createFile",
+      "Cópia com Files.copy",
+      "Movimentação com Files.move",
+      "Remoção com Files.deleteIfExists",
+      "Opção StandardCopyOption"
+    ],
+    "objectives": [
+      "Identificar o método de Files adequado para cada operação",
+      "Aplicar StandardCopyOption.REPLACE_EXISTING quando o destino já existir",
+      "Comparar delete com deleteIfExists quanto ao tratamento de ausência"
+    ],
+    "takeaways": [
+      "Files.copy e Files.move lançam exceção se o destino existir, salvo com REPLACE_EXISTING",
+      "Use deleteIfExists para remover arquivos sem tratar a ausência como erro",
+      "Confirme a existência do arquivo com Files.exists antes de operações que dependem dele"
+    ]
+  },
+  "i-o-directory-e-filesystem": {
+    "summary": "Diretórios também são manipulados pela API java.nio.file, que permite criar pastas, listar conteúdos e percorrer estruturas. A classe FileSystems dá acesso ao sistema de arquivos da plataforma, abstraindo diferenças entre sistemas operacionais.",
+    "topics": [
+      "Criação com createDirectory",
+      "Criação recursiva com createDirectories",
+      "Listagem com Files.list",
+      "Stream de caminhos",
+      "Acesso com FileSystems.getDefault",
+      "Separador de caminho da plataforma"
+    ],
+    "objectives": [
+      "Distinguir createDirectory de createDirectories",
+      "Utilizar Files.list para enumerar o conteúdo de um diretório",
+      "Explicar o papel de FileSystem como abstração da plataforma"
+    ],
+    "takeaways": [
+      "Use createDirectories para criar toda a árvore de pastas de uma só vez",
+      "Feche o Stream devolvido por Files.list, de preferência com try-with-resources",
+      "Files.list não é recursivo, e para percorrer subpastas existem Files.walk e walkFileTree"
+    ]
+  },
+  "serializacao-transient": {
+    "summary": "Serialização converte o estado de um objeto em uma sequência de bytes para gravação ou transmissão, exigindo que a classe implemente Serializable. O modificador transient exclui campos desse processo, como senhas ou dados temporários.",
+    "topics": [
+      "Interface Serializable",
+      "Conversão de objeto em bytes",
+      "Modificador transient",
+      "Valores padrão após desserialização",
+      "Dados sensíveis e temporários"
+    ],
+    "objectives": [
+      "Explicar o que a serialização padrão grava de um objeto",
+      "Declarar campos transient para excluí-los da serialização",
+      "Prever o valor de um campo transient após a desserialização"
+    ],
+    "takeaways": [
+      "Marque como transient senhas, tokens e referências que não devem ser persistidos",
+      "Campos transient voltam com o valor padrão do tipo, como null, 0 ou false",
+      "Reinicialize ou recalcule campos transient após ler o objeto, se o programa depender deles"
+    ]
+  },
+  "serializacao-de-contas": {
+    "summary": "Objetos de conta podem ser gravados e lidos em arquivo com ObjectOutputStream e ObjectInputStream, desde que a classe implemente Serializable. O serialVersionUID identifica a versão da classe e evita incompatibilidades na leitura.",
+    "topics": [
+      "ObjectOutputStream e writeObject",
+      "ObjectInputStream e readObject",
+      "Campo serialVersionUID",
+      "Serialização de coleções de contas",
+      "Exceções de I/O e ClassNotFoundException"
+    ],
+    "objectives": [
+      "Implementar a gravação de objetos de conta com writeObject",
+      "Implementar a leitura de objetos com readObject e conversão de tipo",
+      "Explicar a função do serialVersionUID no controle de versões"
+    ],
+    "takeaways": [
+      "Declare serialVersionUID explicitamente para evitar InvalidClassException ao alterar a classe",
+      "Todos os objetos referenciados por um campo também precisam ser Serializable",
+      "Use try-with-resources nos streams de objetos para garantir o fechamento do arquivo"
+    ]
+  },
+  "date-calendar-get-set-clear-add-e-roll": {
+    "summary": "A classe Calendar, da API legada de datas, permite consultar e alterar campos como ano, mês e dia de um instante. Seus métodos get, set, clear, add e roll têm comportamentos distintos, especialmente quanto à propagação de valores entre campos.",
+    "topics": [
+      "Obtenção com Calendar.getInstance",
+      "Campos com get e set",
+      "Método clear",
+      "Diferença entre add e roll",
+      "Mês indexado a partir de zero"
+    ],
+    "objectives": [
+      "Utilizar get e set para consultar e alterar campos de Calendar",
+      "Distinguir add de roll quanto à propagação para campos maiores",
+      "Identificar a indexação de meses a partir de zero em Calendar.MONTH"
+    ],
+    "takeaways": [
+      "Janeiro é o mês 0 em Calendar, e usar constantes como Calendar.JANUARY evita erros",
+      "add propaga o excedente para campos maiores, enquanto roll altera apenas o campo indicado",
+      "Em código novo, considere java.time, que é imutável e mais seguro que Calendar"
+    ]
+  },
+  "date-formatacao-dateformat-format-e-parse": {
+    "summary": "DateFormat e sua subclasse SimpleDateFormat convertem datas em texto com format e texto em datas com parse, de acordo com uma máscara de padrão. Esse mecanismo é central para exibir e ler datas em formatos legíveis.",
+    "topics": [
+      "Classe SimpleDateFormat",
+      "Máscaras como dd/MM/yyyy",
+      "Método format",
+      "Método parse",
+      "Exceção ParseException",
+      "Instâncias não seguras para threads"
+    ],
+    "objectives": [
+      "Escrever máscaras de data com letras de padrão corretas",
+      "Aplicar format para gerar texto e parse para reconstruir um Date",
+      "Explicar por que SimpleDateFormat exige cuidado com threads"
+    ],
+    "takeaways": [
+      "Use MM para mês e mm para minutos na máscara, pois a confusão gera datas incorretas",
+      "Não compartilhe uma instância de SimpleDateFormat entre threads sem sincronização",
+      "Trate ParseException, pois parse falha quando o texto não segue a máscara"
+    ]
+  },
+  "date-internacionalizacao-locale": {
+    "summary": "Locale representa uma combinação de idioma e país usada para adaptar formatos de data, números e textos às convenções regionais. A internacionalização evita formatos fixos e permite que a mesma aplicação atenda diferentes regiões.",
+    "topics": [
+      "Classe Locale",
+      "Código de idioma ISO 639-1",
+      "Código de país ISO 3166-1",
+      "Padrão com Locale.getDefault",
+      "Formatadores de data por Locale"
+    ],
+    "objectives": [
+      "Explicar o que um Locale representa na formatação de dados",
+      "Criar um Locale para o português do Brasil",
+      "Aplicar um Locale a um formatador de datas"
+    ],
+    "takeaways": [
+      "Informe o Locale explicitamente em vez de depender do padrão do sistema operacional",
+      "O idioma usa letras minúsculas e o país letras maiúsculas, como em new Locale(\"pt\", \"BR\")",
+      "Datas e nomes de meses mudam conforme o Locale, o que afeta também o parse de textos"
+    ]
+  },
+  "numberformat-parse-internacionalizacao": {
+    "summary": "NumberFormat formata e interpreta números segundo as regras de um Locale, tratando separadores decimais, agrupamento e símbolos de moeda. Seus métodos format e parse convertem entre valores numéricos e texto de forma adequada a cada região.",
+    "topics": [
+      "Classe NumberFormat",
+      "Instâncias por Locale",
+      "Formatação de moeda",
+      "Método format",
+      "Método parse",
+      "Separadores decimal e de milhar"
+    ],
+    "objectives": [
+      "Utilizar NumberFormat para formatar números e valores monetários",
+      "Aplicar parse para converter texto regional em número",
+      "Explicar como o Locale altera separadores decimais e de milhar"
+    ],
+    "takeaways": [
+      "Use o mesmo Locale na formatação e na leitura, pois o ponto e a vírgula mudam de papel entre regiões",
+      "parse pode ler apenas o início do texto sem lançar erro, então valide a entrada completa",
+      "Para valores monetários exatos, prefira BigDecimal a double antes de formatar"
+    ]
+  },
+  "math": {
+    "summary": "A classe Math reúne métodos estáticos para operações matemáticas, como potência, raiz quadrada, valor absoluto e arredondamentos. Por ser utilitária, dispensa criação de objetos e evita a reimplementação de cálculos comuns.",
+    "topics": [
+      "Métodos estáticos de Math",
+      "abs, pow e sqrt",
+      "floor, ceil e round",
+      "Retorno em double",
+      "Constantes PI e E"
+    ],
+    "objectives": [
+      "Identificar os métodos de Math para cálculos numéricos comuns",
+      "Distinguir floor, ceil e round em números positivos e negativos",
+      "Prever o tipo e o valor retornados por pow e sqrt"
+    ],
+    "takeaways": [
+      "Math.pow e Math.sqrt retornam double, então converta com cuidado ao precisar de inteiros",
+      "Math.floor arredonda em direção ao infinito negativo, de modo que floor(-3.2) resulta em -4.0",
+      "Prefira Math.round quando precisar de arredondamento ao inteiro mais próximo"
+    ]
+  },
+  "gui-introducao-jframe": {
+    "summary": "Swing é o conjunto de componentes gráficos do pacote javax.swing, e JFrame representa a janela principal de uma aplicação desktop. Configurar título, tamanho, comportamento de fechamento e visibilidade é o ponto de partida de qualquer interface.",
+    "topics": [
+      "Pacote javax.swing",
+      "Classe JFrame",
+      "Título e tamanho da janela",
+      "Operação de fechamento",
+      "Método setVisible"
+    ],
+    "objectives": [
+      "Explicar o papel de JFrame como janela de nível superior",
+      "Escrever o código que cria e configura uma janela básica",
+      "Utilizar setDefaultCloseOperation para encerrar o programa ao fechar"
+    ],
+    "takeaways": [
+      "Chame setVisible(true) após configurar a janela, pois ela nasce invisível",
+      "Use EXIT_ON_CLOSE para que a JVM termine quando a janela for fechada",
+      "Defina o tamanho com setSize ou pack para que a janela tenha dimensões utilizáveis"
+    ]
+  },
+  "gui-borderlayout-e-flowlayout": {
+    "summary": "Gerenciadores de layout controlam o posicionamento e o tamanho dos componentes em um contêiner Swing. BorderLayout divide a área em cinco regiões, e FlowLayout dispõe os componentes em sequência, quebrando linhas quando necessário.",
+    "topics": [
+      "Gerenciadores de layout",
+      "BorderLayout e suas regiões",
+      "Constantes de região como CENTER",
+      "FlowLayout em sequência",
+      "Layout padrão do content pane"
+    ],
+    "objectives": [
+      "Explicar a função de um gerenciador de layout",
+      "Posicionar componentes em regiões do BorderLayout",
+      "Comparar o comportamento de BorderLayout e FlowLayout"
+    ],
+    "takeaways": [
+      "O content pane de um JFrame usa BorderLayout por padrão, e JPanel usa FlowLayout",
+      "Em BorderLayout, o componente da região CENTER ocupa todo o espaço restante",
+      "Adicionar dois componentes à mesma região do BorderLayout mantém apenas o último visível"
+    ]
+  },
+  "gui-gridlayout-e-composicao": {
+    "summary": "GridLayout organiza componentes em uma grade de linhas e colunas de tamanhos iguais. A composição de painéis, cada um com seu próprio layout, permite construir interfaces complexas combinando gerenciadores simples.",
+    "topics": [
+      "Classe GridLayout",
+      "Linhas e colunas da grade",
+      "Células de tamanho uniforme",
+      "Composição de painéis com JPanel",
+      "Layouts aninhados"
+    ],
+    "objectives": [
+      "Declarar um GridLayout com número de linhas e colunas",
+      "Explicar como os componentes preenchem as células da grade",
+      "Aplicar painéis aninhados com layouts diferentes em uma mesma tela"
+    ],
+    "takeaways": [
+      "Em new GridLayout(linhas, colunas), a ordem dos argumentos é linhas primeiro",
+      "Todas as células têm o mesmo tamanho, e cada componente é esticado para preenchê-las",
+      "Combine JPanel com layouts distintos em vez de recorrer a posicionamento absoluto"
+    ]
+  },
+  "gui-eventos-e-listeners": {
+    "summary": "Interfaces gráficas respondem a ações do usuário por meio de eventos e ouvintes (listeners), seguindo o padrão observador. Em Swing, um ActionListener registrado em um botão executa código quando ocorre o clique.",
+    "topics": [
+      "Modelo de eventos do Swing",
+      "Interface ActionListener",
+      "Método actionPerformed",
+      "Registro com addActionListener",
+      "Objeto ActionEvent"
+    ],
+    "objectives": [
+      "Explicar como o modelo de eventos conecta componente e ouvinte",
+      "Implementar um ActionListener com actionPerformed",
+      "Registrar um ouvinte em um botão com addActionListener"
+    ],
+    "takeaways": [
+      "Registre o ouvinte com addActionListener, pois apenas implementar a interface não ativa o evento",
+      "Mantenha actionPerformed curto, já que tarefas demoradas congelam a interface",
+      "Use o ActionEvent para identificar a origem do evento quando um ouvinte atende vários botões"
+    ]
+  },
+  "gui-jlabel-e-imageicon": {
+    "summary": "JLabel é o componente Swing que exibe texto, imagens ou ambos, sem permitir edição pelo usuário. ImageIcon encapsula uma imagem carregada de arquivo ou recurso, podendo ser aplicada em rótulos e botões.",
+    "topics": [
+      "Componente JLabel",
+      "Texto de rótulo com setText",
+      "Classe ImageIcon",
+      "Aplicação de ícones com setIcon",
+      "Carregamento de imagens"
+    ],
+    "objectives": [
+      "Utilizar JLabel para exibir textos informativos",
+      "Criar um ImageIcon e associá-lo a um rótulo",
+      "Atualizar dinamicamente o conteúdo exibido com setText e setIcon"
+    ],
+    "takeaways": [
+      "Use setText para alterar o rótulo em tempo de execução sem recriar o componente",
+      "Confirme o caminho da imagem, pois um caminho incorreto resulta em ícone vazio sem erro explícito",
+      "Prefira carregar imagens como recursos do classpath para que funcionem fora da IDE"
+    ]
+  },
+  "gui-jtextfield-jpasswordfield-e-innerclass": {
+    "summary": "JTextField e JPasswordField são componentes Swing para entrada de texto, sendo o segundo adequado a senhas por ocultar os caracteres digitados. Classes internas (inner classes) são usadas para implementar ouvintes com acesso aos componentes da janela.",
+    "topics": [
+      "Componente JTextField",
+      "Leitura com getText",
+      "Componente JPasswordField",
+      "Método getPassword e char[]",
+      "Classes internas como ouvintes"
+    ],
+    "objectives": [
+      "Utilizar getText para obter o conteúdo digitado em um campo",
+      "Aplicar getPassword para ler senhas como array de caracteres",
+      "Implementar um ouvinte como classe interna com acesso aos campos da janela"
+    ],
+    "takeaways": [
+      "Leia senhas com getPassword, que devolve char[], e evite o método getText, que é obsoleto",
+      "Limpe o array de caracteres da senha com Arrays.fill após o uso",
+      "Classes internas acessam diretamente os atributos da classe externa, o que simplifica ouvintes"
+    ]
+  },
+  "desafio-calculadora": {
+    "summary": "Desafio que constrói uma calculadora gráfica integrando JFrame, layouts, JButton, JTextField e ActionListener. A lógica guarda o operador escolhido e o valor exibido, e converte o texto do visor em número para calcular o resultado.",
+    "topics": [
+      "Visor com JTextField",
+      "Teclado com GridLayout",
+      "Tratamento de eventos dos botões",
+      "Operador e operando armazenados",
+      "Conversão com Double.parseDouble"
+    ],
+    "objectives": [
+      "Identificar os conceitos de GUI aplicados na calculadora",
+      "Implementar o tratamento de cliques dos botões numéricos e de operação",
+      "Implementar o cálculo a partir do operador e dos valores guardados"
+    ],
+    "takeaways": [
+      "Guarde o primeiro operando e o operador ao clicar na operação, e calcule ao clicar em igual",
+      "Trate NumberFormatException ao converter o texto do visor em número",
+      "Valide a divisão por zero antes de calcular, pois com double o resultado seria Infinity"
+    ]
+  },
+  "gui-jcheckbox-e-itemlistener": {
+    "summary": "JCheckBox é o componente Swing de seleção lógica que alterna entre marcado e desmarcado. O ItemListener permite reagir a essas mudanças de estado, e o método isSelected informa a opção atual do usuário.",
+    "topics": [
+      "Componente JCheckBox",
+      "Estado com isSelected",
+      "Marcação com setSelected",
+      "Interface ItemListener",
+      "Método itemStateChanged"
+    ],
+    "objectives": [
+      "Utilizar JCheckBox para representar opções do tipo verdadeiro ou falso",
+      "Implementar um ItemListener para reagir à mudança de seleção",
+      "Aplicar isSelected e setSelected para consultar e alterar o estado"
+    ],
+    "takeaways": [
+      "Consulte isSelected para ler o estado e evite manter uma variável paralela que pode ficar desatualizada",
+      "Registre o ouvinte com addItemListener para receber os eventos de mudança",
+      "Use JCheckBox para opções independentes e reserve JRadioButton para escolhas exclusivas"
+    ]
+  },
+  "gui-jcombobox-e-album-de-fotos": {
+    "summary": "JComboBox é o componente Swing que apresenta uma lista suspensa de opções, permitindo escolher um item. Associado a ImageIcon e JLabel, serve para montar um álbum de fotos que troca a imagem exibida conforme a seleção.",
+    "topics": [
+      "Componente JComboBox",
+      "Inclusão de itens com addItem",
+      "Item selecionado com getSelectedItem",
+      "Índice com getSelectedIndex",
+      "Troca de imagem em JLabel"
+    ],
+    "objectives": [
+      "Utilizar addItem para popular um JComboBox",
+      "Aplicar getSelectedItem e getSelectedIndex para identificar a escolha",
+      "Implementar a troca de imagens de um JLabel conforme a seleção"
+    ],
+    "takeaways": [
+      "getSelectedIndex devolve -1 quando nenhum item está selecionado, o que deve ser verificado",
+      "getSelectedItem retorna Object, então converta o valor ao tipo esperado antes de usá-lo",
+      "Reaja à escolha com um ActionListener registrado no próprio JComboBox"
+    ]
+  },
+  "gui-jtextarea-e-jfilechooser": {
+    "summary": "JTextArea exibe e edita texto de várias linhas, normalmente dentro de um JScrollPane que fornece barras de rolagem. JFileChooser abre um diálogo para escolher arquivos, integrando a interface gráfica às operações de I/O.",
+    "topics": [
+      "Componente JTextArea",
+      "Barras de rolagem com JScrollPane",
+      "Método append",
+      "Diálogo JFileChooser",
+      "Constante APPROVE_OPTION",
+      "Leitura do arquivo escolhido"
+    ],
+    "objectives": [
+      "Utilizar JTextArea dentro de um JScrollPane para textos longos",
+      "Aplicar JFileChooser para obter o arquivo escolhido pelo usuário",
+      "Implementar a leitura ou gravação de um arquivo exibindo o conteúdo na área de texto"
+    ],
+    "takeaways": [
+      "Envolva o JTextArea em um JScrollPane, pois sozinho ele não oferece barras de rolagem",
+      "Compare o retorno de showOpenDialog com APPROVE_OPTION antes de usar o arquivo escolhido",
+      "Use append para acrescentar texto sem substituir o conteúdo existente da área"
+    ]
+  },
+  "gui-plugin-windowbuilder-pro-gui-designer": {
+    "summary": "WindowBuilder é um plugin visual para o Eclipse que permite montar interfaces Swing arrastando componentes em um editor gráfico. O código Java correspondente é gerado e mantido em sincronia com o desenho da tela.",
+    "topics": [
+      "Editor visual WYSIWYG",
+      "Abas Source e Design",
+      "Paleta de componentes",
+      "Painel de propriedades",
+      "Geração automática de código",
+      "Layout absoluto com layout nulo"
+    ],
+    "objectives": [
+      "Explicar como o WindowBuilder sincroniza o desenho e o código-fonte",
+      "Utilizar a aba Design para inserir e configurar componentes",
+      "Comparar o posicionamento absoluto com o uso de gerenciadores de layout"
+    ],
+    "takeaways": [
+      "Prefira gerenciadores de layout ao layout nulo, pois ele não se adapta a redimensionamento nem a outras fontes",
+      "Evite editar à mão o código gerado pelo designer, que pode ser reescrito pela ferramenta",
+      "Compreenda o código gerado, já que o designer apenas automatiza chamadas Swing comuns"
+    ]
+  },
+  "gui-conversor-de-fahrenheit-para-celsius": {
+    "summary": "Aplicação gráfica que lê uma temperatura em campo de texto, converte-a para número e calcula o resultado pela fórmula C = (F - 32) * 5 / 9. Integra componentes Swing, tratamento de eventos e conversão de tipos em um programa completo.",
+    "topics": [
+      "Fórmula de conversão de temperatura",
+      "Leitura com getText",
+      "Conversão de String para double",
+      "Exibição do resultado em JLabel",
+      "Tratamento de entrada inválida"
+    ],
+    "objectives": [
+      "Escrever a fórmula de conversão de Fahrenheit para Celsius em Java",
+      "Implementar um ouvinte que lê o campo, converte e exibe o resultado",
+      "Aplicar tratamento de exceção para entradas não numéricas"
+    ],
+    "takeaways": [
+      "Use 5.0 / 9.0 na fórmula, pois a divisão inteira 5 / 9 resulta em zero",
+      "Capture NumberFormatException ao converter o texto digitado e informe o erro ao usuário",
+      "Separe o cálculo da conversão em um método próprio para facilitar testes e reutilização"
+    ]
+  },
+  "collection-introducao": {
+    "summary": "O Java Collections Framework oferece interfaces e implementações para armazenar e manipular grupos de objetos de tamanho dinâmico. Collection é a raiz de List, Set e Queue, enquanto Map possui hierarquia própria para pares chave-valor.",
+    "topics": [
+      "Interface Collection",
+      "Interfaces List, Set e Queue",
+      "Interface Map",
+      "Classe utilitária Collections",
+      "Implementações como HashSet e LinkedHashSet",
+      "Coleções genéricas"
+    ],
+    "objectives": [
+      "Explicar a organização das principais interfaces do framework",
+      "Distinguir Collection de Collections e de Map",
+      "Escolher uma implementação de Set conforme a necessidade de ordem"
+    ],
+    "takeaways": [
+      "Declare variáveis pelo tipo da interface, como List ou Set, em vez da classe concreta",
+      "Set descarta duplicatas, e LinkedHashSet ainda preserva a ordem de inserção",
+      "Use genéricos, como List<String>, para evitar conversões e erros em tempo de execução"
+    ]
+  },
+  "collection-list": {
+    "summary": "List é a interface de coleções ordenadas e indexadas que aceitam elementos repetidos. Implementações como ArrayList permitem inserir, acessar e remover itens por posição, mantendo a ordem de inclusão.",
+    "topics": [
+      "Interface List",
+      "Implementação ArrayList",
+      "Acesso por índice com get",
+      "Inserção com add",
+      "Remoção com remove e clear",
+      "Elementos duplicados"
+    ],
+    "objectives": [
+      "Explicar as características de uma List em relação a Set",
+      "Utilizar add, get, remove e clear para manipular uma lista",
+      "Prever o resultado de inserções em posições específicas"
+    ],
+    "takeaways": [
+      "Os índices de uma List começam em zero, e um índice inválido lança IndexOutOfBoundsException",
+      "remove(Object) elimina apenas a primeira ocorrência do elemento encontrado",
+      "Declare como List<Tipo> para poder trocar a implementação sem alterar o restante do código"
+    ]
+  },
+  "collection-utilitario-collections": {
+    "summary": "A classe java.util.Collections reúne métodos estáticos que operam sobre coleções, como ordenar, inverter, embaralhar e buscar extremos. Evita reescrever algoritmos comuns e padroniza manipulações de listas e conjuntos.",
+    "topics": [
+      "Classe utilitária java.util.Collections",
+      "Ordenação com sort",
+      "Inversão e embaralhamento de listas",
+      "Busca de máximo e mínimo",
+      "Coleções não modificáveis",
+      "Diferença entre Collection e Collections"
+    ],
+    "objectives": [
+      "Distinguir a interface Collection da classe utilitária Collections",
+      "Aplicar sort, reverse e shuffle em uma lista",
+      "Utilizar max, min e binarySearch em coleções"
+    ],
+    "takeaways": [
+      "Collections.sort exige elementos comparáveis ou um Comparator informado",
+      "binarySearch só retorna resultado correto em lista previamente ordenada",
+      "Use Collections.unmodifiableList para expor uma lista sem permitir alterações"
+    ]
+  },
+  "collection-set": {
+    "summary": "Set é a interface de coleção que não admite elementos duplicados e não oferece acesso por índice. As implementações HashSet, LinkedHashSet e TreeSet diferem na ordem de iteração e no desempenho, sendo úteis para garantir unicidade.",
+    "topics": [
+      "Interface Set e unicidade",
+      "HashSet e ordem não garantida",
+      "LinkedHashSet e ordem de inserção",
+      "TreeSet e ordenação natural",
+      "equals e hashCode em elementos",
+      "Retorno booleano do método add"
+    ],
+    "objectives": [
+      "Explicar como um Set impede elementos duplicados",
+      "Comparar HashSet, LinkedHashSet e TreeSet",
+      "Implementar equals e hashCode para uso em conjuntos"
+    ],
+    "takeaways": [
+      "Sobrescreva equals e hashCode juntos, ou o HashSet não detectará duplicados",
+      "Não dependa da ordem de iteração de um HashSet",
+      "Use TreeSet quando os elementos precisarem permanecer ordenados"
+    ]
+  },
+  "collection-queue": {
+    "summary": "Queue representa uma fila que processa elementos normalmente na ordem FIFO, em que o primeiro a entrar é o primeiro a sair. Oferece operações de inserção, consulta e remoção da cabeça, com implementações como LinkedList e PriorityQueue.",
+    "topics": [
+      "Interface Queue e ordem FIFO",
+      "Métodos offer, poll e peek",
+      "Métodos add, remove e element",
+      "LinkedList como fila",
+      "PriorityQueue e prioridade",
+      "Retorno nulo versus exceção"
+    ],
+    "objectives": [
+      "Explicar o comportamento FIFO de uma fila",
+      "Distinguir os métodos que lançam exceção dos que retornam null",
+      "Utilizar PriorityQueue para ordenar por prioridade"
+    ],
+    "takeaways": [
+      "Prefira offer, poll e peek quando uma fila vazia for situação normal",
+      "PriorityQueue não garante ordem na iteração, apenas na retirada da cabeça",
+      "Elementos de PriorityQueue precisam ser comparáveis ou ter um Comparator"
+    ]
+  },
+  "collection-map": {
+    "summary": "Map associa chaves únicas a valores, permitindo consulta rápida a partir da chave. Não herda de Collection e possui implementações como HashMap, LinkedHashMap e TreeMap, essenciais para representar dados em formato chave-valor.",
+    "topics": [
+      "Pares chave-valor",
+      "Métodos put, get e remove",
+      "HashMap, LinkedHashMap e TreeMap",
+      "Chaves únicas e valores repetidos",
+      "Iteração com entrySet",
+      "Verificação com containsKey"
+    ],
+    "objectives": [
+      "Explicar a relação entre chave e valor em um Map",
+      "Utilizar put, get e containsKey para manipular dados",
+      "Percorrer um Map com keySet, values ou entrySet"
+    ],
+    "takeaways": [
+      "Chaves duplicadas substituem o valor anterior em vez de gerar erro",
+      "Use entrySet para percorrer chave e valor sem buscas repetidas",
+      "Chaves de HashMap precisam de equals e hashCode consistentes"
+    ]
+  },
+  "genericos": {
+    "summary": "Genéricos permitem parametrizar classes, interfaces e métodos com tipos, como List<String>. Movem a verificação de tipos para a compilação, eliminam a maior parte dos casts e reduzem erros de ClassCastException em tempo de execução.",
+    "topics": [
+      "Parâmetros de tipo entre sinais",
+      "Coleções tipadas",
+      "Classes genéricas próprias",
+      "Métodos genéricos",
+      "Wildcards com interrogação",
+      "Apagamento de tipos"
+    ],
+    "objectives": [
+      "Explicar a vantagem da verificação de tipos na compilação",
+      "Declarar classes e métodos genéricos",
+      "Aplicar coleções parametrizadas sem uso de cast"
+    ],
+    "takeaways": [
+      "Evite tipos brutos como List sem parâmetro, pois desativam a checagem de tipos",
+      "Genéricos aceitam apenas tipos de referência, nunca primitivos",
+      "Use o operador diamante para reduzir a repetição na instanciação"
+    ]
+  },
+  "threads-start-sleep-e-ciclo-de-vida": {
+    "summary": "Thread representa uma linha de execução independente dentro de um programa. O método start inicia a execução concorrente de run, sleep pausa a thread atual por um tempo, e o ciclo de vida inclui estados como NEW, RUNNABLE e TIMED_WAITING.",
+    "topics": [
+      "Criação de threads com Thread",
+      "Diferença entre start e run",
+      "Pausa com Thread.sleep",
+      "Espera com join",
+      "Estados do ciclo de vida",
+      "Exceção InterruptedException"
+    ],
+    "objectives": [
+      "Distinguir start de uma chamada direta a run",
+      "Identificar os estados do ciclo de vida de uma thread",
+      "Utilizar sleep e join com tratamento de InterruptedException"
+    ],
+    "takeaways": [
+      "Chamar run diretamente não cria thread nova e executa no fluxo atual",
+      "Use join para aguardar o término de uma thread antes de seguir",
+      "Não assuma ordem de execução entre threads sem sincronização explícita"
+    ]
+  },
+  "threads-runnable": {
+    "summary": "Runnable é a interface funcional que representa uma tarefa executável, com o método run. Separa a tarefa da thread que a executa e permite que a classe herde de outra, sendo a forma preferida de definir o trabalho de uma Thread.",
+    "topics": [
+      "Interface Runnable e método run",
+      "Passagem de Runnable ao construtor Thread",
+      "Runnable versus herança de Thread",
+      "Runnable com expressão lambda",
+      "Compartilhamento de tarefas entre threads",
+      "Início com start"
+    ],
+    "objectives": [
+      "Explicar a vantagem de Runnable sobre estender Thread",
+      "Implementar uma tarefa com Runnable",
+      "Executar um Runnable em uma nova Thread"
+    ],
+    "takeaways": [
+      "Prefira implementar Runnable, pois a classe ainda pode herdar de outra",
+      "Inicie a execução com start da Thread, nunca com run do Runnable",
+      "Em Java 8 ou superior, lambdas simplificam Runnable de poucas linhas"
+    ]
+  },
+  "threads-synchronized": {
+    "summary": "A palavra-chave synchronized faz o acesso a um trecho de código exigir o monitor de um objeto, permitindo uma thread por vez. Evita condições de corrida em dados compartilhados, como contadores incrementados por várias threads.",
+    "topics": [
+      "Condição de corrida",
+      "Métodos synchronized",
+      "Blocos synchronized",
+      "Monitor e lock do objeto",
+      "Atomicidade de operações compostas",
+      "Código thread-safe"
+    ],
+    "objectives": [
+      "Explicar como uma condição de corrida corrompe dados",
+      "Aplicar synchronized em métodos e blocos",
+      "Identificar o objeto cujo monitor é adquirido"
+    ],
+    "takeaways": [
+      "Operações como valor++ não são atômicas e exigem sincronização",
+      "Mantenha blocos synchronized curtos para reduzir bloqueios entre threads",
+      "Sincronize todos os acessos ao mesmo dado compartilhado, não apenas as escritas"
+    ]
+  },
+  "threads-wait-e-notifyall": {
+    "summary": "Os métodos wait, notify e notifyAll, definidos em Object, coordenam threads que compartilham um monitor. wait suspende a thread liberando o lock, e notifyAll acorda as threads em espera, permitindo comunicação entre threads.",
+    "topics": [
+      "Coordenação entre threads",
+      "Método wait e estado WAITING",
+      "Métodos notify e notifyAll",
+      "Uso dentro de synchronized",
+      "Erro IllegalMonitorStateException",
+      "Laço de verificação da condição"
+    ],
+    "objectives": [
+      "Explicar como wait libera o lock e suspende a thread",
+      "Distinguir notify de notifyAll",
+      "Implementar espera por condição com wait dentro de um laço"
+    ],
+    "takeaways": [
+      "Chame wait e notifyAll apenas dentro de código synchronized no mesmo objeto",
+      "Use wait em um laço while, pois a condição deve ser revalidada ao acordar",
+      "Prefira notifyAll quando várias threads podem esperar condições diferentes"
+    ]
+  },
+  "garbage-collector": {
+    "summary": "O Garbage Collector é o mecanismo da JVM que recupera automaticamente a memória de objetos que não possuem mais referências alcançáveis. Libera o programador de desalocar memória manualmente, mas não elimina todos os vazamentos lógicos.",
+    "topics": [
+      "Gerenciamento automático de memória",
+      "Heap e objetos alcançáveis",
+      "Elegibilidade para coleta",
+      "Método System.gc como sugestão",
+      "Método finalize obsoleto",
+      "Vazamentos por referências retidas"
+    ],
+    "objectives": [
+      "Explicar quando um objeto se torna elegível para coleta",
+      "Distinguir sugestão de coleta de execução garantida",
+      "Identificar referências que impedem a liberação de memória"
+    ],
+    "takeaways": [
+      "System.gc apenas sugere a coleta, sem garantir quando ela ocorrerá",
+      "Não use finalize, pois está obsoleto desde o Java 9",
+      "Remova referências de coleções estáticas quando os objetos deixarem de ser úteis"
+    ]
+  },
+  "classes-aninhadas-e-anonimas": {
+    "summary": "Classes aninhadas são declaradas dentro de outra classe e podem ser estáticas ou internas; classes anônimas criam e instanciam uma subclasse ou implementação sem nome. Agrupam código fortemente relacionado e facilitam implementações pontuais.",
+    "topics": [
+      "Classe aninhada estática",
+      "Classe interna e acesso ao externo",
+      "Classes locais",
+      "Classe anônima",
+      "Instanciação de interface anônima",
+      "Variáveis capturadas efetivamente finais"
+    ],
+    "objectives": [
+      "Distinguir classe aninhada estática de classe interna",
+      "Declarar uma classe anônima a partir de uma interface",
+      "Identificar quais variáveis locais uma classe anônima captura"
+    ],
+    "takeaways": [
+      "Use classe aninhada estática quando não precisar da instância da classe externa",
+      "Classes internas mantêm referência à instância externa e podem causar retenção de memória",
+      "Em interfaces funcionais, prefira lambdas a classes anônimas"
+    ]
+  },
+  "recursividade": {
+    "summary": "Recursividade é a técnica em que um método chama a si mesmo para resolver um problema dividido em instâncias menores. Exige caso base que encerre as chamadas, sob risco de StackOverflowError, e é natural em estruturas hierárquicas.",
+    "topics": [
+      "Método que chama a si mesmo",
+      "Caso base e caso recursivo",
+      "Pilha de chamadas",
+      "Erro StackOverflowError",
+      "Fatorial e Fibonacci",
+      "Recursão versus iteração"
+    ],
+    "objectives": [
+      "Identificar o caso base e o caso recursivo de um método",
+      "Implementar fatorial de forma recursiva",
+      "Comparar uma solução recursiva com a iterativa"
+    ],
+    "takeaways": [
+      "Todo método recursivo precisa de um caso base alcançável, ou ocorre StackOverflowError",
+      "Garanta que cada chamada se aproxime do caso base",
+      "Prefira iteração quando a profundidade da recursão puder ser muito grande"
+    ]
+  },
+  "organizacao-do-projeto-src-bin": {
+    "summary": "Organizar um projeto Java separa o código-fonte dos arquivos compilados, com src para arquivos .java e bin para arquivos .class. Pacotes refletidos em diretórios mantêm o código estruturado e facilitam compilação e localização de classes.",
+    "topics": [
+      "Diretório src para código-fonte",
+      "Diretório bin para bytecode",
+      "Pacotes e estrutura de pastas",
+      "Instrução package",
+      "Opção -d do javac",
+      "Classpath e localização de classes"
+    ],
+    "objectives": [
+      "Explicar a separação entre código-fonte e classes compiladas",
+      "Relacionar pacotes com a estrutura de diretórios",
+      "Utilizar a opção -d do javac para definir o destino das classes"
+    ],
+    "takeaways": [
+      "O nome do pacote deve corresponder à estrutura de diretórios do arquivo",
+      "Mantenha arquivos compilados fora do diretório de código-fonte",
+      "Use nomes de pacote em minúsculas, geralmente derivados de um domínio invertido"
+    ]
+  },
+  "documentacao-javadoc-e-marcas": {
+    "summary": "Javadoc é a ferramenta que gera documentação HTML a partir de comentários especiais iniciados por barra e dois asteriscos. Marcas como @param, @return e @throws descrevem a API de classes e métodos de forma padronizada.",
+    "topics": [
+      "Comentários de documentação",
+      "Ferramenta javadoc",
+      "Marca @param",
+      "Marca @return",
+      "Marca @throws",
+      "Marcas @author e @see"
+    ],
+    "objectives": [
+      "Distinguir comentário de documentação de comentário comum",
+      "Escrever Javadoc com @param, @return e @throws",
+      "Gerar documentação HTML com a ferramenta javadoc"
+    ],
+    "takeaways": [
+      "Documente métodos públicos descrevendo o contrato, não a implementação",
+      "Mantenha o Javadoc atualizado quando a assinatura do método mudar",
+      "A primeira frase do comentário deve resumir a finalidade do elemento"
+    ]
+  },
+  "annotations": {
+    "summary": "Annotations são metadados declarados com arroba que fornecem informações sobre classes, métodos e campos ao compilador, a ferramentas e ao código em execução. Exemplos padrão são @Override, @Deprecated e @SuppressWarnings.",
+    "topics": [
+      "Sintaxe de anotações",
+      "Anotação @Override",
+      "Anotação @Deprecated",
+      "Anotação @SuppressWarnings",
+      "Anotações personalizadas com @interface",
+      "Retenção e alvo de anotações"
+    ],
+    "objectives": [
+      "Explicar a finalidade das anotações como metadados",
+      "Aplicar @Override, @Deprecated e @SuppressWarnings",
+      "Declarar uma anotação própria com @interface"
+    ],
+    "takeaways": [
+      "Use @Override sempre, para que o compilador detecte erros de assinatura",
+      "Restrinja @SuppressWarnings ao menor escopo possível e ao aviso específico",
+      "Anotações só são lidas em execução se tiverem retenção RUNTIME"
+    ]
+  },
+  "reflection": {
+    "summary": "Reflection é a API que permite inspecionar e manipular classes, métodos e campos em tempo de execução, a partir de um objeto Class. Sustenta frameworks e bibliotecas, mas contorna a verificação estática e tem custo de desempenho.",
+    "topics": [
+      "Objeto Class",
+      "Obtenção de métodos e campos",
+      "Instanciação dinâmica",
+      "Invocação com Method.invoke",
+      "Acesso a membros privados",
+      "Leitura de anotações em execução"
+    ],
+    "objectives": [
+      "Obter o objeto Class de um tipo por meio de diferentes formas",
+      "Listar métodos e campos de uma classe com reflection",
+      "Invocar um método dinamicamente com Method.invoke"
+    ],
+    "takeaways": [
+      "Reflection troca segurança de tipos da compilação por falhas em tempo de execução",
+      "Evite acessar membros privados via reflection, pois quebra o encapsulamento",
+      "Trate as exceções verificadas lançadas pelas operações de reflection"
+    ]
+  },
+  "socket-e-socketserver": {
+    "summary": "Socket e ServerSocket, do pacote java.net, implementam comunicação em rede por TCP. O servidor aguarda conexões em uma porta com accept, e o cliente se conecta informando endereço e porta, formando um canal bidirecional de dados.",
+    "topics": [
+      "Comunicação TCP cliente-servidor",
+      "Classe ServerSocket e porta",
+      "Método accept bloqueante",
+      "Classe Socket com host e porta",
+      "Fluxos de entrada e saída",
+      "Fechamento de conexões"
+    ],
+    "objectives": [
+      "Explicar o papel de ServerSocket e de Socket",
+      "Implementar um servidor que aceita uma conexão",
+      "Criar um cliente que conecta a um servidor local"
+    ],
+    "takeaways": [
+      "accept bloqueia a thread até a chegada de um cliente",
+      "Use try-with-resources para garantir o fechamento de sockets",
+      "O servidor deve escutar em uma porta livre, ou ocorre BindException"
+    ]
+  },
+  "socket-chat-i": {
+    "summary": "Um chat simples sobre sockets combina os fluxos de entrada e saída do Socket para trocar mensagens de texto entre cliente e servidor. Fluxos de bytes são encapsulados em leitores e escritores para ler e enviar linhas.",
+    "topics": [
+      "Troca de mensagens por texto",
+      "getInputStream e getOutputStream",
+      "BufferedReader com InputStreamReader",
+      "PrintWriter e envio de linhas",
+      "Leitura bloqueante com readLine",
+      "Encerramento por mensagem de comando"
+    ],
+    "objectives": [
+      "Explicar como os fluxos do Socket transportam mensagens",
+      "Implementar leitura e escrita de linhas pela rede",
+      "Aplicar um comando de saída para encerrar a conversa"
+    ],
+    "takeaways": [
+      "Use PrintWriter com autoflush ou chame flush para a mensagem ser enviada",
+      "readLine retorna null quando o outro lado fecha a conexão",
+      "Feche os fluxos e o socket ao término da conversa para liberar a porta e os recursos"
+    ]
+  },
+  "socket-chat-ii": {
+    "summary": "Um servidor de chat com vários clientes precisa tratar cada conexão em uma thread própria, pois a leitura de rede bloqueia a thread corrente. O laço do ServerSocket aceita clientes e delega cada um a um Runnable.",
+    "topics": [
+      "Servidor multicliente",
+      "Thread por conexão",
+      "Classe tratadora como Runnable",
+      "Laço de accept",
+      "Lista compartilhada de clientes",
+      "Sincronização no envio de mensagens"
+    ],
+    "objectives": [
+      "Explicar por que um servidor concorrente usa uma thread por cliente",
+      "Implementar uma classe tratadora de cliente com Runnable",
+      "Aplicar sincronização ao acesso da lista de clientes"
+    ],
+    "takeaways": [
+      "Não trate vários clientes na thread que executa accept, ou ela fica bloqueada",
+      "Proteja coleções compartilhadas entre threads com sincronização",
+      "Remova o cliente da lista quando a conexão for encerrada"
+    ]
+  },
+  "jar-classpath-e-versao": {
+    "summary": "JAR é um arquivo compactado no formato ZIP que reúne classes compiladas e recursos para distribuição. O classpath define onde a JVM procura classes e bibliotecas, e o manifesto indica a classe principal de um JAR executável.",
+    "topics": [
+      "Arquivo JAR e manifesto",
+      "Utilitário jar",
+      "Execução com java -jar",
+      "Opção -classpath ou -cp",
+      "Bibliotecas externas no classpath",
+      "Versão do Java e compatibilidade"
+    ],
+    "objectives": [
+      "Explicar a finalidade de um arquivo JAR",
+      "Gerar e executar um JAR com a ferramenta jar",
+      "Utilizar a opção -cp para incluir bibliotecas"
+    ],
+    "takeaways": [
+      "Declare Main-Class no manifesto para que java -jar localize o ponto de entrada",
+      "Em sistemas Unix, separe entradas do classpath com dois-pontos, e no Windows, com ponto e vírgula",
+      "Classes compiladas em versão mais nova do Java não rodam em JVM mais antiga"
+    ]
+  },
+  "system-runtime-properties-e-console": {
+    "summary": "A classe System expõe propriedades e variáveis de ambiente, enquanto Runtime representa o ambiente de execução da JVM, com dados de memória e processadores. Properties armazena pares de texto, e Console permite interação pelo terminal.",
+    "topics": [
+      "Propriedades com System.getProperty",
+      "Variáveis de ambiente com getenv",
+      "Runtime.getRuntime e memória",
+      "Classe Properties",
+      "Classe Console",
+      "Saída com System.exit"
+    ],
+    "objectives": [
+      "Distinguir propriedades do sistema de variáveis de ambiente",
+      "Consultar memória e processadores com Runtime",
+      "Utilizar Properties para armazenar pares chave-valor"
+    ],
+    "takeaways": [
+      "System.getProperty retorna null quando a propriedade não existe",
+      "System.console pode retornar null fora de um terminal interativo",
+      "Evite System.exit em bibliotecas, pois encerra toda a JVM"
+    ]
+  },
+  "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle": {
+    "summary": "JDBC é a API Java para acesso a bancos de dados relacionais por meio de um driver específico de cada SGBD. Pressupõe noções de banco, tabela e SQL, e exige URL de conexão no formato jdbc, além de um banco instalado, como o Oracle.",
+    "topics": [
+      "Banco de dados e SGBD",
+      "Tabelas, linhas e colunas",
+      "Linguagem SQL",
+      "Papel do driver JDBC",
+      "URL de conexão iniciada por jdbc",
+      "Abertura com DriverManager"
+    ],
+    "objectives": [
+      "Explicar a função do SGBD e do driver JDBC",
+      "Identificar as partes de uma URL de conexão JDBC",
+      "Abrir uma conexão com DriverManager.getConnection"
+    ],
+    "takeaways": [
+      "O driver do SGBD precisa estar no classpath para a conexão funcionar",
+      "Não deixe usuário e senha fixos no código-fonte",
+      "Feche a Connection após o uso, de preferência com try-with-resources"
+    ]
+  },
+  "jdbc-select-driver-connection-statement-e-resultset": {
+    "summary": "Consultas SELECT em JDBC usam Connection para abrir a sessão, Statement para enviar o SQL e ResultSet para percorrer as linhas retornadas. O método next avança o cursor, e os métodos getXxx leem as colunas pelo nome ou índice.",
+    "topics": [
+      "Interface Connection",
+      "Statement e executeQuery",
+      "ResultSet e cursor",
+      "Método next",
+      "Leitura com getString e getInt",
+      "Fechamento de recursos"
+    ],
+    "objectives": [
+      "Explicar o papel de Connection, Statement e ResultSet",
+      "Implementar uma consulta SELECT com executeQuery",
+      "Percorrer um ResultSet lendo colunas com getXxx"
+    ],
+    "takeaways": [
+      "Chame next antes de ler a primeira linha do ResultSet",
+      "Índices de colunas em getXxx começam em 1, não em 0",
+      "Use try-with-resources para fechar ResultSet, Statement e Connection"
+    ]
+  },
+  "jdbc-insert-batch-add-e-executebatch": {
+    "summary": "Inserções em JDBC usam comandos INSERT executados por Statement ou PreparedStatement. O processamento em lote acumula comandos com addBatch e os envia juntos com executeBatch, reduzindo as idas ao banco em operações repetitivas.",
+    "topics": [
+      "Comando SQL INSERT",
+      "PreparedStatement e parâmetros",
+      "Método executeUpdate",
+      "Método addBatch",
+      "Método executeBatch",
+      "Resultado com contagens de linhas"
+    ],
+    "objectives": [
+      "Implementar uma inserção com PreparedStatement",
+      "Explicar como addBatch e executeBatch agrupam comandos",
+      "Interpretar o vetor de contagens retornado por executeBatch"
+    ],
+    "takeaways": [
+      "Prefira PreparedStatement com parâmetros a concatenar valores no SQL, evitando SQL injection",
+      "Use lote para muitas inserções, pois reduz o custo de comunicação com o banco",
+      "Parâmetros de PreparedStatement são numerados a partir de 1"
+    ]
+  },
+  "jdbc-crud-create-read-update-e-delete": {
+    "summary": "CRUD reúne as quatro operações básicas sobre dados: criar, ler, atualizar e excluir, mapeadas para INSERT, SELECT, UPDATE e DELETE. Em JDBC, costumam ser organizadas em uma classe de acesso a dados, separada da regra de negócio.",
+    "topics": [
+      "Operações CRUD e comandos SQL",
+      "INSERT, SELECT, UPDATE e DELETE",
+      "executeUpdate e linhas afetadas",
+      "Cláusula WHERE",
+      "Classe de acesso a dados",
+      "Reuso do código de conexão"
+    ],
+    "objectives": [
+      "Relacionar cada operação CRUD ao comando SQL correspondente",
+      "Implementar métodos de inclusão, consulta, alteração e exclusão",
+      "Verificar as linhas afetadas retornadas por executeUpdate"
+    ],
+    "takeaways": [
+      "UPDATE e DELETE sem cláusula WHERE afetam todas as linhas da tabela",
+      "Concentre o código de acesso ao banco em uma classe dedicada",
+      "Use PreparedStatement em todas as operações que recebem dados externos"
+    ]
+  },
+  "jdbc-transacao-commit-rollback": {
+    "summary": "Transação é um conjunto de operações tratado como unidade: ou todas são confirmadas, ou nenhuma. Em JDBC, desativa-se o autocommit e usa-se commit para confirmar e rollback para desfazer, garantindo consistência dos dados.",
+    "topics": [
+      "Propriedades de uma transação",
+      "Desativação do autocommit",
+      "Método commit",
+      "Método rollback",
+      "Tratamento de exceções SQLException",
+      "Atomicidade das operações"
+    ],
+    "objectives": [
+      "Explicar o conceito de atomicidade em uma transação",
+      "Controlar uma transação com setAutoCommit, commit e rollback",
+      "Implementar rollback em caso de SQLException"
+    ],
+    "takeaways": [
+      "Por padrão a Connection opera em autocommit, confirmando cada comando",
+      "Chame rollback no tratamento de exceção para não deixar dados parciais",
+      "Restaure o autocommit ou feche a conexão ao final da transação"
+    ]
+  },
+  "teste-unitario-com-junit": {
+    "summary": "Teste unitário verifica automaticamente uma pequena unidade de código, como um método, de forma isolada. O JUnit é o framework mais usado em Java, com anotação @Test e asserções como assertEquals, para detectar regressões rapidamente.",
+    "topics": [
+      "Conceito de teste unitário",
+      "Anotação @Test",
+      "Asserções com Assertions",
+      "assertEquals e assertTrue",
+      "Teste de exceções com assertThrows",
+      "Anotações de ciclo @BeforeEach"
+    ],
+    "objectives": [
+      "Explicar o objetivo de um teste unitário",
+      "Escrever métodos de teste com @Test e asserções",
+      "Utilizar @BeforeEach para preparar o estado dos testes"
+    ],
+    "takeaways": [
+      "Cada teste deve verificar um comportamento e ser independente dos demais",
+      "Em assertEquals, informe o valor esperado antes do valor obtido",
+      "Escreva testes também para casos de borda e para exceções esperadas"
+    ]
+  },
+  "testsuite-com-junit": {
+    "summary": "Uma suíte de testes agrupa várias classes de teste para execução conjunta, facilitando a verificação de todo um módulo ou sistema. No JUnit 5, a organização é feita com a anotação @Suite do módulo junit-platform-suite.",
+    "topics": [
+      "Agrupamento de classes de teste",
+      "Suíte de testes",
+      "Anotação @Suite",
+      "Seleção com @SelectClasses",
+      "Seleção com @SelectPackages",
+      "Execução em ferramentas de build"
+    ],
+    "objectives": [
+      "Explicar a finalidade de uma suíte de testes",
+      "Declarar uma suíte que reúne várias classes de teste",
+      "Comparar seleção por classes com seleção por pacotes"
+    ],
+    "takeaways": [
+      "Mantenha cada classe de teste executável isoladamente, sem depender da suíte",
+      "Em JUnit 5, adicione a dependência junit-platform-suite para usar @Suite",
+      "Execute a suíte completa de forma automática a cada alteração relevante"
+    ]
+  },
+  "conclusao": {
+    "summary": "A conclusão recapitula o percurso do curso: fundamentos da linguagem, orientação a objetos, coleções, threads, interface gráfica, entrada e saída, JDBC e testes. Esse conjunto fundamenta a construção de aplicações Java completas e sustenta estudos futuros.",
+    "topics": [
+      "Fundamentos e sintaxe da linguagem",
+      "Orientação a objetos",
+      "Coleções e genéricos",
+      "Threads e concorrência",
+      "Rede, arquivos e JDBC",
+      "Testes com JUnit"
+    ],
+    "objectives": [
+      "Relacionar os principais blocos de conteúdo do curso",
+      "Identificar como os conceitos se combinam em uma aplicação Java",
+      "Distinguir áreas para aprofundamento posterior"
+    ],
+    "takeaways": [
+      "Pratique com projetos completos, pois integrar conceitos consolida o aprendizado",
+      "Escreva testes automatizados desde o início de cada projeto",
+      "Consulte a documentação oficial do Java para aprofundar cada tema"
+    ]
+  }
+}

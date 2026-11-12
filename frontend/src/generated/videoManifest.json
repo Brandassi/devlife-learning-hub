@@ -1,0 +1,350 @@
+{
+  "introducao": {
+    "file": "introducao.mp4"
+  },
+  "hardware-e-software": {
+    "file": "hardware-e-software.mp4"
+  },
+  "instalacao-e-configuracao": {
+    "file": "instalacao-e-configuracao.mp4"
+  },
+  "hello-world": {
+    "file": "hello-world.mp4"
+  },
+  "fundamentos-java": {
+    "file": "fundamentos-java.mp4"
+  },
+  "variaveis-e-sintaxe": {
+    "file": "variaveis-e-sintaxe.mp4"
+  },
+  "tipos-primitivos": {
+    "file": "tipos-primitivos.mp4"
+  },
+  "introducao-ao-garbage-collector": {
+    "file": "introducao-ao-garbage-collector.mp4"
+  },
+  "constantes-e-modificador-final": {
+    "file": "constantes-e-modificador-final.mp4"
+  },
+  "wrapper-classes-envolucros-de-tipos-primitivos": {
+    "file": "wrapper-classes-envolucros-de-tipos-primitivos.mp4"
+  },
+  "entrada-de-dados-com-scanner": {
+    "file": "entrada-de-dados-com-scanner.mp4"
+  },
+  "entrada-grafica-de-dados-com-joptionpane": {
+    "file": "entrada-grafica-de-dados-com-joptionpane.mp4"
+  },
+  "operadores": {
+    "file": "operadores.mp4"
+  },
+  "operadores-matematicos": {
+    "file": "operadores-matematicos.mp4"
+  },
+  "operadores-de-comparacao": {
+    "file": "operadores-de-comparacao.mp4"
+  },
+  "operadores-logicos": {
+    "file": "operadores-logicos.mp4"
+  },
+  "operadores-de-atribuicao": {
+    "file": "operadores-de-atribuicao.mp4"
+  },
+  "operadores-especiais": {
+    "file": "operadores-especiais.mp4"
+  },
+  "desafio-do-calculo-do-imc": {
+    "file": "desafio-do-calculo-do-imc.mp4"
+  },
+  "array": {
+    "file": "array.mp4"
+  },
+  "array-multidimensional": {
+    "file": "array-multidimensional.mp4"
+  },
+  "arraylist": {
+    "file": "arraylist.mp4"
+  },
+  "if-else": {
+    "file": "if-else.mp4"
+  },
+  "switch": {
+    "file": "switch.mp4"
+  },
+  "desafio-dos-dados": {
+    "file": "desafio-dos-dados.mp4"
+  },
+  "for": {
+    "file": "for.mp4"
+  },
+  "foreach": {
+    "file": "foreach.mp4"
+  },
+  "while-do-while": {
+    "file": "while-do-while.mp4"
+  },
+  "fibonacci": {
+    "file": "fibonacci.mp4"
+  },
+  "label-break-e-continue": {
+    "file": "label-break-e-continue.mp4"
+  },
+  "autoboxing": {
+    "file": "autoboxing.mp4"
+  },
+  "ide-eclipse-instalacao": {
+    "file": "ide-eclipse-instalacao.mp4"
+  },
+  "ide-eclipse-atalhos": {
+    "file": "ide-eclipse-atalhos.mp4"
+  },
+  "orientacao-a-objetos-oo": {
+    "file": "orientacao-a-objetos-oo.mp4"
+  },
+  "pacotes-package": {
+    "file": "pacotes-package.mp4"
+  },
+  "metodos-com-parametros": {
+    "file": "metodos-com-parametros.mp4"
+  },
+  "metodos-com-retorno": {
+    "file": "metodos-com-retorno.mp4"
+  },
+  "desafio-raiz-quadra-com-equacao-pell": {
+    "file": "desafio-raiz-quadra-com-equacao-pell.mp4"
+  },
+  "modificadores-de-acesso": {
+    "file": "modificadores-de-acesso.mp4"
+  },
+  "metodos-get-e-set-encapsulamento": {
+    "file": "metodos-get-e-set-encapsulamento.mp4"
+  },
+  "variaveis-e-metodos-estaticos": {
+    "file": "variaveis-e-metodos-estaticos.mp4"
+  },
+  "varargs-argumentos-variaveis": {
+    "file": "varargs-argumentos-variaveis.mp4"
+  },
+  "metodos-sobrecarregados": {
+    "file": "metodos-sobrecarregados.mp4"
+  },
+  "construtores": {
+    "file": "construtores.mp4"
+  },
+  "relacionamento-tem-um-composicao": {
+    "file": "relacionamento-tem-um-composicao.mp4"
+  },
+  "enumeracao-enum-constantes-java": {
+    "file": "enumeracao-enum-constantes-java.mp4"
+  },
+  "heranca-extends": {
+    "file": "heranca-extends.mp4"
+  },
+  "heranca-e-construtor-super": {
+    "file": "heranca-e-construtor-super.mp4"
+  },
+  "polimorfismo-sobrescrita-de-metodos": {
+    "file": "polimorfismo-sobrescrita-de-metodos.mp4"
+  },
+  "polimorfismo-classes-abstract": {
+    "file": "polimorfismo-classes-abstract.mp4"
+  },
+  "polimorfismo-classes-final": {
+    "file": "polimorfismo-classes-final.mp4"
+  },
+  "polimorfismo-interfaces": {
+    "file": "polimorfismo-interfaces.mp4"
+  },
+  "exception-try-catch-e-finally": {
+    "file": "exception-try-catch-e-finally.mp4"
+  },
+  "exception-multi-catch-stacktrace-e-throws": {
+    "file": "exception-multi-catch-stacktrace-e-throws.mp4"
+  },
+  "exception-hierarquia-das-classes": {
+    "file": "exception-hierarquia-das-classes.mp4"
+  },
+  "assertion": {
+    "file": "assertion.mp4"
+  },
+  "debug-no-eclipse": {
+    "file": "debug-no-eclipse.mp4"
+  },
+  "string-principais-operacoes": {
+    "file": "string-principais-operacoes.mp4"
+  },
+  "string-split-tokens-e-delimitadores": {
+    "file": "string-split-tokens-e-delimitadores.mp4"
+  },
+  "stringbuffer-e-stringbuilder": {
+    "file": "stringbuffer-e-stringbuilder.mp4"
+  },
+  "regular-expression-regex-expressao-regular": {
+    "file": "regular-expression-regex-expressao-regular.mp4"
+  },
+  "i-o-path-leitura-e-escrita": {
+    "file": "i-o-path-leitura-e-escrita.mp4"
+  },
+  "i-o-hierarquia-buffer-try-closable-interface": {
+    "file": "i-o-hierarquia-buffer-try-closable-interface.mp4"
+  },
+  "desafio-i-o-armazenar-contas-em-arquivo-sequencial": {
+    "file": "desafio-i-o-armazenar-contas-em-arquivo-sequencial.mp4"
+  },
+  "i-o-check-delete-create-copy-e-move": {
+    "file": "i-o-check-delete-create-copy-e-move.mp4"
+  },
+  "i-o-directory-e-filesystem": {
+    "file": "i-o-directory-e-filesystem.mp4"
+  },
+  "serializacao-transient": {
+    "file": "serializacao-transient.mp4"
+  },
+  "serializacao-de-contas": {
+    "file": "serializacao-de-contas.mp4"
+  },
+  "date-calendar-get-set-clear-add-e-roll": {
+    "file": "date-calendar-get-set-clear-add-e-roll.mp4"
+  },
+  "date-formatacao-dateformat-format-e-parse": {
+    "file": "date-formatacao-dateformat-format-e-parse.mp4"
+  },
+  "date-internacionalizacao-locale": {
+    "file": "date-internacionalizacao-locale.mp4"
+  },
+  "numberformat-parse-internacionalizacao": {
+    "file": "numberformat-parse-internacionalizacao.mp4"
+  },
+  "math": {
+    "file": "math.mp4"
+  },
+  "gui-introducao-jframe": {
+    "file": "gui-introducao-jframe.mp4"
+  },
+  "gui-borderlayout-e-flowlayout": {
+    "file": "gui-borderlayout-e-flowlayout.mp4"
+  },
+  "gui-gridlayout-e-composicao": {
+    "file": "gui-gridlayout-e-composicao.mp4"
+  },
+  "gui-eventos-e-listeners": {
+    "file": "gui-eventos-e-listeners.mp4"
+  },
+  "gui-jlabel-e-imageicon": {
+    "file": "gui-jlabel-e-imageicon.mp4"
+  },
+  "gui-jtextfield-jpasswordfield-e-innerclass": {
+    "file": "gui-jtextfield-jpasswordfield-e-innerclass.mp4"
+  },
+  "desafio-calculadora": {
+    "file": "desafio-calculadora.mp4"
+  },
+  "gui-jcheckbox-e-itemlistener": {
+    "file": "gui-jcheckbox-e-itemlistener.mp4"
+  },
+  "gui-jcombobox-e-album-de-fotos": {
+    "file": "gui-jcombobox-e-album-de-fotos.mp4"
+  },
+  "gui-jtextarea-e-jfilechooser": {
+    "file": "gui-jtextarea-e-jfilechooser.mp4"
+  },
+  "gui-plugin-windowbuilder-pro-gui-designer": {
+    "file": "gui-plugin-windowbuilder-pro-gui-designer.mp4"
+  },
+  "gui-conversor-de-fahrenheit-para-celsius": {
+    "file": "gui-conversor-de-fahrenheit-para-celsius.mp4"
+  },
+  "collection-introducao": {
+    "file": "collection-introducao.mp4"
+  },
+  "collection-list": {
+    "file": "collection-list.mp4"
+  },
+  "collection-utilitario-collections": {
+    "file": "collection-utilitario-collections.mp4"
+  },
+  "collection-set": {
+    "file": "collection-set.mp4"
+  },
+  "collection-queue": {
+    "file": "collection-queue.mp4"
+  },
+  "collection-map": {
+    "file": "collection-map.mp4"
+  },
+  "genericos": {
+    "file": "genericos.mp4"
+  },
+  "threads-start-sleep-e-ciclo-de-vida": {
+    "file": "threads-start-sleep-e-ciclo-de-vida.mp4"
+  },
+  "threads-runnable": {
+    "file": "threads-runnable.mp4"
+  },
+  "threads-synchronized": {
+    "file": "threads-synchronized.mp4"
+  },
+  "threads-wait-e-notifyall": {
+    "file": "threads-wait-e-notifyall.mp4"
+  },
+  "garbage-collector": {
+    "file": "garbage-collector.mp4"
+  },
+  "classes-aninhadas-e-anonimas": {
+    "file": "classes-aninhadas-e-anonimas.mp4"
+  },
+  "recursividade": {
+    "file": "recursividade.mp4"
+  },
+  "organizacao-do-projeto-src-bin": {
+    "file": "organizacao-do-projeto-src-bin.mp4"
+  },
+  "documentacao-javadoc-e-marcas": {
+    "file": "documentacao-javadoc-e-marcas.mp4"
+  },
+  "annotations": {
+    "file": "annotations.mp4"
+  },
+  "reflection": {
+    "file": "reflection.mp4"
+  },
+  "socket-e-socketserver": {
+    "file": "socket-e-socketserver.mp4"
+  },
+  "socket-chat-i": {
+    "file": "socket-chat-i.mp4"
+  },
+  "socket-chat-ii": {
+    "file": "socket-chat-ii.mp4"
+  },
+  "jar-classpath-e-versao": {
+    "file": "jar-classpath-e-versao.mp4"
+  },
+  "system-runtime-properties-e-console": {
+    "file": "system-runtime-properties-e-console.mp4"
+  },
+  "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle": {
+    "file": "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle.mp4"
+  },
+  "jdbc-select-driver-connection-statement-e-resultset": {
+    "file": "jdbc-select-driver-connection-statement-e-resultset.mp4"
+  },
+  "jdbc-insert-batch-add-e-executebatch": {
+    "file": "jdbc-insert-batch-add-e-executebatch.mp4"
+  },
+  "jdbc-crud-create-read-update-e-delete": {
+    "file": "jdbc-crud-create-read-update-e-delete.mp4"
+  },
+  "jdbc-transacao-commit-rollback": {
+    "file": "jdbc-transacao-commit-rollback.mp4"
+  },
+  "teste-unitario-com-junit": {
+    "file": "teste-unitario-com-junit.mp4"
+  },
+  "testsuite-com-junit": {
+    "file": "testsuite-com-junit.mp4"
+  },
+  "conclusao": {
+    "file": "conclusao.mp4"
+  }
+}

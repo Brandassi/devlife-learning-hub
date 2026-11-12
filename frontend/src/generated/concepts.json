@@ -1,0 +1,1045 @@
+[ {
+  "id" : "introducao",
+  "title" : "Introdução",
+  "description" : "Conceitos e práticas sobre introdução no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "hardware-e-software",
+  "title" : "Hardware e Software",
+  "description" : "Conceitos e práticas sobre hardware e software no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "introducao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "instalacao-e-configuracao",
+  "title" : "Instalação e Configuração",
+  "description" : "Conceitos e práticas sobre instalação e configuração no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "introducao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "hello-world",
+  "title" : "Hello World",
+  "description" : "Conceitos e práticas sobre hello world no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "introducao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "fundamentos-java",
+  "title" : "Fundamentos Java",
+  "description" : "Conceitos e práticas sobre fundamentos java no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "hello-world" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "variaveis-e-sintaxe",
+  "title" : "Variáveis e Sintaxe",
+  "description" : "Conceitos e práticas sobre variáveis e sintaxe no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "tipos-primitivos",
+  "title" : "Tipos Primitivos",
+  "description" : "Conceitos e práticas sobre tipos primitivos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "introducao-ao-garbage-collector",
+  "title" : "Introdução ao Garbage Collector",
+  "description" : "Conceitos e práticas sobre introdução ao garbage collector no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "tipos-primitivos" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "constantes-e-modificador-final",
+  "title" : "Constantes e Modificador final",
+  "description" : "Conceitos e práticas sobre constantes e modificador final no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "introducao-ao-garbage-collector" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "wrapper-classes-envolucros-de-tipos-primitivos",
+  "title" : "Wrapper Classes Envólucros de Tipos Primitivos",
+  "description" : "Conceitos e práticas sobre wrapper classes envólucros de tipos primitivos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "constantes-e-modificador-final" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "entrada-de-dados-com-scanner",
+  "title" : "Entrada de Dados com Scanner",
+  "description" : "Conceitos e práticas sobre entrada de dados com scanner no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "wrapper-classes-envolucros-de-tipos-primitivos" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "entrada-grafica-de-dados-com-joptionpane",
+  "title" : "Entrada Gráfica de Dados com JOptionPane",
+  "description" : "Conceitos e práticas sobre entrada gráfica de dados com joptionpane no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "entrada-de-dados-com-scanner" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "operadores",
+  "title" : "Operadores",
+  "description" : "Conceitos e práticas sobre operadores no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "entrada-grafica-de-dados-com-joptionpane" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "operadores-matematicos",
+  "title" : "Operadores Matemáticos",
+  "description" : "Conceitos e práticas sobre operadores matemáticos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "operadores" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "operadores-de-comparacao",
+  "title" : "Operadores de Comparação",
+  "description" : "Conceitos e práticas sobre operadores de comparação no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "operadores-matematicos" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "operadores-logicos",
+  "title" : "Operadores Lógicos",
+  "description" : "Conceitos e práticas sobre operadores lógicos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "operadores-de-comparacao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "operadores-de-atribuicao",
+  "title" : "Operadores de Atribuição",
+  "description" : "Conceitos e práticas sobre operadores de atribuição no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "operadores-logicos" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "operadores-especiais",
+  "title" : "Operadores Especiais",
+  "description" : "Conceitos e práticas sobre operadores especiais no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "operadores-de-atribuicao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "desafio-do-calculo-do-imc",
+  "title" : "Desafio do Cálculo do IMC",
+  "description" : "Conceitos e práticas sobre desafio do cálculo do imc no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "operadores-especiais" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "array",
+  "title" : "Array",
+  "description" : "Conceitos e práticas sobre array no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "desafio-do-calculo-do-imc" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "array-multidimensional",
+  "title" : "Array Multidimensional",
+  "description" : "Conceitos e práticas sobre array multidimensional no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "array" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "arraylist",
+  "title" : "ArrayList",
+  "description" : "Conceitos e práticas sobre arraylist no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "array" ],
+  "relatedIds" : [ "array", "collection-list" ]
+}, {
+  "id" : "if-else",
+  "title" : "if else",
+  "description" : "Conceitos e práticas sobre if else no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "arraylist" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "switch",
+  "title" : "switch",
+  "description" : "Conceitos e práticas sobre switch no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "if-else" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "desafio-dos-dados",
+  "title" : "Desafio dos Dados",
+  "description" : "Conceitos e práticas sobre desafio dos dados no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "switch" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "for",
+  "title" : "for",
+  "description" : "Conceitos e práticas sobre for no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "desafio-dos-dados" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "foreach",
+  "title" : "foreach",
+  "description" : "Conceitos e práticas sobre foreach no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "for" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "while-do-while",
+  "title" : "while, do while",
+  "description" : "Conceitos e práticas sobre while, do while no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "foreach" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "fibonacci",
+  "title" : "Fibonacci",
+  "description" : "Conceitos e práticas sobre fibonacci no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "while-do-while" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "label-break-e-continue",
+  "title" : "Label, Break e Continue",
+  "description" : "Conceitos e práticas sobre label, break e continue no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "structures",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "variaveis-e-sintaxe", "fibonacci" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "autoboxing",
+  "title" : "AutoBoxing",
+  "description" : "Conceitos e práticas sobre autoboxing no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "label-break-e-continue" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "ide-eclipse-instalacao",
+  "title" : "IDE Eclipse - Instalação",
+  "description" : "Conceitos e práticas sobre ide eclipse - instalação no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "autoboxing" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "ide-eclipse-atalhos",
+  "title" : "IDE Eclipse, Atalhos",
+  "description" : "Conceitos e práticas sobre ide eclipse, atalhos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "ide-eclipse-instalacao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "orientacao-a-objetos-oo",
+  "title" : "Orientação a Objetos OO",
+  "description" : "Conceitos e práticas sobre orientação a objetos oo no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "pacotes-package",
+  "title" : "Pacotes package",
+  "description" : "Conceitos e práticas sobre pacotes package no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "orientacao-a-objetos-oo" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "metodos-com-parametros",
+  "title" : "Métodos com Parâmetros",
+  "description" : "Conceitos e práticas sobre métodos com parâmetros no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "pacotes-package" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "metodos-com-retorno",
+  "title" : "Métodos com Retorno",
+  "description" : "Conceitos e práticas sobre métodos com retorno no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "metodos-com-parametros" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "desafio-raiz-quadra-com-equacao-pell",
+  "title" : "Desafio Raiz Quadra com Equação Pell",
+  "description" : "Conceitos e práticas sobre desafio raiz quadra com equação pell no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "metodos-com-retorno" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "modificadores-de-acesso",
+  "title" : "Modificadores de Acesso",
+  "description" : "Conceitos e práticas sobre modificadores de acesso no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "desafio-raiz-quadra-com-equacao-pell" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "metodos-get-e-set-encapsulamento",
+  "title" : "Métodos get e set Encapsulamento",
+  "description" : "Conceitos e práticas sobre métodos get e set encapsulamento no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "modificadores-de-acesso" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "variaveis-e-metodos-estaticos",
+  "title" : "Variáveis e Métodos Estáticos",
+  "description" : "Conceitos e práticas sobre variáveis e métodos estáticos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "metodos-get-e-set-encapsulamento" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "varargs-argumentos-variaveis",
+  "title" : "VarArgs Argumentos Variáveis",
+  "description" : "Conceitos e práticas sobre varargs argumentos variáveis no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "variaveis-e-metodos-estaticos" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "metodos-sobrecarregados",
+  "title" : "Métodos Sobrecarregados",
+  "description" : "Conceitos e práticas sobre métodos sobrecarregados no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "varargs-argumentos-variaveis" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "construtores",
+  "title" : "Construtores",
+  "description" : "Conceitos e práticas sobre construtores no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "metodos-sobrecarregados" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "relacionamento-tem-um-composicao",
+  "title" : "Relacionamento tem um, Composição",
+  "description" : "Conceitos e práticas sobre relacionamento tem um, composição no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "construtores" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "enumeracao-enum-constantes-java",
+  "title" : "Enumeração enum Constantes Java",
+  "description" : "Conceitos e práticas sobre enumeração enum constantes java no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "relacionamento-tem-um-composicao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "heranca-extends",
+  "title" : "Herança extends",
+  "description" : "Conceitos e práticas sobre herança extends no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "enumeracao-enum-constantes-java" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "heranca-e-construtor-super",
+  "title" : "Heranca e Construtor super",
+  "description" : "Conceitos e práticas sobre heranca e construtor super no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "heranca-extends" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "polimorfismo-sobrescrita-de-metodos",
+  "title" : "Polimorfismo, Sobrescrita de Métodos",
+  "description" : "Conceitos e práticas sobre polimorfismo, sobrescrita de métodos no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "heranca-e-construtor-super" ],
+  "relatedIds" : [ "collection-introducao" ]
+}, {
+  "id" : "polimorfismo-classes-abstract",
+  "title" : "Polimorfismo, Classes abstract",
+  "description" : "Conceitos e práticas sobre polimorfismo, classes abstract no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "polimorfismo-sobrescrita-de-metodos" ],
+  "relatedIds" : [ "collection-introducao" ]
+}, {
+  "id" : "polimorfismo-classes-final",
+  "title" : "Polimorfismo, Classes final",
+  "description" : "Conceitos e práticas sobre polimorfismo, classes final no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "polimorfismo-classes-abstract" ],
+  "relatedIds" : [ "collection-introducao" ]
+}, {
+  "id" : "polimorfismo-interfaces",
+  "title" : "Polimorfismo, Interfaces",
+  "description" : "Conceitos e práticas sobre polimorfismo, interfaces no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "polimorfismo-classes-final" ],
+  "relatedIds" : [ "collection-introducao" ]
+}, {
+  "id" : "exception-try-catch-e-finally",
+  "title" : "Exception, try, catch e finally",
+  "description" : "Conceitos e práticas sobre exception, try, catch e finally no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "exceptions",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "exception-multi-catch-stacktrace-e-throws",
+  "title" : "Exception, multi catch, stacktrace e throws",
+  "description" : "Conceitos e práticas sobre exception, multi catch, stacktrace e throws no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "exceptions",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "exception-try-catch-e-finally" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "exception-hierarquia-das-classes",
+  "title" : "Exception, Hierarquia das Classes",
+  "description" : "Conceitos e práticas sobre exception, hierarquia das classes no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "exceptions",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "exception-multi-catch-stacktrace-e-throws", "heranca-extends" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "assertion",
+  "title" : "Assertion",
+  "description" : "Conceitos e práticas sobre assertion no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "exceptions",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "exception-hierarquia-das-classes" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "debug-no-eclipse",
+  "title" : "Debug no Eclipse",
+  "description" : "Conceitos e práticas sobre debug no eclipse no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "assertion" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "string-principais-operacoes",
+  "title" : "String, Principais Operações",
+  "description" : "Conceitos e práticas sobre string, principais operações no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "debug-no-eclipse" ],
+  "relatedIds" : [ "regular-expression-regex-expressao-regular" ]
+}, {
+  "id" : "string-split-tokens-e-delimitadores",
+  "title" : "String, split, Tokens e Delimitadores",
+  "description" : "Conceitos e práticas sobre string, split, tokens e delimitadores no desenvolvimento Java.",
+  "status" : "estudado",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "string-principais-operacoes" ],
+  "relatedIds" : [ "regular-expression-regex-expressao-regular" ]
+}, {
+  "id" : "stringbuffer-e-stringbuilder",
+  "title" : "Stringbuffer e Stringbuilder",
+  "description" : "Conceitos e práticas sobre stringbuffer e stringbuilder no desenvolvimento Java.",
+  "status" : "estudando",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "string-split-tokens-e-delimitadores" ],
+  "relatedIds" : [ "regular-expression-regex-expressao-regular" ]
+}, {
+  "id" : "regular-expression-regex-expressao-regular",
+  "title" : "Regular Expression regex Expressão Regular",
+  "description" : "Conceitos e práticas sobre regular expression regex expressão regular no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "stringbuffer-e-stringbuilder" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "i-o-path-leitura-e-escrita",
+  "title" : "I O, Path, Leitura e Escrita",
+  "description" : "Conceitos e práticas sobre i o, path, leitura e escrita no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "i-o-hierarquia-buffer-try-closable-interface",
+  "title" : "I O, Hierarquia, Buffer, try, Closable Interface",
+  "description" : "Conceitos e práticas sobre i o, hierarquia, buffer, try, closable interface no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-path-leitura-e-escrita" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "desafio-i-o-armazenar-contas-em-arquivo-sequencial",
+  "title" : "Desafio I O Armazenar Contas em Arquivo Sequencial",
+  "description" : "Conceitos e práticas sobre desafio i o armazenar contas em arquivo sequencial no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-hierarquia-buffer-try-closable-interface" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "i-o-check-delete-create-copy-e-move",
+  "title" : "I O, Check, Delete, Create, Copy e Move",
+  "description" : "Conceitos e práticas sobre i o, check, delete, create, copy e move no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "desafio-i-o-armazenar-contas-em-arquivo-sequencial" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "i-o-directory-e-filesystem",
+  "title" : "I O, Directory e Filesystem",
+  "description" : "Conceitos e práticas sobre i o, directory e filesystem no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-check-delete-create-copy-e-move" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "serializacao-transient",
+  "title" : "Serialização, transient",
+  "description" : "Conceitos e práticas sobre serialização, transient no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-directory-e-filesystem" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "serializacao-de-contas",
+  "title" : "Serialização de Contas",
+  "description" : "Conceitos e práticas sobre serialização de contas no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "io",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "serializacao-transient" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "date-calendar-get-set-clear-add-e-roll",
+  "title" : "Date, Calendar, get, set, clear, add e roll",
+  "description" : "Conceitos e práticas sobre date, calendar, get, set, clear, add e roll no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "serializacao-de-contas" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "date-formatacao-dateformat-format-e-parse",
+  "title" : "Date, Formatação, DateFormat, format e parse",
+  "description" : "Conceitos e práticas sobre date, formatação, dateformat, format e parse no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "date-calendar-get-set-clear-add-e-roll" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "date-internacionalizacao-locale",
+  "title" : "Date, Internacionalização, Locale",
+  "description" : "Conceitos e práticas sobre date, internacionalização, locale no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "date-formatacao-dateformat-format-e-parse" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "numberformat-parse-internacionalizacao",
+  "title" : "NumberFormat, parse, Internacionalização",
+  "description" : "Conceitos e práticas sobre numberformat, parse, internacionalização no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "date-internacionalizacao-locale" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "math",
+  "title" : "Math",
+  "description" : "Conceitos e práticas sobre math no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "numberformat-parse-internacionalizacao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "gui-introducao-jframe",
+  "title" : "GUI, Introdução JFrame",
+  "description" : "Conceitos e práticas sobre gui, introdução jframe no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-borderlayout-e-flowlayout",
+  "title" : "GUI, BorderLayout e FlowLayout",
+  "description" : "Conceitos e práticas sobre gui, borderlayout e flowlayout no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-introducao-jframe" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-gridlayout-e-composicao",
+  "title" : "GUI, GridLayout e Composição",
+  "description" : "Conceitos e práticas sobre gui, gridlayout e composição no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-borderlayout-e-flowlayout" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-eventos-e-listeners",
+  "title" : "GUI, Eventos e Listeners",
+  "description" : "Conceitos e práticas sobre gui, eventos e listeners no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-gridlayout-e-composicao", "polimorfismo-interfaces" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-jlabel-e-imageicon",
+  "title" : "GUI, Jlabel e ImageIcon",
+  "description" : "Conceitos e práticas sobre gui, jlabel e imageicon no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-eventos-e-listeners" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-jtextfield-jpasswordfield-e-innerclass",
+  "title" : "GUI, JTextField, JPasswordField e InnerClass",
+  "description" : "Conceitos e práticas sobre gui, jtextfield, jpasswordfield e innerclass no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-jlabel-e-imageicon" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "desafio-calculadora",
+  "title" : "Desafio Calculadora",
+  "description" : "Conceitos e práticas sobre desafio calculadora no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-jtextfield-jpasswordfield-e-innerclass" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-jcheckbox-e-itemlistener",
+  "title" : "GUI, JCheckBox e ItemListener",
+  "description" : "Conceitos e práticas sobre gui, jcheckbox e itemlistener no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "desafio-calculadora" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-jcombobox-e-album-de-fotos",
+  "title" : "GUI, JComboBox e Álbum de Fotos",
+  "description" : "Conceitos e práticas sobre gui, jcombobox e álbum de fotos no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-jcheckbox-e-itemlistener" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-jtextarea-e-jfilechooser",
+  "title" : "GUI, JTextArea e JFilechooser",
+  "description" : "Conceitos e práticas sobre gui, jtextarea e jfilechooser no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-jcombobox-e-album-de-fotos" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-plugin-windowbuilder-pro-gui-designer",
+  "title" : "GUI, Plugin WindowBuilder Pro GUI Designer",
+  "description" : "Conceitos e práticas sobre gui, plugin windowbuilder pro gui designer no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-jtextarea-e-jfilechooser" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "gui-conversor-de-fahrenheit-para-celsius",
+  "title" : "GUI, Conversor de Fahrenheit para Celsius",
+  "description" : "Conceitos e práticas sobre gui, conversor de fahrenheit para celsius no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "gui",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "gui-plugin-windowbuilder-pro-gui-designer" ],
+  "relatedIds" : [ "classes-aninhadas-e-anonimas" ]
+}, {
+  "id" : "collection-introducao",
+  "title" : "Collection Introdução",
+  "description" : "Conceitos e práticas sobre collection introdução no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "collection-list",
+  "title" : "Collection List",
+  "description" : "Conceitos e práticas sobre collection list no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array", "collection-introducao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "collection-utilitario-collections",
+  "title" : "Collection Utilitário Collections",
+  "description" : "Conceitos e práticas sobre collection utilitário collections no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array", "collection-list" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "collection-set",
+  "title" : "Collection Set",
+  "description" : "Conceitos e práticas sobre collection set no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array", "collection-utilitario-collections" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "collection-queue",
+  "title" : "Collection Queue",
+  "description" : "Conceitos e práticas sobre collection queue no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array", "collection-set" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "collection-map",
+  "title" : "Collection Map",
+  "description" : "Conceitos e práticas sobre collection map no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array", "collection-queue" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "genericos",
+  "title" : "Genéricos",
+  "description" : "Conceitos e práticas sobre genéricos no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "collections",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "array", "collection-map" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "threads-start-sleep-e-ciclo-de-vida",
+  "title" : "Threads, start, sleep e Ciclo de Vida",
+  "description" : "Conceitos e práticas sobre threads, start, sleep e ciclo de vida no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "threads",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "threads-runnable",
+  "title" : "Threads, runnable",
+  "description" : "Conceitos e práticas sobre threads, runnable no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "threads",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "threads-start-sleep-e-ciclo-de-vida" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "threads-synchronized",
+  "title" : "Threads, synchronized",
+  "description" : "Conceitos e práticas sobre threads, synchronized no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "threads",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "threads-runnable" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "threads-wait-e-notifyall",
+  "title" : "Threads, wait e notifyAll",
+  "description" : "Conceitos e práticas sobre threads, wait e notifyall no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "threads",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "orientacao-a-objetos-oo", "threads-synchronized" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "garbage-collector",
+  "title" : "Garbage Collector",
+  "description" : "Conceitos e práticas sobre garbage collector no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "threads-wait-e-notifyall", "introducao-ao-garbage-collector" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "classes-aninhadas-e-anonimas",
+  "title" : "Classes Aninhadas e Anônimas",
+  "description" : "Conceitos e práticas sobre classes aninhadas e anônimas no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "garbage-collector" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "recursividade",
+  "title" : "Recursividade",
+  "description" : "Conceitos e práticas sobre recursividade no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "classes-aninhadas-e-anonimas" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "organizacao-do-projeto-src-bin",
+  "title" : "Organização do Projeto, src, bin",
+  "description" : "Conceitos e práticas sobre organização do projeto, src, bin no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "recursividade", "pacotes-package" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "documentacao-javadoc-e-marcas",
+  "title" : "Documentação, javadoc e marcas",
+  "description" : "Conceitos e práticas sobre documentação, javadoc e marcas no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "organizacao-do-projeto-src-bin" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "annotations",
+  "title" : "Annotations",
+  "description" : "Conceitos e práticas sobre annotations no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "documentacao-javadoc-e-marcas" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "reflection",
+  "title" : "Reflection",
+  "description" : "Conceitos e práticas sobre reflection no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "oop",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "fundamentos-java", "annotations" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "socket-e-socketserver",
+  "title" : "Socket e SocketServer",
+  "description" : "Conceitos e práticas sobre socket e socketserver no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "reflection", "i-o-path-leitura-e-escrita" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "socket-chat-i",
+  "title" : "Socket, Chat I",
+  "description" : "Conceitos e práticas sobre socket, chat i no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "socket-e-socketserver" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "socket-chat-ii",
+  "title" : "Socket Chat II",
+  "description" : "Conceitos e práticas sobre socket chat ii no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "socket-chat-i" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "jar-classpath-e-versao",
+  "title" : "jar, classpath e versão",
+  "description" : "Conceitos e práticas sobre jar, classpath e versão no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "socket-chat-ii" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "system-runtime-properties-e-console",
+  "title" : "System, Runtime, Properties e Console",
+  "description" : "Conceitos e práticas sobre system, runtime, properties e console no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "jar-classpath-e-versao" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle",
+  "title" : "JDBC Banco, SGBD, Tabela, SQL, Instalação do oracle",
+  "description" : "Conceitos e práticas sobre jdbc banco, sgbd, tabela, sql, instalação do oracle no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "jdbc",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-path-leitura-e-escrita" ],
+  "relatedIds" : [ "exception-try-catch-e-finally" ]
+}, {
+  "id" : "jdbc-select-driver-connection-statement-e-resultset",
+  "title" : "JDBC Select, Driver, Connection, Statement e Resultset",
+  "description" : "Conceitos e práticas sobre jdbc select, driver, connection, statement e resultset no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "jdbc",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-path-leitura-e-escrita", "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle" ],
+  "relatedIds" : [ "exception-try-catch-e-finally" ]
+}, {
+  "id" : "jdbc-insert-batch-add-e-executebatch",
+  "title" : "JDBC Insert, Batch, add e executeBatch",
+  "description" : "Conceitos e práticas sobre jdbc insert, batch, add e executebatch no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "jdbc",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-path-leitura-e-escrita", "jdbc-select-driver-connection-statement-e-resultset" ],
+  "relatedIds" : [ "exception-try-catch-e-finally" ]
+}, {
+  "id" : "jdbc-crud-create-read-update-e-delete",
+  "title" : "JDBC CRUD, Create, Read, Update e Delete",
+  "description" : "Conceitos e práticas sobre jdbc crud, create, read, update e delete no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "jdbc",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-path-leitura-e-escrita", "jdbc-insert-batch-add-e-executebatch" ],
+  "relatedIds" : [ "exception-try-catch-e-finally" ]
+}, {
+  "id" : "jdbc-transacao-commit-rollback",
+  "title" : "JDBC Transação, Commit, Rollback",
+  "description" : "Conceitos e práticas sobre jdbc transação, commit, rollback no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "jdbc",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "exception-try-catch-e-finally", "i-o-path-leitura-e-escrita", "jdbc-crud-create-read-update-e-delete" ],
+  "relatedIds" : [ "exception-try-catch-e-finally" ]
+}, {
+  "id" : "teste-unitario-com-junit",
+  "title" : "Teste Unitário com JUnit",
+  "description" : "Conceitos e práticas sobre teste unitário com junit no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "jdbc-transacao-commit-rollback", "annotations" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "testsuite-com-junit",
+  "title" : "TestSuite com JUnit",
+  "description" : "Conceitos e práticas sobre testsuite com junit no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "teste-unitario-com-junit" ],
+  "relatedIds" : [ ]
+}, {
+  "id" : "conclusao",
+  "title" : "Conclusão",
+  "description" : "Conceitos e práticas sobre conclusão no desenvolvimento Java.",
+  "status" : "proximo",
+  "areaId" : "fundamentals",
+  "origin" : "Curso Java SE Completo - XTI",
+  "prerequisiteIds" : [ "testsuite-com-junit" ],
+  "relatedIds" : [ ]
+} ]

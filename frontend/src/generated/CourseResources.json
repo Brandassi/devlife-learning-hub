@@ -1,0 +1,930 @@
+[
+  {
+    "lessonNumber": 1,
+    "videoTitle": "Universidade XTI - JAVA - 001 - Introdução",
+    "videoId": "NZDzuve7kho",
+    "videoUrl": "https://www.youtube.com/watch?v=NZDzuve7kho",
+    "embedUrl": "https://www.youtube.com/embed/NZDzuve7kho",
+    "duration": "20:52"
+  },
+  {
+    "lessonNumber": 2,
+    "videoTitle": "Universidade XTI - JAVA - 002 - Hardware e Software",
+    "videoId": "Wh-riS0Ysik",
+    "videoUrl": "https://www.youtube.com/watch?v=Wh-riS0Ysik",
+    "embedUrl": "https://www.youtube.com/embed/Wh-riS0Ysik",
+    "duration": "29:08"
+  },
+  {
+    "lessonNumber": 3,
+    "videoTitle": "Universidade XTI - JAVA - 003 - Instalação e Configuração",
+    "videoId": "fpHnOaHI5yo",
+    "videoUrl": "https://www.youtube.com/watch?v=fpHnOaHI5yo",
+    "embedUrl": "https://www.youtube.com/embed/fpHnOaHI5yo",
+    "duration": "28:35"
+  },
+  {
+    "lessonNumber": 4,
+    "videoTitle": "Universidade XTI - JAVA - 004 - Hello World",
+    "videoId": "VZN92ksvQM0",
+    "videoUrl": "https://www.youtube.com/watch?v=VZN92ksvQM0",
+    "embedUrl": "https://www.youtube.com/embed/VZN92ksvQM0",
+    "duration": "18:15"
+  },
+  {
+    "lessonNumber": 5,
+    "videoTitle": "Universidade XTI - JAVA - 005 - Fundamentos Java",
+    "videoId": "fIXESGCiJb0",
+    "videoUrl": "https://www.youtube.com/watch?v=fIXESGCiJb0",
+    "embedUrl": "https://www.youtube.com/embed/fIXESGCiJb0",
+    "duration": "26:22"
+  },
+  {
+    "lessonNumber": 6,
+    "videoTitle": "Universidade XTI - JAVA - 006 - Variáveis e Sintaxe",
+    "videoId": "jLbnH968gtk",
+    "videoUrl": "https://www.youtube.com/watch?v=jLbnH968gtk",
+    "embedUrl": "https://www.youtube.com/embed/jLbnH968gtk",
+    "duration": "14:09"
+  },
+  {
+    "lessonNumber": 7,
+    "videoTitle": "Universidade XTI - JAVA - 007 - Tipos Primitivos",
+    "videoId": "1v0heZtQnlI",
+    "videoUrl": "https://www.youtube.com/watch?v=1v0heZtQnlI",
+    "embedUrl": "https://www.youtube.com/embed/1v0heZtQnlI",
+    "duration": "21:33"
+  },
+  {
+    "lessonNumber": 8,
+    "videoTitle": "Universidade XTI - JAVA - 008 - Introdução ao Garbage Collector",
+    "videoId": "oBA4f4tti00",
+    "videoUrl": "https://www.youtube.com/watch?v=oBA4f4tti00",
+    "embedUrl": "https://www.youtube.com/embed/oBA4f4tti00",
+    "duration": "07:18"
+  },
+  {
+    "lessonNumber": 9,
+    "videoTitle": "Universidade XTI - JAVA - 009 - Constantes e Modificador final",
+    "videoId": "IwLR8kDLXT0",
+    "videoUrl": "https://www.youtube.com/watch?v=IwLR8kDLXT0",
+    "embedUrl": "https://www.youtube.com/embed/IwLR8kDLXT0",
+    "duration": "06:09"
+  },
+  {
+    "lessonNumber": 10,
+    "videoTitle": "Universidade XTI - JAVA - 010 - Wrapper Classes Envólucros de Tipos Primitivos",
+    "videoId": "Pf9psuQ0S7I",
+    "videoUrl": "https://www.youtube.com/watch?v=Pf9psuQ0S7I",
+    "embedUrl": "https://www.youtube.com/embed/Pf9psuQ0S7I",
+    "duration": "15:48"
+  },
+  {
+    "lessonNumber": 11,
+    "videoTitle": "Universidade XTI - JAVA - 011 - Entrada de Dados com Scanner",
+    "videoId": "l7Ss2Cs6gmk",
+    "videoUrl": "https://www.youtube.com/watch?v=l7Ss2Cs6gmk",
+    "embedUrl": "https://www.youtube.com/embed/l7Ss2Cs6gmk",
+    "duration": "13:14"
+  },
+  {
+    "lessonNumber": 12,
+    "videoTitle": "Universidade XTI - JAVA - 012 - Entrada Gráfica de Dados com JOptionPane",
+    "videoId": "Bm-w-UkQ074",
+    "videoUrl": "https://www.youtube.com/watch?v=Bm-w-UkQ074",
+    "embedUrl": "https://www.youtube.com/embed/Bm-w-UkQ074",
+    "duration": "07:54"
+  },
+  {
+    "lessonNumber": 13,
+    "videoTitle": "Universidade XTI - JAVA - 013 - Operadores",
+    "videoId": "1chFYRNRl7I",
+    "videoUrl": "https://www.youtube.com/watch?v=1chFYRNRl7I",
+    "embedUrl": "https://www.youtube.com/embed/1chFYRNRl7I",
+    "duration": "13:31"
+  },
+  {
+    "lessonNumber": 14,
+    "videoTitle": "Universidade XTI - JAVA - 014 - Operadores Matemáticos",
+    "videoId": "TtvzUnMDfvc",
+    "videoUrl": "https://www.youtube.com/watch?v=TtvzUnMDfvc",
+    "embedUrl": "https://www.youtube.com/embed/TtvzUnMDfvc",
+    "duration": "11:51"
+  },
+  {
+    "lessonNumber": 15,
+    "videoTitle": "Universidade XTI - JAVA - 015 - Operadores de Comparação",
+    "videoId": "FpXO3XicccE",
+    "videoUrl": "https://www.youtube.com/watch?v=FpXO3XicccE",
+    "embedUrl": "https://www.youtube.com/embed/FpXO3XicccE",
+    "duration": "09:26"
+  },
+  {
+    "lessonNumber": 16,
+    "videoTitle": "Universidade XTI - JAVA - 016 - Operadores Lógicos",
+    "videoId": "CgtskFPE-RA",
+    "videoUrl": "https://www.youtube.com/watch?v=CgtskFPE-RA",
+    "embedUrl": "https://www.youtube.com/embed/CgtskFPE-RA",
+    "duration": "05:02"
+  },
+  {
+    "lessonNumber": 17,
+    "videoTitle": "Universidade XTI - JAVA - 017 - Operadores de Atribuição",
+    "videoId": "EiWgZeVGrl0",
+    "videoUrl": "https://www.youtube.com/watch?v=EiWgZeVGrl0",
+    "embedUrl": "https://www.youtube.com/embed/EiWgZeVGrl0",
+    "duration": "03:54"
+  },
+  {
+    "lessonNumber": 18,
+    "videoTitle": "Universidade XTI - JAVA - 018 - Operadores Especiais",
+    "videoId": "nha35o5f21k",
+    "videoUrl": "https://www.youtube.com/watch?v=nha35o5f21k",
+    "embedUrl": "https://www.youtube.com/embed/nha35o5f21k",
+    "duration": "13:29"
+  },
+  {
+    "lessonNumber": 19,
+    "videoTitle": "Universidade XTI - JAVA - 019 - Desafio do Cálculo do IMC",
+    "videoId": "QTsiI74tyAA",
+    "videoUrl": "https://www.youtube.com/watch?v=QTsiI74tyAA",
+    "embedUrl": "https://www.youtube.com/embed/QTsiI74tyAA",
+    "duration": "13:58"
+  },
+  {
+    "lessonNumber": 20,
+    "videoTitle": "Universidade XTI - JAVA - 020 - Array",
+    "videoId": "XRMQR0H8NJU",
+    "videoUrl": "https://www.youtube.com/watch?v=XRMQR0H8NJU",
+    "embedUrl": "https://www.youtube.com/embed/XRMQR0H8NJU",
+    "duration": "17:00"
+  },
+  {
+    "lessonNumber": 21,
+    "videoTitle": "Universidade XTI - JAVA - 021 - Array Multidimensional",
+    "videoId": "5pDhFwAamRw",
+    "videoUrl": "https://www.youtube.com/watch?v=5pDhFwAamRw",
+    "embedUrl": "https://www.youtube.com/embed/5pDhFwAamRw",
+    "duration": "21:09"
+  },
+  {
+    "lessonNumber": 22,
+    "videoTitle": "Universidade XTI - JAVA - 022 - ArrayList",
+    "videoId": "BIABO7YFMX0",
+    "videoUrl": "https://www.youtube.com/watch?v=BIABO7YFMX0",
+    "embedUrl": "https://www.youtube.com/embed/BIABO7YFMX0",
+    "duration": "14:29"
+  },
+  {
+    "lessonNumber": 23,
+    "videoTitle": "Universidade XTI - JAVA - 023 - if else",
+    "videoId": "E4JZ8leWhkA",
+    "videoUrl": "https://www.youtube.com/watch?v=E4JZ8leWhkA",
+    "embedUrl": "https://www.youtube.com/embed/E4JZ8leWhkA",
+    "duration": "13:31"
+  },
+  {
+    "lessonNumber": 24,
+    "videoTitle": "Universidade XTI - JAVA - 024 - switch",
+    "videoId": "NnsGEY2cnQ8",
+    "videoUrl": "https://www.youtube.com/watch?v=NnsGEY2cnQ8",
+    "embedUrl": "https://www.youtube.com/embed/NnsGEY2cnQ8",
+    "duration": "09:30"
+  },
+  {
+    "lessonNumber": 25,
+    "videoTitle": "Universidade XTI - JAVA - 025 - Desafio dos Dados",
+    "videoId": "0HqzZwe7no0",
+    "videoUrl": "https://www.youtube.com/watch?v=0HqzZwe7no0",
+    "embedUrl": "https://www.youtube.com/embed/0HqzZwe7no0",
+    "duration": "07:29"
+  },
+  {
+    "lessonNumber": 26,
+    "videoTitle": "Universidade XTI - JAVA - 026 - for",
+    "videoId": "fGXNBqP3RnM",
+    "videoUrl": "https://www.youtube.com/watch?v=fGXNBqP3RnM",
+    "embedUrl": "https://www.youtube.com/embed/fGXNBqP3RnM",
+    "duration": "10:53"
+  },
+  {
+    "lessonNumber": 27,
+    "videoTitle": "Universidade XTI - JAVA - 027 - foreach",
+    "videoId": "jMV0yzy83-I",
+    "videoUrl": "https://www.youtube.com/watch?v=jMV0yzy83-I",
+    "embedUrl": "https://www.youtube.com/embed/jMV0yzy83-I",
+    "duration": "07:40"
+  },
+  {
+    "lessonNumber": 28,
+    "videoTitle": "Universidade XTI - JAVA - 028 - while, do while",
+    "videoId": "XfIXOm-5BXg",
+    "videoUrl": "https://www.youtube.com/watch?v=XfIXOm-5BXg",
+    "embedUrl": "https://www.youtube.com/embed/XfIXOm-5BXg",
+    "duration": "13:30"
+  },
+  {
+    "lessonNumber": 29,
+    "videoTitle": "Universidade XTI - JAVA - 029 - Fibonacci",
+    "videoId": "HAqbeN24GSk",
+    "videoUrl": "https://www.youtube.com/watch?v=HAqbeN24GSk",
+    "embedUrl": "https://www.youtube.com/embed/HAqbeN24GSk",
+    "duration": "09:08"
+  },
+  {
+    "lessonNumber": 30,
+    "videoTitle": "Universidade XTI - JAVA - 030 - Label, Break e Continue",
+    "videoId": "tQgsGyfTgwU",
+    "videoUrl": "https://www.youtube.com/watch?v=tQgsGyfTgwU",
+    "embedUrl": "https://www.youtube.com/embed/tQgsGyfTgwU",
+    "duration": "13:48"
+  },
+  {
+    "lessonNumber": 31,
+    "videoTitle": "Universidade XTI - JAVA - 031 - AutoBoxing",
+    "videoId": "xnR1FQsrRD0",
+    "videoUrl": "https://www.youtube.com/watch?v=xnR1FQsrRD0",
+    "embedUrl": "https://www.youtube.com/embed/xnR1FQsrRD0",
+    "duration": "08:01"
+  },
+  {
+    "lessonNumber": 32,
+    "videoTitle": "Universidade XTI - JAVA - 032 - IDE Eclipse - Instalação",
+    "videoId": "ck7G-pU6CA0",
+    "videoUrl": "https://www.youtube.com/watch?v=ck7G-pU6CA0",
+    "embedUrl": "https://www.youtube.com/embed/ck7G-pU6CA0",
+    "duration": "21:57"
+  },
+  {
+    "lessonNumber": 33,
+    "videoTitle": "Universidade XTI - JAVA - 033 - IDE Eclipse, Atalhos",
+    "videoId": "FfNoDkGHJPU",
+    "videoUrl": "https://www.youtube.com/watch?v=FfNoDkGHJPU",
+    "embedUrl": "https://www.youtube.com/embed/FfNoDkGHJPU",
+    "duration": "13:26"
+  },
+  {
+    "lessonNumber": 34,
+    "videoTitle": "Universidade XTI - JAVA - 034 - Orientação a Objetos OO",
+    "videoId": "wEviLDZMN3U",
+    "videoUrl": "https://www.youtube.com/watch?v=wEviLDZMN3U",
+    "embedUrl": "https://www.youtube.com/embed/wEviLDZMN3U",
+    "duration": "16:29"
+  },
+  {
+    "lessonNumber": 35,
+    "videoTitle": "Universidade XTI - JAVA - 035 - Pacotes package",
+    "videoId": "sBqPbuHArv0",
+    "videoUrl": "https://www.youtube.com/watch?v=sBqPbuHArv0",
+    "embedUrl": "https://www.youtube.com/embed/sBqPbuHArv0",
+    "duration": "15:03"
+  },
+  {
+    "lessonNumber": 36,
+    "videoTitle": "Universidade XTI - JAVA - 036 - Métodos com Parâmetros",
+    "videoId": "B9dUNclaUsg",
+    "videoUrl": "https://www.youtube.com/watch?v=B9dUNclaUsg",
+    "embedUrl": "https://www.youtube.com/embed/B9dUNclaUsg",
+    "duration": "14:21"
+  },
+  {
+    "lessonNumber": 37,
+    "videoTitle": "Universidade XTI - JAVA - 037 - Métodos com Retorno",
+    "videoId": "KTmUqAZi04c",
+    "videoUrl": "https://www.youtube.com/watch?v=KTmUqAZi04c",
+    "embedUrl": "https://www.youtube.com/embed/KTmUqAZi04c",
+    "duration": "12:46"
+  },
+  {
+    "lessonNumber": 38,
+    "videoTitle": "Universidade XTI - JAVA - 038 - Desafio Raiz Quadra com Equação Pell",
+    "videoId": "5BuT460Ney8",
+    "videoUrl": "https://www.youtube.com/watch?v=5BuT460Ney8",
+    "embedUrl": "https://www.youtube.com/embed/5BuT460Ney8",
+    "duration": "16:24"
+  },
+  {
+    "lessonNumber": 39,
+    "videoTitle": "Universidade XTI - JAVA - 039 - Modificadores de Acesso",
+    "videoId": "f2uezIN4-KM",
+    "videoUrl": "https://www.youtube.com/watch?v=f2uezIN4-KM",
+    "embedUrl": "https://www.youtube.com/embed/f2uezIN4-KM",
+    "duration": "17:00"
+  },
+  {
+    "lessonNumber": 40,
+    "videoTitle": "Universidade XTI - JAVA - 040 - Métodos get e set Encapsulamento",
+    "videoId": "pgLes_DA5_c",
+    "videoUrl": "https://www.youtube.com/watch?v=pgLes_DA5_c",
+    "embedUrl": "https://www.youtube.com/embed/pgLes_DA5_c",
+    "duration": "10:40"
+  },
+  {
+    "lessonNumber": 41,
+    "videoTitle": "Universidade XTI - JAVA - 041 - Variáveis e Métodos Estáticos",
+    "videoId": "Gu7srrrVDxI",
+    "videoUrl": "https://www.youtube.com/watch?v=Gu7srrrVDxI",
+    "embedUrl": "https://www.youtube.com/embed/Gu7srrrVDxI",
+    "duration": "16:23"
+  },
+  {
+    "lessonNumber": 42,
+    "videoTitle": "Universidade XTI - JAVA - 042 - VarArgs Argumentos Variáveis",
+    "videoId": "gIKQ-ocxyLM",
+    "videoUrl": "https://www.youtube.com/watch?v=gIKQ-ocxyLM",
+    "embedUrl": "https://www.youtube.com/embed/gIKQ-ocxyLM",
+    "duration": "06:17"
+  },
+  {
+    "lessonNumber": 43,
+    "videoTitle": "Universidade XTI - JAVA - 043 - Métodos Sobrecarregados",
+    "videoId": "XYNwMRZGvBg",
+    "videoUrl": "https://www.youtube.com/watch?v=XYNwMRZGvBg",
+    "embedUrl": "https://www.youtube.com/embed/XYNwMRZGvBg",
+    "duration": "11:00"
+  },
+  {
+    "lessonNumber": 44,
+    "videoTitle": "Universidade XTI - JAVA - 044 - Construtores",
+    "videoId": "fhlrIrz_b2s",
+    "videoUrl": "https://www.youtube.com/watch?v=fhlrIrz_b2s",
+    "embedUrl": "https://www.youtube.com/embed/fhlrIrz_b2s",
+    "duration": "10:19"
+  },
+  {
+    "lessonNumber": 45,
+    "videoTitle": "Universidade XTI - JAVA - 045 - Relacionamento tem um, Composição",
+    "videoId": "nbrK-UUwM34",
+    "videoUrl": "https://www.youtube.com/watch?v=nbrK-UUwM34",
+    "embedUrl": "https://www.youtube.com/embed/nbrK-UUwM34",
+    "duration": "09:37"
+  },
+  {
+    "lessonNumber": 46,
+    "videoTitle": "Universidade XTI - JAVA - 046 - Enumeração enum Constantes Java",
+    "videoId": "YVW9h6jEUb4",
+    "videoUrl": "https://www.youtube.com/watch?v=YVW9h6jEUb4",
+    "embedUrl": "https://www.youtube.com/embed/YVW9h6jEUb4",
+    "duration": "12:50"
+  },
+  {
+    "lessonNumber": 47,
+    "videoTitle": "Universidade XTI - JAVA - 047 - Herança extends",
+    "videoId": "F1DaEM056H0",
+    "videoUrl": "https://www.youtube.com/watch?v=F1DaEM056H0",
+    "embedUrl": "https://www.youtube.com/embed/F1DaEM056H0",
+    "duration": "15:14"
+  },
+  {
+    "lessonNumber": 48,
+    "videoTitle": "Universidade XTI - JAVA - 048 - Heranca e Construtor super",
+    "videoId": "NBsX_mDwX7c",
+    "videoUrl": "https://www.youtube.com/watch?v=NBsX_mDwX7c",
+    "embedUrl": "https://www.youtube.com/embed/NBsX_mDwX7c",
+    "duration": "15:10"
+  },
+  {
+    "lessonNumber": 49,
+    "videoTitle": "Universidade XTI - JAVA - 049 - Polimorfismo, Sobrescrita de Métodos",
+    "videoId": "PKTHY61u2oE",
+    "videoUrl": "https://www.youtube.com/watch?v=PKTHY61u2oE",
+    "embedUrl": "https://www.youtube.com/embed/PKTHY61u2oE",
+    "duration": "18:06"
+  },
+  {
+    "lessonNumber": 50,
+    "videoTitle": "Universidade XTI - JAVA - 050 - Polimorfismo, Classes abstract",
+    "videoId": "egpR68ILGjs",
+    "videoUrl": "https://www.youtube.com/watch?v=egpR68ILGjs",
+    "embedUrl": "https://www.youtube.com/embed/egpR68ILGjs",
+    "duration": "05:19"
+  },
+  {
+    "lessonNumber": 51,
+    "videoTitle": "Universidade XTI - JAVA - 051 - Polimorfismo, Classes final",
+    "videoId": "ZYwHE6j2US4",
+    "videoUrl": "https://www.youtube.com/watch?v=ZYwHE6j2US4",
+    "embedUrl": "https://www.youtube.com/embed/ZYwHE6j2US4",
+    "duration": "03:14"
+  },
+  {
+    "lessonNumber": 52,
+    "videoTitle": "Universidade XTI - JAVA - 052 - Polimorfismo, Interfaces",
+    "videoId": "MVphKZUTtaE",
+    "videoUrl": "https://www.youtube.com/watch?v=MVphKZUTtaE",
+    "embedUrl": "https://www.youtube.com/embed/MVphKZUTtaE",
+    "duration": "18:58"
+  },
+  {
+    "lessonNumber": 53,
+    "videoTitle": "Universidade XTI - JAVA - 053 - Exception, try, catch e finally",
+    "videoId": "p8I3hlVx-xk",
+    "videoUrl": "https://www.youtube.com/watch?v=p8I3hlVx-xk",
+    "embedUrl": "https://www.youtube.com/embed/p8I3hlVx-xk",
+    "duration": "18:23"
+  },
+  {
+    "lessonNumber": 54,
+    "videoTitle": "Universidade XTI - JAVA - 054 - Exception, multi catch, stacktrace e throws",
+    "videoId": "arLtOZDQ1vo",
+    "videoUrl": "https://www.youtube.com/watch?v=arLtOZDQ1vo",
+    "embedUrl": "https://www.youtube.com/embed/arLtOZDQ1vo",
+    "duration": "17:38"
+  },
+  {
+    "lessonNumber": 55,
+    "videoTitle": "Universidade XTI - JAVA - 055 - Exception, Hierarquia das Classes",
+    "videoId": "2pOIq4mFyvY",
+    "videoUrl": "https://www.youtube.com/watch?v=2pOIq4mFyvY",
+    "embedUrl": "https://www.youtube.com/embed/2pOIq4mFyvY",
+    "duration": "12:48"
+  },
+  {
+    "lessonNumber": 56,
+    "videoTitle": "Universidade XTI - JAVA - 056 - Assertion",
+    "videoId": "_dajlfjHt_0",
+    "videoUrl": "https://www.youtube.com/watch?v=_dajlfjHt_0",
+    "embedUrl": "https://www.youtube.com/embed/_dajlfjHt_0",
+    "duration": "11:33"
+  },
+  {
+    "lessonNumber": 57,
+    "videoTitle": "Universidade XTI - JAVA - 057 - Debug no Eclipse",
+    "videoId": "w7isNIFyCiQ",
+    "videoUrl": "https://www.youtube.com/watch?v=w7isNIFyCiQ",
+    "embedUrl": "https://www.youtube.com/embed/w7isNIFyCiQ",
+    "duration": "17:40"
+  },
+  {
+    "lessonNumber": 58,
+    "videoTitle": "Universidade XTI - JAVA - 058 - String, Principais Operações",
+    "videoId": "E9G3XIrBlGw",
+    "videoUrl": "https://www.youtube.com/watch?v=E9G3XIrBlGw",
+    "embedUrl": "https://www.youtube.com/embed/E9G3XIrBlGw",
+    "duration": "27:03"
+  },
+  {
+    "lessonNumber": 59,
+    "videoTitle": "Universidade XTI - JAVA - 059 - String, split, Tokens e Delimitadores",
+    "videoId": "MHmPwLbSFUg",
+    "videoUrl": "https://www.youtube.com/watch?v=MHmPwLbSFUg",
+    "embedUrl": "https://www.youtube.com/embed/MHmPwLbSFUg",
+    "duration": "05:26"
+  },
+  {
+    "lessonNumber": 60,
+    "videoTitle": "Universidade XTI - JAVA - 060 - Stringbuffer e Stringbuilder",
+    "videoId": "fzmP7UjvLTY",
+    "videoUrl": "https://www.youtube.com/watch?v=fzmP7UjvLTY",
+    "embedUrl": "https://www.youtube.com/embed/fzmP7UjvLTY",
+    "duration": "12:31"
+  },
+  {
+    "lessonNumber": 61,
+    "videoTitle": "Universidade XTI - JAVA - 061 - Regular Expression regex Expressão Regular",
+    "videoId": "YPRbQG0GBME",
+    "videoUrl": "https://www.youtube.com/watch?v=YPRbQG0GBME",
+    "embedUrl": "https://www.youtube.com/embed/YPRbQG0GBME",
+    "duration": "55:58"
+  },
+  {
+    "lessonNumber": 62,
+    "videoTitle": "Universidade XTI - JAVA - 062 - I O, Path, Leitura e Escrita",
+    "videoId": "paC7KirCssM",
+    "videoUrl": "https://www.youtube.com/watch?v=paC7KirCssM",
+    "embedUrl": "https://www.youtube.com/embed/paC7KirCssM",
+    "duration": "15:31"
+  },
+  {
+    "lessonNumber": 63,
+    "videoTitle": "Universidade XTI - JAVA - 063 - I O, Hierarquia, Buffer, try, Closable Interface",
+    "videoId": "jp41HeuraGs",
+    "videoUrl": "https://www.youtube.com/watch?v=jp41HeuraGs",
+    "embedUrl": "https://www.youtube.com/embed/jp41HeuraGs",
+    "duration": "19:41"
+  },
+  {
+    "lessonNumber": 64,
+    "videoTitle": "Universidade XTI - JAVA - 064 - Desafio I O Armazenar Contas em Arquivo Sequencial",
+    "videoId": "4cRBP90rwNM",
+    "videoUrl": "https://www.youtube.com/watch?v=4cRBP90rwNM",
+    "embedUrl": "https://www.youtube.com/embed/4cRBP90rwNM",
+    "duration": "24:20"
+  },
+  {
+    "lessonNumber": 65,
+    "videoTitle": "Universidade XTI - JAVA - 065 - I O, Check, Delete, Create, Copy e Move",
+    "videoId": "OawvoSfO_fw",
+    "videoUrl": "https://www.youtube.com/watch?v=OawvoSfO_fw",
+    "embedUrl": "https://www.youtube.com/embed/OawvoSfO_fw",
+    "duration": "13:53"
+  },
+  {
+    "lessonNumber": 66,
+    "videoTitle": "Universidade XTI - JAVA - 066 - I O, Directory e Filesystem",
+    "videoId": "C65DVcSdwDc",
+    "videoUrl": "https://www.youtube.com/watch?v=C65DVcSdwDc",
+    "embedUrl": "https://www.youtube.com/embed/C65DVcSdwDc",
+    "duration": "12:09"
+  },
+  {
+    "lessonNumber": 67,
+    "videoTitle": "Universidade XTI - JAVA - 067 - Serialização, transient",
+    "videoId": "fZ_uoL-eCbg",
+    "videoUrl": "https://www.youtube.com/watch?v=fZ_uoL-eCbg",
+    "embedUrl": "https://www.youtube.com/embed/fZ_uoL-eCbg",
+    "duration": "13:59"
+  },
+  {
+    "lessonNumber": 68,
+    "videoTitle": "Universidade XTI - JAVA - 068 - Serialização de Contas",
+    "videoId": "ocuv6us0XKo",
+    "videoUrl": "https://www.youtube.com/watch?v=ocuv6us0XKo",
+    "embedUrl": "https://www.youtube.com/embed/ocuv6us0XKo",
+    "duration": "09:22"
+  },
+  {
+    "lessonNumber": 69,
+    "videoTitle": "Universidade XTI - JAVA - 069 - Date, Calendar, get, set, clear, add e roll",
+    "videoId": "5r3xI6jVxZo",
+    "videoUrl": "https://www.youtube.com/watch?v=5r3xI6jVxZo",
+    "embedUrl": "https://www.youtube.com/embed/5r3xI6jVxZo",
+    "duration": "24:27"
+  },
+  {
+    "lessonNumber": 70,
+    "videoTitle": "Universidade XTI - JAVA - 070 - Date, Formatação, DateFormat, format e parse",
+    "videoId": "lOKJteBXxXU",
+    "videoUrl": "https://www.youtube.com/watch?v=lOKJteBXxXU",
+    "embedUrl": "https://www.youtube.com/embed/lOKJteBXxXU",
+    "duration": "13:54"
+  },
+  {
+    "lessonNumber": 71,
+    "videoTitle": "Universidade XTI - JAVA - 071 - Date, Internacionalização, Locale",
+    "videoId": "1iN7kJY7ud0",
+    "videoUrl": "https://www.youtube.com/watch?v=1iN7kJY7ud0",
+    "embedUrl": "https://www.youtube.com/embed/1iN7kJY7ud0",
+    "duration": "10:16"
+  },
+  {
+    "lessonNumber": 72,
+    "videoTitle": "Universidade XTI - JAVA - 072 - NumberFormat, parse, Internacionalização",
+    "videoId": "42oh-kn6wTY",
+    "videoUrl": "https://www.youtube.com/watch?v=42oh-kn6wTY",
+    "embedUrl": "https://www.youtube.com/embed/42oh-kn6wTY",
+    "duration": "09:18"
+  },
+  {
+    "lessonNumber": 73,
+    "videoTitle": "Universidade XTI - JAVA - 073 - Math",
+    "videoId": "fzlg4zv_xgI",
+    "videoUrl": "https://www.youtube.com/watch?v=fzlg4zv_xgI",
+    "embedUrl": "https://www.youtube.com/embed/fzlg4zv_xgI",
+    "duration": "08:41"
+  },
+  {
+    "lessonNumber": 74,
+    "videoTitle": "Universidade XTI - JAVA - 074 - GUI, Introdução JFrame",
+    "videoId": "3kDG3nCiUTc",
+    "videoUrl": "https://www.youtube.com/watch?v=3kDG3nCiUTc",
+    "embedUrl": "https://www.youtube.com/embed/3kDG3nCiUTc",
+    "duration": "11:49"
+  },
+  {
+    "lessonNumber": 75,
+    "videoTitle": "Universidade XTI - JAVA - 075 - GUI, BorderLayout e FlowLayout",
+    "videoId": "w7-l62qilFU",
+    "videoUrl": "https://www.youtube.com/watch?v=w7-l62qilFU",
+    "embedUrl": "https://www.youtube.com/embed/w7-l62qilFU",
+    "duration": "09:30"
+  },
+  {
+    "lessonNumber": 76,
+    "videoTitle": "Universidade XTI - JAVA - 076 - GUI, GridLayout e Composição",
+    "videoId": "cJzC4fQKE_E",
+    "videoUrl": "https://www.youtube.com/watch?v=cJzC4fQKE_E",
+    "embedUrl": "https://www.youtube.com/embed/cJzC4fQKE_E",
+    "duration": "13:38"
+  },
+  {
+    "lessonNumber": 77,
+    "videoTitle": "Universidade XTI - JAVA - 077 - GUI, Eventos e Listeners",
+    "videoId": "VaYsYIkZbMc",
+    "videoUrl": "https://www.youtube.com/watch?v=VaYsYIkZbMc",
+    "embedUrl": "https://www.youtube.com/embed/VaYsYIkZbMc",
+    "duration": "09:15"
+  },
+  {
+    "lessonNumber": 78,
+    "videoTitle": "Universidade XTI - JAVA - 078 - GUI, Jlabel e ImageIcon",
+    "videoId": "uydMUmvS5Ec",
+    "videoUrl": "https://www.youtube.com/watch?v=uydMUmvS5Ec",
+    "embedUrl": "https://www.youtube.com/embed/uydMUmvS5Ec",
+    "duration": "10:39"
+  },
+  {
+    "lessonNumber": 79,
+    "videoTitle": "Universidade XTI - JAVA - 079 - GUI, JTextField, JPasswordField e InnerClass",
+    "videoId": "KlBXAjcqHhU",
+    "videoUrl": "https://www.youtube.com/watch?v=KlBXAjcqHhU",
+    "embedUrl": "https://www.youtube.com/embed/KlBXAjcqHhU",
+    "duration": "18:49"
+  },
+  {
+    "lessonNumber": 80,
+    "videoTitle": "Universidade XTI - JAVA - 080 - Desafio Calculadora",
+    "videoId": "n6rmBP6W7RA",
+    "videoUrl": "https://www.youtube.com/watch?v=n6rmBP6W7RA",
+    "embedUrl": "https://www.youtube.com/embed/n6rmBP6W7RA",
+    "duration": "10:44"
+  },
+  {
+    "lessonNumber": 81,
+    "videoTitle": "Universidade XTI - JAVA - 081 - GUI, JCheckBox e ItemListener",
+    "videoId": "oligdMafyL8",
+    "videoUrl": "https://www.youtube.com/watch?v=oligdMafyL8",
+    "embedUrl": "https://www.youtube.com/embed/oligdMafyL8",
+    "duration": "14:13"
+  },
+  {
+    "lessonNumber": 82,
+    "videoTitle": "Universidade XTI - JAVA - 082 - GUI, JComboBox e Álbum de Fotos",
+    "videoId": "-mYat1918us",
+    "videoUrl": "https://www.youtube.com/watch?v=-mYat1918us",
+    "embedUrl": "https://www.youtube.com/embed/-mYat1918us",
+    "duration": "11:33"
+  },
+  {
+    "lessonNumber": 83,
+    "videoTitle": "Universidade XTI - JAVA - 083 - GUI, JTextArea e JFilechooser",
+    "videoId": "vYriXDJpUJ8",
+    "videoUrl": "https://www.youtube.com/watch?v=vYriXDJpUJ8",
+    "embedUrl": "https://www.youtube.com/embed/vYriXDJpUJ8",
+    "duration": "14:52"
+  },
+  {
+    "lessonNumber": 84,
+    "videoTitle": "Universidade XTI - JAVA - 084 - GUI, Plugin WindowBuilder Pro GUI Designer",
+    "videoId": "wbVrN7foRow",
+    "videoUrl": "https://www.youtube.com/watch?v=wbVrN7foRow",
+    "embedUrl": "https://www.youtube.com/embed/wbVrN7foRow",
+    "duration": "06:47"
+  },
+  {
+    "lessonNumber": 85,
+    "videoTitle": "Universidade XTI - JAVA - 085 - GUI, Conversor de Fahrenheit para Celsius",
+    "videoId": "-6XRjFr3Wh0",
+    "videoUrl": "https://www.youtube.com/watch?v=-6XRjFr3Wh0",
+    "embedUrl": "https://www.youtube.com/embed/-6XRjFr3Wh0",
+    "duration": "17:16"
+  },
+  {
+    "lessonNumber": 86,
+    "videoTitle": "Universidade XTI - JAVA - 086 - Collection Introdução",
+    "videoId": "U68S9rdJpPs",
+    "videoUrl": "https://www.youtube.com/watch?v=U68S9rdJpPs",
+    "embedUrl": "https://www.youtube.com/embed/U68S9rdJpPs",
+    "duration": "13:43"
+  },
+  {
+    "lessonNumber": 87,
+    "videoTitle": "Universidade XTI - JAVA - 087 - Collection List",
+    "videoId": "6Ugp4Flj76M",
+    "videoUrl": "https://www.youtube.com/watch?v=6Ugp4Flj76M",
+    "embedUrl": "https://www.youtube.com/embed/6Ugp4Flj76M",
+    "duration": "08:13"
+  },
+  {
+    "lessonNumber": 88,
+    "videoTitle": "Universidade XTI - JAVA - 088 - Collection Utilitário Collections",
+    "videoId": "phOclcf_iII",
+    "videoUrl": "https://www.youtube.com/watch?v=phOclcf_iII",
+    "embedUrl": "https://www.youtube.com/embed/phOclcf_iII",
+    "duration": "10:55"
+  },
+  {
+    "lessonNumber": 89,
+    "videoTitle": "Universidade XTI - JAVA - 089 - Collection Set",
+    "videoId": "ZHU5vNSUUEc",
+    "videoUrl": "https://www.youtube.com/watch?v=ZHU5vNSUUEc",
+    "embedUrl": "https://www.youtube.com/embed/ZHU5vNSUUEc",
+    "duration": "04:14"
+  },
+  {
+    "lessonNumber": 90,
+    "videoTitle": "Universidade XTI - JAVA - 090 - Collection Queue",
+    "videoId": "rLOGuUqAp7Q",
+    "videoUrl": "https://www.youtube.com/watch?v=rLOGuUqAp7Q",
+    "embedUrl": "https://www.youtube.com/embed/rLOGuUqAp7Q",
+    "duration": "09:22"
+  },
+  {
+    "lessonNumber": 91,
+    "videoTitle": "Universidade XTI - JAVA - 091 - Collection Map",
+    "videoId": "vjMQpH_FnNg",
+    "videoUrl": "https://www.youtube.com/watch?v=vjMQpH_FnNg",
+    "embedUrl": "https://www.youtube.com/embed/vjMQpH_FnNg",
+    "duration": "07:24"
+  },
+  {
+    "lessonNumber": 92,
+    "videoTitle": "Universidade XTI - JAVA - 092 - Genéricos",
+    "videoId": "bE7HZk1wznU",
+    "videoUrl": "https://www.youtube.com/watch?v=bE7HZk1wznU",
+    "embedUrl": "https://www.youtube.com/embed/bE7HZk1wznU",
+    "duration": "11:56"
+  },
+  {
+    "lessonNumber": 93,
+    "videoTitle": "Universidade XTI - JAVA - 093 - Threads, start, sleep e Ciclo de Vida",
+    "videoId": "qHrhnMmGcAw",
+    "videoUrl": "https://www.youtube.com/watch?v=qHrhnMmGcAw",
+    "embedUrl": "https://www.youtube.com/embed/qHrhnMmGcAw",
+    "duration": "18:09"
+  },
+  {
+    "lessonNumber": 94,
+    "videoTitle": "Universidade XTI - JAVA - 094 - Threads, runnable",
+    "videoId": "945g7NSHUi4",
+    "videoUrl": "https://www.youtube.com/watch?v=945g7NSHUi4",
+    "embedUrl": "https://www.youtube.com/embed/945g7NSHUi4",
+    "duration": "06:55"
+  },
+  {
+    "lessonNumber": 95,
+    "videoTitle": "Universidade XTI - JAVA - 095 - Threads, synchronized",
+    "videoId": "ArpL9gV92sg",
+    "videoUrl": "https://www.youtube.com/watch?v=ArpL9gV92sg",
+    "embedUrl": "https://www.youtube.com/embed/ArpL9gV92sg",
+    "duration": "23:08"
+  },
+  {
+    "lessonNumber": 96,
+    "videoTitle": "Universidade XTI - JAVA - 096 - Threads, wait e notifyAll",
+    "videoId": "Fll5kygG9oM",
+    "videoUrl": "https://www.youtube.com/watch?v=Fll5kygG9oM",
+    "embedUrl": "https://www.youtube.com/embed/Fll5kygG9oM",
+    "duration": "30:11"
+  },
+  {
+    "lessonNumber": 97,
+    "videoTitle": "Universidade XTI - JAVA - 097 - Garbage Collector",
+    "videoId": "J1N-rwz64VE",
+    "videoUrl": "https://www.youtube.com/watch?v=J1N-rwz64VE",
+    "embedUrl": "https://www.youtube.com/embed/J1N-rwz64VE",
+    "duration": "12:59"
+  },
+  {
+    "lessonNumber": 98,
+    "videoTitle": "Universidade XTI - JAVA - 098 - Classes Aninhadas e Anônimas",
+    "videoId": "Ky1iz-td7gs",
+    "videoUrl": "https://www.youtube.com/watch?v=Ky1iz-td7gs",
+    "embedUrl": "https://www.youtube.com/embed/Ky1iz-td7gs",
+    "duration": "12:23"
+  },
+  {
+    "lessonNumber": 99,
+    "videoTitle": "Universidade XTI - JAVA - 099 - Recursividade",
+    "videoId": "7AFuBD5KyF4",
+    "videoUrl": "https://www.youtube.com/watch?v=7AFuBD5KyF4",
+    "embedUrl": "https://www.youtube.com/embed/7AFuBD5KyF4",
+    "duration": "22:21"
+  },
+  {
+    "lessonNumber": 100,
+    "videoTitle": "Universidade XTI - JAVA - 100 - Organização do Projeto, src, bin",
+    "videoId": "5cC_ZmaTlwY",
+    "videoUrl": "https://www.youtube.com/watch?v=5cC_ZmaTlwY",
+    "embedUrl": "https://www.youtube.com/embed/5cC_ZmaTlwY",
+    "duration": "04:31"
+  },
+  {
+    "lessonNumber": 101,
+    "videoTitle": "Universidade XTI - JAVA - 101 - Documentação, javadoc e marcas",
+    "videoId": "gimYulkELhM",
+    "videoUrl": "https://www.youtube.com/watch?v=gimYulkELhM",
+    "embedUrl": "https://www.youtube.com/embed/gimYulkELhM",
+    "duration": "12:59"
+  },
+  {
+    "lessonNumber": 102,
+    "videoTitle": "Universidade XTI - JAVA - 102 - Annotations",
+    "videoId": "fpT2jlhmj7A",
+    "videoUrl": "https://www.youtube.com/watch?v=fpT2jlhmj7A",
+    "embedUrl": "https://www.youtube.com/embed/fpT2jlhmj7A",
+    "duration": "19:48"
+  },
+  {
+    "lessonNumber": 103,
+    "videoTitle": "Universidade XTI - JAVA - 103 - Reflection",
+    "videoId": "R-EAiluxmd8",
+    "videoUrl": "https://www.youtube.com/watch?v=R-EAiluxmd8",
+    "embedUrl": "https://www.youtube.com/embed/R-EAiluxmd8",
+    "duration": "13:58"
+  },
+  {
+    "lessonNumber": 104,
+    "videoTitle": "Universidade XTI - JAVA - 104 - Socket e SocketServer",
+    "videoId": "ETfgVXk4mI8",
+    "videoUrl": "https://www.youtube.com/watch?v=ETfgVXk4mI8",
+    "embedUrl": "https://www.youtube.com/embed/ETfgVXk4mI8",
+    "duration": "14:17"
+  },
+  {
+    "lessonNumber": 105,
+    "videoTitle": "Universidade XTI - JAVA - 105 - Socket, Chat I",
+    "videoId": "xyM3RUf4b1g",
+    "videoUrl": "https://www.youtube.com/watch?v=xyM3RUf4b1g",
+    "embedUrl": "https://www.youtube.com/embed/xyM3RUf4b1g",
+    "duration": "26:16"
+  },
+  {
+    "lessonNumber": 106,
+    "videoTitle": "Universidade XTI - JAVA - 106 - Socket Chat II",
+    "videoId": "K49l5nY6wps",
+    "videoUrl": "https://www.youtube.com/watch?v=K49l5nY6wps",
+    "embedUrl": "https://www.youtube.com/embed/K49l5nY6wps",
+    "duration": "15:00"
+  },
+  {
+    "lessonNumber": 107,
+    "videoTitle": "Universidade XTI - JAVA - 107 - jar, classpath e versão",
+    "videoId": "BPO7AdeWizY",
+    "videoUrl": "https://www.youtube.com/watch?v=BPO7AdeWizY",
+    "embedUrl": "https://www.youtube.com/embed/BPO7AdeWizY",
+    "duration": "12:49"
+  },
+  {
+    "lessonNumber": 108,
+    "videoTitle": "Universidade XTI - JAVA - 108 - System, Runtime, Properties e Console",
+    "videoId": "y3opGAc9wWw",
+    "videoUrl": "https://www.youtube.com/watch?v=y3opGAc9wWw",
+    "embedUrl": "https://www.youtube.com/embed/y3opGAc9wWw",
+    "duration": "12:40"
+  },
+  {
+    "lessonNumber": 109,
+    "videoTitle": "Universidade XTI - JAVA - 109 - JDBC Banco, SGBD, Tabela, SQL, Instalação do oracle",
+    "videoId": "bZuESo2XedY",
+    "videoUrl": "https://www.youtube.com/watch?v=bZuESo2XedY",
+    "embedUrl": "https://www.youtube.com/embed/bZuESo2XedY",
+    "duration": "20:37"
+  },
+  {
+    "lessonNumber": 110,
+    "videoTitle": "Universidade XTI - JAVA - 110 - JDBC Select, Driver, Connection, Statement e Resultset",
+    "videoId": "fY0aQDzNbdc",
+    "videoUrl": "https://www.youtube.com/watch?v=fY0aQDzNbdc",
+    "embedUrl": "https://www.youtube.com/embed/fY0aQDzNbdc",
+    "duration": "18:34"
+  },
+  {
+    "lessonNumber": 111,
+    "videoTitle": "Universidade XTI - JAVA - 111 - JDBC Insert, Batch, add e executeBatch",
+    "videoId": "n0daKRVs5OA",
+    "videoUrl": "https://www.youtube.com/watch?v=n0daKRVs5OA",
+    "embedUrl": "https://www.youtube.com/embed/n0daKRVs5OA",
+    "duration": "21:26"
+  },
+  {
+    "lessonNumber": 112,
+    "videoTitle": "Universidade XTI - JAVA - 112 - JDBC CRUD, Create, Read, Update e Delete",
+    "videoId": "Il6UbL_OaLc",
+    "videoUrl": "https://www.youtube.com/watch?v=Il6UbL_OaLc",
+    "embedUrl": "https://www.youtube.com/embed/Il6UbL_OaLc",
+    "duration": "23:51"
+  },
+  {
+    "lessonNumber": 113,
+    "videoTitle": "Universidade XTI - JAVA - 113 - JDBC Transação, Commit, Rollback",
+    "videoId": "eZBCl0i0KfE",
+    "videoUrl": "https://www.youtube.com/watch?v=eZBCl0i0KfE",
+    "embedUrl": "https://www.youtube.com/embed/eZBCl0i0KfE",
+    "duration": "13:16"
+  },
+  {
+    "lessonNumber": 114,
+    "videoTitle": "Universidade XTI - JAVA - 114 - Teste Unitário com JUnit",
+    "videoId": "MF2_IbbG2gA",
+    "videoUrl": "https://www.youtube.com/watch?v=MF2_IbbG2gA",
+    "embedUrl": "https://www.youtube.com/embed/MF2_IbbG2gA",
+    "duration": "14:05"
+  },
+  {
+    "lessonNumber": 115,
+    "videoTitle": "Universidade XTI - JAVA - 115 - TestSuite com JUnit",
+    "videoId": "8Yy3Eajv638",
+    "videoUrl": "https://www.youtube.com/watch?v=8Yy3Eajv638",
+    "embedUrl": "https://www.youtube.com/embed/8Yy3Eajv638",
+    "duration": "10:08"
+  },
+  {
+    "lessonNumber": 116,
+    "videoTitle": "Universidade XTI - JAVA - 116 - Conclusão",
+    "videoId": "j7V2JfNfZTs",
+    "videoUrl": "https://www.youtube.com/watch?v=j7V2JfNfZTs",
+    "embedUrl": "https://www.youtube.com/embed/j7V2JfNfZTs",
+    "duration": "06:51"
+  }
+]

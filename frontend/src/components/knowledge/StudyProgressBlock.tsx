@@ -1,0 +1,77 @@
+import { useVideoProgress } from "../../hooks/useVideoProgress";
+import { colors } from "../../theme";
+import type { ConceptStatus } from "../../types/Concept";
+import { COMPLETION_THRESHOLD, conceptStatusMeta } from "../../utils/status";
+import ProgressBar from "../ui/ProgressBar";
+import StatusDot from "../ui/StatusDot";
+
+interface StudyProgressBlockProps {
+  conceptId: string;
+  // Status known when the page loaded; the live video progress takes over.
+  status: ConceptStatus;
+  hasVideo: boolean;
+}
+
+function getHint(
+  status: ConceptStatus,
+  watchedPercent: number,
+  hasVideo: boolean,
+): string {
+  if (!hasVideo && status !== "COMPLETED") {
+    return "O progresso é acompanhado pelo vídeo da aula, que ainda não está disponível.";
+  }
+
+  switch (status) {
+    case "COMPLETED":
+      return "Concluído automaticamente ao assistir à aula.";
+    case "REVIEW_NEEDED":
+      return "Este conceito precisa ser revisado.";
+    case "IN_PROGRESS":
+      return `Assistido: ${Math.floor(watchedPercent)}% · conclui em ${COMPLETION_THRESHOLD}%.`;
+    default:
+      return "Reproduza o vídeo da aula para começar. O progresso é salvo automaticamente.";
+  }
+}
+
+// Presents the video-driven progress; it owns no progress logic of its own.
+export default function StudyProgressBlock({
+  conceptId,
+  status: initialStatus,
+  hasVideo,
+}: StudyProgressBlockProps) {
+  const progress = useVideoProgress(conceptId);
+  // The video says COMPLETED; the review engine can still ask for a review.
+  const status =
+    initialStatus === "REVIEW_NEEDED" && progress?.status === "COMPLETED"
+      ? initialStatus
+      : (progress?.status ?? initialStatus);
+  const watchedPercent =
+    progress?.watchedPercent ?? (status === "COMPLETED" ? 100 : 0);
+  const { label, color } = conceptStatusMeta[status];
+
+  return (
+    <div className="study-progress">
+      <div className="study-progress__summary">
+        <span className="eyebrow">Situação atual</span>
+
+        <p aria-live="polite" className="study-progress__status">
+          <StatusDot status={status} />
+          <span style={{ color }}>{label}</span>
+        </p>
+
+        <p
+          className="study-progress__hint"
+          style={{ color: colors.textSecondary }}
+        >
+          {getHint(status, watchedPercent, hasVideo)}
+        </p>
+      </div>
+
+      {status !== "NOT_STARTED" && (
+        <div className="study-progress__bar">
+          <ProgressBar value={watchedPercent} label="Aula assistida" />
+        </div>
+      )}
+    </div>
+  );
+}

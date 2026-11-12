@@ -1,0 +1,433 @@
+import type { ConceptStatus } from "../types/Concept";
+import type { VideoProgress } from "../types/Progress";
+import {
+  COMPLETION_THRESHOLD,
+  isLearned,
+  statusFromWatchedPercent,
+} from "../utils/status";
+import { concepts as generatedConcepts } from "./generatedData";
+
+// Local progress layer. The lesson video is the source of truth: watching it
+// updates a per-concept record in localStorage, and everything else (concept
+// status, current/next concept, course and area percentages) is derived from
+// those records. There is no manual completion.
+//
+// The generated JSON is only the baseline used until the learner watches a
+// first video inside the app (migration).
+
+const STORAGE_KEY = "devlife.progress.v2";
+const LEGACY_STORAGE_KEY = "devlife.progress.v1";
+const STORAGE_VERSION = 2;
+
+// Playback fires many updates per second; the store is written at most this often.
+const WRITE_INTERVAL_MS = 4000;
+
+interface StoredProgress {
+  version: typeof STORAGE_VERSION;
+  concepts: Record<string, VideoProgress>;
+  lastConceptId: string | null;
+  updatedAt: string;
+}
+
+export interface ProgressSnapshot {
+  revision: number;
+  statusById: ReadonlyMap<string, ConceptStatus>;
+  // Concepts already gone through (completed, or completed and due for review).
+  completedIds: ReadonlySet<string>;
+  currentConceptId: string | null;
+  nextConceptId: string | null;
+}
+
+// The generated concept order is the learning path.
+const pathIds: string[] = generatedConcepts.map((concept) => concept.id);
+const knownIds = new Set<string>(pathIds);
+
+const revisionListeners = new Set<() => void>();
+const videoListeners = new Map<string, Set<() => void>>();
+
+let records: Map<string, VideoProgress> | null = null;
+let lastConceptId: string | null = null;
+let revision = 0;
+let snapshot: ProgressSnapshot | null = null;
+let writeTimer: ReturnType<typeof setTimeout> | null = null;
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value);
+}
+
+function isStatus(value: unknown): value is ConceptStatus {
+  return (
+    value === "NOT_STARTED" ||
+    value === "IN_PROGRESS" ||
+    value === "COMPLETED" ||
+    value === "REVIEW_NEEDED"
+  );
+}
+
+function toDate(value: unknown): string | undefined {
+  return typeof value === "string" && !Number.isNaN(Date.parse(value))
+    ? value
+    : undefined;
+}
+
+// A record only carries the dates it has: absent ones stay absent.
+function withDates(
+  record: Omit<VideoProgress, "startedAt" | "completedAt">,
+  startedAt: string | undefined,
+  completedAt: string | undefined,
+): VideoProgress {
+  return {
+    ...record,
+    ...(startedAt === undefined ? {} : { startedAt }),
+    ...(completedAt === undefined ? {} : { completedAt }),
+  };
+}
+
+function sanitize(value: unknown): VideoProgress | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+
+  const { currentTime, duration, watchedPercent, status, startedAt, completedAt } =
+    value as Partial<VideoProgress>;
+
+  if (
+    !isFiniteNumber(currentTime) ||
+    !isFiniteNumber(duration) ||
+    !isFiniteNumber(watchedPercent) ||
+    !isStatus(status)
+  ) {
+    return null;
+  }
+
+  return withDates(
+    { currentTime, duration, watchedPercent, status },
+    toDate(startedAt),
+    toDate(completedAt),
+  );
+}
+
+function readStored(): Map<string, VideoProgress> | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+
+    if (raw === null) {
+      return null;
+    }
+
+    const stored: Partial<StoredProgress> = JSON.parse(raw);
+
+    if (
+      stored.version !== STORAGE_VERSION ||
+      typeof stored.concepts !== "object" ||
+      stored.concepts === null
+    ) {
+      return null;
+    }
+
+    const loaded = new Map<string, VideoProgress>();
+
+    for (const [id, value] of Object.entries(stored.concepts)) {
+      const record = knownIds.has(id) ? sanitize(value) : null;
+
+      if (record) {
+        loaded.set(id, record);
+      }
+    }
+
+    lastConceptId =
+      typeof stored.lastConceptId === "string" &&
+      knownIds.has(stored.lastConceptId)
+        ? stored.lastConceptId
+        : null;
+
+    return loaded;
+  } catch {
+    // Unavailable storage or corrupted JSON: behave as if nothing was saved.
+    return null;
+  }
+}
+
+// Migration: the previous version stored only the set of completed concepts.
+function readLegacyCompleted(): string[] | null {
+  try {
+    const raw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+
+    if (raw === null) {
+      return null;
+    }
+
+    const stored: { completedConceptIds?: unknown } = JSON.parse(raw);
+
+    return Array.isArray(stored.completedConceptIds)
+      ? stored.completedConceptIds.filter(
+          (id): id is string => typeof id === "string" && knownIds.has(id),
+        )
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+// Migration: without any local progress, the generated "estudado" concepts are
+// the baseline.
+function readBaseline(): string[] {
+  return generatedConcepts
+    .filter((concept) => concept.status === "COMPLETED")
+    .map((concept) => concept.id);
+}
+
+function seedRecords(): Map<string, VideoProgress> {
+  const completed = readLegacyCompleted() ?? readBaseline();
+
+  return new Map(
+    completed.map((id) => [
+      id,
+      { currentTime: 0, duration: 0, watchedPercent: 100, status: "COMPLETED" },
+    ]),
+  );
+}
+
+function getRecords(): Map<string, VideoProgress> {
+  records ??= readStored() ?? seedRecords();
+
+  return records;
+}
+
+function writeStored(): void {
+  const stored: StoredProgress = {
+    version: STORAGE_VERSION,
+    concepts: Object.fromEntries(
+      pathIds.flatMap((id) => {
+        const record = getRecords().get(id);
+
+        return record ? [[id, record]] : [];
+      }),
+    ),
+    lastConceptId,
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  } catch {
+    // Quota or privacy mode: progress still works for this session in memory.
+  }
+}
+
+function writeNow(): void {
+  if (writeTimer !== null) {
+    clearTimeout(writeTimer);
+    writeTimer = null;
+  }
+
+  writeStored();
+}
+
+// Writes any pending progress right away (pause, end, leaving the page).
+export function flushProgress(): void {
+  if (writeTimer !== null) {
+    writeNow();
+  }
+}
+
+function scheduleWrite(): void {
+  writeTimer ??= setTimeout(() => {
+    writeTimer = null;
+    writeStored();
+  }, WRITE_INTERVAL_MS);
+}
+
+function publish(): void {
+  revision += 1;
+  snapshot = null;
+  revisionListeners.forEach((listener) => listener());
+}
+
+function notifyVideo(conceptId: string): void {
+  videoListeners.get(conceptId)?.forEach((listener) => listener());
+}
+
+export function subscribeToProgress(listener: () => void): () => void {
+  revisionListeners.add(listener);
+
+  return () => revisionListeners.delete(listener);
+}
+
+// Changes when a concept changes status, not on every playback tick; lets React
+// re-read derived data without re-rendering while a video plays.
+export function getProgressRevision(): number {
+  return revision;
+}
+
+export function subscribeToVideoProgress(
+  conceptId: string,
+  listener: () => void,
+): () => void {
+  const listeners = videoListeners.get(conceptId) ?? new Set<() => void>();
+
+  listeners.add(listener);
+  videoListeners.set(conceptId, listeners);
+
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+// Keeps its identity until the record changes, so it works as a store snapshot.
+export function getVideoProgress(conceptId: string): VideoProgress | null {
+  return getRecords().get(conceptId) ?? null;
+}
+
+if (typeof window !== "undefined") {
+  // Keeps several open tabs in sync.
+  window.addEventListener("storage", (event) => {
+    if (event.key === STORAGE_KEY || event.key === null) {
+      records = null;
+      lastConceptId = null;
+      publish();
+      videoListeners.forEach((_, conceptId) => notifyVideo(conceptId));
+    }
+  });
+
+  window.addEventListener("pagehide", flushProgress);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      flushProgress();
+    }
+  });
+}
+
+// Where playback should start: the saved position, unless the video was
+// watched to the end (then it starts over).
+export function getResumeTime(conceptId: string, duration: number): number {
+  const record = getRecords().get(conceptId);
+
+  if (
+    !record ||
+    !isFiniteNumber(duration) ||
+    duration <= 0 ||
+    record.currentTime <= 0 ||
+    record.currentTime >= duration ||
+    (record.currentTime / duration) * 100 >= COMPLETION_THRESHOLD
+  ) {
+    return 0;
+  }
+
+  return record.currentTime;
+}
+
+// Saves a playback position. Called while the video plays: the first call marks
+// the concept as started, and reaching the completion threshold completes it.
+export function recordVideoProgress(
+  conceptId: string,
+  currentTime: number,
+  duration: number,
+): void {
+  if (
+    !knownIds.has(conceptId) ||
+    !isFiniteNumber(currentTime) ||
+    !isFiniteNumber(duration) ||
+    duration <= 0
+  ) {
+    return;
+  }
+
+  const all = getRecords();
+  const previous = all.get(conceptId);
+  const position = Math.min(Math.max(currentTime, 0), duration);
+  const reached = (position / duration) * 100;
+  // A started video is at least at 1%, so it never reads as NOT_STARTED.
+  const watchedPercent =
+    Math.round(
+      Math.min(Math.max(previous?.watchedPercent ?? 0, reached, 1), 100) * 100,
+    ) / 100;
+  // A pending review is only cleared by the review flow, not by watching again.
+  const status: ConceptStatus =
+    previous?.status === "REVIEW_NEEDED"
+      ? "REVIEW_NEEDED"
+      : statusFromWatchedPercent(watchedPercent);
+  // The first play starts the concept, and the step into "learned" completes
+  // it; neither date is ever rewritten, and a record that had no date when it
+  // was seeded (the baseline) keeps having none.
+  const now = new Date().toISOString();
+  const startedAt = previous ? previous.startedAt : now;
+  const completedAt =
+    previous?.completedAt ??
+    (isLearned(status) && !(previous && isLearned(previous.status))
+      ? now
+      : undefined);
+
+  all.set(
+    conceptId,
+    withDates(
+      {
+        currentTime: Math.round(position * 1000) / 1000,
+        duration: Math.round(duration * 1000) / 1000,
+        watchedPercent,
+        status,
+      },
+      startedAt,
+      completedAt,
+    ),
+  );
+  lastConceptId = conceptId;
+  notifyVideo(conceptId);
+
+  if (previous?.status !== status) {
+    publish();
+    writeNow();
+    return;
+  }
+
+  scheduleWrite();
+}
+
+export function calculatePercentage(done: number, total: number): number {
+  if (total <= 0) {
+    return 0;
+  }
+
+  return Math.round((done / total) * 10000) / 100;
+}
+
+// The current concept is the one being watched, otherwise the first of the path
+// not completed yet. The next one is the first not completed after it.
+export function getProgressSnapshot(): ProgressSnapshot {
+  if (snapshot) {
+    return snapshot;
+  }
+
+  const all = getRecords();
+  const statusById = new Map<string, ConceptStatus>(
+    pathIds.map((id) => [id, all.get(id)?.status ?? "NOT_STARTED"]),
+  );
+  const completedIds = new Set(
+    pathIds.filter((id) => isLearned(statusById.get(id) ?? "NOT_STARTED")),
+  );
+  const pending = pathIds.filter((id) => !completedIds.has(id));
+  const currentConceptId =
+    lastConceptId !== null && statusById.get(lastConceptId) === "IN_PROGRESS"
+      ? lastConceptId
+      : (pending[0] ?? null);
+  const afterCurrent =
+    currentConceptId === null ? 0 : pathIds.indexOf(currentConceptId) + 1;
+
+  snapshot = {
+    revision,
+    statusById,
+    completedIds,
+    currentConceptId,
+    nextConceptId:
+      pathIds.slice(afterCurrent).find((id) => !completedIds.has(id)) ?? null,
+  };
+
+  return snapshot;
+}
+
+export function getConceptStatus(
+  conceptId: string,
+  { statusById }: ProgressSnapshot = getProgressSnapshot(),
+): ConceptStatus {
+  return statusById.get(conceptId) ?? "NOT_STARTED";
+}

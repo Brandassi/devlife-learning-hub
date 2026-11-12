@@ -1,0 +1,20 @@
+{
+  "name": "devlife-runtime",
+  "version": "21.5.0",
+  "private": true,
+  "description": "The DevLife Runtime: one command that validates, starts and watches the whole platform (see docs/runtime.md).",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "devlife": "node runtime/devlife.mjs",
+    "devlife:status": "node runtime/devlife.mjs status",
+    "devlife:backend": "node runtime/devlife.mjs backend",
+    "devlife:frontend": "node runtime/devlife.mjs frontend",
+    "devlife:doctor": "node runtime/devlife.mjs doctor",
+    "devlife:migrate": "node runtime/devlife.mjs migrate",
+    "harness": "node harness/run.mjs",
+    "harness:baseline": "node harness/run.mjs baseline"
+  }
+}

@@ -1,0 +1,3786 @@
+{
+  "introducao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is Java Technology?",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The \"Hello World!\" Application",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/cupojava/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Meu primeiro programa",
+        "description": "Escreva um programa que imprima seu nome, sua idade e uma frase sobre por que quer aprender Java.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Extremely Basic",
+        "description": "Leia dois números e imprima a soma: o primeiro problema para exercitar entrada e saída.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1001"
+      },
+      {
+        "type": "exercism",
+        "title": "Basics",
+        "description": "Trilha de introdução do Exercism com os primeiros exercícios de Java.",
+        "url": "https://exercism.org/tracks/java/concepts/basics"
+      }
+    ]
+  },
+  "hardware-e-software": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is Java Technology?",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The \"Hello World!\" Application",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/cupojava/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Meu primeiro programa",
+        "description": "Escreva um programa que imprima seu nome, sua idade e uma frase sobre por que quer aprender Java.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Extremely Basic",
+        "description": "Leia dois números e imprima a soma: o primeiro problema para exercitar entrada e saída.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1001"
+      },
+      {
+        "type": "exercism",
+        "title": "Basics",
+        "description": "Trilha de introdução do Exercism com os primeiros exercícios de Java.",
+        "url": "https://exercism.org/tracks/java/concepts/basics"
+      }
+    ]
+  },
+  "instalacao-e-configuracao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is Java Technology?",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The \"Hello World!\" Application",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/cupojava/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Meu primeiro programa",
+        "description": "Escreva um programa que imprima seu nome, sua idade e uma frase sobre por que quer aprender Java.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Extremely Basic",
+        "description": "Leia dois números e imprima a soma: o primeiro problema para exercitar entrada e saída.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1001"
+      },
+      {
+        "type": "exercism",
+        "title": "Basics",
+        "description": "Trilha de introdução do Exercism com os primeiros exercícios de Java.",
+        "url": "https://exercism.org/tracks/java/concepts/basics"
+      }
+    ]
+  },
+  "hello-world": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is Java Technology?",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The \"Hello World!\" Application",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/cupojava/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Meu primeiro programa",
+        "description": "Escreva um programa que imprima seu nome, sua idade e uma frase sobre por que quer aprender Java.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Extremely Basic",
+        "description": "Leia dois números e imprima a soma: o primeiro problema para exercitar entrada e saída.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1001"
+      },
+      {
+        "type": "exercism",
+        "title": "Basics",
+        "description": "Trilha de introdução do Exercism com os primeiros exercícios de Java.",
+        "url": "https://exercism.org/tracks/java/concepts/basics"
+      }
+    ]
+  },
+  "fundamentos-java": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is Java Technology?",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/intro/definition.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The \"Hello World!\" Application",
+        "url": "https://docs.oracle.com/javase/tutorial/getStarted/cupojava/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Meu primeiro programa",
+        "description": "Escreva um programa que imprima seu nome, sua idade e uma frase sobre por que quer aprender Java.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Extremely Basic",
+        "description": "Leia dois números e imprima a soma: o primeiro problema para exercitar entrada e saída.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1001"
+      },
+      {
+        "type": "exercism",
+        "title": "Basics",
+        "description": "Trilha de introdução do Exercism com os primeiros exercícios de Java.",
+        "url": "https://exercism.org/tracks/java/concepts/basics"
+      }
+    ]
+  },
+  "variaveis-e-sintaxe": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Variables",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/variables.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Variables",
+        "url": "https://dev.java/learn/language-basics/variables/"
+      },
+      {
+        "type": "oracle",
+        "title": "Primitive Data Types",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Ficha de cadastro",
+        "description": "Declare variáveis de tipos diferentes para nome, idade, altura e se a pessoa é estudante, e imprima a ficha formatada.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Datatypes",
+        "description": "Descubra quais tipos primitivos comportam cada número informado.",
+        "url": "https://www.hackerrank.com/challenges/java-datatypes/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Sum",
+        "description": "Declare variáveis, leia dois valores e imprima a soma.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1003"
+      }
+    ]
+  },
+  "tipos-primitivos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Primitive Data Types",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Autoboxing and Unboxing",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Autoboxing and Unboxing",
+        "url": "https://dev.java/learn/numbers-strings/autoboxing/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Integer",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Conversor de tipos",
+        "description": "Leia texto do usuário e converta para int, double e boolean com as classes wrapper, tratando entradas inválidas.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Datatypes",
+        "description": "Relacione cada número ao menor tipo primitivo que o comporta.",
+        "url": "https://www.hackerrank.com/challenges/java-datatypes/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com tipos numéricos e conversões em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "introducao-ao-garbage-collector": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Garbage Collection Tuning Guide",
+        "url": "https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "The Java Virtual Machine",
+        "url": "https://dev.java/learn/jvm/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Runtime",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Observando o coletor",
+        "description": "Crie milhares de objetos em um laço e acompanhe a memória livre com Runtime e a opção -verbose:gc.",
+        "url": null
+      }
+    ]
+  },
+  "constantes-e-modificador-final": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Variables",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/variables.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Variables",
+        "url": "https://dev.java/learn/language-basics/variables/"
+      },
+      {
+        "type": "oracle",
+        "title": "Primitive Data Types",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Ficha de cadastro",
+        "description": "Declare variáveis de tipos diferentes para nome, idade, altura e se a pessoa é estudante, e imprima a ficha formatada.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Datatypes",
+        "description": "Descubra quais tipos primitivos comportam cada número informado.",
+        "url": "https://www.hackerrank.com/challenges/java-datatypes/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Sum",
+        "description": "Declare variáveis, leia dois valores e imprima a soma.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1003"
+      }
+    ]
+  },
+  "wrapper-classes-envolucros-de-tipos-primitivos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Primitive Data Types",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Autoboxing and Unboxing",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Autoboxing and Unboxing",
+        "url": "https://dev.java/learn/numbers-strings/autoboxing/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Integer",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Conversor de tipos",
+        "description": "Leia texto do usuário e converta para int, double e boolean com as classes wrapper, tratando entradas inválidas.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Datatypes",
+        "description": "Relacione cada número ao menor tipo primitivo que o comporta.",
+        "url": "https://www.hackerrank.com/challenges/java-datatypes/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com tipos numéricos e conversões em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "entrada-de-dados-com-scanner": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Scanning",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/scanning.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Scanner",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Scanner.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.Console",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Console.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Média de notas",
+        "description": "Leia três notas com Scanner e imprima a média e a situação do aluno.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java End-of-file",
+        "description": "Leia linhas da entrada padrão até o fim do arquivo.",
+        "url": "https://www.hackerrank.com/challenges/java-end-of-file/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Sum",
+        "description": "Leia dois números da entrada padrão e imprima a soma.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1003"
+      }
+    ]
+  },
+  "entrada-grafica-de-dados-com-joptionpane": {
+    "references": [
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JOptionPane",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JOptionPane.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Make Dialogs",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/dialog.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Cadastro por caixas de diálogo",
+        "description": "Peça nome e idade com JOptionPane e mostre uma saudação em uma nova caixa de diálogo.",
+        "url": null
+      }
+    ]
+  },
+  "operadores": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "operadores-matematicos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "operadores-de-comparacao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "operadores-logicos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "operadores-de-atribuicao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "operadores-especiais": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "desafio-do-calculo-do-imc": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Operators",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/operators.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Expressions, Statements, and Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/expressions.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de IMC",
+        "description": "Calcule o índice de massa corporal a partir de peso e altura e classifique o resultado em faixas.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Simple Calculate",
+        "description": "Calcule o valor total de uma compra a partir de quantidades e preços.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1010"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Use divisão e resto para decompor um valor em cédulas.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com operações numéricas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "array": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Arrays",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Arrays",
+        "url": "https://dev.java/learn/language-basics/arrays/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Arrays",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Estatísticas de notas",
+        "description": "Guarde as notas de uma turma em um array e calcule a maior, a menor e a média.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java 1D Array (Part 1)",
+        "description": "Percorra um array e some seus elementos.",
+        "url": "https://www.hackerrank.com/challenges/java-1d-array-introduction/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Fill the Vector I",
+        "description": "Preencha um vetor com valores calculados e imprima-o.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1177"
+      },
+      {
+        "type": "exercism",
+        "title": "Arrays",
+        "description": "Exercícios com arrays em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/arrays"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de arrays",
+        "description": "Problemas de busca e transformação em arrays.",
+        "url": "https://leetcode.com/tag/array/"
+      }
+    ]
+  },
+  "array-multidimensional": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Arrays",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Arrays",
+        "url": "https://dev.java/learn/language-basics/arrays/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Arrays",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Arrays.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Jogo da velha",
+        "description": "Represente o tabuleiro com uma matriz 3x3 e verifique linhas, colunas e diagonais.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java 2D Array",
+        "description": "Some padrões em forma de ampulheta dentro de uma matriz.",
+        "url": "https://www.hackerrank.com/challenges/java-2d-array/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Line in the Matrix",
+        "description": "Calcule a soma e a média de uma linha da matriz.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1181"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de matrizes",
+        "description": "Problemas de percurso e transformação de matrizes.",
+        "url": "https://leetcode.com/tag/matrix/"
+      }
+    ]
+  },
+  "arraylist": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "List Implementations",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/implementations/list.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.ArrayList",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ArrayList.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Collections Framework",
+        "url": "https://dev.java/learn/api/collections-framework/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Agenda de contatos",
+        "description": "Guarde contatos em um ArrayList com cadastro, busca por nome e remoção.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java ArrayList",
+        "description": "Consulte elementos de listas aninhadas por posição.",
+        "url": "https://www.hackerrank.com/challenges/java-arraylist/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Lists",
+        "description": "Exercícios com listas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/lists"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de arrays",
+        "description": "Problemas de busca e transformação em sequências.",
+        "url": "https://leetcode.com/tag/array/"
+      }
+    ]
+  },
+  "if-else": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The if-then and if-then-else Statements",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/if.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Controlling the Flow",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Classificador de notas",
+        "description": "Leia uma nota e informe aprovado, recuperação ou reprovado conforme a faixa.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java If-Else",
+        "description": "Decida o resultado a partir de condições encadeadas.",
+        "url": "https://www.hackerrank.com/challenges/java-if-else/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Selection Test 1",
+        "description": "Combine várias condições para decidir uma resposta.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1035"
+      }
+    ]
+  },
+  "switch": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The switch Statement",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/switch.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Controlling the Flow",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Menu de opções",
+        "description": "Mostre um menu numérico e trate cada opção escolhida com switch.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Salary Increase",
+        "description": "Escolha o reajuste de acordo com a faixa de salário.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1048"
+      },
+      {
+        "type": "exercism",
+        "title": "Switch Statement",
+        "description": "Exercícios com a instrução switch.",
+        "url": "https://exercism.org/tracks/java/concepts/switch-statement"
+      }
+    ]
+  },
+  "desafio-dos-dados": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The for Statement",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Random",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Random.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Math",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Simulador de dados",
+        "description": "Role dois dados mil vezes e mostre quantas vezes cada soma apareceu.",
+        "url": null
+      }
+    ]
+  },
+  "for": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The for Statement",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Controlling the Flow",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Tabuada",
+        "description": "Imprima a tabuada de um número lido do usuário com um laço for.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Loops I",
+        "description": "Imprima os dez primeiros múltiplos de um número.",
+        "url": "https://www.hackerrank.com/challenges/java-loops-i/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Multiplication Table",
+        "description": "Mostre a tabuada de um número de 1 a 10.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1078"
+      },
+      {
+        "type": "exercism",
+        "title": "For Loops",
+        "description": "Exercícios com laços for.",
+        "url": "https://exercism.org/tracks/java/concepts/for-loops"
+      }
+    ]
+  },
+  "foreach": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The for Statement",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Arrays",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/arrays.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Lista de compras",
+        "description": "Percorra um array de produtos com for-each e some o preço de cada item.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Foreach Loops",
+        "description": "Exercícios com o laço for-each.",
+        "url": "https://exercism.org/tracks/java/concepts/foreach-loops"
+      }
+    ]
+  },
+  "while-do-while": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The while and do-while Statements",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/while.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Controlling the Flow",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Adivinhe o número",
+        "description": "Sorteie um número e repita a pergunta com do-while até o usuário acertar.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Loops II",
+        "description": "Gere sequências repetindo cálculos com laços.",
+        "url": "https://www.hackerrank.com/challenges/java-loops/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Positive Numbers",
+        "description": "Leia valores até o fim e conte quantos são positivos.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1060"
+      }
+    ]
+  },
+  "fibonacci": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The while and do-while Statements",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/while.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The for Statement",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/for.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Sequência de Fibonacci",
+        "description": "Gere os primeiros 30 termos da sequência com um laço e depois com recursão.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Easy Fibonacci",
+        "description": "Imprima os primeiros termos da sequência de Fibonacci.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1151"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de recursão",
+        "description": "Problemas que se resolvem dividindo o trabalho em chamadas menores.",
+        "url": "https://leetcode.com/tag/recursion/"
+      }
+    ]
+  },
+  "label-break-e-continue": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Branching Statements",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/branch.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Controlling the Flow",
+        "url": "https://dev.java/learn/language-basics/controlling-flow/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Busca em matriz",
+        "description": "Procure um valor em uma matriz e encerre os dois laços ao encontrá-lo, usando um rótulo com break.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Six Odd Numbers",
+        "description": "Percorra números e escolha apenas os ímpares.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1070"
+      }
+    ]
+  },
+  "autoboxing": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Primitive Data Types",
+        "url": "https://docs.oracle.com/javase/tutorial/java/nutsandbolts/datatypes.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Autoboxing and Unboxing",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/autoboxing.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Autoboxing and Unboxing",
+        "url": "https://dev.java/learn/numbers-strings/autoboxing/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Integer",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Conversor de tipos",
+        "description": "Leia texto do usuário e converta para int, double e boolean com as classes wrapper, tratando entradas inválidas.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Datatypes",
+        "description": "Relacione cada número ao menor tipo primitivo que o comporta.",
+        "url": "https://www.hackerrank.com/challenges/java-datatypes/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Numbers",
+        "description": "Exercícios com tipos numéricos e conversões em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/numbers"
+      }
+    ]
+  },
+  "ide-eclipse-instalacao": {
+    "references": [
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating and Using Packages",
+        "url": "https://docs.oracle.com/javase/tutorial/java/package/createpkgs.html"
+      },
+      {
+        "type": "oracle",
+        "title": "PATH and CLASSPATH",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/environment/paths.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Projeto com pacotes",
+        "description": "Crie um projeto com os pacotes model, service e app, uma classe em cada um, e execute-o pela IDE e pelo terminal.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Depuração passo a passo",
+        "description": "Escreva um laço que soma os números de 1 a 10 e acompanhe o valor da soma com breakpoints e execução passo a passo.",
+        "url": null
+      }
+    ]
+  },
+  "ide-eclipse-atalhos": {
+    "references": [
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating and Using Packages",
+        "url": "https://docs.oracle.com/javase/tutorial/java/package/createpkgs.html"
+      },
+      {
+        "type": "oracle",
+        "title": "PATH and CLASSPATH",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/environment/paths.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Projeto com pacotes",
+        "description": "Crie um projeto com os pacotes model, service e app, uma classe em cada um, e execute-o pela IDE e pelo terminal.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Depuração passo a passo",
+        "description": "Escreva um laço que soma os números de 1 a 10 e acompanhe o valor da soma com breakpoints e execução passo a passo.",
+        "url": null
+      }
+    ]
+  },
+  "orientacao-a-objetos-oo": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is an Object?",
+        "url": "https://docs.oracle.com/javase/tutorial/java/concepts/object.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Classes",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/classes.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Object-Oriented Programming",
+        "url": "https://dev.java/learn/oop/"
+      },
+      {
+        "type": "dev-java",
+        "title": "Classes and Objects",
+        "url": "https://dev.java/learn/classes-objects/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Conta bancária",
+        "description": "Modele uma conta com saldo, depósito e saque e crie vários objetos independentes.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Classes",
+        "description": "Exercícios para criar e usar classes em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/classes"
+      }
+    ]
+  },
+  "pacotes-package": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Packages",
+        "url": "https://docs.oracle.com/javase/tutorial/java/package/packages.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating and Using Packages",
+        "url": "https://docs.oracle.com/javase/tutorial/java/package/createpkgs.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Biblioteca em pacotes",
+        "description": "Organize um sistema em pacotes e use import para acessar classes de pacotes diferentes.",
+        "url": null
+      }
+    ]
+  },
+  "metodos-com-parametros": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Defining Methods",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Passing Information to a Method",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Biblioteca de utilidades",
+        "description": "Escreva métodos que recebem parâmetros e devolvem resultados: maior de três números, média e número par.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Quebre a solução em métodos que recebem e devolvem valores.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      }
+    ]
+  },
+  "metodos-com-retorno": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Defining Methods",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Passing Information to a Method",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Biblioteca de utilidades",
+        "description": "Escreva métodos que recebem parâmetros e devolvem resultados: maior de três números, média e número par.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Banknotes",
+        "description": "Quebre a solução em métodos que recebem e devolvem valores.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1018"
+      }
+    ]
+  },
+  "desafio-raiz-quadra-com-equacao-pell": {
+    "references": [
+      {
+        "type": "javadoc",
+        "title": "java.lang.Math",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Numbers",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/numbers.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Equação do segundo grau",
+        "description": "Resolva ax² + bx + c = 0 com Math.sqrt e trate o caso de delta negativo.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Bhaskara's Formula",
+        "description": "Calcule as raízes de uma equação do segundo grau com a fórmula de Bhaskara.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1036"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de matemática",
+        "description": "Problemas de cálculo e propriedades numéricas.",
+        "url": "https://leetcode.com/tag/math/"
+      }
+    ]
+  },
+  "modificadores-de-acesso": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Controlling Access to Members of a Class",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Classes and Objects",
+        "url": "https://dev.java/learn/classes-objects/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Quem enxerga o quê",
+        "description": "Crie membros public, protected, package-private e private e teste o acesso de outro pacote e de uma subclasse.",
+        "url": null
+      }
+    ]
+  },
+  "metodos-get-e-set-encapsulamento": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Controlling Access to Members of a Class",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/accesscontrol.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Object-Oriented Programming",
+        "url": "https://dev.java/learn/oop/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Conta protegida",
+        "description": "Deixe o saldo privado e valide depósitos e saques em métodos get e set.",
+        "url": null
+      }
+    ]
+  },
+  "variaveis-e-metodos-estaticos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Understanding Class Members",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/classvars.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Classes and Objects",
+        "url": "https://dev.java/learn/classes-objects/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Contador de instâncias",
+        "description": "Conte quantos objetos de uma classe já foram criados com uma variável estática.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Static Initializer Block",
+        "description": "Use um bloco estático para inicializar valores da classe.",
+        "url": "https://www.hackerrank.com/challenges/java-static-initializer-block/problem"
+      }
+    ]
+  },
+  "varargs-argumentos-variaveis": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Passing Information to a Method",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/arguments.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Somador flexível",
+        "description": "Escreva um método que soma qualquer quantidade de números e outro que junta textos com um separador.",
+        "url": null
+      }
+    ]
+  },
+  "metodos-sobrecarregados": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Defining Methods",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/methods.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Classes and Objects",
+        "url": "https://dev.java/learn/classes-objects/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora sobrecarregada",
+        "description": "Crie um método somar com versões para dois inteiros, três inteiros e dois decimais.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Method Overloading",
+        "description": "Exercícios com sobrecarga de métodos.",
+        "url": "https://exercism.org/tracks/java/concepts/method-overloading"
+      }
+    ]
+  },
+  "construtores": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Providing Constructors for Your Classes",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/constructors.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Classes and Objects",
+        "url": "https://dev.java/learn/classes-objects/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Cadastro de produtos",
+        "description": "Crie construtores com e sem parâmetros e faça um chamar o outro com this.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Constructors",
+        "description": "Exercícios sobre construtores em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/constructors"
+      }
+    ]
+  },
+  "relacionamento-tem-um-composicao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Using Objects",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/objects.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Object-Oriented Programming",
+        "url": "https://dev.java/learn/oop/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Pedido com itens",
+        "description": "Modele um Pedido que contém uma lista de Itens e calcule o total a partir deles.",
+        "url": null
+      }
+    ]
+  },
+  "enumeracao-enum-constantes-java": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Enum Types",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Enums",
+        "url": "https://dev.java/learn/classes-objects/enums/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Enum",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Enum.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Dias da semana",
+        "description": "Modele os dias da semana com enum, com um método que informa se o dia é útil.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Enums",
+        "description": "Exercícios com enumerações em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/enums"
+      }
+    ]
+  },
+  "heranca-extends": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Inheritance",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/subclasses.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Inheritance",
+        "url": "https://dev.java/learn/inheritance/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Funcionários",
+        "description": "Crie a classe Funcionario e as subclasses Gerente e Desenvolvedor, reaproveitando atributos e métodos.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Inheritance",
+        "description": "Exercícios sobre herança em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/inheritance"
+      }
+    ]
+  },
+  "heranca-e-construtor-super": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Using the Keyword super",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/super.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Inheritance",
+        "url": "https://dev.java/learn/inheritance/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Construtores em cadeia",
+        "description": "Faça o construtor da subclasse chamar super e imprima a ordem em que os construtores são executados.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Method Overriding 2 (Super Keyword)",
+        "description": "Chame um método da superclasse com super.",
+        "url": "https://www.hackerrank.com/challenges/java-method-overriding-2-super-keyword/problem"
+      }
+    ]
+  },
+  "polimorfismo-sobrescrita-de-metodos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Overriding and Hiding Methods",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/override.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Polymorphism",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Formas geométricas",
+        "description": "Sobrescreva o método área em Círculo e Retângulo e chame-o por uma referência do tipo Forma.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Method Overriding",
+        "description": "Sobrescreva um método e veja qual versão é executada.",
+        "url": "https://www.hackerrank.com/challenges/java-method-overriding/problem"
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Instanceof Keyword",
+        "description": "Descubra o tipo real de um objeto com instanceof.",
+        "url": "https://www.hackerrank.com/challenges/java-instanceof-keyword/problem"
+      }
+    ]
+  },
+  "polimorfismo-classes-abstract": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Abstract Methods and Classes",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/abstract.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Polymorphism",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Pagamentos",
+        "description": "Crie uma classe abstrata Pagamento com um método abstrato e implemente-o em Cartão e Boleto.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Abstract Class",
+        "description": "Implemente um método abstrato em uma subclasse concreta.",
+        "url": "https://www.hackerrank.com/challenges/java-abstract-class/problem"
+      }
+    ]
+  },
+  "polimorfismo-classes-final": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Writing Final Classes and Methods",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/final.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Polymorphism",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Classe imutável",
+        "description": "Declare uma classe final com atributos finais e mostre por que ela não pode ser estendida nem alterada.",
+        "url": null
+      }
+    ]
+  },
+  "polimorfismo-interfaces": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Defining an Interface",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/interfaceDef.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating and Using Interfaces",
+        "url": "https://docs.oracle.com/javase/tutorial/java/IandI/createinterface.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Interfaces",
+        "url": "https://dev.java/learn/interfaces/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Sistema de notificações",
+        "description": "Defina a interface Notificador e implemente-a para e-mail e SMS, escolhendo a implementação em tempo de execução.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Interface",
+        "description": "Implemente uma interface e use-a em um método.",
+        "url": "https://www.hackerrank.com/challenges/java-interface/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Interfaces",
+        "description": "Exercícios sobre interfaces em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/interfaces"
+      }
+    ]
+  },
+  "exception-try-catch-e-finally": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The try Block",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/try.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The catch Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The finally Block",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/finally.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Catching and Handling Exceptions",
+        "url": "https://dev.java/learn/exceptions/catching-handling/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Leitura segura",
+        "description": "Leia um número do usuário tratando entradas inválidas com try-catch e fechando recursos no finally.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Exception Handling (Try-catch)",
+        "description": "Trate divisão por zero e entradas inválidas.",
+        "url": "https://www.hackerrank.com/challenges/java-exception-handling-try-catch/problem"
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Exception Handling",
+        "description": "Lance e trate uma exceção personalizada.",
+        "url": "https://www.hackerrank.com/challenges/java-exception-handling/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Exceptions",
+        "description": "Exercícios sobre exceções em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/exceptions"
+      }
+    ]
+  },
+  "exception-multi-catch-stacktrace-e-throws": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Catching More Than One Type of Exception",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/catch.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Specifying the Exceptions Thrown by a Method",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/declaring.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Chained Exceptions",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/chained.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.StackTraceElement",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StackTraceElement.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Sistema de saques",
+        "description": "Declare throws em um método de saque e capture dois tipos de exceção em um único bloco multi-catch.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Exceptions",
+        "description": "Exercícios sobre exceções em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/exceptions"
+      }
+    ]
+  },
+  "exception-hierarquia-das-classes": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is an Exception?",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/definition.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Unchecked Exceptions",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/runtime.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Throwable",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Throwable.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Exception",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Exception.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Exceções próprias",
+        "description": "Crie uma exceção verificada e outra não verificada para o sistema de uma loja e use cada uma no lugar certo.",
+        "url": null
+      }
+    ]
+  },
+  "assertion": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Programming With Assertions",
+        "url": "https://docs.oracle.com/javase/8/docs/technotes/guides/language/assert.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.AssertionError",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/AssertionError.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Verificações internas",
+        "description": "Use assert para checar pré-condições de um método e execute o programa com e sem a opção -ea.",
+        "url": null
+      }
+    ]
+  },
+  "debug-no-eclipse": {
+    "references": [
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating and Using Packages",
+        "url": "https://docs.oracle.com/javase/tutorial/java/package/createpkgs.html"
+      },
+      {
+        "type": "oracle",
+        "title": "PATH and CLASSPATH",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/environment/paths.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Projeto com pacotes",
+        "description": "Crie um projeto com os pacotes model, service e app, uma classe em cada um, e execute-o pela IDE e pelo terminal.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Depuração passo a passo",
+        "description": "Escreva um laço que soma os números de 1 a 10 e acompanhe o valor da soma com breakpoints e execução passo a passo.",
+        "url": null
+      }
+    ]
+  },
+  "string-principais-operacoes": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Strings",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/strings.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Strings",
+        "url": "https://dev.java/learn/numbers-strings/strings/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.String",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Contador de palavras",
+        "description": "Receba uma frase e mostre o número de caracteres, de palavras e a frase em maiúsculas e invertida.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Strings Introduction",
+        "description": "Compare e manipule duas strings com os métodos principais.",
+        "url": "https://www.hackerrank.com/challenges/java-strings-introduction/problem"
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Substring",
+        "description": "Extraia trechos de uma string usando índices.",
+        "url": "https://www.hackerrank.com/challenges/java-substring/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Strings",
+        "description": "Exercícios sobre a classe String em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/strings"
+      }
+    ]
+  },
+  "string-split-tokens-e-delimitadores": {
+    "references": [
+      {
+        "type": "javadoc",
+        "title": "java.lang.String",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.StringTokenizer",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/StringTokenizer.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Strings",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/strings.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Leitor de CSV simples",
+        "description": "Divida linhas de um texto separado por vírgulas em campos e imprima cada registro.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java String Tokens",
+        "description": "Divida uma frase em tokens usando delimitadores.",
+        "url": "https://www.hackerrank.com/challenges/java-string-tokens/problem"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de strings",
+        "description": "Problemas de manipulação de texto.",
+        "url": "https://leetcode.com/tag/string/"
+      }
+    ]
+  },
+  "stringbuffer-e-stringbuilder": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The StringBuilder Class",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/buffers.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.StringBuilder",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.StringBuffer",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuffer.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Montador de relatório",
+        "description": "Monte um relatório com centenas de linhas usando StringBuilder e compare o tempo com a concatenação de String.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java String Reverse",
+        "description": "Verifique se uma string é palíndromo invertendo-a.",
+        "url": "https://www.hackerrank.com/challenges/java-string-reverse/problem"
+      }
+    ]
+  },
+  "regular-expression-regex-expressao-regular": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Lesson: Regular Expressions",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/regex/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Regular Expressions",
+        "url": "https://dev.java/learn/regex/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.regex.Pattern",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.regex.Matcher",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Matcher.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Validador de formulário",
+        "description": "Valide e-mail, CPF e telefone digitados pelo usuário usando expressões regulares.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Regex",
+        "description": "Valide endereços IP com uma expressão regular.",
+        "url": "https://www.hackerrank.com/challenges/java-regex/problem"
+      }
+    ]
+  },
+  "i-o-path-leitura-e-escrita": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is a Path?",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/pathClass.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Reading, Writing, and Creating Files",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/file.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Reading and Writing Files",
+        "url": "https://dev.java/learn/java-io/reading-writing/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.nio.file.Files",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Diário em arquivo",
+        "description": "Grave entradas de texto em um arquivo e leia o histórico completo ao iniciar o programa.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Contas em arquivo",
+        "description": "Armazene as contas de um sistema em um arquivo sequencial e recarregue-as na próxima execução.",
+        "url": null
+      }
+    ]
+  },
+  "i-o-hierarquia-buffer-try-closable-interface": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "I/O Streams",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/streams.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Buffered Streams",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/buffers.html"
+      },
+      {
+        "type": "oracle",
+        "title": "The try-with-resources Statement",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/exceptions/tryResourceClose.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.BufferedReader",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/BufferedReader.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Cópia de arquivo",
+        "description": "Copie um arquivo grande com fluxos em buffer dentro de um try-with-resources.",
+        "url": null
+      }
+    ]
+  },
+  "desafio-i-o-armazenar-contas-em-arquivo-sequencial": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "What Is a Path?",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/pathClass.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Reading, Writing, and Creating Files",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/file.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Reading and Writing Files",
+        "url": "https://dev.java/learn/java-io/reading-writing/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.nio.file.Files",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Diário em arquivo",
+        "description": "Grave entradas de texto em um arquivo e leia o histórico completo ao iniciar o programa.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Contas em arquivo",
+        "description": "Armazene as contas de um sistema em um arquivo sequencial e recarregue-as na próxima execução.",
+        "url": null
+      }
+    ]
+  },
+  "i-o-check-delete-create-copy-e-move": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Checking a File or Directory",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/check.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Copying a File or Directory",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/copy.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Deleting a File or Directory",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/delete.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.nio.file.Files",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/file/Files.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Organizador de arquivos",
+        "description": "Mova arquivos de uma pasta para subpastas por extensão, verificando se já existem antes de copiar.",
+        "url": null
+      }
+    ]
+  },
+  "i-o-directory-e-filesystem": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Listing a Directory's Contents",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/dirs.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "File System",
+        "url": "https://dev.java/learn/java-io/file-system/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.File",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/File.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Explorador de pastas",
+        "description": "Liste o conteúdo de uma pasta, mostrando o tipo e o tamanho de cada item.",
+        "url": null
+      }
+    ]
+  },
+  "serializacao-transient": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Object Streams",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/objectstreams.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.Serializable",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.ObjectOutputStream",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Salvar e carregar objetos",
+        "description": "Serialize uma lista de contas em arquivo, marque a senha como transient e confira o que é restaurado.",
+        "url": null
+      }
+    ]
+  },
+  "serializacao-de-contas": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Object Streams",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/io/objectstreams.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.Serializable",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Serializable.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.ObjectOutputStream",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/ObjectOutputStream.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Salvar e carregar objetos",
+        "description": "Serialize uma lista de contas em arquivo, marque a senha como transient e confira o que é restaurado.",
+        "url": null
+      }
+    ]
+  },
+  "date-calendar-get-set-clear-add-e-roll": {
+    "references": [
+      {
+        "type": "javadoc",
+        "title": "java.util.Date",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Date.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Calendar",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Calendar.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Date and Time",
+        "url": "https://dev.java/learn/date-time/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora de prazos",
+        "description": "Some dias e meses a uma data com Calendar e mostre o dia da semana do resultado.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Date and Time",
+        "description": "Descubra o dia da semana de uma data informada.",
+        "url": "https://www.hackerrank.com/challenges/java-date-and-time/problem"
+      }
+    ]
+  },
+  "date-formatacao-dateformat-format-e-parse": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Customizing Formats",
+        "url": "https://docs.oracle.com/javase/tutorial/i18n/format/dateFormat.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.text.DateFormat",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/DateFormat.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.text.SimpleDateFormat",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/SimpleDateFormat.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Agenda com datas",
+        "description": "Leia datas digitadas como texto com parse e imprima-as em dois formatos diferentes.",
+        "url": null
+      }
+    ]
+  },
+  "date-internacionalizacao-locale": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Lesson: Internationalization",
+        "url": "https://docs.oracle.com/javase/tutorial/i18n/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating a Locale",
+        "url": "https://docs.oracle.com/javase/tutorial/i18n/locale/create.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Locale",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Locale.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Mesma data em vários países",
+        "description": "Imprima a mesma data e a mesma moeda no formato do Brasil, dos Estados Unidos e da Alemanha.",
+        "url": null
+      }
+    ]
+  },
+  "numberformat-parse-internacionalizacao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Numbers and Currencies",
+        "url": "https://docs.oracle.com/javase/tutorial/i18n/format/numberFormat.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.text.NumberFormat",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/NumberFormat.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Locale",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Locale.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Conversor de moedas",
+        "description": "Formate um valor em reais, dólares e euros e converta textos digitados de volta para número.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Currency Formatter",
+        "description": "Formate um valor na moeda de quatro países.",
+        "url": "https://www.hackerrank.com/challenges/java-currency-formatter/problem"
+      }
+    ]
+  },
+  "math": {
+    "references": [
+      {
+        "type": "javadoc",
+        "title": "java.lang.Math",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Math.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Numbers",
+        "url": "https://docs.oracle.com/javase/tutorial/java/data/numbers.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Equação do segundo grau",
+        "description": "Resolva ax² + bx + c = 0 com Math.sqrt e trate o caso de delta negativo.",
+        "url": null
+      },
+      {
+        "type": "beecrowd",
+        "title": "Bhaskara's Formula",
+        "description": "Calcule as raízes de uma equação do segundo grau com a fórmula de Bhaskara.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1036"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de matemática",
+        "description": "Problemas de cálculo e propriedades numéricas.",
+        "url": "https://leetcode.com/tag/math/"
+      }
+    ]
+  },
+  "gui-introducao-jframe": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Getting Started with Swing",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Make Frames",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/frame.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JFrame",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JFrame.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Janela de boas-vindas",
+        "description": "Abra uma janela com título, tamanho definido e fechamento correto, mostrando uma mensagem de boas-vindas.",
+        "url": null
+      }
+    ]
+  },
+  "gui-borderlayout-e-flowlayout": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use BorderLayout",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/layout/border.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Use FlowLayout",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/layout/flow.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.awt.BorderLayout",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/BorderLayout.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.awt.FlowLayout",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/FlowLayout.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Tela de editor",
+        "description": "Monte uma tela com barra superior, painel lateral e área central usando BorderLayout e FlowLayout.",
+        "url": null
+      }
+    ]
+  },
+  "gui-gridlayout-e-composicao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use GridLayout",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/layout/grid.html"
+      },
+      {
+        "type": "oracle",
+        "title": "A Visual Guide to Layout Managers",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/layout/visual.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.awt.GridLayout",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/GridLayout.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Teclado numérico",
+        "description": "Monte um teclado de 3x4 botões com GridLayout dentro de um painel maior.",
+        "url": null
+      }
+    ]
+  },
+  "gui-eventos-e-listeners": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Writing Event Listeners",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/events/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Introduction to Event Listeners",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/events/intro.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.awt.event.ActionListener",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/event/ActionListener.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Contador de cliques",
+        "description": "Mostre quantas vezes um botão foi clicado, atualizando um rótulo a cada clique com um ActionListener.",
+        "url": null
+      }
+    ]
+  },
+  "gui-jlabel-e-imageicon": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use Labels",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/label.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Use Icons",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/icon.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JLabel",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JLabel.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.ImageIcon",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/ImageIcon.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Cartão de visita",
+        "description": "Monte um cartão com foto, nome e cargo usando JLabel e ImageIcon.",
+        "url": null
+      }
+    ]
+  },
+  "gui-jtextfield-jpasswordfield-e-innerclass": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use Text Fields",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/textfield.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Use Password Fields",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/passwordfield.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JTextField",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JTextField.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JPasswordField",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JPasswordField.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Tela de login",
+        "description": "Monte uma tela com campos de usuário e senha e valide as credenciais no clique do botão.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Conversor de temperatura",
+        "description": "Converta graus Fahrenheit em Celsius a partir de um campo de texto e mostre o resultado na tela.",
+        "url": null
+      }
+    ]
+  },
+  "desafio-calculadora": {
+    "references": [
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JButton",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JButton.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.awt.GridLayout",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/GridLayout.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.awt.event.ActionListener",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/java/awt/event/ActionListener.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Calculadora gráfica",
+        "description": "Construa uma calculadora com as quatro operações, display e botão de limpar.",
+        "url": null
+      }
+    ]
+  },
+  "gui-jcheckbox-e-itemlistener": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use Buttons, Check Boxes, and Radio Buttons",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/button.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JCheckBox",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JCheckBox.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Lista de preferências",
+        "description": "Mostre caixas de seleção de interesses e atualize um resumo a cada alteração com um ItemListener.",
+        "url": null
+      }
+    ]
+  },
+  "gui-jcombobox-e-album-de-fotos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use Combo Boxes",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/combobox.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JComboBox",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JComboBox.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.ImageIcon",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/ImageIcon.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Álbum de fotos",
+        "description": "Escolha uma foto em uma lista suspensa e exiba-a na janela.",
+        "url": null
+      }
+    ]
+  },
+  "gui-jtextarea-e-jfilechooser": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use Text Areas",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/textarea.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Use File Choosers",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/filechooser.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JTextArea",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JTextArea.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JFileChooser",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JFileChooser.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Editor de texto",
+        "description": "Abra e salve arquivos de texto escolhidos com JFileChooser e edite o conteúdo em um JTextArea.",
+        "url": null
+      }
+    ]
+  },
+  "gui-plugin-windowbuilder-pro-gui-designer": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Getting Started with Swing",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Make Frames",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/frame.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JFrame",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JFrame.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Janela de boas-vindas",
+        "description": "Abra uma janela com título, tamanho definido e fechamento correto, mostrando uma mensagem de boas-vindas.",
+        "url": null
+      }
+    ]
+  },
+  "gui-conversor-de-fahrenheit-para-celsius": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "How to Use Text Fields",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/textfield.html"
+      },
+      {
+        "type": "oracle",
+        "title": "How to Use Password Fields",
+        "url": "https://docs.oracle.com/javase/tutorial/uiswing/components/passwordfield.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JTextField",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JTextField.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "javax.swing.JPasswordField",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.desktop/javax/swing/JPasswordField.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Tela de login",
+        "description": "Monte uma tela com campos de usuário e senha e valide as credenciais no clique do botão.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Conversor de temperatura",
+        "description": "Converta graus Fahrenheit em Celsius a partir de um campo de texto e mostre o resultado na tela.",
+        "url": null
+      }
+    ]
+  },
+  "collection-introducao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Collections Tutorial",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Introduction to Collections",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/intro/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Collections Framework",
+        "url": "https://dev.java/learn/api/collections-framework/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Collection",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collection.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Sistema de gerenciamento de tarefas",
+        "description": "Implemente um sistema de tarefas usando ArrayList, HashSet e HashMap.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Lists",
+        "description": "Exercícios com listas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/lists"
+      }
+    ]
+  },
+  "collection-list": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The List Interface",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/interfaces/list.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.List",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/List.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Fila de reprodução",
+        "description": "Mantenha uma lista de músicas com inserção em qualquer posição, remoção e troca de ordem.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java List",
+        "description": "Insira e remova elementos de uma lista a partir de comandos.",
+        "url": "https://www.hackerrank.com/challenges/java-list/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Lists",
+        "description": "Exercícios com listas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/lists"
+      }
+    ]
+  },
+  "collection-utilitario-collections": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Algorithms",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/algorithms/index.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Collections",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Collections.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Comparator",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Comparator.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Ranking de jogadores",
+        "description": "Ordene jogadores por pontuação e depois por nome, com Collections.sort e um Comparator.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Sort",
+        "description": "Ordene objetos por mais de um critério.",
+        "url": "https://www.hackerrank.com/challenges/java-sort/problem"
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Comparator",
+        "description": "Implemente um Comparator para ordenar jogadores.",
+        "url": "https://www.hackerrank.com/challenges/java-comparator/problem"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de ordenação",
+        "description": "Problemas que dependem de ordenar dados.",
+        "url": "https://leetcode.com/tag/sorting/"
+      }
+    ]
+  },
+  "collection-set": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The Set Interface",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/interfaces/set.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Set",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Set.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.HashSet",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashSet.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Remoção de duplicados",
+        "description": "Leia uma lista de e-mails e mostre apenas os endereços distintos usando um Set.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java HashSet",
+        "description": "Conte pares únicos com um HashSet.",
+        "url": "https://www.hackerrank.com/challenges/java-hashset/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Sets",
+        "description": "Exercícios com conjuntos em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/sets"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de tabelas hash",
+        "description": "Problemas resolvidos com conjuntos e mapas.",
+        "url": "https://leetcode.com/tag/hash-table/"
+      }
+    ]
+  },
+  "collection-queue": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The Queue Interface",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/interfaces/queue.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Queue",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Queue.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Fila de atendimento",
+        "description": "Simule uma fila de senhas em que os clientes são atendidos na ordem de chegada.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Priority Queue",
+        "description": "Atenda alunos por prioridade com uma PriorityQueue.",
+        "url": "https://www.hackerrank.com/challenges/java-priority-queue/problem"
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Dequeue",
+        "description": "Use uma fila de duas pontas sobre janelas de elementos.",
+        "url": "https://www.hackerrank.com/challenges/java-dequeue/problem"
+      },
+      {
+        "type": "beecrowd",
+        "title": "Throwing Cards Away",
+        "description": "Simule o descarte de cartas com uma fila.",
+        "url": "https://judge.beecrowd.com/en/problems/view/1110"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de filas",
+        "description": "Problemas que se resolvem com filas.",
+        "url": "https://leetcode.com/tag/queue/"
+      }
+    ]
+  },
+  "collection-map": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "The Map Interface",
+        "url": "https://docs.oracle.com/javase/tutorial/collections/interfaces/map.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.Map",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.util.HashMap",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/HashMap.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Contador de palavras",
+        "description": "Conte quantas vezes cada palavra aparece em um texto, guardando o total em um Map.",
+        "url": null
+      },
+      {
+        "type": "exercism",
+        "title": "Maps",
+        "description": "Exercícios com mapas em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/maps"
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de tabelas hash",
+        "description": "Problemas resolvidos com mapas.",
+        "url": "https://leetcode.com/tag/hash-table/"
+      }
+    ]
+  },
+  "genericos": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Lesson: Generics",
+        "url": "https://docs.oracle.com/javase/tutorial/java/generics/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Why Use Generics?",
+        "url": "https://docs.oracle.com/javase/tutorial/java/generics/why.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Generics",
+        "url": "https://dev.java/learn/generics/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Caixa genérica",
+        "description": "Crie uma classe Caixa<T> que guarda qualquer tipo e uma versão restrita a números.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Generics",
+        "description": "Escreva um método genérico que imprime os elementos de qualquer array.",
+        "url": "https://www.hackerrank.com/challenges/java-generics/problem"
+      },
+      {
+        "type": "exercism",
+        "title": "Generic Types",
+        "description": "Exercícios com tipos genéricos em Java.",
+        "url": "https://exercism.org/tracks/java/concepts/generic-types"
+      }
+    ]
+  },
+  "threads-start-sleep-e-ciclo-de-vida": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Processes and Threads",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/procthread.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Thread Objects",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/threads.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Thread",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Contagem simultânea",
+        "description": "Inicie duas threads que contam com pausas diferentes e observe a ordem da saída.",
+        "url": null
+      }
+    ]
+  },
+  "threads-runnable": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Defining and Starting a Thread",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/runthread.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Runnable",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runnable.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Thread",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Downloads simulados",
+        "description": "Execute várias tarefas Runnable em threads separadas e mostre quando cada uma termina.",
+        "url": null
+      }
+    ]
+  },
+  "threads-synchronized": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Synchronization",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/sync.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Synchronized Methods",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/syncmeth.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Thread",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Thread.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Contador compartilhado",
+        "description": "Faça várias threads incrementarem o mesmo contador, primeiro sem sincronização e depois com synchronized.",
+        "url": null
+      }
+    ]
+  },
+  "threads-wait-e-notifyall": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Guarded Blocks",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/guardmeth.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Object",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Object.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Produtor e consumidor",
+        "description": "Faça uma thread produzir itens e outra consumi-los, coordenadas com wait e notifyAll.",
+        "url": null
+      }
+    ]
+  },
+  "garbage-collector": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Garbage Collection Tuning Guide",
+        "url": "https://docs.oracle.com/en/java/javase/21/gctuning/introduction-garbage-collection-tuning.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "The Java Virtual Machine",
+        "url": "https://dev.java/learn/jvm/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Runtime",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Observando o coletor",
+        "description": "Crie milhares de objetos em um laço e acompanhe a memória livre com Runtime e a opção -verbose:gc.",
+        "url": null
+      }
+    ]
+  },
+  "classes-aninhadas-e-anonimas": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Nested Classes",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/nested.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Anonymous Classes",
+        "url": "https://docs.oracle.com/javase/tutorial/java/javaOO/anonymousclasses.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Nested Classes",
+        "url": "https://dev.java/learn/classes-objects/nested-classes/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Ordenação com classe anônima",
+        "description": "Ordene uma lista com um Comparator criado como classe anônima e depois como classe aninhada.",
+        "url": null
+      }
+    ]
+  },
+  "recursividade": {
+    "references": [],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Fatorial e potência",
+        "description": "Calcule fatorial e potência com recursão, definindo o caso base e o passo recursivo.",
+        "url": null
+      },
+      {
+        "type": "leetcode",
+        "title": "Problemas de recursão",
+        "description": "Problemas que se resolvem dividindo o trabalho em chamadas menores.",
+        "url": "https://leetcode.com/tag/recursion/"
+      }
+    ]
+  },
+  "organizacao-do-projeto-src-bin": {
+    "references": [
+      {
+        "type": "dev-java",
+        "title": "Getting Started with Java",
+        "url": "https://dev.java/learn/getting-started/"
+      },
+      {
+        "type": "oracle",
+        "title": "Creating and Using Packages",
+        "url": "https://docs.oracle.com/javase/tutorial/java/package/createpkgs.html"
+      },
+      {
+        "type": "oracle",
+        "title": "PATH and CLASSPATH",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/environment/paths.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Projeto com pacotes",
+        "description": "Crie um projeto com os pacotes model, service e app, uma classe em cada um, e execute-o pela IDE e pelo terminal.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Depuração passo a passo",
+        "description": "Escreva um laço que soma os números de 1 a 10 e acompanhe o valor da soma com breakpoints e execução passo a passo.",
+        "url": null
+      }
+    ]
+  },
+  "documentacao-javadoc-e-marcas": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Javadoc Tool Guide",
+        "url": "https://docs.oracle.com/en/java/javase/21/javadoc/javadoc-tool.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "The javadoc Tool",
+        "url": "https://dev.java/learn/jvm/tools/core/javadoc/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Biblioteca documentada",
+        "description": "Documente uma classe com @param, @return e @throws e gere o site da documentação com o comando javadoc.",
+        "url": null
+      }
+    ]
+  },
+  "annotations": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Lesson: Annotations",
+        "url": "https://docs.oracle.com/javase/tutorial/java/annotations/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Annotations",
+        "url": "https://dev.java/learn/annotations/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Override",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Override.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.annotation.Retention",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/annotation/Retention.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Anotação própria",
+        "description": "Crie uma anotação @Auditar e leia-a em tempo de execução nos métodos de uma classe.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Annotations",
+        "description": "Declare e use uma anotação personalizada.",
+        "url": "https://www.hackerrank.com/challenges/java-annotations/problem"
+      }
+    ]
+  },
+  "reflection": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Trail: The Reflection API",
+        "url": "https://docs.oracle.com/javase/tutorial/reflect/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "Reflection",
+        "url": "https://dev.java/learn/reflection/"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Class",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.reflect.Method",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/reflect/Method.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Inspetor de classes",
+        "description": "Liste campos, métodos e construtores de uma classe informada pelo usuário usando reflexão.",
+        "url": null
+      },
+      {
+        "type": "hackerrank",
+        "title": "Java Reflection - Attributes",
+        "description": "Inspecione os atributos de uma classe com reflexão.",
+        "url": "https://www.hackerrank.com/challenges/java-reflection-attributes/problem"
+      }
+    ]
+  },
+  "socket-e-socketserver": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "All About Sockets",
+        "url": "https://docs.oracle.com/javase/tutorial/networking/sockets/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Writing the Server Side of a Socket",
+        "url": "https://docs.oracle.com/javase/tutorial/networking/sockets/clientServer.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.net.Socket",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.net.ServerSocket",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/ServerSocket.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Servidor de eco",
+        "description": "Faça um servidor que devolve cada linha recebida de um cliente e um cliente que a envia pelo console.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Chat de console",
+        "description": "Evolua o servidor de eco para um chat em que as mensagens de um cliente chegam aos demais.",
+        "url": null
+      }
+    ]
+  },
+  "socket-chat-i": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "All About Sockets",
+        "url": "https://docs.oracle.com/javase/tutorial/networking/sockets/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Writing the Server Side of a Socket",
+        "url": "https://docs.oracle.com/javase/tutorial/networking/sockets/clientServer.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.net.Socket",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.net.ServerSocket",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/ServerSocket.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Servidor de eco",
+        "description": "Faça um servidor que devolve cada linha recebida de um cliente e um cliente que a envia pelo console.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Chat de console",
+        "description": "Evolua o servidor de eco para um chat em que as mensagens de um cliente chegam aos demais.",
+        "url": null
+      }
+    ]
+  },
+  "socket-chat-ii": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "All About Sockets",
+        "url": "https://docs.oracle.com/javase/tutorial/networking/sockets/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Writing the Server Side of a Socket",
+        "url": "https://docs.oracle.com/javase/tutorial/networking/sockets/clientServer.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.net.Socket",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/Socket.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.net.ServerSocket",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/net/ServerSocket.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Servidor de eco",
+        "description": "Faça um servidor que devolve cada linha recebida de um cliente e um cliente que a envia pelo console.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Chat de console",
+        "description": "Evolua o servidor de eco para um chat em que as mensagens de um cliente chegam aos demais.",
+        "url": null
+      }
+    ]
+  },
+  "jar-classpath-e-versao": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Packaging Programs in JAR Files",
+        "url": "https://docs.oracle.com/javase/tutorial/deployment/jar/index.html"
+      },
+      {
+        "type": "dev-java",
+        "title": "The jar Tool",
+        "url": "https://dev.java/learn/jvm/tools/core/jar/"
+      },
+      {
+        "type": "oracle",
+        "title": "PATH and CLASSPATH",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/environment/paths.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "JAR executável",
+        "description": "Empacote um programa de console em um JAR com Main-Class no manifesto e execute-o com java -jar.",
+        "url": null
+      }
+    ]
+  },
+  "system-runtime-properties-e-console": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "System Properties",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/environment/sysprop.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.System",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/System.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.lang.Runtime",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Runtime.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.io.Console",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/io/Console.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Informações do sistema",
+        "description": "Imprima a versão do Java, o sistema operacional, o diretório do usuário e a memória livre da JVM.",
+        "url": null
+      }
+    ]
+  },
+  "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Lesson: JDBC Basics",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/index.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Establishing a Connection",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/connecting.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql package",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/package-summary.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Primeira conexão",
+        "description": "Instale um banco de dados, crie uma tabela de contatos e conecte-se a ela por um programa Java.",
+        "url": null
+      }
+    ]
+  },
+  "jdbc-select-driver-connection-statement-e-resultset": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Retrieving Values from Result Sets",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/retrieving.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Processing SQL Statements with JDBC",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/processingsqlstatements.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql.DriverManager",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/DriverManager.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql.ResultSet",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/ResultSet.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Consulta de clientes",
+        "description": "Liste os clientes de uma tabela com SELECT, mostrando cada coluna do ResultSet.",
+        "url": null
+      }
+    ]
+  },
+  "jdbc-insert-batch-add-e-executebatch": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Using Prepared Statements",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/prepared.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql.PreparedStatement",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/PreparedStatement.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql.Statement",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Statement.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Importação em lote",
+        "description": "Insira mil registros com PreparedStatement em lote e compare o tempo com inserções individuais.",
+        "url": null
+      }
+    ]
+  },
+  "jdbc-crud-create-read-update-e-delete": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Using Prepared Statements",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/prepared.html"
+      },
+      {
+        "type": "oracle",
+        "title": "Retrieving Values from Result Sets",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/retrieving.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql.Connection",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "CRUD de contatos",
+        "description": "Implemente cadastro, consulta, alteração e exclusão de contatos em uma classe DAO.",
+        "url": null
+      }
+    ]
+  },
+  "jdbc-transacao-commit-rollback": {
+    "references": [
+      {
+        "type": "oracle",
+        "title": "Using Transactions",
+        "url": "https://docs.oracle.com/javase/tutorial/jdbc/basics/transactions.html"
+      },
+      {
+        "type": "javadoc",
+        "title": "java.sql.Connection",
+        "url": "https://docs.oracle.com/en/java/javase/21/docs/api/java.sql/java/sql/Connection.html"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Transferência entre contas",
+        "description": "Debite uma conta e credite outra em uma transação, desfazendo tudo com rollback se algo falhar.",
+        "url": null
+      }
+    ]
+  },
+  "teste-unitario-com-junit": {
+    "references": [],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Testes de uma calculadora",
+        "description": "Escreva testes unitários para as quatro operações de uma calculadora, incluindo a divisão por zero.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Suíte de testes",
+        "description": "Reúna os testes de várias classes em uma suíte única e execute todos de uma vez.",
+        "url": null
+      }
+    ]
+  },
+  "testsuite-com-junit": {
+    "references": [],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Testes de uma calculadora",
+        "description": "Escreva testes unitários para as quatro operações de uma calculadora, incluindo a divisão por zero.",
+        "url": null
+      },
+      {
+        "type": "project",
+        "title": "Suíte de testes",
+        "description": "Reúna os testes de várias classes em uma suíte única e execute todos de uma vez.",
+        "url": null
+      }
+    ]
+  },
+  "conclusao": {
+    "references": [
+      {
+        "type": "dev-java",
+        "title": "Learn Java",
+        "url": "https://dev.java/learn/"
+      },
+      {
+        "type": "dev-java",
+        "title": "Features since Java 8",
+        "url": "https://dev.java/learn/new-features/"
+      }
+    ],
+    "resources": [
+      {
+        "type": "project",
+        "title": "Projeto integrador",
+        "description": "Construa um sistema de console que reúna classes, coleções, exceções, arquivos e testes do que você estudou.",
+        "url": null
+      }
+    ]
+  }
+}

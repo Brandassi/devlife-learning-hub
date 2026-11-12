@@ -1,0 +1,175 @@
+import { toast } from "sonner";
+
+// Every notification the platform shows, in one place and in one voice. Each one
+// is an event the sprint names; screens call these, never `toast` itself, so the
+// wording and the duration stay the same wherever they come from.
+//
+// Technical diagnostics reach administrators only: a student is told, at most,
+// that DevLife is taking care of it.
+
+const SHORT = 4_000;
+const LONG = 7_000;
+
+const roleLabels = { ADMIN: "administrador", STUDENT: "estudante" } as const;
+
+export const notify = {
+  loginSuccess(name: string) {
+    toast.success(`Olá, ${name}`, { id: "login-success", description: "Você entrou no DevLife.", duration: SHORT });
+  },
+
+  loginFailure(message: string) {
+    toast.error("Não foi possível entrar", { id: "login-failure", description: message, duration: LONG });
+  },
+
+  registrationSuccess(name: string) {
+    toast.success("Conta criada", {
+      id: "registration-success",
+      description: `Bem-vindo ao DevLife, ${name}.`,
+      duration: SHORT,
+    });
+  },
+
+  registrationFailure(message: string) {
+    toast.error("Não foi possível criar a conta", {
+      id: "registration-failure",
+      description: message,
+      duration: LONG,
+    });
+  },
+
+  userCreated(name: string, role: keyof typeof roleLabels) {
+    toast.success("Usuário criado", { description: `${name} entrou como ${roleLabels[role]}.`, duration: SHORT });
+  },
+
+  userUpdated(name: string) {
+    toast.success("Usuário atualizado", { description: name, duration: SHORT });
+  },
+
+  userDisabled(name: string) {
+    toast("Usuário desativado", {
+      description: `${name} não consegue mais entrar e suas sessões foram encerradas.`,
+      duration: SHORT,
+    });
+  },
+
+  userActivated(name: string) {
+    toast.success("Usuário reativado", { description: `${name} já pode entrar de novo.`, duration: SHORT });
+  },
+
+  userFailure(message: string) {
+    toast.error("Não foi possível concluir", { description: message, duration: LONG });
+  },
+
+  sessionExpired() {
+    toast.warning("Sua sessão terminou", {
+      id: "session-expired",
+      description: "Entre novamente para continuar. Seus dados no navegador estão preservados.",
+      duration: LONG,
+    });
+  },
+
+  syncSuccess(detail: string) {
+    toast.success("Sincronização concluída", { description: detail, duration: SHORT });
+  },
+
+  syncFailure(detail: string) {
+    toast.error("A sincronização falhou", { description: detail, duration: LONG });
+  },
+
+  deviceRegistered(name: string) {
+    toast("Dispositivo registrado", { id: "device-registered", description: name, duration: SHORT });
+  },
+
+  // Runtime events (Sprint 21.5). The connection ones share an id, so "restored"
+  // replaces "lost" instead of stacking under it.
+  backendDisconnected() {
+    toast.warning("Server connection lost.", {
+      id: "backend-connection",
+      description: "Attempting reconnection...",
+      duration: Infinity,
+    });
+  },
+
+  backendConnected() {
+    toast.success("Connection restored.", { id: "backend-connection", description: "Backend Connected", duration: SHORT });
+  },
+
+  authenticationRecovered() {
+    toast.success("Authentication Recovered", { id: "runtime-auth", description: "O login voltou a funcionar.", duration: SHORT });
+  },
+
+  databaseUnavailable() {
+    toast.error("Database Unavailable", {
+      id: "runtime-database",
+      description: "O MySQL não responde. O DevLife tenta reconectar sozinho; seus dados no navegador estão preservados.",
+      duration: LONG,
+    });
+  },
+
+  databaseReconnected() {
+    toast.success("Database Reconnected", { id: "runtime-database", description: "O MySQL voltou.", duration: SHORT });
+  },
+
+  runtimeReady() {
+    toast.success("Runtime Ready", { id: "runtime-ready", description: "Ponte, banco, autenticação e sincronização em ordem.", duration: SHORT });
+  },
+};
+
+// Messages that must outlive a page load: signing in and out reloads the app (a
+// clean start, with the right stores), and the toast belongs to the page that
+// comes after.
+export type FlashMessage =
+  | { kind: "login-success"; name: string }
+  | { kind: "registration-success"; name: string }
+  | { kind: "session-expired" }
+  | { kind: "device-registered"; name: string };
+
+const FLASH_KEY = "devlife.flash.v1";
+
+export function queueFlash(message: FlashMessage): void {
+  try {
+    const queued = readFlashes();
+
+    window.sessionStorage.setItem(FLASH_KEY, JSON.stringify([...queued, message]));
+  } catch {
+    // Without session storage the message is simply not shown.
+  }
+}
+
+function readFlashes(): FlashMessage[] {
+  try {
+    const raw = window.sessionStorage.getItem(FLASH_KEY);
+    const parsed: unknown = raw === null ? [] : JSON.parse(raw);
+
+    return Array.isArray(parsed) ? (parsed as FlashMessage[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function showFlashes(): void {
+  const queued = readFlashes();
+
+  try {
+    window.sessionStorage.removeItem(FLASH_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+
+  for (const message of queued) {
+    switch (message.kind) {
+      case "login-success":
+        notify.loginSuccess(message.name);
+        break;
+      case "registration-success":
+        notify.registrationSuccess(message.name);
+        break;
+      case "session-expired":
+        notify.sessionExpired();
+        break;
+      case "device-registered":
+        notify.deviceRegistered(message.name);
+        break;
+    }
+  }
+}

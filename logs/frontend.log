@@ -1,0 +1,46 @@
+
+--- 2026-11-12T15:06:31.951Z npm run dev -- --port 5199
+
+> frontend@0.0.0 dev
+> vite --port 5199
+
+12:06:34 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+[devlife] Running on port 5199, NOT the canonical http://localhost:5173.
+[devlife] The learner's real progress is stored on http://localhost:5173; this origin has separate storage.
+[devlife] Use it for tests only: never restore, sync or migrate learner data from here, and never run localStorage.clear() on localhost:5173.
+
+
+  VITE v8.3.4  ready in 656 ms
+
+  ➜  Local:   http://localhost:5199/
+  ➜  Network: use --host to expose
+12:06:35 PM [vite] (client) [optimizer] scanning dependencies...
+
+--- 2026-11-12T16:35:28.517Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+1:35:31 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.4  ready in 1221 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+1:35:32 PM [vite] (client) [optimizer] scanning dependencies...
+1:35:34 PM [vite] (client) [optimizer] bundling dependencies...
+1:38:55 PM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+1:38:55 PM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+
+--- 2026-11-12T17:25:54.030Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 577 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+3:03:18 PM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx

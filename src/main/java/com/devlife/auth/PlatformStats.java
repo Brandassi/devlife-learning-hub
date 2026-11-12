@@ -1,0 +1,154 @@
+package com.devlife.auth;
+
+import com.devlife.persistence.MySqlStorageProvider;
+import com.devlife.persistence.StorageException;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+
+// What the platform shows its administrators: how many users, which devices are
+// in use, what the learners have produced, in totals: never one person's own events. Read-only; it never changes anything.
+final class PlatformStats {
+
+    // A device counts as active when one of its sessions was seen this recently.
+    static final int ACTIVE_MINUTES = 15;
+
+    private static final JsonNodeFactory JSON = JsonNodeFactory.instance;
+
+    private final AuthStore store;
+
+    PlatformStats(AuthStore store) {
+        this.store = store;
+    }
+
+    private long scalar(Connection db, String sql, Object... values) throws SQLException {
+        try (PreparedStatement q = db.prepareStatement(sql)) {
+            for (int i = 0; i < values.length; i++) {
+                q.setObject(i + 1, values[i]);
+            }
+
+            try (ResultSet rows = q.executeQuery()) {
+                return rows.next() ? rows.getLong(1) : 0;
+            }
+        }
+    }
+
+    ObjectNode summary() throws StorageException {
+        LocalDateTime now = AuthStore.now();
+
+        try (Connection db = store.connect()) {
+            ObjectNode users = JSON.objectNode();
+
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT COUNT(*), COALESCE(SUM(role = 'STUDENT'), 0), COALESCE(SUM(role = 'ADMIN'), 0),"
+                            + " COALESCE(SUM(status = 'ACTIVE'), 0), COALESCE(SUM(status = 'DISABLED'), 0) FROM users");
+                    ResultSet rows = q.executeQuery()) {
+                rows.next();
+                users.put("total", rows.getLong(1));
+                users.put("students", rows.getLong(2));
+                users.put("administrators", rows.getLong(3));
+                users.put("active", rows.getLong(4));
+                users.put("disabled", rows.getLong(5));
+            }
+
+            ObjectNode body = JSON.objectNode();
+
+            body.set("users", users);
+            body.put("activeSessions", scalar(db,
+                    "SELECT COUNT(*) FROM auth_sessions WHERE revoked_at IS NULL AND expires_at > ?", now));
+            body.put("activeDevices", scalar(db,
+                    "SELECT COUNT(DISTINCT user_id, device_id) FROM auth_sessions WHERE revoked_at IS NULL AND expires_at > ?"
+                            + " AND last_seen_at > ? AND device_id IS NOT NULL", now, now.minusMinutes(ACTIVE_MINUTES)));
+            return body;
+        } catch (SQLException e) {
+            throw store.translate(e);
+        }
+    }
+
+    ObjectNode analytics() throws StorageException {
+        LocalDateTime now = AuthStore.now();
+
+        try (Connection db = store.connect()) {
+            ObjectNode body = JSON.objectNode();
+            ObjectNode rowsPerTable = body.putObject("rows");
+
+            for (String table : MySqlStorageProvider.TABLES) {
+                rowsPerTable.put(table, scalar(db, "SELECT COUNT(*) FROM " + table));
+            }
+
+            body.put("completedConcepts", scalar(db, "SELECT COUNT(*) FROM progress WHERE status = 'COMPLETED'"));
+
+            try (PreparedStatement q = db.prepareStatement("SELECT COALESCE(SUM(points), 0) FROM xp_history");
+                    ResultSet rows = q.executeQuery()) {
+                rows.next();
+                body.put("xp", rows.getDouble(1));
+            }
+
+            ArrayNode days = body.putArray("timelineByDay");
+
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT DATE(occurred_at) AS day, event_type, COUNT(*) AS total FROM timeline_events"
+                            + " WHERE occurred_at >= ? GROUP BY day, event_type ORDER BY day")) {
+                q.setObject(1, now.minusDays(14));
+
+                try (ResultSet rows = q.executeQuery()) {
+                    while (rows.next()) {
+                        ObjectNode day = days.addObject();
+
+                        day.put("day", rows.getString("day"));
+                        day.put("type", rows.getString("event_type"));
+                        day.put("total", rows.getLong("total"));
+                    }
+                }
+            }
+
+            return body;
+        } catch (SQLException e) {
+            throw store.translate(e);
+        }
+    }
+
+    // The browsers that have signed in, newest activity first.
+    ArrayNode devices() throws StorageException {
+        LocalDateTime now = AuthStore.now();
+
+        try (Connection db = store.connect(); PreparedStatement q = db.prepareStatement(
+                "SELECT s.id, s.device_id, s.user_agent, s.created_at, s.last_seen_at, s.expires_at, s.revoked_at,"
+                        + " u.id AS user_id, u.username, u.role FROM auth_sessions s JOIN users u ON u.id = s.user_id"
+                        + " WHERE s.last_seen_at >= ? ORDER BY s.last_seen_at DESC LIMIT 100")) {
+            q.setObject(1, now.minusDays(30));
+
+            ArrayNode devices = JSON.arrayNode();
+
+            try (ResultSet rows = q.executeQuery()) {
+                while (rows.next()) {
+                    LocalDateTime seen = rows.getObject("last_seen_at", LocalDateTime.class);
+                    boolean open = rows.getObject("revoked_at") == null
+                            && rows.getObject("expires_at", LocalDateTime.class).isAfter(now);
+                    ObjectNode device = devices.addObject();
+
+                    device.put("sessionId", rows.getString("id"));
+                    device.put("deviceId", rows.getString("device_id"));
+                    device.put("userId", rows.getString("user_id"));
+                    device.put("username", rows.getString("username"));
+                    device.put("role", rows.getString("role"));
+                    device.put("userAgent", rows.getString("user_agent"));
+                    device.put("startedAt", AuthUser.iso(rows.getObject("created_at", LocalDateTime.class)));
+                    device.put("lastSeenAt", AuthUser.iso(seen));
+                    device.put("open", open);
+                    device.put("active", open && seen.isAfter(now.minusMinutes(ACTIVE_MINUTES)));
+                }
+            }
+
+            return devices;
+        } catch (SQLException e) {
+            throw store.translate(e);
+        }
+    }
+}

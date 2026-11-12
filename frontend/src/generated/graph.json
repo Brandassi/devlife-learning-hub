@@ -1,0 +1,1344 @@
+{
+  "nodes" : [ {
+    "id" : "introducao",
+    "label" : "Introdução",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "hardware-e-software",
+    "label" : "Hardware e Software",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "instalacao-e-configuracao",
+    "label" : "Instalação e Configuração",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "hello-world",
+    "label" : "Hello World",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "fundamentos-java",
+    "label" : "Fundamentos Java",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "variaveis-e-sintaxe",
+    "label" : "Variáveis e Sintaxe",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "tipos-primitivos",
+    "label" : "Tipos Primitivos",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "introducao-ao-garbage-collector",
+    "label" : "Introdução ao Garbage Collector",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "constantes-e-modificador-final",
+    "label" : "Constantes e Modificador final",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "wrapper-classes-envolucros-de-tipos-primitivos",
+    "label" : "Wrapper Classes Envólucros de Tipos Primitivos",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "entrada-de-dados-com-scanner",
+    "label" : "Entrada de Dados com Scanner",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "entrada-grafica-de-dados-com-joptionpane",
+    "label" : "Entrada Gráfica de Dados com JOptionPane",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "operadores",
+    "label" : "Operadores",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "operadores-matematicos",
+    "label" : "Operadores Matemáticos",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "operadores-de-comparacao",
+    "label" : "Operadores de Comparação",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "operadores-logicos",
+    "label" : "Operadores Lógicos",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "operadores-de-atribuicao",
+    "label" : "Operadores de Atribuição",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "operadores-especiais",
+    "label" : "Operadores Especiais",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "desafio-do-calculo-do-imc",
+    "label" : "Desafio do Cálculo do IMC",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "array",
+    "label" : "Array",
+    "areaId" : "structures"
+  }, {
+    "id" : "array-multidimensional",
+    "label" : "Array Multidimensional",
+    "areaId" : "structures"
+  }, {
+    "id" : "arraylist",
+    "label" : "ArrayList",
+    "areaId" : "collections"
+  }, {
+    "id" : "if-else",
+    "label" : "if else",
+    "areaId" : "structures"
+  }, {
+    "id" : "switch",
+    "label" : "switch",
+    "areaId" : "structures"
+  }, {
+    "id" : "desafio-dos-dados",
+    "label" : "Desafio dos Dados",
+    "areaId" : "structures"
+  }, {
+    "id" : "for",
+    "label" : "for",
+    "areaId" : "structures"
+  }, {
+    "id" : "foreach",
+    "label" : "foreach",
+    "areaId" : "structures"
+  }, {
+    "id" : "while-do-while",
+    "label" : "while, do while",
+    "areaId" : "structures"
+  }, {
+    "id" : "fibonacci",
+    "label" : "Fibonacci",
+    "areaId" : "structures"
+  }, {
+    "id" : "label-break-e-continue",
+    "label" : "Label, Break e Continue",
+    "areaId" : "structures"
+  }, {
+    "id" : "autoboxing",
+    "label" : "AutoBoxing",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "ide-eclipse-instalacao",
+    "label" : "IDE Eclipse - Instalação",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "ide-eclipse-atalhos",
+    "label" : "IDE Eclipse, Atalhos",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "orientacao-a-objetos-oo",
+    "label" : "Orientação a Objetos OO",
+    "areaId" : "oop"
+  }, {
+    "id" : "pacotes-package",
+    "label" : "Pacotes package",
+    "areaId" : "oop"
+  }, {
+    "id" : "metodos-com-parametros",
+    "label" : "Métodos com Parâmetros",
+    "areaId" : "oop"
+  }, {
+    "id" : "metodos-com-retorno",
+    "label" : "Métodos com Retorno",
+    "areaId" : "oop"
+  }, {
+    "id" : "desafio-raiz-quadra-com-equacao-pell",
+    "label" : "Desafio Raiz Quadra com Equação Pell",
+    "areaId" : "oop"
+  }, {
+    "id" : "modificadores-de-acesso",
+    "label" : "Modificadores de Acesso",
+    "areaId" : "oop"
+  }, {
+    "id" : "metodos-get-e-set-encapsulamento",
+    "label" : "Métodos get e set Encapsulamento",
+    "areaId" : "oop"
+  }, {
+    "id" : "variaveis-e-metodos-estaticos",
+    "label" : "Variáveis e Métodos Estáticos",
+    "areaId" : "oop"
+  }, {
+    "id" : "varargs-argumentos-variaveis",
+    "label" : "VarArgs Argumentos Variáveis",
+    "areaId" : "oop"
+  }, {
+    "id" : "metodos-sobrecarregados",
+    "label" : "Métodos Sobrecarregados",
+    "areaId" : "oop"
+  }, {
+    "id" : "construtores",
+    "label" : "Construtores",
+    "areaId" : "oop"
+  }, {
+    "id" : "relacionamento-tem-um-composicao",
+    "label" : "Relacionamento tem um, Composição",
+    "areaId" : "oop"
+  }, {
+    "id" : "enumeracao-enum-constantes-java",
+    "label" : "Enumeração enum Constantes Java",
+    "areaId" : "oop"
+  }, {
+    "id" : "heranca-extends",
+    "label" : "Herança extends",
+    "areaId" : "oop"
+  }, {
+    "id" : "heranca-e-construtor-super",
+    "label" : "Heranca e Construtor super",
+    "areaId" : "oop"
+  }, {
+    "id" : "polimorfismo-sobrescrita-de-metodos",
+    "label" : "Polimorfismo, Sobrescrita de Métodos",
+    "areaId" : "oop"
+  }, {
+    "id" : "polimorfismo-classes-abstract",
+    "label" : "Polimorfismo, Classes abstract",
+    "areaId" : "oop"
+  }, {
+    "id" : "polimorfismo-classes-final",
+    "label" : "Polimorfismo, Classes final",
+    "areaId" : "oop"
+  }, {
+    "id" : "polimorfismo-interfaces",
+    "label" : "Polimorfismo, Interfaces",
+    "areaId" : "oop"
+  }, {
+    "id" : "exception-try-catch-e-finally",
+    "label" : "Exception, try, catch e finally",
+    "areaId" : "exceptions"
+  }, {
+    "id" : "exception-multi-catch-stacktrace-e-throws",
+    "label" : "Exception, multi catch, stacktrace e throws",
+    "areaId" : "exceptions"
+  }, {
+    "id" : "exception-hierarquia-das-classes",
+    "label" : "Exception, Hierarquia das Classes",
+    "areaId" : "exceptions"
+  }, {
+    "id" : "assertion",
+    "label" : "Assertion",
+    "areaId" : "exceptions"
+  }, {
+    "id" : "debug-no-eclipse",
+    "label" : "Debug no Eclipse",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "string-principais-operacoes",
+    "label" : "String, Principais Operações",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "string-split-tokens-e-delimitadores",
+    "label" : "String, split, Tokens e Delimitadores",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "stringbuffer-e-stringbuilder",
+    "label" : "Stringbuffer e Stringbuilder",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "regular-expression-regex-expressao-regular",
+    "label" : "Regular Expression regex Expressão Regular",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "i-o-path-leitura-e-escrita",
+    "label" : "I O, Path, Leitura e Escrita",
+    "areaId" : "io"
+  }, {
+    "id" : "i-o-hierarquia-buffer-try-closable-interface",
+    "label" : "I O, Hierarquia, Buffer, try, Closable Interface",
+    "areaId" : "io"
+  }, {
+    "id" : "desafio-i-o-armazenar-contas-em-arquivo-sequencial",
+    "label" : "Desafio I O Armazenar Contas em Arquivo Sequencial",
+    "areaId" : "io"
+  }, {
+    "id" : "i-o-check-delete-create-copy-e-move",
+    "label" : "I O, Check, Delete, Create, Copy e Move",
+    "areaId" : "io"
+  }, {
+    "id" : "i-o-directory-e-filesystem",
+    "label" : "I O, Directory e Filesystem",
+    "areaId" : "io"
+  }, {
+    "id" : "serializacao-transient",
+    "label" : "Serialização, transient",
+    "areaId" : "io"
+  }, {
+    "id" : "serializacao-de-contas",
+    "label" : "Serialização de Contas",
+    "areaId" : "io"
+  }, {
+    "id" : "date-calendar-get-set-clear-add-e-roll",
+    "label" : "Date, Calendar, get, set, clear, add e roll",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "date-formatacao-dateformat-format-e-parse",
+    "label" : "Date, Formatação, DateFormat, format e parse",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "date-internacionalizacao-locale",
+    "label" : "Date, Internacionalização, Locale",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "numberformat-parse-internacionalizacao",
+    "label" : "NumberFormat, parse, Internacionalização",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "math",
+    "label" : "Math",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "gui-introducao-jframe",
+    "label" : "GUI, Introdução JFrame",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-borderlayout-e-flowlayout",
+    "label" : "GUI, BorderLayout e FlowLayout",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-gridlayout-e-composicao",
+    "label" : "GUI, GridLayout e Composição",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-eventos-e-listeners",
+    "label" : "GUI, Eventos e Listeners",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-jlabel-e-imageicon",
+    "label" : "GUI, Jlabel e ImageIcon",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-jtextfield-jpasswordfield-e-innerclass",
+    "label" : "GUI, JTextField, JPasswordField e InnerClass",
+    "areaId" : "gui"
+  }, {
+    "id" : "desafio-calculadora",
+    "label" : "Desafio Calculadora",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-jcheckbox-e-itemlistener",
+    "label" : "GUI, JCheckBox e ItemListener",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-jcombobox-e-album-de-fotos",
+    "label" : "GUI, JComboBox e Álbum de Fotos",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-jtextarea-e-jfilechooser",
+    "label" : "GUI, JTextArea e JFilechooser",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-plugin-windowbuilder-pro-gui-designer",
+    "label" : "GUI, Plugin WindowBuilder Pro GUI Designer",
+    "areaId" : "gui"
+  }, {
+    "id" : "gui-conversor-de-fahrenheit-para-celsius",
+    "label" : "GUI, Conversor de Fahrenheit para Celsius",
+    "areaId" : "gui"
+  }, {
+    "id" : "collection-introducao",
+    "label" : "Collection Introdução",
+    "areaId" : "collections"
+  }, {
+    "id" : "collection-list",
+    "label" : "Collection List",
+    "areaId" : "collections"
+  }, {
+    "id" : "collection-utilitario-collections",
+    "label" : "Collection Utilitário Collections",
+    "areaId" : "collections"
+  }, {
+    "id" : "collection-set",
+    "label" : "Collection Set",
+    "areaId" : "collections"
+  }, {
+    "id" : "collection-queue",
+    "label" : "Collection Queue",
+    "areaId" : "collections"
+  }, {
+    "id" : "collection-map",
+    "label" : "Collection Map",
+    "areaId" : "collections"
+  }, {
+    "id" : "genericos",
+    "label" : "Genéricos",
+    "areaId" : "collections"
+  }, {
+    "id" : "threads-start-sleep-e-ciclo-de-vida",
+    "label" : "Threads, start, sleep e Ciclo de Vida",
+    "areaId" : "threads"
+  }, {
+    "id" : "threads-runnable",
+    "label" : "Threads, runnable",
+    "areaId" : "threads"
+  }, {
+    "id" : "threads-synchronized",
+    "label" : "Threads, synchronized",
+    "areaId" : "threads"
+  }, {
+    "id" : "threads-wait-e-notifyall",
+    "label" : "Threads, wait e notifyAll",
+    "areaId" : "threads"
+  }, {
+    "id" : "garbage-collector",
+    "label" : "Garbage Collector",
+    "areaId" : "oop"
+  }, {
+    "id" : "classes-aninhadas-e-anonimas",
+    "label" : "Classes Aninhadas e Anônimas",
+    "areaId" : "oop"
+  }, {
+    "id" : "recursividade",
+    "label" : "Recursividade",
+    "areaId" : "oop"
+  }, {
+    "id" : "organizacao-do-projeto-src-bin",
+    "label" : "Organização do Projeto, src, bin",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "documentacao-javadoc-e-marcas",
+    "label" : "Documentação, javadoc e marcas",
+    "areaId" : "oop"
+  }, {
+    "id" : "annotations",
+    "label" : "Annotations",
+    "areaId" : "oop"
+  }, {
+    "id" : "reflection",
+    "label" : "Reflection",
+    "areaId" : "oop"
+  }, {
+    "id" : "socket-e-socketserver",
+    "label" : "Socket e SocketServer",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "socket-chat-i",
+    "label" : "Socket, Chat I",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "socket-chat-ii",
+    "label" : "Socket Chat II",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "jar-classpath-e-versao",
+    "label" : "jar, classpath e versão",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "system-runtime-properties-e-console",
+    "label" : "System, Runtime, Properties e Console",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle",
+    "label" : "JDBC Banco, SGBD, Tabela, SQL, Instalação do oracle",
+    "areaId" : "jdbc"
+  }, {
+    "id" : "jdbc-select-driver-connection-statement-e-resultset",
+    "label" : "JDBC Select, Driver, Connection, Statement e Resultset",
+    "areaId" : "jdbc"
+  }, {
+    "id" : "jdbc-insert-batch-add-e-executebatch",
+    "label" : "JDBC Insert, Batch, add e executeBatch",
+    "areaId" : "jdbc"
+  }, {
+    "id" : "jdbc-crud-create-read-update-e-delete",
+    "label" : "JDBC CRUD, Create, Read, Update e Delete",
+    "areaId" : "jdbc"
+  }, {
+    "id" : "jdbc-transacao-commit-rollback",
+    "label" : "JDBC Transação, Commit, Rollback",
+    "areaId" : "jdbc"
+  }, {
+    "id" : "teste-unitario-com-junit",
+    "label" : "Teste Unitário com JUnit",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "testsuite-com-junit",
+    "label" : "TestSuite com JUnit",
+    "areaId" : "fundamentals"
+  }, {
+    "id" : "conclusao",
+    "label" : "Conclusão",
+    "areaId" : "fundamentals"
+  } ],
+  "edges" : [ {
+    "source" : "introducao",
+    "target" : "hardware-e-software",
+    "type" : "prerequisite"
+  }, {
+    "source" : "introducao",
+    "target" : "instalacao-e-configuracao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "introducao",
+    "target" : "hello-world",
+    "type" : "prerequisite"
+  }, {
+    "source" : "hello-world",
+    "target" : "fundamentos-java",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "variaveis-e-sintaxe",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "tipos-primitivos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "tipos-primitivos",
+    "target" : "introducao-ao-garbage-collector",
+    "type" : "prerequisite"
+  }, {
+    "source" : "introducao-ao-garbage-collector",
+    "target" : "constantes-e-modificador-final",
+    "type" : "prerequisite"
+  }, {
+    "source" : "constantes-e-modificador-final",
+    "target" : "wrapper-classes-envolucros-de-tipos-primitivos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "wrapper-classes-envolucros-de-tipos-primitivos",
+    "target" : "entrada-de-dados-com-scanner",
+    "type" : "prerequisite"
+  }, {
+    "source" : "entrada-de-dados-com-scanner",
+    "target" : "entrada-grafica-de-dados-com-joptionpane",
+    "type" : "prerequisite"
+  }, {
+    "source" : "entrada-grafica-de-dados-com-joptionpane",
+    "target" : "operadores",
+    "type" : "prerequisite"
+  }, {
+    "source" : "operadores",
+    "target" : "operadores-matematicos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "operadores-matematicos",
+    "target" : "operadores-de-comparacao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "operadores-de-comparacao",
+    "target" : "operadores-logicos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "operadores-logicos",
+    "target" : "operadores-de-atribuicao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "operadores-de-atribuicao",
+    "target" : "operadores-especiais",
+    "type" : "prerequisite"
+  }, {
+    "source" : "operadores-especiais",
+    "target" : "desafio-do-calculo-do-imc",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "array",
+    "type" : "prerequisite"
+  }, {
+    "source" : "desafio-do-calculo-do-imc",
+    "target" : "array",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "array-multidimensional",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "array-multidimensional",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "arraylist",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "if-else",
+    "type" : "prerequisite"
+  }, {
+    "source" : "arraylist",
+    "target" : "if-else",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "switch",
+    "type" : "prerequisite"
+  }, {
+    "source" : "if-else",
+    "target" : "switch",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "desafio-dos-dados",
+    "type" : "prerequisite"
+  }, {
+    "source" : "switch",
+    "target" : "desafio-dos-dados",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "for",
+    "type" : "prerequisite"
+  }, {
+    "source" : "desafio-dos-dados",
+    "target" : "for",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "foreach",
+    "type" : "prerequisite"
+  }, {
+    "source" : "for",
+    "target" : "foreach",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "while-do-while",
+    "type" : "prerequisite"
+  }, {
+    "source" : "foreach",
+    "target" : "while-do-while",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "fibonacci",
+    "type" : "prerequisite"
+  }, {
+    "source" : "while-do-while",
+    "target" : "fibonacci",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-sintaxe",
+    "target" : "label-break-e-continue",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fibonacci",
+    "target" : "label-break-e-continue",
+    "type" : "prerequisite"
+  }, {
+    "source" : "label-break-e-continue",
+    "target" : "autoboxing",
+    "type" : "prerequisite"
+  }, {
+    "source" : "autoboxing",
+    "target" : "ide-eclipse-instalacao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "ide-eclipse-instalacao",
+    "target" : "ide-eclipse-atalhos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "orientacao-a-objetos-oo",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "pacotes-package",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "pacotes-package",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "metodos-com-parametros",
+    "type" : "prerequisite"
+  }, {
+    "source" : "pacotes-package",
+    "target" : "metodos-com-parametros",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "metodos-com-retorno",
+    "type" : "prerequisite"
+  }, {
+    "source" : "metodos-com-parametros",
+    "target" : "metodos-com-retorno",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "desafio-raiz-quadra-com-equacao-pell",
+    "type" : "prerequisite"
+  }, {
+    "source" : "metodos-com-retorno",
+    "target" : "desafio-raiz-quadra-com-equacao-pell",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "modificadores-de-acesso",
+    "type" : "prerequisite"
+  }, {
+    "source" : "desafio-raiz-quadra-com-equacao-pell",
+    "target" : "modificadores-de-acesso",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "metodos-get-e-set-encapsulamento",
+    "type" : "prerequisite"
+  }, {
+    "source" : "modificadores-de-acesso",
+    "target" : "metodos-get-e-set-encapsulamento",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "variaveis-e-metodos-estaticos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "metodos-get-e-set-encapsulamento",
+    "target" : "variaveis-e-metodos-estaticos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "varargs-argumentos-variaveis",
+    "type" : "prerequisite"
+  }, {
+    "source" : "variaveis-e-metodos-estaticos",
+    "target" : "varargs-argumentos-variaveis",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "metodos-sobrecarregados",
+    "type" : "prerequisite"
+  }, {
+    "source" : "varargs-argumentos-variaveis",
+    "target" : "metodos-sobrecarregados",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "construtores",
+    "type" : "prerequisite"
+  }, {
+    "source" : "metodos-sobrecarregados",
+    "target" : "construtores",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "relacionamento-tem-um-composicao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "construtores",
+    "target" : "relacionamento-tem-um-composicao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "enumeracao-enum-constantes-java",
+    "type" : "prerequisite"
+  }, {
+    "source" : "relacionamento-tem-um-composicao",
+    "target" : "enumeracao-enum-constantes-java",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "heranca-extends",
+    "type" : "prerequisite"
+  }, {
+    "source" : "enumeracao-enum-constantes-java",
+    "target" : "heranca-extends",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "heranca-e-construtor-super",
+    "type" : "prerequisite"
+  }, {
+    "source" : "heranca-extends",
+    "target" : "heranca-e-construtor-super",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "polimorfismo-sobrescrita-de-metodos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "heranca-e-construtor-super",
+    "target" : "polimorfismo-sobrescrita-de-metodos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "polimorfismo-classes-abstract",
+    "type" : "prerequisite"
+  }, {
+    "source" : "polimorfismo-sobrescrita-de-metodos",
+    "target" : "polimorfismo-classes-abstract",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "polimorfismo-classes-final",
+    "type" : "prerequisite"
+  }, {
+    "source" : "polimorfismo-classes-abstract",
+    "target" : "polimorfismo-classes-final",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "polimorfismo-interfaces",
+    "type" : "prerequisite"
+  }, {
+    "source" : "polimorfismo-classes-final",
+    "target" : "polimorfismo-interfaces",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "exception-try-catch-e-finally",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "exception-multi-catch-stacktrace-e-throws",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "exception-multi-catch-stacktrace-e-throws",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "exception-hierarquia-das-classes",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-multi-catch-stacktrace-e-throws",
+    "target" : "exception-hierarquia-das-classes",
+    "type" : "prerequisite"
+  }, {
+    "source" : "heranca-extends",
+    "target" : "exception-hierarquia-das-classes",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "assertion",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-hierarquia-das-classes",
+    "target" : "assertion",
+    "type" : "prerequisite"
+  }, {
+    "source" : "assertion",
+    "target" : "debug-no-eclipse",
+    "type" : "prerequisite"
+  }, {
+    "source" : "debug-no-eclipse",
+    "target" : "string-principais-operacoes",
+    "type" : "prerequisite"
+  }, {
+    "source" : "string-principais-operacoes",
+    "target" : "string-split-tokens-e-delimitadores",
+    "type" : "prerequisite"
+  }, {
+    "source" : "string-split-tokens-e-delimitadores",
+    "target" : "stringbuffer-e-stringbuilder",
+    "type" : "prerequisite"
+  }, {
+    "source" : "stringbuffer-e-stringbuilder",
+    "target" : "regular-expression-regex-expressao-regular",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "i-o-path-leitura-e-escrita",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "i-o-hierarquia-buffer-try-closable-interface",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "i-o-hierarquia-buffer-try-closable-interface",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "desafio-i-o-armazenar-contas-em-arquivo-sequencial",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-hierarquia-buffer-try-closable-interface",
+    "target" : "desafio-i-o-armazenar-contas-em-arquivo-sequencial",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "i-o-check-delete-create-copy-e-move",
+    "type" : "prerequisite"
+  }, {
+    "source" : "desafio-i-o-armazenar-contas-em-arquivo-sequencial",
+    "target" : "i-o-check-delete-create-copy-e-move",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "i-o-directory-e-filesystem",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-check-delete-create-copy-e-move",
+    "target" : "i-o-directory-e-filesystem",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "serializacao-transient",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-directory-e-filesystem",
+    "target" : "serializacao-transient",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "serializacao-de-contas",
+    "type" : "prerequisite"
+  }, {
+    "source" : "serializacao-transient",
+    "target" : "serializacao-de-contas",
+    "type" : "prerequisite"
+  }, {
+    "source" : "serializacao-de-contas",
+    "target" : "date-calendar-get-set-clear-add-e-roll",
+    "type" : "prerequisite"
+  }, {
+    "source" : "date-calendar-get-set-clear-add-e-roll",
+    "target" : "date-formatacao-dateformat-format-e-parse",
+    "type" : "prerequisite"
+  }, {
+    "source" : "date-formatacao-dateformat-format-e-parse",
+    "target" : "date-internacionalizacao-locale",
+    "type" : "prerequisite"
+  }, {
+    "source" : "date-internacionalizacao-locale",
+    "target" : "numberformat-parse-internacionalizacao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "numberformat-parse-internacionalizacao",
+    "target" : "math",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-introducao-jframe",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-borderlayout-e-flowlayout",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-introducao-jframe",
+    "target" : "gui-borderlayout-e-flowlayout",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-gridlayout-e-composicao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-borderlayout-e-flowlayout",
+    "target" : "gui-gridlayout-e-composicao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-eventos-e-listeners",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-gridlayout-e-composicao",
+    "target" : "gui-eventos-e-listeners",
+    "type" : "prerequisite"
+  }, {
+    "source" : "polimorfismo-interfaces",
+    "target" : "gui-eventos-e-listeners",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-jlabel-e-imageicon",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-eventos-e-listeners",
+    "target" : "gui-jlabel-e-imageicon",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-jtextfield-jpasswordfield-e-innerclass",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-jlabel-e-imageicon",
+    "target" : "gui-jtextfield-jpasswordfield-e-innerclass",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "desafio-calculadora",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-jtextfield-jpasswordfield-e-innerclass",
+    "target" : "desafio-calculadora",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-jcheckbox-e-itemlistener",
+    "type" : "prerequisite"
+  }, {
+    "source" : "desafio-calculadora",
+    "target" : "gui-jcheckbox-e-itemlistener",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-jcombobox-e-album-de-fotos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-jcheckbox-e-itemlistener",
+    "target" : "gui-jcombobox-e-album-de-fotos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-jtextarea-e-jfilechooser",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-jcombobox-e-album-de-fotos",
+    "target" : "gui-jtextarea-e-jfilechooser",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-plugin-windowbuilder-pro-gui-designer",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-jtextarea-e-jfilechooser",
+    "target" : "gui-plugin-windowbuilder-pro-gui-designer",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "gui-conversor-de-fahrenheit-para-celsius",
+    "type" : "prerequisite"
+  }, {
+    "source" : "gui-plugin-windowbuilder-pro-gui-designer",
+    "target" : "gui-conversor-de-fahrenheit-para-celsius",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "collection-introducao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "collection-introducao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "collection-list",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "collection-list",
+    "type" : "prerequisite"
+  }, {
+    "source" : "collection-introducao",
+    "target" : "collection-list",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "collection-utilitario-collections",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "collection-utilitario-collections",
+    "type" : "prerequisite"
+  }, {
+    "source" : "collection-list",
+    "target" : "collection-utilitario-collections",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "collection-set",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "collection-set",
+    "type" : "prerequisite"
+  }, {
+    "source" : "collection-utilitario-collections",
+    "target" : "collection-set",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "collection-queue",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "collection-queue",
+    "type" : "prerequisite"
+  }, {
+    "source" : "collection-set",
+    "target" : "collection-queue",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "collection-map",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "collection-map",
+    "type" : "prerequisite"
+  }, {
+    "source" : "collection-queue",
+    "target" : "collection-map",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "genericos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "array",
+    "target" : "genericos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "collection-map",
+    "target" : "genericos",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "threads-start-sleep-e-ciclo-de-vida",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "threads-runnable",
+    "type" : "prerequisite"
+  }, {
+    "source" : "threads-start-sleep-e-ciclo-de-vida",
+    "target" : "threads-runnable",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "threads-synchronized",
+    "type" : "prerequisite"
+  }, {
+    "source" : "threads-runnable",
+    "target" : "threads-synchronized",
+    "type" : "prerequisite"
+  }, {
+    "source" : "orientacao-a-objetos-oo",
+    "target" : "threads-wait-e-notifyall",
+    "type" : "prerequisite"
+  }, {
+    "source" : "threads-synchronized",
+    "target" : "threads-wait-e-notifyall",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "garbage-collector",
+    "type" : "prerequisite"
+  }, {
+    "source" : "threads-wait-e-notifyall",
+    "target" : "garbage-collector",
+    "type" : "prerequisite"
+  }, {
+    "source" : "introducao-ao-garbage-collector",
+    "target" : "garbage-collector",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "prerequisite"
+  }, {
+    "source" : "garbage-collector",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "recursividade",
+    "type" : "prerequisite"
+  }, {
+    "source" : "classes-aninhadas-e-anonimas",
+    "target" : "recursividade",
+    "type" : "prerequisite"
+  }, {
+    "source" : "recursividade",
+    "target" : "organizacao-do-projeto-src-bin",
+    "type" : "prerequisite"
+  }, {
+    "source" : "pacotes-package",
+    "target" : "organizacao-do-projeto-src-bin",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "documentacao-javadoc-e-marcas",
+    "type" : "prerequisite"
+  }, {
+    "source" : "organizacao-do-projeto-src-bin",
+    "target" : "documentacao-javadoc-e-marcas",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "annotations",
+    "type" : "prerequisite"
+  }, {
+    "source" : "documentacao-javadoc-e-marcas",
+    "target" : "annotations",
+    "type" : "prerequisite"
+  }, {
+    "source" : "fundamentos-java",
+    "target" : "reflection",
+    "type" : "prerequisite"
+  }, {
+    "source" : "annotations",
+    "target" : "reflection",
+    "type" : "prerequisite"
+  }, {
+    "source" : "reflection",
+    "target" : "socket-e-socketserver",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "socket-e-socketserver",
+    "type" : "prerequisite"
+  }, {
+    "source" : "socket-e-socketserver",
+    "target" : "socket-chat-i",
+    "type" : "prerequisite"
+  }, {
+    "source" : "socket-chat-i",
+    "target" : "socket-chat-ii",
+    "type" : "prerequisite"
+  }, {
+    "source" : "socket-chat-ii",
+    "target" : "jar-classpath-e-versao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "jar-classpath-e-versao",
+    "target" : "system-runtime-properties-e-console",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "jdbc-select-driver-connection-statement-e-resultset",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "jdbc-select-driver-connection-statement-e-resultset",
+    "type" : "prerequisite"
+  }, {
+    "source" : "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle",
+    "target" : "jdbc-select-driver-connection-statement-e-resultset",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "jdbc-insert-batch-add-e-executebatch",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "jdbc-insert-batch-add-e-executebatch",
+    "type" : "prerequisite"
+  }, {
+    "source" : "jdbc-select-driver-connection-statement-e-resultset",
+    "target" : "jdbc-insert-batch-add-e-executebatch",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "jdbc-crud-create-read-update-e-delete",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "jdbc-crud-create-read-update-e-delete",
+    "type" : "prerequisite"
+  }, {
+    "source" : "jdbc-insert-batch-add-e-executebatch",
+    "target" : "jdbc-crud-create-read-update-e-delete",
+    "type" : "prerequisite"
+  }, {
+    "source" : "exception-try-catch-e-finally",
+    "target" : "jdbc-transacao-commit-rollback",
+    "type" : "prerequisite"
+  }, {
+    "source" : "i-o-path-leitura-e-escrita",
+    "target" : "jdbc-transacao-commit-rollback",
+    "type" : "prerequisite"
+  }, {
+    "source" : "jdbc-crud-create-read-update-e-delete",
+    "target" : "jdbc-transacao-commit-rollback",
+    "type" : "prerequisite"
+  }, {
+    "source" : "jdbc-transacao-commit-rollback",
+    "target" : "teste-unitario-com-junit",
+    "type" : "prerequisite"
+  }, {
+    "source" : "annotations",
+    "target" : "teste-unitario-com-junit",
+    "type" : "prerequisite"
+  }, {
+    "source" : "teste-unitario-com-junit",
+    "target" : "testsuite-com-junit",
+    "type" : "prerequisite"
+  }, {
+    "source" : "testsuite-com-junit",
+    "target" : "conclusao",
+    "type" : "prerequisite"
+  }, {
+    "source" : "arraylist",
+    "target" : "collection-list",
+    "type" : "related"
+  }, {
+    "source" : "polimorfismo-sobrescrita-de-metodos",
+    "target" : "collection-introducao",
+    "type" : "related"
+  }, {
+    "source" : "polimorfismo-classes-abstract",
+    "target" : "collection-introducao",
+    "type" : "related"
+  }, {
+    "source" : "polimorfismo-classes-final",
+    "target" : "collection-introducao",
+    "type" : "related"
+  }, {
+    "source" : "polimorfismo-interfaces",
+    "target" : "collection-introducao",
+    "type" : "related"
+  }, {
+    "source" : "string-principais-operacoes",
+    "target" : "regular-expression-regex-expressao-regular",
+    "type" : "related"
+  }, {
+    "source" : "string-split-tokens-e-delimitadores",
+    "target" : "regular-expression-regex-expressao-regular",
+    "type" : "related"
+  }, {
+    "source" : "gui-introducao-jframe",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-borderlayout-e-flowlayout",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-gridlayout-e-composicao",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-eventos-e-listeners",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-jlabel-e-imageicon",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-jtextfield-jpasswordfield-e-innerclass",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "desafio-calculadora",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-jcheckbox-e-itemlistener",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-jcombobox-e-album-de-fotos",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-jtextarea-e-jfilechooser",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-plugin-windowbuilder-pro-gui-designer",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  }, {
+    "source" : "gui-conversor-de-fahrenheit-para-celsius",
+    "target" : "classes-aninhadas-e-anonimas",
+    "type" : "related"
+  } ]
+}

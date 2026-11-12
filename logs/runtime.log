@@ -1,0 +1,276 @@
+2026-11-12T15:05:53.900Z INFO  launcher startup              npm run devlife (storage.mode=hybrid)
+2026-11-12T15:06:23.291Z ERROR bridge   preflight-failed     tables: O banco 'devlife' está vazio - Nenhuma tabela do DevLife existe ainda: é uma instalação nova.
+2026-11-12T15:06:23.328Z INFO  launcher fresh-install        O banco 'devlife' está vazio
+2026-11-12T15:06:26.357Z INFO  bridge   migration            propriedade aplicada: progress=0(+0 atribuídas) timeline_events=0(+0 atribuídas) exercise_attempts=0(+0 atribuídas) review_schedule=0(+0 atribuídas) review_history=0(+0 atribuídas) mastery=0(+0 atribuídas) xp_history=0(+0 atribuídas) notes=0(+0 atribuídas)
+2026-11-12T15:06:26.378Z INFO  bridge   migration            schema instalado em 'devlife'
+2026-11-12T15:06:28.545Z INFO  launcher bridge-start         pid 119256
+2026-11-12T15:06:30.251Z INFO  bridge   startup              ponte iniciando: StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3399/devlife, password=***, apiPort=8787]
+2026-11-12T15:06:31.212Z INFO  bridge   database-up          MySQL respondeu devlife@127.0.0.1:3399/devlife
+2026-11-12T15:06:31.225Z INFO  bridge   health-transition    database UNKNOWN -> UP
+2026-11-12T15:06:31.363Z INFO  bridge   health-transition    authentication UNKNOWN -> UP
+2026-11-12T15:06:31.398Z INFO  bridge   health-transition    deviceRegistry UNKNOWN -> UP
+2026-11-12T15:06:31.418Z INFO  bridge   health-transition    sync UNKNOWN -> UP
+2026-11-12T15:06:31.423Z INFO  bridge   platform-health      plataforma UNKNOWN -> UP
+2026-11-12T15:06:31.425Z INFO  bridge   watchdog-started     vigiando banco, autenticação, sync e registro de dispositivos a cada 5s
+2026-11-12T15:06:31.473Z INFO  bridge   ready                ponte escutando em 127.0.0.1:8787 (modo hybrid), plataforma UP
+2026-11-12T15:06:31.992Z INFO  launcher frontend-start       pid 119315
+2026-11-12T15:06:34.921Z INFO  launcher ready                http://localhost:5199 (mysql=OK tables=OK ownership=OK bridge=OK authentication=OK sync=OK devices=OK platform=OK frontend=OK)
+2026-11-12T15:06:35.471Z INFO  launcher bridge-reachable     GET /api/health voltou a responder
+2026-11-12T15:11:13.449Z INFO  launcher shutdown             encerrando frontend ponte
+2026-11-12T15:11:13.469Z INFO  bridge   shutdown             ponte encerrando
+2026-11-12T15:11:13.573Z INFO  launcher shutdown             encerrado
+2026-11-12T15:11:15.952Z WARN  launcher bridge-unreachable   GET /api/health não respondeu
+2026-11-12T16:01:41.801Z INFO  launcher startup              npm run devlife:backend (storage.mode=hybrid)
+2026-11-12T16:01:45.830Z ERROR bridge   preflight-failed     tables: O banco 'devlife' está vazio - Nenhuma tabela do DevLife existe ainda: é uma instalação nova.
+2026-11-12T16:01:45.848Z INFO  launcher fresh-install        O banco 'devlife' está vazio
+2026-11-12T16:01:47.877Z INFO  bridge   migration            propriedade aplicada: progress=0(+0 atribuídas) timeline_events=0(+0 atribuídas) exercise_attempts=0(+0 atribuídas) review_schedule=0(+0 atribuídas) review_history=0(+0 atribuídas) mastery=0(+0 atribuídas) xp_history=0(+0 atribuídas) notes=0(+0 atribuídas)
+2026-11-12T16:01:47.913Z INFO  bridge   migration            schema instalado em 'devlife'
+2026-11-12T16:01:49.838Z INFO  launcher bridge-start         pid 153741
+2026-11-12T16:01:50.598Z INFO  bridge   startup              ponte iniciando: StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3399/devlife, password=***, apiPort=8788]
+2026-11-12T16:01:51.556Z INFO  bridge   database-up          MySQL respondeu devlife@127.0.0.1:3399/devlife
+2026-11-12T16:01:51.569Z INFO  bridge   health-transition    database UNKNOWN -> UP
+2026-11-12T16:01:51.808Z INFO  bridge   health-transition    authentication UNKNOWN -> UP
+2026-11-12T16:01:51.918Z INFO  bridge   health-transition    deviceRegistry UNKNOWN -> UP
+2026-11-12T16:01:51.938Z INFO  bridge   health-transition    sync UNKNOWN -> UP
+2026-11-12T16:01:51.943Z INFO  bridge   platform-health      plataforma UNKNOWN -> UP
+2026-11-12T16:01:51.946Z INFO  bridge   watchdog-started     vigiando banco, autenticação, sync e registro de dispositivos a cada 5s
+2026-11-12T16:01:52.077Z INFO  bridge   ready                ponte escutando em 127.0.0.1:8788 (modo hybrid), plataforma UP
+2026-11-12T16:01:52.967Z INFO  launcher ready                http://127.0.0.1:8788 (mysql=OK tables=OK ownership=OK bridge=OK authentication=OK sync=OK devices=OK platform=OK)
+2026-11-12T16:04:56.871Z INFO  launcher shutdown             encerrando ponte
+2026-11-12T16:04:56.881Z INFO  bridge   shutdown             ponte encerrando
+2026-11-12T16:04:57.061Z INFO  launcher shutdown             encerrado
+2026-11-12T16:05:13.509Z INFO  launcher startup              npm run devlife:backend (storage.mode=hybrid)
+2026-11-12T16:05:19.116Z INFO  launcher bridge-start         pid 156221
+2026-11-12T16:05:21.061Z INFO  bridge   startup              ponte iniciando: StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3399/devlife, password=***, apiPort=8788]
+2026-11-12T16:05:21.982Z INFO  bridge   database-up          MySQL respondeu devlife@127.0.0.1:3399/devlife
+2026-11-12T16:05:21.986Z INFO  bridge   health-transition    database UNKNOWN -> UP
+2026-11-12T16:05:22.118Z INFO  bridge   health-transition    authentication UNKNOWN -> UP
+2026-11-12T16:05:22.148Z INFO  bridge   health-transition    deviceRegistry UNKNOWN -> UP
+2026-11-12T16:05:22.165Z INFO  bridge   health-transition    sync UNKNOWN -> UP
+2026-11-12T16:05:22.173Z INFO  bridge   platform-health      plataforma UNKNOWN -> UP
+2026-11-12T16:05:22.175Z INFO  bridge   watchdog-started     vigiando banco, autenticação, sync e registro de dispositivos a cada 5s
+2026-11-12T16:05:22.216Z INFO  bridge   ready                ponte escutando em 127.0.0.1:8788 (modo hybrid), plataforma UP
+2026-11-12T16:05:23.254Z INFO  launcher ready                http://127.0.0.1:8788 (mysql=OK tables=OK ownership=OK bridge=OK authentication=OK sync=OK devices=OK platform=OK)
+2026-11-12T16:16:17.336Z WARN  bridge   authentication-error LOGIN_FAILED em POST /api/auth/login
+2026-11-12T16:16:30.787Z WARN  bridge   authentication-error LOGIN_FAILED em POST /api/auth/login
+2026-11-12T16:21:00.784Z INFO  launcher shutdown             encerrando ponte
+2026-11-12T16:21:00.795Z INFO  bridge   shutdown             ponte encerrando
+2026-11-12T16:21:00.870Z INFO  launcher shutdown             encerrado
+2026-11-12T16:21:21.512Z INFO  launcher startup              npm run devlife:backend (storage.mode=hybrid)
+2026-11-12T16:21:26.972Z INFO  launcher bridge-start         pid 167113
+2026-11-12T16:21:28.467Z INFO  bridge   startup              ponte iniciando: StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3399/devlife, password=***, apiPort=8788]
+2026-11-12T16:21:29.370Z INFO  bridge   database-up          MySQL respondeu devlife@127.0.0.1:3399/devlife
+2026-11-12T16:21:29.374Z INFO  bridge   health-transition    database UNKNOWN -> UP
+2026-11-12T16:21:29.479Z INFO  bridge   health-transition    authentication UNKNOWN -> UP
+2026-11-12T16:21:29.514Z INFO  bridge   health-transition    deviceRegistry UNKNOWN -> UP
+2026-11-12T16:21:29.537Z INFO  bridge   health-transition    sync UNKNOWN -> UP
+2026-11-12T16:21:29.541Z INFO  bridge   platform-health      plataforma UNKNOWN -> UP
+2026-11-12T16:21:29.544Z INFO  bridge   watchdog-started     vigiando banco, autenticação, sync e registro de dispositivos a cada 5s
+2026-11-12T16:21:29.599Z INFO  bridge   ready                ponte escutando em 127.0.0.1:8788 (modo hybrid), plataforma UP
+2026-11-12T16:21:30.244Z INFO  launcher ready                http://127.0.0.1:8788 (mysql=OK tables=OK ownership=OK bridge=OK authentication=OK sync=OK devices=OK platform=OK)
+2026-11-12T16:24:31.539Z INFO  launcher shutdown             encerrando ponte
+2026-11-12T16:24:31.556Z INFO  bridge   shutdown             ponte encerrando
+2026-11-12T16:24:31.666Z INFO  launcher shutdown             encerrado
+2026-11-12T16:32:11.041Z INFO  bridge   migration            propriedade aplicada: progress=0(+0 atribuídas) timeline_events=0(+0 atribuídas) exercise_attempts=0(+0 atribuídas) review_schedule=0(+0 atribuídas) review_history=0(+0 atribuídas) mastery=0(+0 atribuídas) xp_history=0(+0 atribuídas) notes=0(+0 atribuídas)
+2026-11-12T16:32:11.068Z INFO  bridge   migration            schema instalado em 'devlife'
+2026-11-12T16:34:42.007Z INFO  launcher shutdown             encerrando frontend
+2026-11-12T16:34:42.267Z INFO  launcher shutdown             encerrado
+2026-11-12T16:35:15.689Z INFO  launcher startup              npm run devlife (storage.mode=hybrid)
+2026-11-12T16:35:23.746Z INFO  launcher bridge-start         pid 176693
+2026-11-12T16:35:25.381Z INFO  bridge   startup              ponte iniciando: StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3306/devlife, password=***, apiPort=8787]
+2026-11-12T16:35:27.106Z INFO  bridge   database-up          MySQL respondeu devlife@127.0.0.1:3306/devlife
+2026-11-12T16:35:27.109Z INFO  bridge   health-transition    database UNKNOWN -> UP
+2026-11-12T16:35:27.632Z INFO  bridge   health-transition    authentication UNKNOWN -> UP
+2026-11-12T16:35:27.794Z INFO  bridge   health-transition    deviceRegistry UNKNOWN -> UP
+2026-11-12T16:35:27.842Z INFO  bridge   health-transition    sync UNKNOWN -> UP
+2026-11-12T16:35:27.847Z INFO  bridge   platform-health      plataforma UNKNOWN -> UP
+2026-11-12T16:35:27.849Z INFO  bridge   watchdog-started     vigiando banco, autenticação, sync e registro de dispositivos a cada 5s
+2026-11-12T16:35:27.876Z INFO  bridge   ready                ponte escutando em 127.0.0.1:8787 (modo hybrid), plataforma UP
+2026-11-12T16:35:28.528Z INFO  launcher frontend-start       pid 176780
+2026-11-12T16:35:32.135Z INFO  launcher ready                http://localhost:5173 (mysql=OK tables=OK ownership=OK bridge=OK authentication=OK sync=OK devices=OK platform=OK frontend=OK)
+2026-11-12T17:25:17.520Z INFO  launcher shutdown             encerrando frontend ponte
+2026-11-12T17:25:17.525Z INFO  bridge   shutdown             ponte encerrando
+2026-11-12T17:25:17.628Z INFO  launcher shutdown             encerrado
+2026-11-12T17:25:48.615Z INFO  launcher startup              npm run devlife (storage.mode=hybrid)
+2026-11-12T17:25:51.454Z INFO  launcher bridge-start         pid 211437
+2026-11-12T17:25:52.159Z INFO  bridge   startup              ponte iniciando (pid 211437): StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3306/devlife, password=***, apiPort=8787]
+2026-11-12T17:25:52.910Z INFO  bridge   database-up          MySQL respondeu devlife@127.0.0.1:3306/devlife
+2026-11-12T17:25:52.913Z INFO  bridge   health-transition    database UNKNOWN -> UP
+2026-11-12T17:25:53.129Z INFO  bridge   health-transition    authentication UNKNOWN -> UP
+2026-11-12T17:25:53.194Z INFO  bridge   health-transition    deviceRegistry UNKNOWN -> UP
+2026-11-12T17:25:53.254Z INFO  bridge   health-transition    sync UNKNOWN -> UP
+2026-11-12T17:25:53.258Z INFO  bridge   platform-health      plataforma UNKNOWN -> UP
+2026-11-12T17:25:53.260Z INFO  bridge   watchdog-started     vigiando banco, autenticação, sync e registro de dispositivos a cada 5s
+2026-11-12T17:25:53.349Z INFO  bridge   ready                ponte (pid 211437) escutando em 127.0.0.1:8787 (modo hybrid), plataforma UP
+2026-11-12T17:25:54.035Z INFO  launcher frontend-start       pid 211515
+2026-11-12T17:25:56.011Z INFO  launcher ready                http://localhost:5173 (mysql=OK tables=OK ownership=OK bridge=OK authentication=OK sync=OK devices=OK platform=OK frontend=OK)
+2026-11-12T17:26:08.387Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (49 ms)
+2026-11-12T17:26:23.422Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:26:38.425Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:26:53.428Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:27:08.431Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:27:23.445Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (12 ms)
+2026-11-12T17:27:38.450Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:27:53.454Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:28:08.457Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:28:23.461Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:28:38.466Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:28:53.470Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:29:08.476Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (5 ms)
+2026-11-12T17:29:23.480Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:29:38.483Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:29:53.489Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (5 ms)
+2026-11-12T17:30:08.493Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:30:23.527Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (16 ms)
+2026-11-12T17:30:38.534Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (5 ms)
+2026-11-12T17:30:53.539Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:31:08.545Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:31:23.552Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:31:38.555Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:31:53.557Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:32:08.560Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:32:23.565Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:32:38.570Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:32:53.576Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (5 ms)
+2026-11-12T17:33:08.645Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (67 ms)
+2026-11-12T17:33:23.651Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:33:38.867Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (215 ms)
+2026-11-12T17:33:53.871Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:34:08.874Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:34:23.878Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:34:38.883Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:34:53.886Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:35:08.899Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (8 ms)
+2026-11-12T17:35:23.904Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:35:38.907Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:35:53.911Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:36:08.952Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (11 ms)
+2026-11-12T17:36:23.956Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:36:38.960Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:36:54.014Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (16 ms)
+2026-11-12T17:37:09.030Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:37:24.034Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:37:39.078Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (40 ms)
+2026-11-12T17:37:54.083Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:38:09.086Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:38:24.092Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:38:39.097Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:38:54.103Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (5 ms)
+2026-11-12T17:39:09.123Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (13 ms)
+2026-11-12T17:39:24.128Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:39:39.135Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (6 ms)
+2026-11-12T17:39:54.140Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:40:09.154Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (8 ms)
+2026-11-12T17:40:24.159Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:40:39.163Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:40:54.165Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:41:09.169Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:41:24.172Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:41:39.175Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:41:54.177Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:42:09.181Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:42:24.185Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:42:39.188Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:42:54.191Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:43:09.194Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:43:24.197Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:43:39.199Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:43:54.202Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:44:09.204Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:44:24.207Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:44:39.209Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:44:54.211Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:45:09.214Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:45:24.216Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:45:39.218Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:45:54.220Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:46:09.223Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:46:24.225Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:46:39.228Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:46:54.230Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:47:09.232Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:47:24.235Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:47:39.238Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:47:54.242Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:48:09.246Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:48:24.250Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:48:39.253Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:48:54.256Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:49:09.260Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:49:24.264Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:49:39.268Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:49:54.273Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:50:09.277Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:50:24.280Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:50:39.286Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:50:54.292Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:51:09.344Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (46 ms)
+2026-11-12T17:51:24.348Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:51:39.357Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (8 ms)
+2026-11-12T17:51:54.365Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (6 ms)
+2026-11-12T17:52:09.370Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:52:24.599Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (228 ms)
+2026-11-12T17:52:39.605Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:52:54.632Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (26 ms)
+2026-11-12T17:53:09.642Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:53:24.645Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:53:39.648Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:53:54.706Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (42 ms)
+2026-11-12T17:54:09.722Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:54:24.725Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:54:39.728Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:54:54.731Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:55:09.736Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:55:24.740Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:55:39.744Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T17:55:54.764Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (18 ms)
+2026-11-12T17:56:09.798Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (32 ms)
+2026-11-12T17:56:24.802Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:56:39.810Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (4 ms)
+2026-11-12T17:56:54.824Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (9 ms)
+2026-11-12T17:57:09.828Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:57:24.831Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:57:39.835Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:57:54.873Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (34 ms)
+2026-11-12T17:58:09.896Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (7 ms)
+2026-11-12T17:58:24.900Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:58:39.904Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:58:54.907Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:59:09.909Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:59:24.912Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T17:59:39.915Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T17:59:54.918Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:00:09.922Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (3 ms)
+2026-11-12T18:00:24.924Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:00:39.926Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:00:54.928Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:01:09.931Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:01:24.933Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:01:39.936Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:01:54.942Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (5 ms)
+2026-11-12T18:02:09.944Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:02:24.947Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:02:39.949Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:02:54.952Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:03:09.954Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:03:24.974Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (18 ms)
+2026-11-12T18:03:39.984Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:03:54.986Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:04:09.988Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:04:24.991Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:04:39.993Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:04:54.995Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:05:09.998Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:05:25Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:05:40.663Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (552 ms)
+2026-11-12T18:05:55.684Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (20 ms)
+2026-11-12T18:06:10.688Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:06:25.691Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:06:40.694Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:06:55.697Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:07:10.699Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:07:25.702Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:07:40.706Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)
+2026-11-12T18:07:55.708Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:08:10.710Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (1 ms)
+2026-11-12T18:08:25.713Z INFO  bridge   bridge-probe         pid=211437 porta=8787 escutando=SIM health=SIM (2 ms)

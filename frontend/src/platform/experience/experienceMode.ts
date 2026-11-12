@@ -1,0 +1,42 @@
+import type { PlatformSession, UserRole } from "../identity/identity";
+import { LOGIN_PATH } from "../identity/identity";
+import { canAccessRoute } from "../identity/permissions";
+
+// The experience a person gets once they are in. There is one app and one login;
+// the role decides what the app shows:
+//
+//   ADMIN    the Learning OS + the Platform Control Center
+//   STUDENT  the Learning OS only
+//
+// The role is one per user, and an administrator already has every student
+// feature, so a mode is the role itself and not a combination of anything.
+
+export const EXPERIENCE_MODES = ["ADMIN", "STUDENT"] as const;
+export type ExperienceMode = (typeof EXPERIENCE_MODES)[number];
+
+export function experienceModeFor(role: UserRole): ExperienceMode {
+  return role;
+}
+
+// Where each mode starts: the administrator at the Platform's dashboard, the
+// student at the learning Home (which brings them to where they stopped).
+const STARTING_POINTS: Record<ExperienceMode, string> = {
+  ADMIN: "/platform",
+  STUDENT: "/",
+};
+
+export function startingPointFor(mode: ExperienceMode): string {
+  return STARTING_POINTS[mode];
+}
+
+// After signing in: the page the person was trying to reach, when it is one of
+// this app's own and their role allows it; otherwise the mode's starting point.
+export function destinationAfterSignIn(session: Pick<PlatformSession, "role" | "permissions">, next: string | null): string {
+  const internal = next !== null && next.startsWith("/") && !next.startsWith("//") && !next.startsWith(LOGIN_PATH);
+
+  if (internal && next !== "/" && canAccessRoute(session, next.split(/[?#]/)[0])) {
+    return next;
+  }
+
+  return startingPointFor(experienceModeFor(session.role));
+}

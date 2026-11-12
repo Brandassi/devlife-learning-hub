@@ -1,0 +1,164 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+import NotFound from "./components/ui/NotFound";
+import RouteGuard from "./components/auth/RouteGuard";
+import { useAuth } from "./hooks/useAuth";
+import { startingPointFor } from "./platform/experience/experienceMode";
+import { paths, routePatterns } from "./routes";
+
+import Home from "./pages/Home/Home";
+import Journey from "./pages/Journey/Journey";
+import Knowledge from "./pages/Knowledge/Knowledge";
+import Concept from "./pages/Concept/Concept";
+import ConceptIndex from "./pages/Concept/ConceptIndex";
+import Graph from "./pages/Graph/Graph";
+import KnowledgeArea from "./pages/KnowledgeArea/KnowledgeArea";
+import Review from "./pages/Review/Review";
+import Analytics from "./pages/Analytics/Analytics";
+import Timeline from "./pages/Timeline/Timeline";
+import Backup from "./pages/Backup/Backup";
+import Session from "./pages/Session/Session";
+import Sync from "./pages/Sync/Sync";
+import Platform from "./pages/Platform/Platform";
+import PlatformAnalytics from "./pages/PlatformAnalytics/PlatformAnalytics";
+import Users from "./pages/Users/Users";
+import Roles from "./pages/Roles/Roles";
+import Devices from "./pages/Devices/Devices";
+import Ownership from "./pages/Ownership/Ownership";
+
+export default function App() {
+  const { mode } = useAuth();
+
+  return (
+    <MainLayout>
+      <Routes>
+
+        {/* Somebody already signed in has no use for the login page. */}
+        <Route
+          path={routePatterns.login}
+          element={<Navigate to={mode ? startingPointFor(mode) : paths.home} replace />}
+        />
+
+        {/* Where Backup used to be. */}
+        <Route
+          path={routePatterns.legacyBackup}
+          element={<Navigate to={paths.recovery} replace />}
+        />
+
+        {/* Every other route needs a session; the ones that need more say so in
+            ROUTE_RULES (platform/identity/permissions), which the guard reads. */}
+        <Route element={<RouteGuard />}>
+
+          <Route
+            path={routePatterns.home}
+            element={<Home />}
+          />
+
+          <Route
+            path={routePatterns.journey}
+            element={<Journey />}
+          />
+
+          <Route
+            path={routePatterns.knowledge}
+            element={<Knowledge />}
+          />
+
+          <Route
+            path={routePatterns.knowledgeAreaIndex}
+            element={<Navigate to={paths.knowledge} replace />}
+          />
+
+          <Route
+            path={routePatterns.knowledgeArea}
+            element={<KnowledgeArea />}
+          />
+
+          <Route
+            path={routePatterns.conceptIndex}
+            element={<ConceptIndex />}
+          />
+
+          <Route
+            path={routePatterns.concept}
+            element={<Concept />}
+          />
+
+          <Route
+            path={routePatterns.graph}
+            element={<Graph />}
+          />
+
+          <Route
+            path={routePatterns.review}
+            element={<Review />}
+          />
+
+          <Route
+            path={routePatterns.analytics}
+            element={<Analytics />}
+          />
+
+          <Route
+            path={routePatterns.timeline}
+            element={<Timeline />}
+          />
+
+          <Route
+            path={routePatterns.session}
+            element={<Session />}
+          />
+
+          {/* The Platform Control Center: administrators only. */}
+          <Route
+            path={routePatterns.platform}
+            element={<Platform />}
+          />
+
+          <Route
+            path={routePatterns.platformAnalytics}
+            element={<PlatformAnalytics />}
+          />
+
+          <Route
+            path={routePatterns.users}
+            element={<Users />}
+          />
+
+          <Route
+            path={routePatterns.roles}
+            element={<Roles />}
+          />
+
+          <Route
+            path={routePatterns.devices}
+            element={<Devices />}
+          />
+
+          <Route
+            path={routePatterns.ownership}
+            element={<Ownership />}
+          />
+
+          <Route
+            path={routePatterns.sync}
+            element={<Sync />}
+          />
+
+          <Route
+            path={routePatterns.recovery}
+            element={<Backup />}
+          />
+
+          <Route
+            path="*"
+            element={<NotFound />}
+          />
+
+        </Route>
+
+      </Routes>
+    </MainLayout>
+  );
+}

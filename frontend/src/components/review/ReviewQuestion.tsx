@@ -1,0 +1,162 @@
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { submitAnswer } from "../../services/practiceService";
+import type { Exercise, ExerciseGrade } from "../../types/Exercise";
+import CodeCompletionField from "../practice/CodeCompletionField";
+import Button from "../ui/Button";
+
+interface ReviewQuestionProps {
+  exercise: Exercise;
+  // Called once, with the result, when the answer is submitted.
+  onAnswered: (correct: boolean) => void;
+}
+
+function getInitialAnswer(exercise: Exercise): string {
+  return exercise.type === "code-challenge" ? exercise.starterCode : "";
+}
+
+// One question of a review session. It reuses the exercises and their grading
+// (submitAnswer), so the answer also counts in the practice results, but it
+// always starts blank: the practice card shows the previous answer instead.
+// Mount with key={exercise.id}.
+export default function ReviewQuestion({
+  exercise,
+  onAnswered,
+}: ReviewQuestionProps) {
+  const [answer, setAnswer] = useState(() => getInitialAnswer(exercise));
+  const [grade, setGrade] = useState<ExerciseGrade | null>(null);
+  const answered = grade !== null;
+
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
+
+    if (answered || answer.trim() === "") {
+      return;
+    }
+
+    const result = submitAnswer(exercise, answer);
+
+    setGrade(result);
+    onAnswered(result.correct);
+  };
+
+  const state = grade ? (grade.correct ? "correct" : "wrong") : "open";
+
+  return (
+    <article className={`exercise exercise--${state}`}>
+      <form onSubmit={handleSubmit}>
+        <p
+          id={`exercise-${exercise.id}-prompt`}
+          className="exercise__prompt"
+        >
+          {exercise.prompt}
+        </p>
+
+        {exercise.type === "code-reading" && (
+          <pre className="exercise__code">
+            <code>{exercise.code}</code>
+          </pre>
+        )}
+
+        {exercise.type === "multiple-choice" && (
+          <fieldset
+            className="exercise__options"
+            aria-labelledby={`exercise-${exercise.id}-prompt`}
+            disabled={answered}
+          >
+            {exercise.options.map((option, optionIndex) => (
+              <label
+                key={option}
+                className={`exercise__option${answer === String(optionIndex) ? " exercise__option--selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name={exercise.id}
+                  value={optionIndex}
+                  checked={answer === String(optionIndex)}
+                  onChange={() => setAnswer(String(optionIndex))}
+                />
+                <span>{option}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+
+        {exercise.type === "code-reading" && (
+          <input
+            type="text"
+            className="exercise__input"
+            aria-label="Sua resposta"
+            placeholder="O que ele imprime?"
+            autoComplete="off"
+            spellCheck={false}
+            value={answer}
+            disabled={answered}
+            onChange={(event) => setAnswer(event.target.value)}
+          />
+        )}
+
+        {exercise.type === "code-completion" && (
+          <CodeCompletionField
+            code={exercise.code}
+            value={answer}
+            disabled={answered}
+            onChange={setAnswer}
+          />
+        )}
+
+        {exercise.type === "code-challenge" && (
+          <textarea
+            className="exercise__editor"
+            aria-label="Seu código"
+            rows={Math.max(6, exercise.starterCode.split("\n").length + 2)}
+            spellCheck={false}
+            value={answer}
+            disabled={answered}
+            onChange={(event) => setAnswer(event.target.value)}
+          />
+        )}
+
+        {!answered && (
+          <div className="exercise__actions">
+            <Button
+              type="submit"
+              variant="primary"
+              disabled={answer.trim() === ""}
+            >
+              Verificar resposta
+            </Button>
+          </div>
+        )}
+      </form>
+
+      {grade && (
+        <div
+          className={`exercise__feedback exercise__feedback--${state}`}
+          role="status"
+        >
+          <strong>{grade.correct ? "Correto" : "Ainda não"}</strong>
+
+          {grade.unmet.length > 0 && (
+            <ul>
+              {grade.unmet.map((message) => (
+                <li key={message}>{message}</li>
+              ))}
+            </ul>
+          )}
+
+          {exercise.explanation && <p>{exercise.explanation}</p>}
+        </div>
+      )}
+
+      {grade && exercise.type === "code-challenge" && (
+        <details className="exercise__solution">
+          <summary>Mostrar uma solução</summary>
+          <pre className="exercise__code">
+            <code>{exercise.solution}</code>
+          </pre>
+        </details>
+      )}
+    </article>
+  );
+}

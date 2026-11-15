@@ -35,7 +35,7 @@ const generated = await vite.ssrLoadModule("/src/services/generatedData.ts");
 const { statusFromWatchedPercent } = await vite.ssrLoadModule(
   "/src/utils/status.ts",
 );
-const { getNextRecommendedLesson } = await vite.ssrLoadModule(
+const { getActiveLesson, getNextRecommendedLesson } = await vite.ssrLoadModule(
   "/src/utils/learningPath.ts",
 );
 const { crossedMilestone, fetchLearningFocusTotal } = await vite.ssrLoadModule(
@@ -112,6 +112,18 @@ test("the next recommended lesson is the first non-completed lesson in path orde
     getNextRecommendedLesson(lessons.slice(0, 1)),
     null,
   );
+});
+
+test("the active lesson prioritizes the first in-progress lesson, then the first not-started lesson", () => {
+  const lessons = [
+    { id: "first", status: "NOT_STARTED" },
+    { id: "second", status: "IN_PROGRESS" },
+    { id: "third", status: "IN_PROGRESS" },
+  ];
+
+  assert.equal(getActiveLesson(lessons)?.id, "second");
+  assert.equal(getActiveLesson(lessons.slice(0, 1))?.id, "first");
+  assert.equal(getActiveLesson([{ id: "done", status: "COMPLETED" }]), null);
 });
 
 test("local storage mode reports zero because it has no event store", async () => {

@@ -54,7 +54,6 @@ const ROUTE_RULES: readonly RouteRule[] = [
   { path: "/knowledge", requires: "learning:use" },
   { path: "/knowledge-area", requires: "learning:use" },
   { path: "/concept", requires: "learning:use" },
-  { path: "/graph", requires: "learning:use" },
   { path: "/analytics", requires: "learning:use" },
   { path: "/timeline", requires: "learning:use" },
   { path: "/session", requires: "learning:use" },

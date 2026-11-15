@@ -12,7 +12,6 @@ import Journey from "./pages/Journey/Journey";
 import Knowledge from "./pages/Knowledge/Knowledge";
 import Concept from "./pages/Concept/Concept";
 import ConceptIndex from "./pages/Concept/ConceptIndex";
-import Graph from "./pages/Graph/Graph";
 import KnowledgeArea from "./pages/KnowledgeArea/KnowledgeArea";
 import Analytics from "./pages/Analytics/Analytics";
 import Timeline from "./pages/Timeline/Timeline";
@@ -43,6 +42,11 @@ export default function App() {
         <Route
           path={routePatterns.legacyBackup}
           element={<Navigate to={paths.recovery} replace />}
+        />
+
+        <Route
+          path={routePatterns.graph}
+          element={<Navigate to={paths.journey} replace />}
         />
 
         {/* Every other route needs a session; the ones that need more say so in
@@ -82,11 +86,6 @@ export default function App() {
           <Route
             path={routePatterns.concept}
             element={<Concept />}
-          />
-
-          <Route
-            path={routePatterns.graph}
-            element={<Graph />}
           />
 
           <Route

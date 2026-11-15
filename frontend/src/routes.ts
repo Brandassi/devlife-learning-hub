@@ -15,6 +15,7 @@ export const routePatterns = {
   knowledgeArea: "/knowledge-area/:id",
   conceptIndex: "/concept",
   concept: "/concept/:id",
+  // Legacy path kept only for redirecting old bookmarks to the Journey.
   graph: "/graph",
   analytics: "/analytics",
   timeline: "/timeline",
@@ -53,10 +54,6 @@ export const paths = {
   knowledgeArea: (id: string) => `/knowledge-area/${encodeURIComponent(id)}`,
   concept: (id: string, section?: ConceptSection) =>
     `/concept/${encodeURIComponent(id)}${section ? `#${conceptSectionIds[section]}` : ""}`,
-  graph: (conceptId?: string) =>
-    conceptId
-      ? `${routePatterns.graph}?concept=${encodeURIComponent(conceptId)}`
-      : routePatterns.graph,
 };
 
 // Where a result leads: a page of the app, or the address of an external link.

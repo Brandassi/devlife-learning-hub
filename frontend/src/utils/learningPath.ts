@@ -15,6 +15,16 @@ export function getNextRecommendedLesson<T extends { status: ConceptLink["status
   return lessons.find((lesson) => lesson.status !== "COMPLETED") ?? null;
 }
 
+export function getActiveLesson<T extends { status: ConceptLink["status"] }>(
+  lessons: readonly T[],
+): T | null {
+  return (
+    lessons.find((lesson) => lesson.status === "IN_PROGRESS") ??
+    lessons.find((lesson) => lesson.status === "NOT_STARTED") ??
+    null
+  );
+}
+
 export function sortByStudyPriority(concepts: ConceptLink[]): ConceptLink[] {
   return [...concepts].sort(
     (a, b) => statusPriority[a.status] - statusPriority[b.status],

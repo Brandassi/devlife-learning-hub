@@ -10,7 +10,6 @@ import {
   Route,
   ShieldCheck,
   Users,
-  Waypoints,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { PlatformSession } from "../identity/identity";
@@ -44,7 +43,6 @@ export interface NavigationGroup {
 const LEARNING: NavigationItem[] = [
   { label: "Início", to: paths.home, icon: House, requires: "learning:use" },
   { label: "Jornada", to: paths.journey, icon: Route, requires: "learning:use" },
-  { label: "Grafo", to: paths.graph(), icon: Waypoints, requires: "learning:use" },
   { label: "Análises", to: paths.analytics, icon: ChartNoAxesColumn, requires: "learning:use" },
 ];
 

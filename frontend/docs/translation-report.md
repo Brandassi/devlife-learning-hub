@@ -43,7 +43,7 @@ Inconsistência corrigida: "Em progresso" (já em português) virou "Em andament
 - **Domínio e revisão:** ConceptMastery, ReviewBlock, ReviewQuestion, ReviewQueueSection, ReviewSession, AreaReviewBlock, CoverageReport.
 - **Prática:** ExerciseCard, PracticeSection, PracticeStats, CodeCompletionField.
 - **Conhecimento:** ConceptExplorer, ConceptNotes, ConceptRelationships, ConceptStudyBlocks, LearningPath, LearningResourceCard, StudyGuide, StudyProgressBlock, StudyWorkspace, KnowledgeAreaCard, ContinueLearningCard.
-- **Grafo:** GraphCanvas (controles, aria-labels), GraphFocusPanel, GraphMiniMap, GraphPreview.
+- **Mapa de conhecimento:** KnowledgeMetroMap (controles, estações e filtros), GraphFocusPanel, MetroMapPreview.
 - **Busca:** CommandBar, Search, SearchTrigger.
 - **Utilitários e serviços (apenas literais):** `utils/status.ts`, `utils/reviewFormat.ts` (inclui locale das datas), `services/coverageService.ts`, `services/searchService.ts`.
 - **Dados:** a área "Collections" virou "Coleções" em `generated/knowledgeAreas.json` e em `KnowledgeStructureMapper.java`, para a próxima geração não reverter o texto. O ID `collections` não mudou.

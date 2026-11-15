@@ -1,5 +1,5 @@
 import { Link, useParams } from "react-router-dom";
-import GraphMiniMap from "../../components/graph/GraphMiniMap";
+import MetroMapPreview from "../../components/graph/MetroMapPreview";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Card from "../../components/ui/Card";
@@ -127,11 +127,10 @@ export default function KnowledgeArea() {
                   }}
                 />
 
-                <GraphMiniMap
-                  title="Mapa de relações"
-                  openLabel="Abrir no grafo →"
+                <MetroMapPreview
+                  title="Trecho desta linha"
+                  openLabel="Abrir mapa →"
                   areaId={area.id}
-                  height={280}
                 />
               </>
             )}

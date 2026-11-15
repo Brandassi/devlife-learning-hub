@@ -59,7 +59,6 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
         <span className="eyebrow">
           {index + 1}. {exerciseTypeLabels[exercise.type]}
         </span>
-        <span className="chip">{exercise.points} pts</span>
       </header>
 
       <form onSubmit={handleSubmit}>
@@ -165,7 +164,7 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
         >
           {grade.correct ? (
             <>
-              <strong>Correto · +{result?.score} pts</strong>
+              <strong>Correto</strong>
               {exercise.explanation && <p>{exercise.explanation}</p>}
             </>
           ) : (

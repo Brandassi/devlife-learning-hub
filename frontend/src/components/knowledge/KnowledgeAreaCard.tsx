@@ -11,6 +11,7 @@ interface KnowledgeAreaCardProps {
   progress: number;
   learnedConcepts: number;
   totalConcepts: number;
+  compact?: boolean;
 }
 
 export default function KnowledgeAreaCard({
@@ -19,22 +20,27 @@ export default function KnowledgeAreaCard({
   progress,
   learnedConcepts,
   totalConcepts,
+  compact = false,
 }: KnowledgeAreaCardProps) {
   const { color: accentColor, label: level } = getProgressMeta(progress);
+  const state =
+    progress >= 100 ? "completed" : progress > 0 ? "in-progress" : "not-started";
 
   return (
     <Link
       to={paths.knowledgeArea(id)}
-      className="card-link area-card"
+      className={`card-link area-card${compact ? " area-card--compact" : ""}`}
     >
       <Card
+        className="area-card__surface"
         style={{
           height: "100%",
-          padding: "20px",
+          padding: compact ? "16px" : "20px",
           borderRadius: "20px",
+          background: compact ? "#FFFFFF" : undefined,
+          border: compact ? "1px solid #E2E8F0" : undefined,
         }}
       >
-
         <h3 className="area-card__title">
           <span
             className="status-dot"
@@ -44,18 +50,20 @@ export default function KnowledgeAreaCard({
           {title}
         </h3>
 
-        <p className="stat__hint" style={{ marginTop: "12px" }}>
-          <span style={{ color: accentColor }}>{level}</span>
-          {" · "}
-          {learnedConcepts} / {totalConcepts} conceitos
-        </p>
+        <div className="area-card__details">
+          <span className="area-card__status" data-state={state} style={{ color: accentColor }}>
+            {level}
+          </span>
+          <span className="area-card__count">
+            {learnedConcepts} de {totalConcepts} aulas
+          </span>
+        </div>
 
-        <div className="area-card__progress">
+        <div className="area-card__progress" data-state={state}>
           <ProgressBar value={progress} label={`Progresso em ${title}`} />
 
           <span>{formatPercent(progress)}</span>
         </div>
-
       </Card>
     </Link>
   );

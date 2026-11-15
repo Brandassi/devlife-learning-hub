@@ -308,13 +308,9 @@ Every icon in use today, mapped to its replacement. "Tier" is the size from sect
 | `Sidebar.tsx` (nav) | `Waypoints` | `dl-graph` | Navigation |
 | `Sidebar.tsx` (nav) | `ChartNoAxesColumn` | `dl-analytics` | Navigation |
 | `SearchTrigger.tsx` | `Search` | `dl-search` | Content |
-| `Graph.tsx` | `PanelLeftClose` | `dl-panel-collapse` | Navigation |
-| `Graph.tsx` | `PanelLeftOpen` | `dl-panel-expand` | Navigation |
-| `GraphCanvas.tsx` | `Minus` | `dl-zoom-out` | Navigation |
-| `GraphCanvas.tsx` | `Plus` | `dl-zoom-in` | Navigation |
-| `GraphCanvas.tsx` | `Maximize` | `dl-fit` | Navigation |
-| `GraphCanvas.tsx` | `Locate` | `dl-locate` | Navigation |
-| `GraphCanvas.tsx` | `RotateCcw` (reset layout) | `dl-reset-layout` | Navigation |
+| `KnowledgeMetroMap.tsx` | `Minus` | `dl-zoom-out` | Navigation |
+| `KnowledgeMetroMap.tsx` | `Plus` | `dl-zoom-in` | Navigation |
+| `KnowledgeMetroMap.tsx` | `Locate` | `dl-locate` | Navigation |
 | `coachText.ts` | `RotateCcw` (urgent review) | `dl-review-due` | Badge |
 | `coachText.ts` | `Play` (in progress) | `dl-coach-resume` | Badge |
 | `coachText.ts` | `Compass` (next concept) | `dl-coach` | Badge |
@@ -347,7 +343,7 @@ Every icon in use today, mapped to its replacement. "Tier" is the size from sect
 | `Graph.tsx` legend | Two line swatches | `dl-edge-solid`, `dl-edge-dashed` | 28×8 |
 | `StatusDot` (about 15 call sites) | Coloured 8px dot | `dl-state-*` at Badge size (see open decision 1) | Badge |
 | `ContinueLearningCard.tsx` | text `↗` | `dl-arrow-external` | Content |
-| `GraphMiniMap`, `GraphPreview` labels | text `→` | `dl-arrow-right` | Content |
+| `MetroMapPreview.tsx` | text `→` | `dl-arrow-right` | Content |
 | `Concept.tsx` | text `←` and `→` | `dl-arrow-left`, `dl-arrow-right` | Content |
 | `KnowledgeArea.tsx` | text `→` | `dl-arrow-right` | Content |
 | `ReviewSession.tsx` | text `→` (before → after score) | `dl-arrow-right` | Badge |

@@ -9,20 +9,58 @@ export interface CorporateModuleProgress {
   percent: number;
 }
 
+export interface CorporateLessonProgress {
+  id: string;
+  title: string;
+  areaTitle: string;
+}
+
 export interface CorporateAnalytics {
   completedLessons: number;
   totalLessons: number;
   focusSeconds: number;
   inProgressLessons: number;
+  inProgressLessonList: CorporateLessonProgress[];
+  completedModules: number;
+  totalModules: number;
   modules: CorporateModuleProgress[];
 }
 
 export async function getCorporateAnalytics(): Promise<CorporateAnalytics> {
-  const [concepts, areas, focusSeconds] = await Promise.all([
+  const [concepts, areas] = await Promise.all([
     getConcepts(),
     getKnowledgeAreas(),
-    fetchLearningFocusTotal(),
   ]);
+  let focusSeconds = 0;
+
+  try {
+    focusSeconds = await fetchLearningFocusTotal();
+  } catch (error) {
+    console.warn(
+      "[analytics] Não foi possível carregar o tempo de foco; usando zero.",
+      error,
+    );
+  }
+
+  const areaTitleById = new Map(areas.map((area) => [area.id, area.title]));
+  const inProgressLessonList = concepts
+    .filter((concept) => concept.status === "IN_PROGRESS")
+    .map((concept) => ({
+      id: concept.id,
+      title: concept.title,
+      areaTitle: areaTitleById.get(concept.areaId) ?? concept.areaId,
+    }));
+  const modules = areas.map((area) => ({
+    id: area.id,
+    title: area.title,
+    completed: area.learnedConcepts,
+    total: area.totalConcepts,
+    percent:
+      area.totalConcepts === 0
+        ? 0
+        : Math.round((area.learnedConcepts / area.totalConcepts) * 100),
+  }));
+
   const completedLessons = concepts.filter(
     (concept) => concept.status === "COMPLETED",
   ).length;
@@ -31,18 +69,12 @@ export async function getCorporateAnalytics(): Promise<CorporateAnalytics> {
     completedLessons,
     totalLessons: concepts.length,
     focusSeconds,
-    inProgressLessons: concepts.filter(
-      (concept) => concept.status === "IN_PROGRESS",
+    inProgressLessons: inProgressLessonList.length,
+    inProgressLessonList,
+    completedModules: modules.filter(
+      (module) => module.total > 0 && module.completed === module.total,
     ).length,
-    modules: areas.map((area) => ({
-      id: area.id,
-      title: area.title,
-      completed: area.learnedConcepts,
-      total: area.totalConcepts,
-      percent:
-        area.totalConcepts === 0
-          ? 0
-          : Math.round((area.learnedConcepts / area.totalConcepts) * 100),
-    })),
+    totalModules: modules.length,
+    modules,
   };
 }

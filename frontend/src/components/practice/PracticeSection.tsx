@@ -14,7 +14,7 @@ export default function PracticeSection({ conceptId }: PracticeSectionProps) {
 
   if (exercises.length === 0) {
     return (
-      <section className="study-section" aria-label="Prática">
+      <section id="pratica" className="study-section" aria-label="Prática">
         <h2 className="eyebrow study-section__title">Prática</h2>
         <p className="study-section__empty">Este conceito ainda não tem exercícios</p>
       </section>
@@ -22,7 +22,7 @@ export default function PracticeSection({ conceptId }: PracticeSectionProps) {
   }
 
   return (
-    <section aria-label="Prática">
+    <section id="pratica" aria-label="Prática">
       <Card>
         <h2 className="card-title">Prática</h2>
 

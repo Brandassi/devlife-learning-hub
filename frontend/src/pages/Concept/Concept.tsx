@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
-import ConceptPathSection from "../../components/knowledge/ConceptPathSection";
 import ConceptResources from "../../components/knowledge/ConceptResources";
 import LearningPath from "../../components/knowledge/LearningPath";
 import LearningResourceCard from "../../components/knowledge/LearningResourceCard";
@@ -11,12 +10,9 @@ import PracticeSection from "../../components/practice/PracticeSection";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
-import Card from "../../components/ui/Card";
-import ProgressBar from "../../components/ui/ProgressBar";
 import StatusDot from "../../components/ui/StatusDot";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useScrollToHash } from "../../hooks/useScrollToHash";
-import { formatPercent } from "../../i18n/ptBR";
 import { paths } from "../../routes";
 import { getConceptContent } from "../../services/contentService";
 import { getConceptDetail } from "../../services/knowledgeService";
@@ -33,9 +29,6 @@ export default function Concept() {
     <AsyncBoundary state={state}>
       {(concept) => {
         const status = conceptStatusMeta[concept.status];
-        const { before, after, related } = concept.relations;
-        const { sequence } = concept;
-        const { context } = concept;
         const resource = getResourceByConceptId(concept.id);
 
         return (
@@ -87,112 +80,28 @@ export default function Concept() {
                 content={getConceptContent(concept.id)}
               />
 
-              <PracticeSection
-                key={`practice:${concept.id}`}
-                conceptId={concept.id}
-              />
-
               <StudyWorkspace
                 conceptId={concept.id}
                 status={concept.status}
                 hasVideo={getVideoUrl(concept.id) !== null}
               />
 
-              <ConceptPathSection
-                key={`path:${concept.id}`}
-                concept={concept}
+              <PracticeSection
+                key={`practice:${concept.id}`}
+                conceptId={concept.id}
               />
-
-              <LearningPath
-                current={concept}
-                before={before}
-                after={after}
-                sequence={sequence}
-              />
-
-              <Card style={{ padding: "24px", borderRadius: "24px" }}>
-                <h2 className="card-title">Contexto de conhecimento</h2>
-
-                <div className="stat-grid" style={{ marginTop: "20px" }}>
-                  <div>
-                    <span className="eyebrow">Área</span>
-
-                    <p className="stat__value" style={{ fontSize: "17px" }}>
-                      <Link
-                        to={paths.knowledgeArea(concept.area.id)}
-                        style={{ color: "inherit", textDecoration: "none" }}
-                      >
-                        {concept.area.title}
-                      </Link>
-                    </p>
-
-                    <div style={{ marginTop: "8px" }}>
-                      <ProgressBar
-                        value={context.areaProgress}
-                        label={`Progresso em ${concept.area.title}`}
-                      />
-                    </div>
-
-                    <p className="stat__hint">
-                      {context.learnedConcepts}/{context.totalConcepts}{" "}
-                      conceitos · {formatPercent(context.areaProgress)}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="eyebrow">Posição</span>
-                    <p className="stat__value">
-                      {sequence.position}/{sequence.total}
-                    </p>
-                    <p className="stat__hint">Conceito nesta área</p>
-                  </div>
-
-                  <div>
-                    <span className="eyebrow">Conexões</span>
-                    <p className="stat__value">{context.connections}</p>
-                    <p className="stat__hint">
-                      {before.length} anteriores · {after.length} seguintes
-                      {related.length > 0 && ` · ${related.length} relacionados`}
-                    </p>
-                  </div>
-
-                  <div>
-                    <span className="eyebrow">Outras áreas</span>
-                    <p className="stat__value">
-                      {context.crossAreaConnections}
-                    </p>
-                    <p className="stat__hint">
-                      {context.crossAreaConnections > 0
-                        ? "Este conceito conecta áreas"
-                        : "Conexões apenas nesta área"}
-                    </p>
-                  </div>
-                </div>
-              </Card>
 
               <SourceBlock origin={concept.origin} />
+
+              <LearningPath current={concept} />
             </div>
 
             <ConceptResources key={`resources:${concept.id}`} conceptId={concept.id} />
 
             <div className="concept-actions">
-              <Button to={paths.graph(concept.id)} variant="primary">
-                Mostrar no grafo
+              <Button to={paths.journey} variant="neutral">
+                Explorar jornada
               </Button>
-
-              <div className="concept-actions__sequence">
-                {sequence.previous && (
-                  <Link to={paths.concept(sequence.previous.id)}>
-                    ← {sequence.previous.title}
-                  </Link>
-                )}
-
-                {sequence.next && (
-                  <Link to={paths.concept(sequence.next.id)}>
-                    {sequence.next.title} →
-                  </Link>
-                )}
-              </div>
             </div>
           </>
         );

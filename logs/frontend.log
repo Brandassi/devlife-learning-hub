@@ -478,3 +478,223 @@
 10:52:15 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
 10:52:15 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
 10:52:46 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+
+--- 2026-11-15T12:54:20.595Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 540 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+10:22:10 AM [vite] (client) hmr update /src/components/analytics/AreaPerformanceSection.tsx
+10:22:10 AM [vite] (client) hmr update /src/components/backup/BackupSummaryTable.tsx
+10:22:10 AM [vite] (client) hmr update /src/components/backup/ExportBackupCard.tsx
+10:22:10 AM [vite] (client) hmr update /src/components/backup/RestoreBackupCard.tsx
+10:22:10 AM [vite] (client) hmr update /src/pages/PlatformAnalytics/PlatformAnalytics.tsx
+10:22:10 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/pages/PlatformAnalytics/PlatformAnalytics.tsx, /src/pages/Ownership/Ownership.tsx, /src/components/platform/RuntimeStatusCard.tsx
+10:22:10 AM [vite] (client) hmr update /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/pages/Home/Home.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx
+10:23:14 AM [vite] (client) page reload src/persistence/schema.ts
+10:23:14 AM [vite] (client) page reload src/persistence/backupValidation.ts
+10:23:14 AM [vite] (client) page reload src/persistence/sanitize.ts
+10:23:14 AM [vite] (client) page reload src/persistence/snapshot.ts
+10:23:14 AM [vite] (client) hmr update /src/components/backup/ExportBackupCard.tsx, /src/components/backup/RestoreBackupCard.tsx
+10:24:05 AM [vite] (client) page reload src/persistence/HybridStorageProvider.ts
+10:24:05 AM [vite] (client) page reload src/persistence/LocalStorageProvider.ts
+10:24:05 AM [vite] (client) page reload src/persistence/MySqlStorageProvider.ts
+10:24:05 AM [vite] (client) page reload src/persistence/syncRecords.ts
+10:24:05 AM [vite] (client) page reload src/persistence/snapshotDiff.ts
+10:24:05 AM [vite] (client) page reload src/persistence/signature.ts
+10:24:05 AM [vite] (client) page reload src/persistence/syncService.ts
+10:24:54 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx, /src/pages/Review/Review.tsx, /src/components/review/CoverageReport.tsx and 17 more
+10:24:54 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx, /src/components/mastery/ConceptMastery.tsx, /src/components/backup/ExportBackupCard.tsx and 1 more
+10:24:54 AM [vite] (client) hmr update /src/pages/Timeline/Timeline.tsx, /src/pages/Session/Session.tsx, /src/pages/Home/Home.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx
+10:24:54 AM [vite] (client) hmr update /src/pages/Timeline/Timeline.tsx, /src/pages/Session/Session.tsx, /src/pages/Home/Home.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx
+10:24:54 AM [vite] (client) hmr update /src/components/timeline/DailyActivitySection.tsx
+10:25:22 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx
+10:26:17 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx
+10:26:48 AM [vite] (client) hmr update /src/components/insights/LearningInsightsSection.tsx
+10:28:29 AM [vite] (client) hmr update /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/pages/Home/Home.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx
+10:28:43 AM [vite] (client) hmr update /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx
+10:28:43 AM [vite] (client) hmr update /src/components/mastery/ConceptMastery.tsx
+10:28:43 AM [vite] (client) hmr update /src/components/review/LearningAnalytics.tsx
+10:28:43 AM [vite] (client) page reload src/platform/device/deviceStore.ts
+10:28:43 AM [vite] (client) page reload src/services/exerciseService.ts
+10:28:43 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx, /src/pages/Review/Review.tsx, /src/components/review/CoverageReport.tsx and 17 more
+10:30:48 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Journey/Journey.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/navigation/Sidebar.tsx, /src/components/diagnosis/DiagnosisSection.tsx, /src/components/session/StartSessionButton.tsx
+10:48:33 AM [vite] (client) hmr update /src/components/insights/LearningInsightsSection.tsx
+10:48:44 AM [vite] (client) hmr update /src/components/insights/LearningInsightsSection.tsx
+11:01:46 AM [vite] (client) hmr update /src/App.tsx
+11:01:46 AM [vite] (client) hmr update /src/pages/Login/LoginApp.tsx, /src/App.tsx, /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Graph/Graph.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Review/Review.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Session/Session.tsx and 34 more
+11:01:46 AM [vite] (client) hmr update /src/pages/Login/Login.tsx, /src/components/auth/BootstrapForm.tsx, /src/components/auth/SignInForm.tsx, /src/components/auth/CreateAccountForm.tsx, /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Sync/Sync.tsx, /src/components/navigation/AccountMenu.tsx, /src/components/sync/DeviceCard.tsx and 1 more
+11:01:46 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Concept/Concept.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/knowledge/KnowledgeAreaCard.tsx, /src/pages/Knowledge/Knowledge.tsx, /src/pages/Graph/Graph.tsx, /src/pages/Journey/Journey.tsx, /src/components/search/Search.tsx, /src/components/graph/GraphFocusPanel.tsx, /src/components/graph/GraphMiniMap.tsx, /src/components/readiness/ConceptReadinessCard.tsx, /src/components/ui/StatusDot.tsx, /src/components/journey/JourneyFocusCards.tsx and 23 more
+11:02:15 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Knowledge/Knowledge.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Graph/Graph.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Journey/Journey.tsx, /src/components/search/Search.tsx, /src/components/graph/GraphFocusPanel.tsx, /src/components/graph/GraphMiniMap.tsx, /src/components/readiness/ConceptReadinessCard.tsx, /src/pages/Analytics/Analytics.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/components/review/LearningAnalytics.tsx and 16 more
+11:02:16 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Knowledge/Knowledge.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Graph/Graph.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Journey/Journey.tsx, /src/components/search/Search.tsx, /src/components/graph/GraphFocusPanel.tsx, /src/components/graph/GraphMiniMap.tsx, /src/components/readiness/ConceptReadinessCard.tsx
+11:02:16 AM [vite] (client) hmr update /src/pages/Home/Home.tsx
+11:02:16 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+11:02:16 AM [vite] (client) hmr update /src/pages/KnowledgeArea/KnowledgeArea.tsx
+11:04:13 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:04:26 AM [vite] (client) hmr update /src/pages/Graph/Graph.tsx, /src/components/graph/GraphFocusPanel.tsx, /src/components/graph/GraphCanvas.tsx
+11:04:26 AM [vite] (client) hmr update /src/components/graph/GraphCanvas.tsx
+11:04:27 AM [vite] (client) hmr update /src/pages/Graph/Graph.tsx
+11:04:42 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:07:41 AM [vite] (client) hmr update /src/pages/Home/Home.tsx
+11:08:12 AM [vite] (client) hmr update /src/pages/Home/Home.tsx
+11:08:26 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+11:09:15 AM [vite] (client) page reload src/persistence/learningEventDispatcher.ts
+11:09:39 AM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+11:09:58 AM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+11:10:42 AM [vite] (client) hmr update /src/pages/Knowledge/Knowledge.tsx
+11:10:42 AM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+11:11:02 AM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+11:12:43 AM [vite] (client) page reload src/services/progressService.ts
+11:12:57 AM [vite] (client) page reload src/services/progressService.ts
+11:17:46 AM [vite] (client) page reload src/utils/status.ts
+11:17:46 AM [vite] (client) hmr update /src/components/knowledge/LearningPath.tsx, /src/components/knowledge/ConceptPathSection.tsx
+11:17:47 AM [vite] (client) page reload src/persistence/sanitize.ts
+11:17:47 AM [vite] (client) page reload src/services/progressService.ts
+11:17:47 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+11:17:47 AM [vite] (client) hmr update /src/components/knowledge/StudyProgressBlock.tsx
+11:17:47 AM [vite] (client) hmr update /src/pages/Home/Home.tsx
+11:17:47 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+11:20:08 AM [vite] (client) page reload src/persistence/sanitize.ts
+11:20:08 AM [vite] (client) page reload src/persistence/backupValidation.ts
+11:20:08 AM [vite] (client) page reload src/services/progressService.ts
+11:20:08 AM [vite] (client) hmr update /src/components/knowledge/ConceptPathSection.tsx
+11:20:09 AM [vite] (client) page reload src/services/journeyEngine.ts
+11:20:09 AM [vite] (client) hmr update /src/components/knowledge/ConceptPathSection.tsx
+11:20:09 AM [vite] (client) hmr update /src/components/journey/JourneyRoadmap.tsx
+11:20:09 AM [vite] (client) page reload src/services/masteryService.ts
+11:20:09 AM [vite] (client) page reload src/services/reviewService.ts
+11:20:09 AM [vite] (client) page reload src/hooks/useProgressRevision.ts
+11:21:36 AM [vite] (client) page reload src/services/reviewService.ts
+11:21:36 AM [vite] (client) hmr update /src/components/resume/ResumeCard.tsx, /src/components/session/SessionSideCards.tsx, /src/components/session/CurrentStepCard.tsx, /src/components/session/SessionSummaryCard.tsx, /src/components/coach/plan/PlanActionItem.tsx
+11:21:37 AM [vite] (client) hmr update /src/components/diagnosis/DiagnosisSection.tsx
+11:21:37 AM [vite] (client) hmr update /src/components/insights/LearningInsightsSection.tsx
+11:27:30 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+11:27:30 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+11:27:30 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+11:28:30 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+11:28:30 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+11:30:33 AM [vite] (client) hmr update /src/pages/Review/Review.tsx
+11:30:33 AM [vite] (client) hmr update /src/components/review/AreaReviewBlock.tsx
+11:30:33 AM [vite] (client) hmr update /src/components/review/CoverageReport.tsx
+11:30:33 AM [vite] (client) hmr update /src/components/review/LearningAnalytics.tsx
+11:30:59 AM [vite] (client) page reload src/services/progressService.ts
+11:30:59 AM [vite] (client) page reload src/services/reviewService.ts
+11:30:59 AM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+11:40:09 AM [vite] (client) page reload src/persistence/learningEventDispatcher.ts
+11:43:14 AM [vite] (client) page reload src/services/progressService.ts
+12:18:03 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:19:20 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:20:15 PM [vite] (client) hmr update /src/components/ui/Card.tsx
+12:20:15 PM [vite] (client) hmr update /src/components/knowledge/KnowledgeAreaCard.tsx
+12:20:15 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:20:15 PM [vite] (client) hmr update /src/components/practice/PracticeSection.tsx
+12:20:33 PM [vite] (client) hmr update /src/components/knowledge/KnowledgeAreaCard.tsx
+12:20:33 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:22:03 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+12:22:57 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:25:07 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:26:12 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:42:03 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:42:23 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+12:42:34 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+12:51:08 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+12:56:19 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:06:27 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx, /src/pages/Home/Home.tsx
+1:06:37 PM [vite] (client) hmr update /src/components/knowledge/LearningPath.tsx, /src/components/knowledge/ConceptPathSection.tsx, /src/pages/Home/Home.tsx
+1:06:52 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+1:07:16 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+1:09:55 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+1:16:09 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+1:17:32 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:17:56 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:32:22 PM [vite] (client) hmr update /src/components/practice/PracticeStats.tsx
+1:32:33 PM [vite] (client) hmr update /src/components/practice/ExerciseCard.tsx
+1:32:41 PM [vite] (client) hmr update /src/components/knowledge/LearningPath.tsx
+1:33:02 PM [vite] (client) hmr update /src/components/knowledge/LearningPath.tsx
+1:33:42 PM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+1:33:54 PM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+1:45:20 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:46:06 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:46:16 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:47:16 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:47:58 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:51:52 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:52:09 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:52:30 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:52:43 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:55:50 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:56:18 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:56:35 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:58:02 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+1:58:18 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:59:27 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+2:01:12 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+2:12:34 PM [vite] (client) hmr update /src/components/graph/GraphCanvas.tsx
+2:13:00 PM [vite] (client) hmr update /src/pages/Graph/Graph.tsx, /src/components/graph/GraphFocusPanel.tsx, /src/components/graph/GraphCanvas.tsx
+2:13:33 PM [vite] (client) hmr update /src/components/graph/GraphCanvas.tsx
+2:14:09 PM [vite] (client) hmr update /src/components/graph/GraphCanvas.tsx
+2:14:19 PM [vite] (client) hmr update /src/components/graph/GraphFocusPanel.tsx
+2:14:32 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:14:45 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:14:59 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:17:02 PM [vite] (client) hmr update /src/components/graph/GraphCanvas.tsx
+2:22:07 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:37:15 PM [vite] (client) hmr update /src/pages/Graph/Graph.tsx
+2:37:16 PM [vite] (client) Pre-transform error: Failed to load url /src/pages/Graph/Graph.tsx (resolved id: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Graph/Graph.tsx) in /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx. Does the file exist?
+2:37:57 PM [vite] (client) hmr update /src/pages/Graph/Graph.tsx
+2:38:09 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+2:38:19 PM [vite] (client) hmr update /src/pages/KnowledgeArea/KnowledgeArea.tsx
+2:39:21 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+2:39:33 PM [vite] (client) hmr update /src/pages/Graph/Graph.tsx
+2:39:46 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+2:39:59 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+2:41:25 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:41:52 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+2:42:35 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:43:21 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:43:30 PM [vite] (client) hmr update /src/components/graph/GraphFocusPanel.tsx
+2:43:44 PM [vite] (client) hmr update /src/components/graph/GraphCanvas.tsx
+2:43:44 PM [vite] (client) hmr update /src/components/graph/GraphMiniMap.tsx
+2:43:44 PM [vite] (client) hmr update /src/components/graph/GraphPreview.tsx
+2:43:44 PM [vite] (client) page reload src/components/graph/graphPhysics.ts
+2:43:44 PM [vite] (client) page reload src/components/graph/graphSimulation.ts
+2:43:45 PM [vite] (client) page reload src/components/graph/useGraphLayout.ts
+2:43:45 PM [vite] (client) page reload src/components/graph/graphLabels.ts
+2:43:45 PM [vite] (client) page reload src/components/graph/graphLayout.ts
+2:43:45 PM [vite] (client) page reload src/components/graph/graphPreview.ts
+2:43:45 PM [vite] (client) page reload src/components/graph/graphTheme.ts
+2:46:01 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+2:46:10 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+2:47:43 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:50:24 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+2:50:36 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+2:54:30 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+2:56:41 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+3:08:57 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+3:08:57 PM [vite] (client) hmr update /src/pages/Login/LoginApp.tsx, /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Concept/Concept.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Session/Session.tsx, /src/components/navigation/Sidebar.tsx, /src/components/knowledge/KnowledgeAreaCard.tsx, /src/components/resume/ResumeCard.tsx, /src/components/journey/JourneyFocusCards.tsx and 32 more
+3:08:57 PM [vite] (client) hmr update /src/App.tsx
+3:08:57 PM [vite] (client) hmr update /src/pages/Login/Login.tsx, /src/components/auth/BootstrapForm.tsx, /src/components/auth/SignInForm.tsx, /src/components/auth/CreateAccountForm.tsx, /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Sync/Sync.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Home/Home.tsx and 2 more
+3:09:09 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+3:09:09 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+3:09:10 PM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+3:10:11 PM [vite] (client) hmr update /src/components/graph/GraphFocusPanel.tsx
+3:10:48 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+3:11:08 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+3:11:26 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+3:12:21 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+3:12:44 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+3:13:05 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+3:13:55 PM [vite] (client) hmr update /src/pages/Graph/Graph.tsx
+3:14:01 PM [vite] (client) hmr update /src/components/graph/KnowledgeMetroMap.tsx
+3:14:17 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+3:14:17 PM [vite] (client) hmr update /src/components/journey/ConceptInspectionPanel.tsx
+3:15:16 PM [vite] (client) hmr update /src/components/graph/MetroMapPreview.tsx
+3:25:08 PM [vite] (client) hmr update /src/components/journey/ConceptInspectionPanel.tsx
+3:25:08 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
+3:25:20 PM [vite] (client) hmr update /src/components/journey/ConceptInspectionPanel.tsx
+3:25:52 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css

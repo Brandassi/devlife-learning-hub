@@ -14,23 +14,16 @@ export default function PracticeStats({ stats }: PracticeStatsProps) {
         <p className="stat__value">
           {stats.completedExercises}/{stats.totalExercises}
         </p>
-        <p className="stat__hint">
-          Pontuação {stats.score}/{stats.maxScore} pts
-        </p>
       </div>
 
       <div>
-        <span className="eyebrow">Respostas corretas</span>
+        <span className="eyebrow">Acertos</span>
         <p className="stat__value">{stats.correctAnswers}</p>
-        <p className="stat__hint">Última tentativa de cada exercício</p>
       </div>
 
       <div>
         <span className="eyebrow">Taxa de acerto</span>
         <p className="stat__value">{started ? `${stats.accuracy}%` : "—"}</p>
-        <p className="stat__hint">
-          {started ? "Corretas entre as concluídas" : "Responda um exercício para começar"}
-        </p>
       </div>
     </div>
   );

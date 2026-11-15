@@ -118,6 +118,256 @@ html[data-theme-preview="bahia-corporate"] .btn--primary {
   --btn-shine: rgba(255, 255, 255, 0.28);
 }
 
+/* The Home hero intentionally keeps white ink on blue and a white progress surface. */
+html[data-theme-preview="bahia-corporate"] .home-hero {
+  color: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__greeting,
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__action h2 {
+  color: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__action p {
+  color: #D7E3FF;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__cta.btn--primary {
+  color: #FFFFFF;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__progress {
+  color: #0F172A;
+  background: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-toolkit__card {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-toolkit__card:hover {
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border-color: var(--brand-primary);
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-toolkit__card:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-toolkit__icon {
+  color: var(--brand-primary);
+  background: #EEF3FF;
+}
+
+html[data-theme-preview="bahia-corporate"] .home-toolkit__card > svg:last-child {
+  color: var(--text-secondary);
+}
+
+/* Analytics dashboard surfaces and status accents stay within the corporate palette. */
+html[data-theme-preview="bahia-corporate"] .analytics-kpi,
+html[data-theme-preview="bahia-corporate"] .analytics-module,
+html[data-theme-preview="bahia-corporate"] .analytics-lesson,
+html[data-theme-preview="bahia-corporate"] .analytics-section__count,
+html[data-theme-preview="bahia-corporate"] .analytics-empty {
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-kpi__icon,
+html[data-theme-preview="bahia-corporate"] .analytics-module__status--active,
+html[data-theme-preview="bahia-corporate"] .analytics-lesson__module {
+  color: var(--brand-primary);
+  background-color: rgba(0, 56, 209, 0.08);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-kpi__label,
+html[data-theme-preview="bahia-corporate"] .analytics-module__metrics,
+html[data-theme-preview="bahia-corporate"] .analytics-section__count {
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-kpi__value,
+html[data-theme-preview="bahia-corporate"] .analytics-section__heading h2,
+html[data-theme-preview="bahia-corporate"] .analytics-module__header h3,
+html[data-theme-preview="bahia-corporate"] .analytics-module__metrics strong,
+html[data-theme-preview="bahia-corporate"] .analytics-lesson h3 {
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-kpi__detail {
+  color: var(--text-quiet);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-section__eyebrow {
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-module__status {
+  color: var(--text-secondary);
+  background-color: var(--bg-field);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-module__status--complete {
+  color: #166534;
+  background-color: #EAF7EF;
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-module .progress-bar {
+  background-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-module .progress-bar__fill {
+  background-color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-empty {
+  color: var(--text-secondary);
+  border-color: var(--border-strong);
+}
+
+html[data-theme-preview="bahia-corporate"] .analytics-empty svg {
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__hero,
+html[data-theme-preview="bahia-corporate"] .journey-exec__area,
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill,
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson,
+html[data-theme-preview="bahia-corporate"] .journey-exec__inspection {
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__eyebrow,
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:hover,
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:focus-visible,
+html[data-theme-preview="bahia-corporate"] .journey-exec__area-percent {
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__area-toggle {
+  color: var(--text-primary);
+  background-color: transparent;
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__summary h2,
+html[data-theme-preview="bahia-corporate"] .journey-exec__focus-copy strong,
+html[data-theme-preview="bahia-corporate"] .journey-exec__area-header h2,
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson-title {
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__summary-percent,
+html[data-theme-preview="bahia-corporate"] .journey-exec__focus-copy > span:last-child,
+html[data-theme-preview="bahia-corporate"] .journey-exec__area-progress > span {
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__focus {
+  color: var(--text-primary);
+  background-color: var(--bg-app);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__focus .btn--primary {
+  color: #FFFFFF;
+  background-color: var(--brand-accent);
+  border-color: var(--brand-accent);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__summary .progress-bar,
+html[data-theme-preview="bahia-corporate"] .journey-exec__area-progress .progress-bar {
+  background-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__summary .progress-bar__fill,
+html[data-theme-preview="bahia-corporate"] .journey-exec__area-progress .progress-bar__fill {
+  background-color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill strong {
+  color: var(--brand-primary);
+  background-color: rgba(0, 56, 209, 0.08);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:hover,
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:focus-visible {
+  background-color: var(--bg-subtle);
+  border-color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson:hover {
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson[data-state="IN_PROGRESS"] {
+  background-color: #F8FAFF;
+  border-color: rgba(0, 56, 209, 0.45);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson--selected {
+  border-color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .concept-inspection__title,
+html[data-theme-preview="bahia-corporate"] .concept-inspection__connections-heading h3,
+html[data-theme-preview="bahia-corporate"] .concept-inspection__connection-group h3 {
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .concept-inspection__summary,
+html[data-theme-preview="bahia-corporate"] .concept-inspection__module {
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .concept-inspection__connection {
+  color: var(--text-primary);
+  background-color: var(--bg-subtle);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .concept-inspection__actions .btn--primary {
+  color: #FFFFFF;
+  background-color: var(--brand-accent);
+  border-color: var(--brand-accent);
+}
+
+html[data-theme-preview="bahia-corporate"] .concept-inspection__actions .btn--neutral {
+  color: var(--brand-primary);
+  background-color: var(--bg-surface);
+  border-color: var(--border-strong);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson-position,
+html[data-theme-preview="bahia-corporate"] .journey-exec__status--not-started {
+  color: var(--text-secondary);
+  background-color: var(--bg-field);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__status--completed {
+  color: #166534;
+  background-color: #EAF7EF;
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__status--in-progress {
+  color: var(--brand-primary);
+  background-color: rgba(0, 56, 209, 0.08);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson:focus-visible,
+html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:focus-visible {
+  outline-color: var(--brand-primary);
+}
+
 /* ---- The few places the app paints with inline styles (theme/colors.ts), matched by what the browser writes
    into the style attribute. Temporary by nature: when this theme is adopted, theme/colors.ts becomes tokens and
    these go away. !important is the only way past an inline style. ---------------------------------------- */
@@ -160,17 +410,6 @@ html[data-theme-preview="bahia-corporate"] [style^="color: rgb(255, 159, 10)"],
 html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(255, 159, 10)"] {
   color: var(--warning) !important;
 }
-
-/* The knowledge graph paints its states with SVG attributes (components/graph/graphTheme.ts), which CSS can override:
-   in progress / focus are the institutional blues; completed stays a calm green. */
-html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#FF9F0A"] { stroke: var(--brand-accent); }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#FF9F0A"] { fill: var(--brand-accent); }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#0A84FF"] { stroke: var(--brand-primary); }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#0A84FF"] { fill: var(--brand-primary); }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#4DA3FF"] { stroke: #3B6FE8; }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#4DA3FF"] { fill: #3B6FE8; }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#5ED6A0"] { stroke: #1FA971; }
-html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#5ED6A0"] { fill: #1FA971; }
 
 /* Notifications: the toast library draws its own surface for its "dark" theme, with selectors more specific than
    the app's, so the light surface is set on the toast itself. Opaque: translucent toasts stack into a smudge. */
@@ -334,66 +573,69 @@ html[data-theme-preview="bahia-corporate"] .auth__headline {
   }
 }
 
-/* -------------------------------------------------------------------------- */
-/* Graph Light Theme Optimizations (UniGCB)                                   */
-/* -------------------------------------------------------------------------- */
-
-html[data-theme-preview="bahia-corporate"] .graph-stage,
-html[data-theme-preview="bahia-corporate"] .graph-canvas,
-html[data-theme-preview="bahia-corporate"] .graph-preview__canvas {
-  background: #FFFFFF;
-}
-
-html[data-theme-preview="bahia-corporate"] .graph-preview {
-  background: var(--bg-surface);
+/* Knowledge transit map follows the corporate light palette. */
+html[data-theme-preview="bahia-corporate"] .metro-page__map-card,
+html[data-theme-preview="bahia-corporate"] .metro-page__detail,
+html[data-theme-preview="bahia-corporate"] .metro-preview {
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
   border-color: var(--border-subtle);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__edge {
-  stroke: #CBD5E1;
-  stroke-width: 1.5;
+html[data-theme-preview="bahia-corporate"] .metro-page__title,
+html[data-theme-preview="bahia-corporate"] .metro-preview__header h3,
+html[data-theme-preview="bahia-corporate"] .metro-page__detail-heading strong {
+  color: var(--text-primary);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__edge--related {
-  stroke: #93C5FD;
-  stroke-width: 1.75;
+html[data-theme-preview="bahia-corporate"] .metro-page__subtitle,
+html[data-theme-preview="bahia-corporate"] .metro-page__total,
+html[data-theme-preview="bahia-corporate"] .metro-preview__header p,
+html[data-theme-preview="bahia-corporate"] .metro-map__hint {
+  color: var(--text-secondary);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__ring--track {
-  stroke: #E2E8F0;
+html[data-theme-preview="bahia-corporate"] .metro-map__svg,
+html[data-theme-preview="bahia-corporate"] .metro-preview__svg {
+  background-color: var(--bg-app);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__cluster-label {
-  stroke: #FFFFFF;
-  stroke-width: 3.5;
-  paint-order: stroke fill;
-  font-weight: 700;
-  opacity: 0.9;
+html[data-theme-preview="bahia-corporate"] .metro-map__line-title {
+  stroke: var(--bg-surface);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__node {
-  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.08));
+html[data-theme-preview="bahia-corporate"] .metro-map__station-label {
+  fill: var(--text-primary);
+  stroke: var(--bg-app);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__label {
-  fill: #0F172A;
-  stroke: #FFFFFF;
-  stroke-width: 3;
-  paint-order: stroke fill;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-weight: 600;
+html[data-theme-preview="bahia-corporate"] .metro-map__station-label--active,
+html[data-theme-preview="bahia-corporate"] .metro-preview__station-state,
+html[data-theme-preview="bahia-corporate"] .metro-preview__open {
+  color: var(--brand-primary);
+  fill: var(--brand-primary);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__label--focus {
-  fill: #0038D1;
-  font-weight: 700;
+html[data-theme-preview="bahia-corporate"] .metro-preview__station-label {
+  fill: var(--text-primary);
+  stroke: var(--bg-app);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__halo {
-  fill: rgba(0, 56, 209, 0.08);
-  stroke: rgba(0, 56, 209, 0.45);
+html[data-theme-preview="bahia-corporate"] .metro-filter {
+  color: var(--text-secondary);
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
 }
 
-html[data-theme-preview="bahia-corporate"] .graph-canvas__check {
-  stroke: #FFFFFF;
+html[data-theme-preview="bahia-corporate"] .metro-filter--active {
+  color: var(--brand-primary);
+  background-color: #EEF3FF;
+  border-color: var(--brand-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metro-map__pulse,
+  .metro-preview__pulse {
+    animation: none;
+  }
 }

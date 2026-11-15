@@ -25,9 +25,7 @@ export function getConceptMastery(conceptId: string): ConceptMastery {
   const practice = getConceptPracticeStats(conceptId);
   const review = getConceptReview(conceptId);
   const videoProgress = getVideoProgress(conceptId);
-  const videoCompleted =
-    videoProgress?.status === "COMPLETED" ||
-    videoProgress?.status === "REVIEW_NEEDED";
+  const videoCompleted = videoProgress?.status === "COMPLETED";
   const hasVideo = getVideoUrl(conceptId) !== null;
   const practiceAccuracy =
     practice.totalExercises === 0

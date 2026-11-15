@@ -16,8 +16,6 @@ export interface JourneyConcept {
   id: string;
   title: string;
   state: JourneyState;
-  // Learned, but the review engine asks for another review.
-  reviewDue: boolean;
 }
 
 export interface JourneyCounts {

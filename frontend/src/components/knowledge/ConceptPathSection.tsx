@@ -35,7 +35,6 @@ function ConceptRow({ concept }: { concept: PathConcept }) {
           Recomendado
         </span>
       )}
-      {concept.reviewDue && <span className="journey-concept__tag">Revisar</span>}
     </Link>
   );
 }

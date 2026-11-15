@@ -769,22 +769,6 @@ export default function GraphCanvas({
                       </>
                     )}
 
-                    {status === "REVIEW_NEEDED" && (
-                      <>
-                        <circle
-                          className="graph-canvas__ring"
-                          r={ringRadius}
-                          stroke={stateColors.review}
-                          strokeWidth="2.25"
-                        />
-                        <circle
-                          r="3"
-                          fill={stateColors.review}
-                          transform={`translate(${ringRadius * Math.SQRT1_2} ${-ringRadius * Math.SQRT1_2})`}
-                        />
-                      </>
-                    )}
-
                     {status === "NOT_STARTED" && (
                       <>
                         <circle

@@ -72,9 +72,7 @@ export function actionButton(action: PlanAction): string {
 }
 
 export function actionPath(action: PlanAction): string {
-  return action.opens === "review"
-    ? paths.review(action.conceptId)
-    : paths.concept(action.conceptId);
+  return paths.concept(action.conceptId);
 }
 
 export function describeFact(fact: PlanFact): string {

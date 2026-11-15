@@ -1,14 +1,11 @@
 import { Link, useParams } from "react-router-dom";
 import GraphMiniMap from "../../components/graph/GraphMiniMap";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
-import AreaReviewBlock from "../../components/review/AreaReviewBlock";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Card from "../../components/ui/Card";
 import ProgressBar from "../../components/ui/ProgressBar";
 import StatusDot from "../../components/ui/StatusDot";
-import ConceptMastery from "../../components/mastery/ConceptMastery";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { formatPercent } from "../../i18n/ptBR";
 import { paths } from "../../routes";
 import { getKnowledgeAreaDetail } from "../../services/knowledgeService";
 import { colors } from "../../theme";
@@ -46,11 +43,6 @@ export default function KnowledgeArea() {
                 label={`Progresso em ${area.title}`}
               />
 
-              <span>{formatPercent(area.progress)}</span>
-            </div>
-
-            <div style={{ marginBottom: "16px" }}>
-              <AreaReviewBlock review={area.review} />
             </div>
 
             <Card style={{ padding: "20px 16px 16px", borderRadius: "24px" }}>
@@ -107,10 +99,6 @@ export default function KnowledgeArea() {
                           <span className="insight-list__summary">
                             {concept.description}
                           </span>
-
-                          <ConceptMastery
-                            conceptId={concept.id}
-                          />
 
                           {concept.related.length > 0 && (
                             <span

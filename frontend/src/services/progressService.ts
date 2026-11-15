@@ -56,15 +56,6 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
 }
 
-function isStatus(value: unknown): value is ConceptStatus {
-  return (
-    value === "NOT_STARTED" ||
-    value === "IN_PROGRESS" ||
-    value === "COMPLETED" ||
-    value === "REVIEW_NEEDED"
-  );
-}
-
 function toDate(value: unknown): string | undefined {
   return typeof value === "string" && !Number.isNaN(Date.parse(value))
     ? value
@@ -89,17 +80,26 @@ function sanitize(value: unknown): VideoProgress | null {
     return null;
   }
 
-  const { currentTime, duration, watchedPercent, status, startedAt, completedAt } =
+  const { currentTime, duration, watchedPercent, startedAt, completedAt } =
     value as Partial<VideoProgress>;
+  const rawStatus = (value as Record<string, unknown>).status;
 
   if (
     !isFiniteNumber(currentTime) ||
     !isFiniteNumber(duration) ||
-    !isFiniteNumber(watchedPercent) ||
-    !isStatus(status)
+    !isFiniteNumber(watchedPercent)
   ) {
     return null;
   }
+
+  const status: ConceptStatus =
+    rawStatus === "COMPLETED" ||
+    rawStatus === "REVIEW_NEEDED" ||
+    watchedPercent >= 98
+      ? "COMPLETED"
+      : rawStatus === "IN_PROGRESS" || currentTime > 0 || watchedPercent > 0
+        ? "IN_PROGRESS"
+        : "NOT_STARTED";
 
   return withDates(
     { currentTime, duration, watchedPercent, status },
@@ -339,14 +339,17 @@ export function recordVideoProgress(
   const position = Math.min(Math.max(currentTime, 0), duration);
   const reached = (position / duration) * 100;
   // A started video is at least at 1%, so it never reads as NOT_STARTED.
+  const reachedCompletion = reached >= COMPLETION_THRESHOLD;
   const watchedPercent =
     Math.round(
-      Math.min(Math.max(previous?.watchedPercent ?? 0, reached, 1), 100) * 100,
+      Math.min(
+        Math.max(previous?.watchedPercent ?? 0, reachedCompletion ? 100 : reached, 1),
+        100,
+      ) * 100,
     ) / 100;
-  // A pending review is only cleared by the review flow, not by watching again.
   const status: ConceptStatus =
-    previous?.status === "REVIEW_NEEDED"
-      ? "REVIEW_NEEDED"
+    previous?.status === "COMPLETED"
+      ? "COMPLETED"
       : statusFromWatchedPercent(watchedPercent);
   // The first play starts the concept, and the step into "learned" completes
   // it; neither date is ever rewritten, and a record that had no date when it

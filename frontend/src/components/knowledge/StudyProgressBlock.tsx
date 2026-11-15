@@ -26,8 +26,6 @@ function getHint(
   switch (status) {
     case "COMPLETED":
       return "Concluído com sucesso.";
-    case "REVIEW_NEEDED":
-      return "Este conceito precisa ser revisado.";
     case "IN_PROGRESS":
       return `Assistido: ${Math.floor(watchedPercent)}% · conclui em ${COMPLETION_THRESHOLD}%.`;
     default:
@@ -42,11 +40,7 @@ export default function StudyProgressBlock({
   hasVideo,
 }: StudyProgressBlockProps) {
   const progress = useVideoProgress(conceptId);
-  // The video says COMPLETED; the review engine can still ask for a review.
-  const status =
-    initialStatus === "REVIEW_NEEDED" && progress?.status === "COMPLETED"
-      ? initialStatus
-      : (progress?.status ?? initialStatus);
+  const status = progress?.status ?? initialStatus;
   const watchedPercent =
     progress?.watchedPercent ?? (status === "COMPLETED" ? 100 : 0);
   const { label, color } = conceptStatusMeta[status];
@@ -75,14 +69,16 @@ export default function StudyProgressBlock({
         </div>
       )}
 
-      {status === "IN_PROGRESS" && (
+      {status !== "COMPLETED" && (
         <div style={{ marginTop: "14px" }}>
           <Button
             size="sm"
             variant="neutral"
             onClick={() => completeLesson(conceptId)}
           >
-            Concluir aula
+            {status === "IN_PROGRESS"
+              ? "Concluir aula"
+              : "Marcar como concluída manualmente"}
           </Button>
         </div>
       )}

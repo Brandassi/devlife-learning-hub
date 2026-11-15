@@ -1,7 +1,6 @@
 import {
   Compass,
   Layers,
-  RotateCcw,
   Target,
   TriangleAlert,
   Trophy,
@@ -12,9 +11,7 @@ import type {
   AreaInsight,
   ConceptInsight,
   LearningInsights,
-  ReviewTargetRecommendation,
 } from "../../types/Insights";
-import { priorityMeta, reasonLabels } from "../../utils/reviewFormat";
 import type { InsightCardProps, InsightMetric } from "./InsightCard";
 
 // The wording of the learning insights: turns the computed data into the
@@ -198,69 +195,6 @@ function nextConceptCard(next: LearningInsights["nextConcept"]): InsightCardEntr
   };
 }
 
-function reviewTargetCard(
-  target: ReviewTargetRecommendation | null,
-): InsightCardEntry {
-  const base: InsightCardEntry = {
-    id: "review-target",
-    label: "Alvo de revisão recomendado",
-    icon: RotateCcw,
-    tone: "neutral",
-    empty: "Nada para revisar no momento.",
-  };
-
-  if (!target) {
-    return base;
-  }
-
-  if (target.kind === "reinforce") {
-    return {
-      ...base,
-      title: target.title,
-      titleTo: paths.concept(target.conceptId),
-      detail: "Nada vencido na fila: vale reforçar o conceito mais fraco",
-      metrics: [
-        { label: "Domínio", value: `${target.score}%` },
-        { label: "Área", value: target.areaTitle },
-      ],
-      action: {
-        label: "Reforçar conceito",
-        to: paths.concept(target.conceptId),
-      },
-    };
-  }
-
-  const priority = target.priority ? priorityMeta[target.priority] : null;
-  const reasons = target.reasons.map((reason) => reasonLabels[reason]);
-  const metrics: InsightMetric[] = [
-    { label: "Pontuação de revisão", value: String(target.score) },
-  ];
-
-  if (priority) {
-    metrics.push({ label: "Prioridade", value: priority.label });
-  }
-
-  metrics.push({
-    label: "Na fila",
-    value: countOf(target.queueSize, "conceito", "conceitos"),
-  });
-
-  return {
-    ...base,
-    tone:
-      target.priority === "urgent" || target.priority === "high"
-        ? "attention"
-        : "neutral",
-    title: target.title,
-    titleTo: paths.concept(target.conceptId),
-    // The coach lists every reason; the card keeps the first two.
-    detail:
-      reasons.length > 0 ? reasons.slice(0, 2).join(" · ") : target.areaTitle,
-    metrics,
-    action: { label: "Iniciar revisão", to: paths.review(target.conceptId) },
-  };
-}
-
 export function buildInsightCards(
   insights: LearningInsights,
 ): InsightCardEntry[] {
@@ -270,6 +204,5 @@ export function buildInsightCards(
     strongestAreaCard(insights.strongestArea),
     weakestAreaCard(insights.weakestArea),
     nextConceptCard(insights.nextConcept),
-    reviewTargetCard(insights.reviewTarget),
   ];
 }

@@ -16,7 +16,6 @@ export const routePatterns = {
   conceptIndex: "/concept",
   concept: "/concept/:id",
   graph: "/graph",
-  review: "/review",
   analytics: "/analytics",
   timeline: "/timeline",
   session: "/session",
@@ -58,10 +57,6 @@ export const paths = {
     conceptId
       ? `${routePatterns.graph}?concept=${encodeURIComponent(conceptId)}`
       : routePatterns.graph,
-  review: (conceptId?: string) =>
-    conceptId
-      ? `${routePatterns.review}?concept=${encodeURIComponent(conceptId)}`
-      : routePatterns.review,
 };
 
 // Where a result leads: a page of the app, or the address of an external link.

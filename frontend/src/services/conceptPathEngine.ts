@@ -24,7 +24,6 @@ export function buildConceptPath({ concept, stateOf, recommendedId }: PathInput)
     areaId: item.area.id,
     areaTitle: item.area.title,
     state: stateOf(item),
-    reviewDue: item.status === "REVIEW_NEEDED",
     crossArea: item.area.id !== concept.area.id,
     recommended: item.id === recommendedId,
   });

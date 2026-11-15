@@ -1,5 +1,4 @@
 import { Link, useParams } from "react-router-dom";
-import { useLearningFocus } from "../../hooks/useLearningFocus";
 import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
 import ConceptPathSection from "../../components/knowledge/ConceptPathSection";
@@ -8,9 +7,7 @@ import LearningPath from "../../components/knowledge/LearningPath";
 import LearningResourceCard from "../../components/knowledge/LearningResourceCard";
 import StudyGuide from "../../components/knowledge/StudyGuide";
 import StudyWorkspace from "../../components/knowledge/StudyWorkspace";
-import ConceptMastery from "../../components/mastery/ConceptMastery";
 import PracticeSection from "../../components/practice/PracticeSection";
-import ConceptReadinessCard from "../../components/readiness/ConceptReadinessCard";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
@@ -32,8 +29,6 @@ export default function Concept() {
   const state = useAsyncData(getConceptDetail, id);
 
   useScrollToHash(!state.loading && state.data != null);
-  useLearningFocus(id);
-
   return (
     <AsyncBoundary state={state}>
       {(concept) => {
@@ -78,18 +73,7 @@ export default function Concept() {
               />
             )}
 
-            <ConceptMastery
-              key={`mastery:${concept.id}`}
-              conceptId={concept.id}
-              detailed
-            />
-
             <div className="stack">
-              <ConceptReadinessCard
-                key={`readiness:${concept.id}`}
-                conceptId={concept.id}
-              />
-
               <LearningResourceCard
                 key={concept.id}
                 conceptId={concept.id}

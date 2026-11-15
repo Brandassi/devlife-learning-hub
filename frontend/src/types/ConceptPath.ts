@@ -10,8 +10,6 @@ export interface PathConcept {
   areaTitle: string;
   // The journey's four states, so the path reads like the roadmap.
   state: JourneyState;
-  // Learned, but the review engine asks for another review.
-  reviewDue: boolean;
   // Belongs to an area other than the current concept's.
   crossArea: boolean;
   // The concept the learning coach recommends right now.

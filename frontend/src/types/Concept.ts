@@ -1,10 +1,7 @@
-// REVIEW_NEEDED is reserved for the upcoming review scheduling: nothing sets it
-// yet, but every status consumer (colors, graph, counters) already handles it.
 export type ConceptStatus =
   | "NOT_STARTED"
   | "IN_PROGRESS"
-  | "COMPLETED"
-  | "REVIEW_NEEDED";
+  | "COMPLETED";
 
 export interface ConceptReference {
   id: string;

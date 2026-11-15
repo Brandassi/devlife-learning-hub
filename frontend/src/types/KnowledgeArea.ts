@@ -1,5 +1,4 @@
 import type { ConceptListItem } from "./Concept";
-import type { AreaReview } from "./Review";
 
 export interface KnowledgeArea {
   id: string;
@@ -11,5 +10,4 @@ export interface KnowledgeArea {
 
 export interface KnowledgeAreaDetail extends KnowledgeArea {
   concepts: ConceptListItem[];
-  review: AreaReview;
 }

@@ -10,11 +10,6 @@ import {
   getConceptStatus,
   getProgressSnapshot,
 } from "./progressService";
-import {
-  applyReviewStatus,
-  getAreaReview,
-  getReviewRevision,
-} from "./reviewService";
 import type {
   Concept,
   ConceptContext,
@@ -60,12 +55,7 @@ function buildState(): KnowledgeState {
   const progress = getProgressSnapshot();
   const concepts = generatedConcepts.map<Concept>((concept) => ({
     ...concept,
-    // The video decides the status; the review engine can turn a completed
-    // concept into REVIEW_NEEDED.
-    status: applyReviewStatus(
-      concept.id,
-      getConceptStatus(concept.id, progress),
-    ),
+    status: getConceptStatus(concept.id, progress),
   }));
   const conceptById = new Map(concepts.map((c) => [c.id, c]));
 
@@ -113,9 +103,9 @@ function buildState(): KnowledgeState {
   };
 }
 
-// The state depends on the progress and on the review: both counters only grow.
+// The state depends on the progress revision.
 function getStateRevision(progressRevision: number): number {
-  return progressRevision + getReviewRevision();
+  return progressRevision;
 }
 
 function getState(): KnowledgeState {
@@ -273,7 +263,6 @@ export async function getKnowledgeAreaDetail(
 
   return {
     ...area,
-    review: getAreaReview(id),
     concepts: concepts
       .filter((c) => c.areaId === id)
       .map<ConceptListItem>((c) => {

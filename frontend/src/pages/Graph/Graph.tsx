@@ -48,7 +48,7 @@ function useFloatingPanels() {
   );
 }
 
-function Ring({ kind }: { kind: "learned" | "progress" | "fresh" | "review" }) {
+function Ring({ kind }: { kind: "learned" | "progress" | "fresh" }) {
   return (
     <svg width="16" height="16" viewBox="-8 -8 16 16" aria-hidden="true">
       {kind === "learned" && (
@@ -74,17 +74,6 @@ function Ring({ kind }: { kind: "learned" | "progress" | "fresh" | "review" }) {
             strokeWidth="2.25"
             strokeLinecap="round"
           />
-        </>
-      )}
-      {kind === "review" && (
-        <>
-          <circle
-            r="5.5"
-            fill="none"
-            stroke={stateColors.review}
-            strokeWidth="2.25"
-          />
-          <circle cx="4" cy="-4" r="2.2" fill={stateColors.review} />
         </>
       )}
       {kind === "fresh" && (
@@ -433,10 +422,6 @@ export default function Graph() {
                   <li className="graph-page__legend-item">
                     <Ring kind="fresh" />
                     Não iniciado
-                  </li>
-                  <li className="graph-page__legend-item">
-                    <Ring kind="review" />
-                    Revisão necessária
                   </li>
                 </ul>
               </div>

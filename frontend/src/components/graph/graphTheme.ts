@@ -21,7 +21,6 @@ export function getAreaHue(areaId: string | undefined): string {
 export const stateColors = {
   learned: "#5ED6A0",
   progress: "#4DA3FF",
-  review: "#FF9F0A",
   fresh: "#8E8E96",
   connected: "#B6A8FF",
   focus: "#0A84FF",

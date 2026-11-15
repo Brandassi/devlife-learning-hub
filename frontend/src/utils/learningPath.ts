@@ -6,9 +6,14 @@ import type { ConceptLink, ConceptSequence } from "../types/Concept";
 const statusPriority: Record<ConceptLink["status"], number> = {
   IN_PROGRESS: 0,
   NOT_STARTED: 1,
-  REVIEW_NEEDED: 2,
-  COMPLETED: 3,
+  COMPLETED: 2,
 };
+
+export function getNextRecommendedLesson<T extends { status: ConceptLink["status"] }>(
+  lessons: readonly T[],
+): T | null {
+  return lessons.find((lesson) => lesson.status !== "COMPLETED") ?? null;
+}
 
 export function sortByStudyPriority(concepts: ConceptLink[]): ConceptLink[] {
   return [...concepts].sort(

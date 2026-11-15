@@ -162,7 +162,7 @@ html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(255, 159, 10)"]
 }
 
 /* The knowledge graph paints its states with SVG attributes (components/graph/graphTheme.ts), which CSS can override:
-   in progress / focus are the institutional blues, "in review" is the action red, learned stays a calm green. */
+   in progress / focus are the institutional blues; completed stays a calm green. */
 html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#FF9F0A"] { stroke: var(--brand-accent); }
 html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#FF9F0A"] { fill: var(--brand-accent); }
 html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#0A84FF"] { stroke: var(--brand-primary); }
@@ -397,4 +397,3 @@ html[data-theme-preview="bahia-corporate"] .graph-canvas__halo {
 html[data-theme-preview="bahia-corporate"] .graph-canvas__check {
   stroke: #FFFFFF;
 }
-

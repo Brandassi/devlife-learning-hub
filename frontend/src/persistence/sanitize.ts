@@ -62,13 +62,6 @@ export function toMoment(value: unknown): string | undefined {
   return Number.isNaN(time) ? undefined : new Date(time).toISOString();
 }
 
-const STATUSES: readonly ConceptStatus[] = [
-  "NOT_STARTED",
-  "IN_PROGRESS",
-  "COMPLETED",
-  "REVIEW_NEEDED",
-];
-
 function section(raw: unknown, name: string): Raw {
   if (!isRecord(raw)) {
     throw new StorageError(
@@ -132,17 +125,26 @@ function toProgressRecord(value: unknown): ProgressRecord | null {
     !isRecord(value) ||
     !isNumber(value.currentTime) ||
     !isNumber(value.duration) ||
-    !isNumber(value.watchedPercent) ||
-    !STATUSES.includes(value.status as ConceptStatus)
+    !isNumber(value.watchedPercent)
   ) {
     return null;
   }
+
+  const legacyStatus = (value as Raw).status;
+  const status: ConceptStatus =
+    legacyStatus === "COMPLETED" ||
+    legacyStatus === "REVIEW_NEEDED" ||
+    value.watchedPercent >= 98
+      ? "COMPLETED"
+      : value.watchedPercent > 0 || value.currentTime > 0
+        ? "IN_PROGRESS"
+        : "NOT_STARTED";
 
   return {
     currentTime: value.currentTime,
     duration: value.duration,
     watchedPercent: value.watchedPercent,
-    status: value.status as ConceptStatus,
+    status,
   };
 }
 

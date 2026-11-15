@@ -46,7 +46,7 @@ export interface ParsedBackup {
 export function summarizeBackup(backup: BackupFile): BackupSummary {
   return {
     conceptsCompleted: Object.values(backup.progress.concepts).filter(
-      ({ status }) => status === "COMPLETED" || status === "REVIEW_NEEDED",
+      ({ status }) => status === "COMPLETED",
     ).length,
     reviewRecords: Object.keys(backup.reviews.schedule).length,
     exerciseRecords: Object.keys(backup.practice.results).length,

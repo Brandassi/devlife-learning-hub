@@ -27,10 +27,7 @@ export default function DiagnosisSection({ diagnosis }: DiagnosisSectionProps) {
       ? {
           title: topRecommendation.title,
           subtitle: `${topRecommendation.areaTitle} · Exercício prático recomendado para consolidar o aprendizado.`,
-          href:
-            topRecommendation.kind === "review"
-              ? paths.review(topRecommendation.conceptId)
-              : paths.concept(topRecommendation.conceptId),
+          href: paths.concept(topRecommendation.conceptId),
           buttonText: "Iniciar exercício",
         }
       : {

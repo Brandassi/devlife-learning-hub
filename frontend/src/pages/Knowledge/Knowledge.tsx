@@ -2,7 +2,6 @@ import KnowledgeAreaCard from "../../components/knowledge/KnowledgeAreaCard";
 import Search from "../../components/search/Search";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { getKnowledgeAreas } from "../../services/knowledgeService";
-import CoverageReport from "../../components/review/CoverageReport";
 
 export default function Knowledge() {
   const { data: knowledgeAreas } = useAsyncData(getKnowledgeAreas);
@@ -41,12 +40,6 @@ export default function Knowledge() {
           />
         ))}
       </div>
-
-      <h2 className="home-section-title">
-        Cobertura da prática
-      </h2>
-
-      <CoverageReport />
     </>
   );
 }

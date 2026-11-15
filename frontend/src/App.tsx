@@ -14,7 +14,6 @@ import Concept from "./pages/Concept/Concept";
 import ConceptIndex from "./pages/Concept/ConceptIndex";
 import Graph from "./pages/Graph/Graph";
 import KnowledgeArea from "./pages/KnowledgeArea/KnowledgeArea";
-import Review from "./pages/Review/Review";
 import Analytics from "./pages/Analytics/Analytics";
 import Timeline from "./pages/Timeline/Timeline";
 import Backup from "./pages/Backup/Backup";
@@ -88,11 +87,6 @@ export default function App() {
           <Route
             path={routePatterns.graph}
             element={<Graph />}
-          />
-
-          <Route
-            path={routePatterns.review}
-            element={<Review />}
           />
 
           <Route

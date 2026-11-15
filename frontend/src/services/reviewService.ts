@@ -27,13 +27,10 @@ import { REVIEW_CONFIG, retentionScheduler } from "./reviewScoring";
 import type { ReviewScheduler } from "./reviewScoring";
 import { recordLearningEvent } from "../persistence/learningEventDispatcher";
 
-// Review Engine. It builds on top of the other engines without changing them:
-// it only reads video progress, practice results and the exercises, keeps its
-// own record per concept (localStorage) and layers REVIEW_NEEDED on top of the
-// concept status.
+// Legacy review records remain readable for backup compatibility. Lesson
+// status is independent and is no longer changed by this service.
 //
-// Responsibilities: calculate the review score, decide the review status,
-// generate the review queue and store the review history.
+// This module still supports historical records used by older backups.
 
 const STORAGE_KEY = "devlife.review.v1";
 const STORAGE_VERSION = 1;
@@ -374,19 +371,13 @@ export function getReviewQuestions(conceptId: string): readonly Exercise[] {
 
 // Status ---------------------------------------------------------------------
 
-// The concept status the app shows: a concept whose video was completed turns
-// REVIEW_NEEDED while it needs review, and goes back to COMPLETED afterwards.
+// Review scheduling remains available to legacy records; lesson status is now
+// derived only from video progress.
 export function applyReviewStatus(
-  conceptId: string,
+  _conceptId: string,
   status: ConceptStatus,
 ): ConceptStatus {
-  if (status !== "COMPLETED") {
-    return status;
-  }
-
-  return evaluateConcept(conceptId, Date.now()).needsReview
-    ? "REVIEW_NEEDED"
-    : "COMPLETED";
+  return status;
 }
 
 export function getConceptReview(
@@ -402,10 +393,7 @@ export function getConceptReview(
   return {
     ...evaluation,
     conceptId,
-    status:
-      signals.videoCompleted && evaluation.needsReview
-        ? "REVIEW_NEEDED"
-        : videoStatus,
+    status: videoStatus,
     reviewable: signals.reviewable,
     videoCompleted: signals.videoCompleted,
     reviewCount: record?.reviewCount ?? 0,

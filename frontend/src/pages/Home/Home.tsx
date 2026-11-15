@@ -1,36 +1,32 @@
-import MascotSpotlight from "../../components/mascot/MascotSpotlight";
-import Card from "../../components/ui/Card";
-import KnowledgeAreaCard from "../../components/knowledge/KnowledgeAreaCard";
-
 import { Link } from "react-router-dom";
+import Button from "../../components/ui/Button";
+import Card from "../../components/ui/Card";
+import GraphPreview from "../../components/graph/GraphPreview";
+import KnowledgeAreaCard from "../../components/knowledge/KnowledgeAreaCard";
+import MascotSpotlight from "../../components/mascot/MascotSpotlight";
+import SearchTrigger from "../../components/search/SearchTrigger";
+import StatusDot from "../../components/ui/StatusDot";
 import { useAsyncData } from "../../hooks/useAsyncData";
-import { useResume } from "../../hooks/useResume";
-import { useReviewValue } from "../../hooks/useReview";
-import { useStudyPlan } from "../../hooks/useStudyPlan";
 import { paths } from "../../routes";
-import { getAnalyticsDashboard } from "../../services/analyticsService";
 import {
+  getConcepts,
   getKnowledgeAreas,
   getRecentConcepts,
 } from "../../services/knowledgeService";
+import { startLesson } from "../../services/progressService";
+import { getNextRecommendedLesson } from "../../utils/learningPath";
 import { conceptStatusMeta } from "../../utils/status";
-import GraphPreview from "../../components/graph/GraphPreview";
-import SearchTrigger from "../../components/search/SearchTrigger";
-import StudyPlanSection from "../../components/coach/plan/StudyPlanSection";
-import ResumeCard from "../../components/resume/ResumeCard";
-import ConceptMastery from "../../components/mastery/ConceptMastery";
-import StatusDot from "../../components/ui/StatusDot";
 
 export default function Home() {
   const { data: knowledgeAreas } = useAsyncData(getKnowledgeAreas);
   const { data: concepts } = useAsyncData(getRecentConcepts);
-  const dashboard = useReviewValue(getAnalyticsDashboard);
-  const plan = useStudyPlan(dashboard);
-  const resume = useResume(plan);
+  const { data: path } = useAsyncData(getConcepts);
 
-  if (!knowledgeAreas || !concepts) {
+  if (!knowledgeAreas || !concepts || !path) {
     return null;
   }
+
+  const nextLesson = getNextRecommendedLesson(path);
 
   return (
     <>
@@ -53,10 +49,34 @@ export default function Home() {
         </div>
       </div>
 
-      <ResumeCard decision={resume} plan={plan} />
-
-      <h2 className="home-section-title">Plano de Estudo</h2>
-      <StudyPlanSection plan={plan} />
+      <Card style={{ padding: "20px", borderRadius: "20px" }}>
+        <span className="eyebrow">
+          {nextLesson?.status === "IN_PROGRESS" ? "Continuar aula" : "Próxima aula"}
+        </span>
+        <h2 className="card-title" style={{ marginTop: "8px" }}>
+          {nextLesson?.title ?? "Trilha concluída"}
+        </h2>
+        <p className="stat__hint" style={{ marginTop: "6px" }}>
+          {nextLesson
+            ? nextLesson.status === "IN_PROGRESS"
+              ? "Retome a aula em andamento."
+              : "Primeira aula não concluída na ordem da trilha."
+            : "Você concluiu todas as aulas da trilha."}
+        </p>
+        {nextLesson && (
+          <div style={{ marginTop: "14px" }}>
+            <Button
+              to={paths.concept(nextLesson.id)}
+              variant="primary"
+              onClick={() => {
+                if (nextLesson.status === "NOT_STARTED") startLesson(nextLesson.id);
+              }}
+            >
+              {nextLesson.status === "IN_PROGRESS" ? "Continuar aula" : "Começar aula"}
+            </Button>
+          </div>
+        )}
+      </Card>
 
       <h2 className="home-section-title">Áreas de conhecimento</h2>
       <div className="home-knowledge-grid">
@@ -92,7 +112,6 @@ export default function Home() {
                 <StatusDot status={concept.status} />
                 {conceptStatusMeta[concept.status].label}
               </p>
-              <ConceptMastery conceptId={concept.id} />
             </Card>
           </Link>
         ))}

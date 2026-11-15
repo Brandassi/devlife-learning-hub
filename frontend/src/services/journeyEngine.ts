@@ -71,7 +71,6 @@ export function groupByArea({
             concept.status,
             masteredIds.has(concept.id) ? "MASTERED" : null,
           ),
-          reviewDue: concept.status === "REVIEW_NEEDED",
         }),
       );
 

@@ -79,6 +79,16 @@ export class Device {
   concepts(count) { return this.call("concepts", { count }); }
   dumpStorage() { return this.call("dumpStorage"); }
   setOnline(online) { return this.call("setOnline", { online }); }
+  openConflicts() { return this.call("openConflicts"); }
+  resolveConflict(key, pick, value) { return this.call("resolveConflict", { key, pick, value }); }
+  forceFullSync() { return this.call("forceFullSync"); }
+  syncDiagnostics() { return this.call("syncDiagnostics"); }
+  submitExercise() { return this.call("submitExercise"); }
+  completeReview(conceptId, correct, total) { return this.call("completeReview", { conceptId, correct, total }); }
+  recordEvent(input) { return this.call("recordEvent", input); }
+  flushEvents() { return this.call("flushEvents"); }
+  eventStats() { return this.call("eventStats"); }
+  setNetwork(up) { return this.call("setNetwork", { up }); }
 
   // Polls until `read` returns something truthy, or the time is up: { ok, value, waitedMs }.
   async eventually(read, { timeoutMs = 30_000, everyMs = 500 } = {}) {

@@ -31,6 +31,7 @@ export default function Roles() {
                 <tr>
                   <th scope="col">Permissão</th>
                   <th scope="col">{roleLabels.ADMIN}</th>
+                  <th scope="col">{roleLabels.MODERATOR}</th>
                   <th scope="col">{roleLabels.STUDENT}</th>
                 </tr>
               </thead>
@@ -47,8 +48,8 @@ export default function Roles() {
                         <code>{permission}</code>
                       </th>
 
-                      {(["ADMIN", "STUDENT"] as const).map((role) => {
-                        const allowed = data.roles[role].includes(permission);
+                      {(["ADMIN", "MODERATOR", "STUDENT"] as const).map((role) => {
+                        const allowed = data.roles[role]?.includes(permission) ?? false;
 
                         return (
                           <td key={role} data-allowed={allowed ? "true" : "false"}>

@@ -8,6 +8,8 @@ import com.devlife.auth.Principal;
 import com.devlife.runtime.BridgeWatchdog;
 import com.devlife.runtime.RuntimeLog;
 import com.devlife.runtime.RuntimeMonitor;
+import com.devlife.events.LearningEventStore;
+import com.devlife.sync.SyncService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -78,7 +80,13 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             "snapshot", new Section(StorageProvider::loadSnapshot, StorageProvider::saveSnapshot));
 
     private static final int MAX_AUTH_BODY_BYTES = 64 * 1024;
-    private static final String BODY = "devlife.body";
+    // A push batch: at most SyncService.MAX_OPERATIONS operations.
+    private static final int MAX_SYNC_BODY_BYTES = 2 * 1024 * 1024;
+    // A batch of at most LearningEventStore.MAX_BATCH events of at most 4 KB each.
+    private static final int MAX_EVENTS_BODY_BYTES = 1024 * 1024;
+    // The body each request has already received, by request. NOT exchange.setAttribute: the JDK keeps those on the
+    // HttpContext, which every request of "/api/" shares, so concurrent requests would read each other's bodies.
+    private final Map<HttpExchange, byte[]> bodies = new java.util.concurrent.ConcurrentHashMap<>();
     static final int REQUEST_DEADLINE_SECONDS = 30;
     private static final int MAX_DATABASE_REQUESTS = 32;
     private static final int SLOT_WAIT_SECONDS = 2;
@@ -94,6 +102,10 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     private final StorageProvider provider;
     private final RuntimeMonitor monitor;
     private final OwnershipStore ownership;
+    // Sync model v3 (null without MySQL): the versioned records, the feed and the device state.
+    private final SyncService sync;
+    // The learning event store (null without MySQL).
+    private final LearningEventStore events;
     // Null when MySQL is not used (storage.mode=local): there are no accounts to check.
     private final AuthService auth;
     private final ObjectMapper json = new ObjectMapper();
@@ -123,7 +135,9 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             StorageErrorCode.SESSION_EXPIRED, StorageErrorCode.FORBIDDEN);
 
     public StorageApiServer(StorageConfig config, StorageProvider provider, AuthService auth, RuntimeMonitor monitor,
-            OwnershipStore ownership) {
+            OwnershipStore ownership, SyncService sync, LearningEventStore events) {
+        this.sync = sync;
+        this.events = events;
         this.config = config;
         this.provider = provider;
         this.auth = auth;
@@ -217,14 +231,14 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
                 int limit = bodyLimit(path);
 
                 if (limit <= MAX_AUTH_BODY_BYTES) {
-                    exchange.setAttribute(BODY, receive(exchange, limit));
+                    bodies.put(exchange, receive(exchange, limit));
                 } else if (bearerToken(exchange) != null) {
                     // A large body is only taken from somebody who says who they are (the session itself is checked
                     // right after), and only a few at a time: it is the one thing that costs memory.
                     boolean large = acquire(largeBodies);
 
                     try {
-                        exchange.setAttribute(BODY, receive(exchange, limit));
+                        bodies.put(exchange, receive(exchange, limit));
                     } finally {
                         if (large) {
                             largeBodies.release();
@@ -244,6 +258,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         } catch (RuntimeException e) {
             error(exchange, new StorageException(StorageErrorCode.INTERNAL, String.valueOf(e.getMessage()), e));
         } finally {
+            bodies.remove(exchange);
             deadline.cancel(false);
 
             if (slot) {
@@ -292,6 +307,16 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             return;
         }
 
+        if (name.startsWith("sync/")) {
+            routeSync(exchange, name.substring("sync/".length()), method);
+            return;
+        }
+
+        if (name.startsWith("events/")) {
+            routeEvents(exchange, name.substring("events/".length()), method);
+            return;
+        }
+
         Section section = SECTIONS.get(name);
 
         if (section == null) {
@@ -318,7 +343,15 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             JsonNode body = readBody(exchange);
 
             try {
-                section.saver().save(provider, userId, body);
+                if (sync != null && principal != null) {
+                    // The records are the source of truth; the section tables are rewritten from them. A save never
+                    // erases what it does not mention, except an administrator's explicit restore (manual intent).
+                    boolean restore = "manual".equalsIgnoreCase(exchange.getRequestHeaders().getFirst("X-DevLife-Sync-Intent"));
+
+                    sync.legacyPut(userId, principal.deviceId(), name, body, restore);
+                } else {
+                    section.saver().save(provider, userId, body);
+                }
             } catch (StorageException e) {
                 audit(principal, "push", name, "failed", 0, e.code().name());
                 throw e;
@@ -328,6 +361,145 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             reply(exchange, 200, json.createObjectNode().put("saved", name));
         } else {
             throw new StorageException(StorageErrorCode.NOT_FOUND, "Method " + method + " is not supported");
+        }
+    }
+
+    // The sync API (sync model v3), always as the signed-in user and, for the device, the one the session was opened
+    // from. Nothing here takes a user id from the request.
+    //
+    //   POST /api/sync/heartbeat   {watermark, queueDepth, state, appVersion, lastError}
+    //   GET  /api/sync/snapshot    every live record with its version
+    //   GET  /api/sync/changes     ?since=N&epoch=E&limit=L
+    //   POST /api/sync/push        {since, epoch, queueDepth, state, ops:[{opId, section, key, kind, baseVersion, value}]}
+    //   GET  /api/sync/diagnostics the state of this user's synchronization and of each of their devices
+    //   GET  /api/sync/history     ?device=&limit=   what happened: pushes, pulls, conflicts and how they were settled
+    //   GET  /api/sync/conflicts   ?state=DETECTED
+    //   POST /api/sync/conflicts/{id}/resolve   {choice: local|remote|custom, value}
+    private void routeSync(HttpExchange exchange, String name, String method) throws IOException, StorageException {
+        if (sync == null || auth == null) {
+            throw new StorageException(StorageErrorCode.STORAGE_DISABLED,
+                    "Synchronization needs MySQL: set storage.mode=hybrid or mysql in the bridge.");
+        }
+
+        Principal principal = authorize(exchange);
+        String userId = principal.user().id();
+        String deviceId = principal.deviceId();
+        Map<String, String> query = query(exchange);
+
+        switch (name) {
+            case "heartbeat" -> {
+                requireMethod(method, "POST");
+                reply(exchange, 200, sync.heartbeat(userId, deviceId, readBody(exchange, MAX_SYNC_BODY_BYTES)));
+            }
+            case "snapshot" -> {
+                requireMethod(method, "GET");
+
+                ObjectNode body = sync.snapshot(userId, deviceId);
+
+                audit(principal, "pull", "sync", "success", body.path("records").size(), null);
+                reply(exchange, 200, body);
+            }
+            case "changes" -> {
+                requireMethod(method, "GET");
+
+                ObjectNode body = sync.changes(userId, deviceId, number(query.get("since"), 0),
+                        query.containsKey("epoch") ? number(query.get("epoch"), 0) : null, (int) number(query.get("limit"), 200));
+
+                if (body.path("changes").size() > 0) {
+                    audit(principal, "pull", "sync", "success", body.path("changes").size(), null);
+                }
+
+                reply(exchange, 200, body);
+            }
+            case "push" -> {
+                requireMethod(method, "POST");
+
+                JsonNode request = readBody(exchange, MAX_SYNC_BODY_BYTES);
+                ObjectNode body;
+
+                try {
+                    body = sync.push(userId, deviceId, request);
+                } catch (StorageException e) {
+                    audit(principal, "push", "sync", "failed", 0, e.code().name());
+                    throw e;
+                }
+
+                if (request.path("ops").size() > 0) {
+                    audit(principal, "push", "sync", "success", request.path("ops").size(),
+                            body.path("conflicts").asInt() > 0 ? body.path("conflicts").asInt() + " conflito(s)" : null);
+                }
+
+                reply(exchange, 200, body);
+            }
+            case "diagnostics" -> {
+                requireMethod(method, "GET");
+                reply(exchange, 200, sync.diagnostics(userId, deviceId));
+            }
+            case "history" -> {
+                requireMethod(method, "GET");
+                reply(exchange, 200, sync.history(userId, query.get("device"), (int) number(query.get("limit"), 50)));
+            }
+            case "conflicts" -> {
+                requireMethod(method, "GET");
+                reply(exchange, 200, sync.conflicts(userId, query.get("state")));
+            }
+            default -> {
+                java.util.regex.Matcher resolve = java.util.regex.Pattern.compile("^conflicts/(\\d+)/resolve$").matcher(name);
+
+                if (!resolve.matches()) {
+                    throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: " + method + " /api/sync/" + name);
+                }
+
+                requireMethod(method, "POST");
+
+                JsonNode request = readBody(exchange, MAX_SYNC_BODY_BYTES);
+
+                reply(exchange, 200, sync.resolve(userId, deviceId, Long.parseLong(resolve.group(1)),
+                        request.path("choice").asText(""), request.path("value")));
+            }
+        }
+    }
+
+    // The learning event store, always as the signed-in user and the device the session was opened from.
+    //
+    //   POST /api/events/batch     [{id?, eventType, conceptId?, occurredAt, payload}]  (or {events: [...]})
+    //   GET  /api/events/summary   ?since=ISO&until=ISO   what this user did in the period
+    private void routeEvents(HttpExchange exchange, String name, String method) throws IOException, StorageException {
+        if (events == null || auth == null) {
+            throw new StorageException(StorageErrorCode.STORAGE_DISABLED,
+                    "Learning events need MySQL: set storage.mode=hybrid or mysql in the bridge.");
+        }
+
+        Principal principal = authorize(exchange);
+        String userId = principal.user().id();
+
+        switch (name) {
+            case "batch" -> {
+                requireMethod(method, "POST");
+                reply(exchange, 200, events.ingest(userId, principal.deviceId(), readBody(exchange, MAX_EVENTS_BODY_BYTES)));
+            }
+            case "summary" -> {
+                requireMethod(method, "GET");
+
+                Map<String, String> query = query(exchange);
+
+                reply(exchange, 200, events.summary(userId, query.get("since"), query.get("until")));
+            }
+            default -> throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: " + method + " /api/events/" + name);
+        }
+    }
+
+    private static void requireMethod(String actual, String expected) throws StorageException {
+        if (!actual.equals(expected)) {
+            throw new StorageException(StorageErrorCode.NOT_FOUND, "Method " + actual + " is not supported here");
+        }
+    }
+
+    private static long number(String text, long fallback) {
+        try {
+            return text == null ? fallback : Long.parseLong(text.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
         }
     }
 
@@ -509,7 +681,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
 
     private JsonNode readBody(HttpExchange exchange, int limit) throws IOException, StorageException {
         // handle() has already read it, before the request took a database slot.
-        byte[] bytes = (byte[]) exchange.getAttribute(BODY);
+        byte[] bytes = bodies.get(exchange);
 
         if (bytes == null) {
             bytes = receive(exchange, limit);
@@ -539,6 +711,14 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
 
     // Accounts, users and the platform take small bodies; the learner's data takes up to MAX_BODY_BYTES.
     private static int bodyLimit(String path) {
+        if (path.startsWith("/api/sync/")) {
+            return MAX_SYNC_BODY_BYTES;
+        }
+
+        if (path.startsWith("/api/events/")) {
+            return MAX_EVENTS_BODY_BYTES;
+        }
+
         return path.startsWith("/api/auth/") || path.startsWith("/api/users") || path.startsWith("/api/platform/")
                 ? MAX_AUTH_BODY_BYTES
                 : MAX_BODY_BYTES;

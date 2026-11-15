@@ -15,7 +15,7 @@ import { addDays, toLocalDay } from "../utils/localDay";
 // (review) and the XP earned. services/timelineService.ts gathers those
 // inputs. Nothing here is stored.
 
-export interface TimelineConcept {
+interface TimelineConcept {
   id: string;
   title: string;
   areaId: string;

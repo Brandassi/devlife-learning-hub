@@ -2,6 +2,8 @@ import react from '@vitejs/plugin-react'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import type { Plugin } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { themePreviewPlugin } from './vite/themePreview.ts'
 
 // The canonical development origin. The learner's progress lives in this
 // origin's localStorage (localhost:5173); every other port is a different
@@ -58,7 +60,7 @@ function bridgePort(): number {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), canonicalOriginGuard()],
+  plugins: [react(), canonicalOriginGuard(), themePreviewPlugin(fileURLToPath(new URL('./src/index.css', import.meta.url)))],
   server: {
     port: CANONICAL_PORT,
     strictPort: true,

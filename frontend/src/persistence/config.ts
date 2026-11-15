@@ -24,7 +24,7 @@ export interface PersistenceConfig {
   warning?: string;
 }
 
-export function readPersistenceConfig(
+function readPersistenceConfig(
   env: Record<string, unknown> = import.meta.env,
 ): PersistenceConfig {
   const mode = env.VITE_STORAGE_MODE;

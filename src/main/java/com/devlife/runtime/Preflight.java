@@ -243,6 +243,14 @@ public final class Preflight {
                 problems.add("migração 2 (propriedade) não registrada");
             }
 
+            if (!OwnershipMigration.isRecorded(db, OwnershipMigration.SYNC_VERSION)) {
+                problems.add("migração 3 (sincronização entre dispositivos) não registrada");
+            }
+
+            if (!OwnershipMigration.isRecorded(db, OwnershipMigration.EVENTS_VERSION)) {
+                problems.add("migração 4 (registro de eventos de aprendizado) não registrada");
+            }
+
             if (!problems.isEmpty()) {
                 return Result.failed("ownership", "Os dados de aprendizado ainda não têm dono (migração de propriedade necessária)",
                         "Pendências: " + String.join(", ", problems) + ".",

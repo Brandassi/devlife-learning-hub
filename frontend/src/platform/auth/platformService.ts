@@ -3,7 +3,7 @@ import { api } from "./authClient";
 // What the server reports about the platform, for administrators.
 
 export interface PlatformSummary {
-  users: { total: number; students: number; administrators: number; active: number; disabled: number };
+  users: { total: number; students: number; administrators: number; moderators?: number; active: number; disabled: number };
   activeSessions: number;
   activeDevices: number;
 }
@@ -22,7 +22,7 @@ export interface ServerDevice {
   deviceId: string | null;
   userId: string;
   username: string;
-  role: "ADMIN" | "STUDENT";
+  role: "ADMIN" | "MODERATOR" | "STUDENT";
   userAgent: string | null;
   startedAt: string;
   lastSeenAt: string;
@@ -32,7 +32,7 @@ export interface ServerDevice {
 
 export interface RoleMatrix {
   permissions: string[];
-  roles: Record<"ADMIN" | "STUDENT", string[]>;
+  roles: Record<"ADMIN" | "MODERATOR" | "STUDENT", string[]>;
 }
 
 export const getPlatformSummary = () => api<PlatformSummary>("platform/summary");
@@ -75,7 +75,7 @@ export interface PlatformHealth {
 export const getPlatformHealth = () => api<PlatformHealth>("platform/health");
 
 // Who owns what (administrators): counts and metadata, never anybody's learning data.
-export interface OwnershipUser {
+interface OwnershipUser {
   userId: string;
   username: string;
   name: string;
@@ -89,7 +89,7 @@ export interface OwnershipUser {
   lastSyncAt: string | null;
 }
 
-export interface OwnedDevice {
+interface OwnedDevice {
   deviceId: string;
   ownerUserId: string;
   ownerUsername: string;
@@ -101,7 +101,7 @@ export interface OwnedDevice {
   openSessions: number;
 }
 
-export interface SyncEventRecord {
+interface SyncEventRecord {
   userId: string;
   username: string;
   deviceId: string | null;

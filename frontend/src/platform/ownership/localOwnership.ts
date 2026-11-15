@@ -23,13 +23,15 @@ const STASH_PREFIX = "devlife.stash.";
 const LEGACY = "legacy";
 
 // What stays put whoever is signed in: the credential (its own lifecycle), this
-// browser's device registry (a browser fact), one-shot messages and the graph's
-// layout cache (about the generated content, not the learner).
+// browser's device registry (a browser fact), one-shot messages, the graph's
+// layout cache (about the generated content, not the learner) and the look of the app.
 const SHARED_PREFIXES = [
   "devlife.auth.token",
   "devlife.devices.",
   "devlife.flash.",
   "devlife.graph.",
+  // How the app looks (the theme preview): a preference of this browser, not of whoever is signed in.
+  "devlife.theme.",
   // This module's own bookkeeping: the owner, the storage version and what is set aside.
   OWNER_KEY,
   "devlife.storage.",

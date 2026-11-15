@@ -104,6 +104,20 @@ public final class RuntimeMonitor implements AutoCloseable {
         this.scheduler = Executors.newSingleThreadScheduledExecutor(daemon);
     }
 
+    // Sync model v3 numbers for the administrators (the lag of the slowest device, the conflicts waiting).
+    private volatile java.util.function.Supplier<Map<String, Object>> syncStatistics = Map::of;
+
+    public void setSyncStatistics(java.util.function.Supplier<Map<String, Object>> statistics) {
+        this.syncStatistics = statistics;
+    }
+
+    // Learning events (Sprint 26): how fast they are arriving and what the bridge has done with them.
+    private volatile java.util.function.Supplier<Map<String, Object>> eventStatistics = Map::of;
+
+    public void setEventStatistics(java.util.function.Supplier<Map<String, Object>> statistics) {
+        this.eventStatistics = statistics;
+    }
+
     public void setBridgeStatus(java.util.function.Supplier<ObjectNode> status) {
         this.bridgeStatus = status;
     }
@@ -332,6 +346,18 @@ public final class RuntimeMonitor implements AutoCloseable {
         return body;
     }
 
+    private static void putStatistics(ObjectNode node, Map<String, Object> statistics) {
+        for (Map.Entry<String, Object> entry : new java.util.TreeMap<>(statistics).entrySet()) {
+            Object value = entry.getValue();
+
+            if (value instanceof Number number) {
+                node.put(entry.getKey(), number.longValue());
+            } else {
+                node.put(entry.getKey(), String.valueOf(value));
+            }
+        }
+    }
+
     // The administrators' view: the same, plus the numbers, the pool and the counters.
     public synchronized ObjectNode platformHealth() {
         ObjectNode body = JSON.objectNode();
@@ -373,6 +399,9 @@ public final class RuntimeMonitor implements AutoCloseable {
         if (bridge != null) {
             body.set("bridgeProcess", bridge);
         }
+
+        putStatistics(body.putObject("syncModel"), syncStatistics.get());
+        putStatistics(body.putObject("learningEvents"), eventStatistics.get());
 
         ObjectNode runtime = body.putObject("runtime");
 

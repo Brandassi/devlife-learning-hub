@@ -10,11 +10,34 @@ import { toast } from "sonner";
 const SHORT = 4_000;
 const LONG = 7_000;
 
-const roleLabels = { ADMIN: "administrador", STUDENT: "estudante" } as const;
+const roleLabels = { ADMIN: "administrador", MODERATOR: "moderador", STUDENT: "estudante" } as const;
 
 export const notify = {
+
+  conflictResolved(title: string) {
+    toast.success("Conflito resolvido", { description: `${title}: a versão combinada já está em todos os seus dispositivos.`, duration: SHORT });
+  },
+
+  conflictKeptEdit(title: string) {
+    toast("Conflito resolvido", {
+      description: `${title}: você editou o texto enquanto decidia, então a sua edição foi mantida e será sincronizada.`,
+      duration: LONG,
+    });
+  },
+
+  conflictFailure(message: string) {
+    toast.error("Não foi possível resolver o conflito", { id: "conflict-failure", description: message, duration: LONG });
+  },
+
+  conflictDetected(count: number) {
+    toast(count === 1 ? "Uma anotação foi editada em dois dispositivos" : `${count} anotações foram editadas em dois dispositivos`, {
+      id: "conflict-detected",
+      description: "Escolha qual versão manter em Conflitos, na barra lateral. Nada foi apagado.",
+      duration: LONG,
+    });
+  },
   loginSuccess(name: string) {
-    toast.success(`Olá, ${name}`, { id: "login-success", description: "Você entrou no DevLife.", duration: SHORT });
+    toast.success(`Olá, ${name}`, { id: "login-success", description: "Você entrou na UniGCB.", duration: SHORT });
   },
 
   loginFailure(message: string) {
@@ -24,7 +47,7 @@ export const notify = {
   registrationSuccess(name: string) {
     toast.success("Conta criada", {
       id: "registration-success",
-      description: `Bem-vindo ao DevLife, ${name}.`,
+      description: `Bem-vindo à UniGCB, ${name}.`,
       duration: SHORT,
     });
   },
@@ -101,7 +124,7 @@ export const notify = {
   databaseUnavailable() {
     toast.error("Database Unavailable", {
       id: "runtime-database",
-      description: "O MySQL não responde. O DevLife tenta reconectar sozinho; seus dados no navegador estão preservados.",
+      description: "O MySQL não responde. A UniGCB tenta reconectar sozinha; seus dados no navegador estão preservados.",
       duration: LONG,
     });
   },

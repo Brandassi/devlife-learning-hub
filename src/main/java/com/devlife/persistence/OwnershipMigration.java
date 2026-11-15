@@ -34,6 +34,18 @@ import java.util.Map;
 public final class OwnershipMigration {
 
     public static final int VERSION = 2;
+    // Sync model v3 (Sprint 24): the versioned records, the change feed, the cursors and the device state.
+    public static final int SYNC_VERSION = 3;
+    // The learning event store (Sprint 26): one new table, created by schema.sql; the migration records that it is there.
+    public static final int EVENTS_VERSION = 4;
+
+    // What conflict_records gained in version 3 (column, definition). Added only when missing.
+    private static final String[][] CONFLICT_COLUMNS = {
+        {"section", "VARCHAR(20) NULL"}, {"record_key", "VARCHAR(190) NULL"}, {"rule", "VARCHAR(30) NULL"},
+        {"base_version", "BIGINT NULL"}, {"server_version", "BIGINT NULL"}, {"remote_device_id", "VARCHAR(64) NULL"},
+        {"local_value", "JSON NULL"}, {"remote_value", "JSON NULL"}, {"resolved_value", "JSON NULL"},
+        {"resolution", "VARCHAR(20) NULL"}, {"resolved_at", "DATETIME(3) NULL"},
+    };
 
     public record TableReport(String table, long before, long after, long assigned) {
     }
@@ -116,8 +128,13 @@ public final class OwnershipMigration {
                     "A migração de propriedade alterou o número de linhas de uma tabela; verifique o relatório e restaure o backup.");
         }
 
+        applySyncModel(db);
+        ensureModeratorRoleAllowed(db);
+
         record(db, 1, "baseline (Sprint 21)");
         record(db, VERSION, "ownership (Sprint 22)");
+        record(db, SYNC_VERSION, "sync model v3 (Sprint 24)");
+        record(db, EVENTS_VERSION, "learning event store (Sprint 26)");
         RuntimeLog.info("migration", "propriedade aplicada: " + tables.stream()
                 .map(table -> table.table() + "=" + table.after() + "(+" + table.assigned() + " atribuídas)")
                 .reduce((a, b) -> a + " " + b).orElse(""));
@@ -127,12 +144,16 @@ public final class OwnershipMigration {
 
     // Whether the ownership migration is recorded as done.
     public static boolean isRecorded(Connection db) throws SQLException {
+        return isRecorded(db, VERSION);
+    }
+
+    public static boolean isRecorded(Connection db, int version) throws SQLException {
         if (!tableExists(db, "schema_migrations")) {
             return false;
         }
 
         try (PreparedStatement q = db.prepareStatement("SELECT COUNT(*) FROM schema_migrations WHERE version = ?")) {
-            q.setInt(1, VERSION);
+            q.setInt(1, version);
 
             try (ResultSet rows = q.executeQuery()) {
                 rows.next();
@@ -142,6 +163,20 @@ public final class OwnershipMigration {
     }
 
     // Steps ----------------------------------------------------------------------------------
+
+    // Version 3 only adds: the new tables come from schema.sql, and here conflict_records gets the columns
+    // that describe a conflict. Nothing is changed or deleted, and a column that is already there is left alone.
+    private static void applySyncModel(Connection db) throws SQLException {
+        for (String[] column : CONFLICT_COLUMNS) {
+            if (!columnExists(db, "conflict_records", column[0])) {
+                update(db, "ALTER TABLE conflict_records ADD COLUMN " + column[0] + " " + column[1]);
+            }
+        }
+
+        if (!indexExists(db, "conflict_records", "ix_conflicts_record")) {
+            update(db, "ALTER TABLE conflict_records ADD KEY ix_conflicts_record (user_id, section, record_key)");
+        }
+    }
 
     private static String[] bootstrapAdministrator(Connection db) throws SQLException {
         try (Statement s = db.createStatement(); ResultSet rows = s.executeQuery(
@@ -229,6 +264,22 @@ public final class OwnershipMigration {
             case "xp_history" -> "xp";
             default -> table;
         };
+    }
+
+    private static void ensureModeratorRoleAllowed(Connection db) throws SQLException {
+        if (!tableExists(db, "users")) {
+            return;
+        }
+        try (Statement s = db.createStatement()) {
+            s.execute("ALTER TABLE users DROP CHECK chk_users_role");
+        } catch (SQLException ignored) {
+            // Check constraint may not exist or may have already been dropped
+        }
+        try (Statement s = db.createStatement()) {
+            s.execute("ALTER TABLE users ADD CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MODERATOR', 'STUDENT'))");
+        } catch (SQLException ignored) {
+            // Constraint may already be present or check constraints unsupported
+        }
     }
 
     // Every browser that already signed in becomes its user's device, then each session is

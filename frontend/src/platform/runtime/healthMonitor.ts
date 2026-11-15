@@ -19,7 +19,7 @@ import { updateDiagnostics } from "./startupDiagnostics";
 const STEADY_MS = 30_000;
 const RECONNECT_MS = 5_000;
 
-export type Connection = "unknown" | "connected" | "disconnected";
+type Connection = "unknown" | "connected" | "disconnected";
 
 export interface RuntimeState {
   connection: Connection;
@@ -33,7 +33,6 @@ export interface RuntimeState {
 
 let state: RuntimeState = { connection: "unknown", health: null, failure: null, url: persistenceConfig.apiUrl };
 const listeners = new Set<() => void>();
-let timer: number | null = null;
 let running = false;
 let announcedReady = false;
 let checking: Promise<void> | null = null;
@@ -101,7 +100,7 @@ function announce(before: RuntimeState, health: HealthBody | null): void {
 }
 
 // "UP (database UP, ...) in 12 ms" or "UNREACHABLE: network: Failed to fetch ... [url]".
-export function describeProbe(probe: HealthProbe): string {
+function describeProbe(probe: HealthProbe): string {
   if (probe.health) {
     const h = probe.health;
 
@@ -171,7 +170,7 @@ function schedule(): void {
     return;
   }
 
-  timer = window.setTimeout(async () => {
+  window.setTimeout(async () => {
     try {
       await checkHealthNow();
     } finally {
@@ -195,13 +194,4 @@ export function startHealthMonitor(): void {
     }
   });
   window.addEventListener("online", () => void checkHealthNow());
-}
-
-export function stopHealthMonitor(): void {
-  running = false;
-
-  if (timer !== null) {
-    window.clearTimeout(timer);
-    timer = null;
-  }
 }

@@ -8,7 +8,7 @@ import type { PlanAction, PlanFact, PlanMilestone, SessionMinutes } from "./Stud
 //   lesson       a lesson was started and not finished
 //   next-lesson  the next lesson the study plan recommends
 //   waiting      none of them: nothing to start, only what to review or practice
-export type ResumeState = "session" | "lesson" | "next-lesson" | "waiting";
+type ResumeState = "session" | "lesson" | "next-lesson" | "waiting";
 
 // The guided session in progress, reduced to what the card shows.
 export interface SessionBrief {
@@ -31,7 +31,7 @@ export interface LessonBrief {
   lessonMinutes: number;
 }
 
-export interface NextLessonBrief {
+interface NextLessonBrief {
   conceptId: string;
   title: string;
   areaTitle: string;

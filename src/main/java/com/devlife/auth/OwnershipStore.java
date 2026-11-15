@@ -12,28 +12,17 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Statement;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 // What the platform knows about who owns what (Sprint 22), read and written over the
 // shared pool:
 //
 //   sync events        every synchronization the bridge sees, with user, device and session
-//   conflict records   the place where conflicts between devices will be kept (nothing writes it yet)
 //   statistics         counts for the administrators: owners, devices, sessions
 //
 // Only counts and metadata leave this class: never the content of a user's learning
 // data. Who may see them is decided by AuthService (permissions), as everywhere else.
 public final class OwnershipStore {
-
-    public enum ConflictState { DETECTED, RESOLVED, DISMISSED }
-
-    // A conflict between two devices of one user. Foundation only: detection and
-    // resolution come with the multi-device synchronization.
-    public record ConflictRecord(long id, String userId, String deviceId, LocalDateTime createdAt, ConflictState state) {
-    }
 
     // Owned users: users that own learning data. Owned devices: every registered device (each has exactly
     // one owner). Owned sessions: sessions open now (each has exactly one user).
@@ -107,50 +96,6 @@ public final class OwnershipStore {
                 "DELETE FROM sync_events WHERE created_at < ?")) {
             q.setObject(1, now().minusDays(90));
             return q.executeUpdate();
-        } catch (SQLException e) {
-            throw translate(e);
-        }
-    }
-
-    // Conflict records (foundation) -------------------------------------------------------------
-
-    public ConflictRecord openConflict(String userId, String deviceId) throws StorageException {
-        LocalDateTime at = now();
-
-        try (Connection db = pool.get(); PreparedStatement q = db.prepareStatement(
-                "INSERT INTO conflict_records (user_id, device_id, state, created_at) VALUES (?,?,?,?)",
-                Statement.RETURN_GENERATED_KEYS)) {
-            q.setString(1, userId);
-            q.setString(2, deviceId);
-            q.setString(3, ConflictState.DETECTED.name());
-            q.setObject(4, at);
-            q.executeUpdate();
-
-            try (ResultSet keys = q.getGeneratedKeys()) {
-                keys.next();
-                return new ConflictRecord(keys.getLong(1), userId, deviceId, at, ConflictState.DETECTED);
-            }
-        } catch (SQLException e) {
-            throw translate(e);
-        }
-    }
-
-    public List<ConflictRecord> conflictsOf(String userId) throws StorageException {
-        try (Connection db = pool.get(); PreparedStatement q = db.prepareStatement(
-                "SELECT id, user_id, device_id, state, created_at FROM conflict_records WHERE user_id = ? ORDER BY id")) {
-            q.setString(1, userId);
-
-            try (ResultSet rows = q.executeQuery()) {
-                List<ConflictRecord> list = new ArrayList<>();
-
-                while (rows.next()) {
-                    list.add(new ConflictRecord(rows.getLong("id"), rows.getString("user_id"),
-                            rows.getString("device_id"), rows.getObject("created_at", LocalDateTime.class),
-                            ConflictState.valueOf(rows.getString("state"))));
-                }
-
-                return list;
-            }
         } catch (SQLException e) {
             throw translate(e);
         }

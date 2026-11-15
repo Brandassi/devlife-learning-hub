@@ -1,4 +1,4 @@
-import { subscribeToSyncEvents } from "../../persistence/syncService";
+import { getSyncStatus, subscribeToSync, subscribeToSyncEvents } from "../../persistence/syncService";
 import { notify } from "../notifications/notify";
 
 // Tells an administrator how synchronization went, as it happens. Only what a
@@ -26,5 +26,21 @@ export function startSyncToasts(): () => void {
 
       notify.syncSuccess(`${way}: ${records}.`);
     }
+  });
+}
+
+// Everybody, students included, is told once when a note was edited on two devices: it is their own writing and a
+// decision only they can make. The wording is plain; nothing technical.
+export function startConflictToasts(): () => void {
+  let known = getSyncStatus().openConflicts;
+
+  return subscribeToSync(() => {
+    const now = getSyncStatus().openConflicts;
+
+    if (now > known) {
+      notify.conflictDetected(now);
+    }
+
+    known = now;
   });
 }

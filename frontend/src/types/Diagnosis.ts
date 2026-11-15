@@ -90,7 +90,7 @@ export interface RiskConcept {
 }
 
 // Why a recommendation is made: a fact the learner can check, with the numbers.
-export type EvidenceCode =
+type EvidenceCode =
   | "high-attempts-low-accuracy"
   | "persistent-wrong"
   | "wrong-exercises"
@@ -111,7 +111,7 @@ export interface Evidence {
 }
 
 // What to do: study the concept again, do the review, or practice.
-export type RecommendationKind = "concept" | "review" | "exercises";
+type RecommendationKind = "concept" | "review" | "exercises";
 
 export interface Recommendation {
   id: string;

@@ -1,5 +1,3 @@
-import { persistenceConfig } from "../../persistence/config";
-
 // GET /api/health: the bridge's own answer about the platform. It is public (no
 // session needed) and always quick: the bridge answers from what its watchdog last
 // saw, even when MySQL is down. When nothing answers at all, the bridge cannot be reached.
@@ -7,7 +5,7 @@ import { persistenceConfig } from "../../persistence/config";
 // A failed probe says WHY it failed, because "unavailable" alone cannot tell a bridge that
 // is down from one the browser cannot reach (port not forwarded, blocked, wrong URL).
 
-export type ComponentHealth = "UP" | "DOWN" | "DISABLED" | "UNKNOWN";
+type ComponentHealth = "UP" | "DOWN" | "DISABLED" | "UNKNOWN";
 
 export interface HealthBody {
   status: ComponentHealth;
@@ -91,9 +89,4 @@ export async function probeHealth(baseUrl: string, timeoutMs: number = TIMEOUT_M
   } finally {
     window.clearTimeout(timer);
   }
-}
-
-// The health, or null when the bridge could not be reached.
-export async function fetchHealth(timeoutMs: number = TIMEOUT_MS): Promise<HealthBody | null> {
-  return (await probeHealth(persistenceConfig.apiUrl, timeoutMs)).health;
 }

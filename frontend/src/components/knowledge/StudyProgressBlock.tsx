@@ -2,6 +2,8 @@ import { useVideoProgress } from "../../hooks/useVideoProgress";
 import { colors } from "../../theme";
 import type { ConceptStatus } from "../../types/Concept";
 import { COMPLETION_THRESHOLD, conceptStatusMeta } from "../../utils/status";
+import { completeLesson } from "../../services/progressService";
+import Button from "../ui/Button";
 import ProgressBar from "../ui/ProgressBar";
 import StatusDot from "../ui/StatusDot";
 
@@ -23,7 +25,7 @@ function getHint(
 
   switch (status) {
     case "COMPLETED":
-      return "Concluído automaticamente ao assistir à aula.";
+      return "Concluído com sucesso.";
     case "REVIEW_NEEDED":
       return "Este conceito precisa ser revisado.";
     case "IN_PROGRESS":
@@ -70,6 +72,18 @@ export default function StudyProgressBlock({
       {status !== "NOT_STARTED" && (
         <div className="study-progress__bar">
           <ProgressBar value={watchedPercent} label="Aula assistida" />
+        </div>
+      )}
+
+      {status === "IN_PROGRESS" && (
+        <div style={{ marginTop: "14px" }}>
+          <Button
+            size="sm"
+            variant="neutral"
+            onClick={() => completeLesson(conceptId)}
+          >
+            Concluir aula
+          </Button>
         </div>
       )}
     </div>

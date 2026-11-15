@@ -24,8 +24,8 @@ export type HealthReason =
   | "sync-delay";
 
 // Records waiting longer than this are late; longer than the second, very late.
-export const DELAY_WARNING_MS = 60_000;
-export const DELAY_CRITICAL_MS = 15 * 60_000;
+const DELAY_WARNING_MS = 60_000;
+const DELAY_CRITICAL_MS = 15 * 60_000;
 
 export interface HealthInput {
   mode: StorageMode;
@@ -48,7 +48,7 @@ export interface HealthCheck {
   value: number | null;
 }
 
-export interface HealthReasonItem {
+interface HealthReasonItem {
   code: HealthReason;
   level: "warning" | "critical";
 }

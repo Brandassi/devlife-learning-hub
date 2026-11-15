@@ -28,7 +28,7 @@ export type PlanImpact = "high" | "medium" | "low";
 export type SessionMinutes = 15 | 30 | 45 | 60;
 
 // A fact that explains a recommendation: a number the learner can check.
-export type PlanFactCode =
+type PlanFactCode =
   | "review-overdue" // a: review score, text: priority
   | "forgotten" // the memory of the concept faded
   | "low-review-score" // a: review score
@@ -104,7 +104,7 @@ export interface PlanToday {
   repeatedMistakes: number;
 }
 
-export interface PlanWeek {
+interface PlanWeek {
   // How many sessions of the recommended length fit the week, from the recent pace.
   sessionsPerWeek: number;
   capacityMinutes: number;

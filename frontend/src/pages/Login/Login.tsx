@@ -15,7 +15,7 @@ type Tab = "bootstrap" | "signin" | "register" | "forgot";
 
 const TITLES: Record<Tab, { title: string; lead: string }> = {
   bootstrap: { title: "Primeiro acesso", lead: "Crie o administrador que vai configurar a plataforma." },
-  signin: { title: "Entrar", lead: "Use sua conta do DevLife." },
+  signin: { title: "Entrar", lead: "Use sua conta da UniGCB." },
   register: { title: "Criar conta", lead: "Leva menos de um minuto." },
   forgot: { title: "Esqueci a senha", lead: "Recuperar o acesso à sua conta." },
 };
@@ -96,7 +96,7 @@ export default function Login() {
   return (
     <AuthShell>
       <div className="auth-card">
-        <div role="tablist" aria-label="Acesso ao DevLife" className="auth-tabs">
+        <div role="tablist" aria-label="Acesso à UniGCB" className="auth-tabs">
           {tabs.map((tab) => (
             <button
               key={tab}
@@ -121,13 +121,13 @@ export default function Login() {
           {unavailable && (
             <div className="auth-banner" role="alert" data-testid="login-unavailable">
               <p>
-                <strong>DevLife service is currently unavailable.</strong>
+                <strong>O serviço UniGCB está temporariamente indisponível.</strong>
                 <br />
-                Attempting reconnection...
+                Tentando reconectar...
               </p>
 
               <Button size="sm" onClick={() => void retry()} disabled={retrying}>
-                {retrying ? "Retrying…" : "Retry"}
+                {retrying ? "Tentando novamente…" : "Tentar novamente"}
               </Button>
 
               {/* Why, in one line: what the browser tried and what happened. */}

@@ -1,10 +1,7 @@
 import {
   Activity,
   ChartNoAxesColumn,
-  Columns2,
   DatabaseBackup,
-  Hexagon,
-  History,
   KeyRound,
   House,
   LayoutDashboard,
@@ -47,11 +44,8 @@ export interface NavigationGroup {
 const LEARNING: NavigationItem[] = [
   { label: "Início", to: paths.home, icon: House, requires: "learning:use" },
   { label: "Jornada", to: paths.journey, icon: Route, requires: "learning:use" },
-  { label: "Conhecimento", to: paths.knowledge, icon: Columns2, requires: "learning:use" },
-  { label: "Conceitos", to: paths.conceptIndex, icon: Hexagon, requires: "learning:use" },
   { label: "Grafo", to: paths.graph(), icon: Waypoints, requires: "learning:use" },
   { label: "Análises", to: paths.analytics, icon: ChartNoAxesColumn, requires: "learning:use" },
-  { label: "Linha do tempo", to: paths.timeline, icon: History, requires: "learning:use" },
 ];
 
 const PLATFORM: NavigationItem[] = [
@@ -67,6 +61,10 @@ const PLATFORM: NavigationItem[] = [
 
 const AREAS: Record<ExperienceMode, NavigationGroup[]> = {
   STUDENT: [{ id: "learning", label: null, items: LEARNING }],
+  MODERATOR: [
+    { id: "learning", label: null, items: LEARNING },
+    { id: "platform", label: "Plataforma", items: PLATFORM },
+  ],
   ADMIN: [
     { id: "learning", label: null, items: LEARNING },
     { id: "platform", label: "Plataforma", items: PLATFORM },

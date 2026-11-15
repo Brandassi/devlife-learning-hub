@@ -226,7 +226,7 @@ export default function RestoreBackupCard() {
                 onChange={(event) => setConfirmed(event.target.checked)}
                 disabled={busy}
               />
-              Entendo que isto substitui o progresso atual. Fechei as outras abas do DevLife.
+              Entendo que isto substitui o progresso atual. Fechei as outras abas da UniGCB.
             </label>
           </div>
 

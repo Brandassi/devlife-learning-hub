@@ -123,6 +123,7 @@ export default function UserForm({
             disabled={editing !== null && !canCreateAdministrator}
           >
             <option value="STUDENT">{roleLabels.STUDENT}</option>
+            <option value="MODERATOR">{roleLabels.MODERATOR}</option>
             {(canCreateAdministrator || values.role === "ADMIN") && <option value="ADMIN">{roleLabels.ADMIN}</option>}
           </select>
         </div>

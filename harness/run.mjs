@@ -10,7 +10,10 @@ import { API_PORT, HARNESS_DIR, MYSQL_PORT, harnessPaths, startBridge, startMysq
 //
 //   node harness/run.mjs                    every scenario
 //   node harness/run.mjs baseline           the regression baseline only (Sprint 21 - 22.3 guarantees)
-//   node harness/run.mjs multidevice        the Sprint 23 user story on today's engine
+//   node harness/run.mjs protocol           the sync protocol (sync model v3) spoken directly to the bridge
+//   node harness/run.mjs conflicts          conflict detection, resolution, diagnostics and history (Sprint 25)
+//   node harness/run.mjs events             the learning event store: schema, ingest, idempotency, isolation, summary (Sprint 26)
+//   node harness/run.mjs multidevice        the multi-device user story with the real browser engine
 //   node harness/run.mjs --only "text"      scenarios whose name contains the text
 //
 // Result per scenario: PASS, FAIL (a regression: exit code 1), TODO (fails today, as expected, because Sprint 23
@@ -19,8 +22,8 @@ import { API_PORT, HARNESS_DIR, MYSQL_PORT, harnessPaths, startBridge, startMysq
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const only = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
-const groups = args.filter((arg) => ["baseline", "multidevice"].includes(arg));
-const wanted = groups.length > 0 ? groups : ["baseline", "multidevice"];
+const groups = args.filter((arg) => ["baseline", "protocol", "conflicts", "events", "multidevice"].includes(arg));
+const wanted = groups.length > 0 ? groups : ["baseline", "protocol", "conflicts", "events", "multidevice"];
 const colour = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code) => (text) => (colour ? `\u001b[${code}m${text}\u001b[0m` : text);
 const green = paint("32");
@@ -107,10 +110,10 @@ try {
       console.log(`  ${label}  ${scenario.name} ${dim(`(${seconds}s)`)}`);
 
       if (outcome === "FAIL") {
-        console.log(red(`        ${String(error?.message ?? error).split("\n")[0]}`));
+        console.log(red(`        ${String(error?.message ?? error).split("\n").filter(Boolean).slice(0, 4).join(" | ")}`));
       } else if (outcome === "TODO") {
         console.log(dim(`        expected today: ${scenario.todo}`));
-        console.log(dim(`        observed: ${String(error?.message ?? error).split("\n")[0]}`));
+        console.log(dim(`        observed: ${String(error?.message ?? error).split("\n").filter(Boolean).slice(0, 4).join(" | ")}`));
       }
 
       results.push({ group, name: scenario.name, area: scenario.area, outcome, seconds: Number(seconds), todo: scenario.todo ?? null, detail: error ? String(error.message).split("\n")[0] : null });

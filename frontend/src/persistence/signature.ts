@@ -41,6 +41,11 @@ function hash(text: string): string {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 
+// A short fingerprint of one record's value (key order and undefined fields do not matter).
+export function valueSignature(value: unknown): string {
+  return hash(JSON.stringify(canonical(value)) ?? "null");
+}
+
 export function snapshotSignature(snapshot: BackupFile | null): string {
   if (snapshot === null) {
     return "empty";

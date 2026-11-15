@@ -150,7 +150,7 @@ export default function ConceptPathSection({ concept }: { concept: ConceptDetail
             </p>
 
             {current.recommended && (
-              <p className="concept-path__note">Recomendação atual do coach</p>
+              <p className="concept-path__note">Próximo passo recomendado</p>
             )}
           </article>
 

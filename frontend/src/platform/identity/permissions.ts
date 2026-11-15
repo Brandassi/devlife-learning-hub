@@ -43,12 +43,12 @@ export function can(session: Pick<PlatformSession, "permissions">, permission: P
 
 // What a route needs. The route guard reads this table; the server still checks
 // every request the page makes, so the guard is a courtesy, not the protection.
-export interface RouteRule {
+interface RouteRule {
   path: string;
   requires: Permission;
 }
 
-export const ROUTE_RULES: readonly RouteRule[] = [
+const ROUTE_RULES: readonly RouteRule[] = [
   { path: "/", requires: "learning:use" },
   { path: "/journey", requires: "learning:use" },
   { path: "/knowledge", requires: "learning:use" },

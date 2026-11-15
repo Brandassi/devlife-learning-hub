@@ -60,8 +60,15 @@ Object.defineProperty(globalThis, "navigator", { value: fakeWindow.navigator, co
 // Count the requests this device makes, so scenarios can reason about traffic.
 const realFetch = globalThis.fetch;
 
+let networkUp = true;
+
 globalThis.fetch = async (...args) => {
   counters.requests += 1;
+
+  if (!networkUp) {
+    counters.failedRequests += 1;
+    throw new TypeError("fetch failed (the harness took this device's network down)");
+  }
 
   try {
     return await realFetch(...args);
@@ -75,6 +82,13 @@ globalThis.fetch = async (...args) => {
 
 process.env.VITE_STORAGE_MODE = "hybrid";
 process.env.VITE_STORAGE_API_URL = apiUrl;
+// A heartbeat every 2 s keeps the scenarios short; production uses 15 s (DEVLIFE_HARNESS_HEARTBEAT_MS=15000 to check).
+// The learning events are flushed every second here (15 s in production).
+process.env.VITE_EVENTS_FLUSH_MS = options.eventsFlushMs ?? "1000";
+process.env.VITE_SYNC_HEARTBEAT_MS = options.heartbeatMs ?? process.env.DEVLIFE_HARNESS_HEARTBEAT_MS ?? "2000";
+if (options.engine) {
+  process.env.VITE_SYNC_ENGINE = options.engine;
+}
 
 const vite = await createServer({
   root: FRONTEND,
@@ -95,6 +109,11 @@ const progress = await load("/src/services/progressService.ts");
 const notes = await load("/src/services/conceptNotesService.ts");
 const generated = await load("/src/services/generatedData.ts");
 const localProviders = await load("/src/persistence/providers.ts");
+const noteConflicts = await load("/src/platform/sync/noteConflicts.ts");
+const learningEvents = await load("/src/persistence/learningEventDispatcher.ts");
+const practice = await load("/src/services/practiceService.ts");
+const exerciseService = await load("/src/services/exerciseService.ts");
+const reviews = await load("/src/services/reviewService.ts");
 
 let session = null;
 
@@ -124,6 +143,7 @@ const commands = {
   // The app starting: MySQL's data is loaded first, then the periodic check runs.
   async start() {
     await sync.startPersistence();
+    learningEvents.startLearningEvents();
 
     return sync.getSyncStatus();
   },
@@ -159,7 +179,14 @@ const commands = {
     return localProviders.localProvider.loadSnapshot();
   },
 
-  status: () => ({ ...sync.getSyncStatus(), counters, reloads: counters.reloads }),
+  status: () => ({ ...sync.getSyncStatus(), counters, reloads: counters.reloads, diagnostics: sync.getSyncDiagnostics() }),
+
+  // This device alone loses (or regains) its network; the bridge and the other devices are unaffected.
+  setNetwork({ up }) {
+    networkUp = up;
+
+    return up;
+  },
 
   // Forces what "go offline" does in a browser, for fault injection.
   setOnline({ online }) {
@@ -176,6 +203,43 @@ const commands = {
     documentTarget.visibilityState = "visible";
   },
 
+  // The conflicts of notes the server has open for this user, as this device would list them.
+  openConflicts: () => sync.refreshConflicts(),
+
+  // What the person presses in the inspector: mine / theirs / custom (with the merged text). The side mapping is the
+  // app's own (noteConflicts.viewOf), so a wrong mapping would show up here as the wrong text winning.
+  async resolveConflict({ key, pick, value }) {
+    const open = await sync.refreshConflicts();
+    const conflict = open.find((item) => item.key === key);
+
+    if (!conflict) {
+      throw new Error(`no open conflict for ${key}`);
+    }
+
+    const view = noteConflicts.viewOf(conflict, session.deviceId);
+    const choice = pick === "mine" ? view.chooseMine : pick === "theirs" ? view.chooseTheirs : "custom";
+    const outcome = await sync.resolveNoteConflict(conflict, choice, pick === "custom" ? value : undefined);
+
+    return { outcome, choice, mine: view.mine, theirs: view.theirs };
+  },
+
+  // Learning events: what the app's own services record, the queue and the flush.
+  submitExercise() {
+    const concept = generated.concepts.find((item) => exerciseService.getExercisesByConceptId(item.id).length > 0);
+    const exercise = exerciseService.getExercisesByConceptId(concept.id)[0];
+
+    practice.submitAnswer(exercise, "__certainly-wrong__");
+
+    return { conceptId: concept.id, exerciseId: exercise.id };
+  },
+  completeReview: ({ conceptId, correct, total }) => reviews.completeReview(conceptId, { correct, total }),
+  recordEvent: (input) => learningEvents.recordLearningEvent(input),
+  flushEvents: () => learningEvents.flushLearningEvents(),
+  eventStats: () => learningEvents.getLearningEventStats(),
+  eventSummary: ({ since }) => learningEvents.fetchLearningSummary(since),
+
+  forceFullSync: () => sync.forceFullSync(),
+  syncDiagnostics: () => sync.getSyncDiagnostics(),
   dumpStorage: () => storage.dump(),
   token: () => session?.token ?? null,
   stop: async () => { await vite.close(); setTimeout(() => process.exit(0), 50); return true; },

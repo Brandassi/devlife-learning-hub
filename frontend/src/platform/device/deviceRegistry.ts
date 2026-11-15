@@ -26,9 +26,9 @@ export interface ParsedEnvironment {
   os: string;
 }
 
-export type DeviceEventType = "registered" | "renamed" | "environment-changed";
+type DeviceEventType = "registered" | "renamed" | "environment-changed";
 
-export interface DeviceEvent {
+interface DeviceEvent {
   at: string;
   type: DeviceEventType;
   detail: string | null;
@@ -56,8 +56,8 @@ const MAX_EVENTS = 20;
 const MAX_NAME_LENGTH = 40;
 
 // A device seen this recently is active; within a day, idle; else inactive.
-export const ACTIVE_WITHIN_MS = 5 * 60_000;
-export const IDLE_WITHIN_MS = 24 * 3_600_000;
+const ACTIVE_WITHIN_MS = 5 * 60_000;
+const IDLE_WITHIN_MS = 24 * 3_600_000;
 
 export function parseEnvironment(env: Pick<DeviceEnvironment, "userAgent" | "platform">): ParsedEnvironment {
   const ua = env.userAgent;
@@ -117,20 +117,20 @@ function hash(text: string): string {
 }
 
 // The browser's version is left out: updating the browser is not a new device.
-export function computeFingerprint(env: DeviceEnvironment, installationId: string): string {
+function computeFingerprint(env: DeviceEnvironment, installationId: string): string {
   const { browser, os } = parseEnvironment(env);
 
   return hash([browser, os, env.origin, env.timeZone, env.language, installationId].join("|"));
 }
 
-export function defaultDeviceName(parsed: ParsedEnvironment, id: DeviceId): string {
+function defaultDeviceName(parsed: ParsedEnvironment, id: DeviceId): string {
   const tail = id.slice(-4).toUpperCase();
 
   return `DEVLIFE-${parsed.os}-${parsed.browser}-${tail}`.toUpperCase().replace(/\s+/g, "-");
 }
 
 // A name the learner typed: trimmed and bounded; null when there is nothing left.
-export function sanitizeDeviceName(name: string): string | null {
+function sanitizeDeviceName(name: string): string | null {
   const clean = name.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH);
 
   return clean === "" ? null : clean;

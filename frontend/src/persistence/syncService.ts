@@ -1,6 +1,11 @@
 import { getExerciseById } from "../services/exerciseService";
 import { persistenceConfig } from "./config";
-import { asManualSync } from "./requestAuth";
+import { asManualSync, requestHeaders } from "./requestAuth";
+import { createEngine, freshMeta } from "./syncEngine";
+import type { EngineMeta, SyncEngine } from "./syncEngine";
+import { syncClient } from "./syncClient";
+import type { ConflictRecord, HistoryEntry, ResolveChoice, SyncDiagnosticsResponse } from "./syncClient";
+import { recordId } from "./syncRecords";
 import { StorageError, isUnavailable, toStorageError } from "./errors";
 import type { StorageErrorCode } from "./errors";
 import { HybridStorageProvider } from "./HybridStorageProvider";
@@ -46,6 +51,9 @@ export interface SyncStatus {
   lastSyncedAt: string | null;
   error: { code: StorageErrorCode; title: string; hint: string; detail?: string } | null;
   conflict: { local: BackupSummary; remote: BackupSummary } | null;
+  // Notes edited on two devices that a person has to settle (sync model v3): how many are open. Synchronization
+  // goes on for everything else meanwhile.
+  openConflicts: number;
 }
 
 // Audit trail ------------------------------------------------------------------------
@@ -107,6 +115,13 @@ interface SyncMeta {
 }
 
 const META_KEY = "devlife.sync.v1";
+// Sync model v3 keeps its own record (the baseline of every logical record, the position in the server's feed).
+// "v1" in the environment brings the whole-snapshot reconcile back, for comparison.
+const ENGINE_META_KEY = "devlife.sync.v3";
+const engineVersion: "v1" | "v3" = import.meta.env.VITE_SYNC_ENGINE === "v1" ? "v1" : "v3";
+const HEARTBEAT_MS = Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) > 0 ? Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) : 15_000;
+const HIDDEN_HEARTBEAT_MS = 60_000;
+const APP_VERSION = "sprint-24";
 const CHECK_INTERVAL_MS = 4_000;
 const MAX_BACKOFF_MS = 60_000;
 const BOOT_TIMEOUT_MS = 6_000;
@@ -119,6 +134,7 @@ let status: SyncStatus = {
   lastSyncedAt: null,
   error: null,
   conflict: null,
+  openConflicts: 0,
 };
 const listeners = new Set<() => void>();
 let busy = false;
@@ -127,6 +143,9 @@ let failures = 0;
 let nextAttemptAt = 0;
 let lastLocalSignature: string | null = null;
 let pendingConflict: { local: BackupFile | null; remote: BackupFile | null } | null = null;
+let lastPending = 0;
+let heartbeatTimer: number | null = null;
+let lastHeartbeatAt = 0;
 
 export function getSyncStatus(): SyncStatus {
   return status;
@@ -232,6 +251,156 @@ let masterySource: (() => MasterySection) | null = null;
 
 export function registerMasterySource(source: () => MasterySection): void {
   masterySource = source;
+}
+
+// Sync model v3 ----------------------------------------------------------------------------
+
+function readEngineMeta(): EngineMeta | null {
+  try {
+    const parsed: Partial<EngineMeta> | null = JSON.parse(window.localStorage.getItem(ENGINE_META_KEY) ?? "null");
+
+    if (parsed?.version === 3 && typeof parsed.records === "object" && parsed.records !== null) {
+      // Entries written by Sprint 24 have no kind: they were conflicts.
+      const held = Object.fromEntries(
+        Object.entries(parsed.held ?? {})
+          .filter(([, entry]) => typeof entry === "object" && entry !== null && typeof entry.sig === "string")
+          .map(([id, entry]) => [id, { sig: entry.sig, version: typeof entry.version === "number" ? entry.version : 0, kind: entry.kind === "rejected" ? "rejected" : "conflict" }]),
+      );
+
+      return { ...freshMeta(), ...parsed, held } as EngineMeta;
+    }
+  } catch {
+    // No usable record: the next sync starts from the server's snapshot, which is safe.
+  }
+
+  return null;
+}
+
+// Tells the app's stores (which keep their working copy in memory) to read the browser's storage again, the way
+// they do when another tab writes it. No reload.
+function reloadStores(): void {
+  const event = new Event("storage");
+
+  Object.defineProperty(event, "key", { value: null });
+  window.dispatchEvent(event);
+}
+
+const engine: SyncEngine | null =
+  remote !== null && engineVersion === "v3"
+    ? createEngine({
+        client: syncClient,
+        readLocal: async () => {
+          const snapshot = await local.loadSnapshot();
+
+          return snapshot === null ? null : withConceptIds(snapshot);
+        },
+        writeLocal: (snapshot) => local.saveSnapshot(snapshot),
+        emptySnapshot,
+        flush: flushStores,
+        reloadStores,
+        mastery: () => masterySource?.(),
+        deviceId: () => requestHeaders()["X-DevLife-Device"] ?? "device",
+        loadMeta: readEngineMeta,
+        saveMeta: (meta) => {
+          try {
+            window.localStorage.setItem(ENGINE_META_KEY, JSON.stringify(meta));
+          } catch {
+            // Without the record the next start matches the snapshot again: safe.
+          }
+        },
+      })
+    : null;
+
+// Conflicts (sync model v3) ------------------------------------------------------------------------
+
+// The notes a person has to settle. Also lets this browser notice that another device settled one it was holding.
+export async function refreshConflicts(): Promise<ConflictRecord[]> {
+  if (remote === null || engine === null) {
+    return [];
+  }
+
+  const open = (await syncClient.conflicts("DETECTED")).filter((conflict) => conflict.section === "notes");
+
+  if (engine.heldConflicts().length > 0) {
+    const released = await engine.releaseResolved(new Set(open.map((conflict) => recordId(conflict.section, conflict.key))));
+
+    if (released > 0) {
+      emit({ operation: "pull", trigger: "auto", outcome: "success", records: released });
+    }
+  }
+
+  setStatus({ openConflicts: open.length });
+
+  return open;
+}
+
+// Settles a conflict and applies the agreed text here at once. choice is as the SERVER names the sides (local = the
+// device that lost, remote = the text the server holds): noteConflicts.ts translates what the person pressed.
+export async function resolveNoteConflict(conflict: ConflictRecord, choice: ResolveChoice, value?: string): Promise<"applied" | "kept-edit"> {
+  if (remote === null || engine === null) {
+    throw new StorageError("STORAGE_DISABLED", "O modo de armazenamento é local");
+  }
+
+  const answer = await syncClient.resolve(conflict.id, value === undefined ? { choice } : { choice, value });
+  const outcome = await engine.resolveHeld(recordId("notes", conflict.key), answer.value, answer.version, [conflict.localValue, conflict.remoteValue]);
+
+  emit({
+    operation: "sync",
+    trigger: "conflict",
+    outcome: "success",
+    records: 1,
+    resolution: choice === "local" ? "keep-local" : choice === "remote" ? "keep-remote" : null,
+  });
+  await refreshConflicts().catch(() => undefined);
+  nextAttemptAt = 0;
+
+  return outcome;
+}
+
+// The full picture of this user's synchronization, from the server, for the diagnostics page.
+export async function fetchSyncDiagnostics(): Promise<SyncDiagnosticsResponse> {
+  return syncClient.diagnostics();
+}
+
+export async function fetchSyncHistory(device: string | null, limit = 50): Promise<HistoryEntry[]> {
+  return syncClient.history(device, limit);
+}
+
+// "Force a full synchronization": reads the server's records again (a snapshot merge, never a replace) and runs a
+// cycle now. Safe to repeat: what is clean here is brought up to date, what was edited here is sent, held conflicts
+// stay held.
+export async function forceFullSync(): Promise<Reconciled | "failed"> {
+  if (engine === null) {
+    return "failed";
+  }
+
+  engine.forceResync();
+  nextAttemptAt = 0;
+
+  return runV3("manual");
+}
+
+// What the engine knows, for the diagnostics and the tests.
+export function getSyncDiagnostics(): {
+  engine: "v1" | "v3";
+  watermark: number | null;
+  head: number | null;
+  epoch: number | null;
+  tracked: number;
+  held: number;
+  pending: number;
+} {
+  const meta = engine?.meta() ?? null;
+
+  return {
+    engine: engineVersion,
+    watermark: meta?.watermark ?? null,
+    head: meta === null ? null : meta.head,
+    epoch: meta?.epoch ?? null,
+    tracked: meta === null ? 0 : Object.keys(meta.records).length,
+    held: meta === null ? 0 : Object.keys(meta.held).length,
+    pending: lastPending,
+  };
 }
 
 // Sends the browser's data to MySQL and notes what both sides look like now.
@@ -371,7 +540,124 @@ async function run(allowPull: boolean, trigger: SyncTrigger): Promise<Reconciled
   }
 }
 
+// One cycle of the v3 engine, turned into the status and the history the rest of the app reads.
+async function runV3(trigger: SyncTrigger): Promise<Reconciled | "failed"> {
+  if (remote === null || engine === null || busy) {
+    return "failed";
+  }
+
+  busy = true;
+  setStatus({ state: "syncing" });
+
+  try {
+    const result = await engine.cycle(status.state);
+
+    failures = 0;
+    nextAttemptAt = 0;
+    lastPending = result.pending;
+
+    if (result.pushed > 0) {
+      emit({ operation: "push", trigger, outcome: "success", records: result.pushed });
+    }
+
+    if (result.pulled > 0) {
+      emit({ operation: "pull", trigger, outcome: "success", records: result.pulled });
+    }
+
+    if (result.conflicts > 0) {
+      emit({ operation: "sync", trigger, outcome: "conflict", records: result.conflicts });
+    }
+
+    // Up to date means: nothing waits to be sent, and the feed has been read up to the server's head.
+    const upToDate = result.pending === 0 && result.watermark >= result.headSeq;
+
+    if (result.pending === 0) {
+      lastLocalSignature = snapshotSignature(await readLocal());
+    }
+
+    setStatus({ state: upToDate ? "synced" : "pending", error: null, conflict: null, lastSyncedAt: engine.meta().lastSyncedAt });
+
+    if (result.conflicts > 0 || status.openConflicts > 0 || engine.heldConflicts().length > 0) {
+      void refreshConflicts().catch(() => undefined);
+    }
+
+    return result.outcome === "both" ? "pushed" : result.outcome;
+  } catch (error) {
+    const failure = fail(error);
+
+    emit({ operation: "sync", trigger, outcome: "failed", records: 0, detail: failure.code });
+    failures += 1;
+    nextAttemptAt = Date.now() + Math.min(MAX_BACKOFF_MS, CHECK_INTERVAL_MS * 2 ** failures);
+
+    return "failed";
+  } finally {
+    busy = false;
+  }
+}
+
+// The device says it is alive and learns whether something waits for it: this is how a change made on another
+// device arrives while the app is open, without a button and without a reload.
+async function heartbeat(): Promise<void> {
+  if (remote === null || engine === null || busy || Date.now() < nextAttemptAt) {
+    return;
+  }
+
+  const hidden = document.visibilityState === "hidden";
+
+  if (hidden && Date.now() - lastHeartbeatAt < HIDDEN_HEARTBEAT_MS) {
+    return;
+  }
+
+  lastHeartbeatAt = Date.now();
+
+  try {
+    const answer = await syncClient.heartbeat({
+      watermark: engine.meta().watermark ?? -1,
+      queueDepth: lastPending,
+      state: status.state,
+      appVersion: APP_VERSION,
+      lastError: status.error?.code ?? null,
+    });
+    const recovering = status.state === "offline" || status.state === "error";
+
+    engine.noteHead(answer.headSeq, answer.epoch);
+
+    if (answer.pendingConflicts !== status.openConflicts || engine.heldConflicts().length > 0) {
+      await refreshConflicts().catch(() => undefined);
+    }
+
+    if (engine.isBehind() || recovering || answer.epoch !== engine.meta().epoch) {
+      await runV3("auto");
+    }
+  } catch (error) {
+    fail(error);
+    failures += 1;
+    nextAttemptAt = Date.now() + Math.min(MAX_BACKOFF_MS, CHECK_INTERVAL_MS * 2 ** failures);
+  }
+}
+
+async function tickV3(): Promise<void> {
+  if (remote === null || engine === null || busy || Date.now() < nextAttemptAt) {
+    return;
+  }
+
+  flushStores();
+
+  const signature = snapshotSignature(await readLocal());
+
+  if (signature === lastLocalSignature) {
+    return;
+  }
+
+  setStatus({ state: "pending" });
+  await runV3("auto");
+}
+
 async function tick(): Promise<void> {
+  if (engine !== null) {
+    return tickV3();
+  }
+
   if (remote === null || busy || status.state === "conflict" || Date.now() < nextAttemptAt) {
     return;
   }
@@ -402,18 +688,35 @@ export async function startPersistence(): Promise<void> {
     console.warn(persistenceConfig.warning);
   }
 
-  lastLocalSignature = readMeta().localSignature;
+  lastLocalSignature = engine === null ? readMeta().localSignature : null;
 
   const outcome = await Promise.race([
-    run(true, "startup"),
+    engine === null ? run(true, "startup") : runV3("startup"),
     new Promise<"failed">((resolve) => window.setTimeout(() => resolve("failed"), BOOT_TIMEOUT_MS)),
   ]);
 
   if (outcome === "failed" && status.state === "syncing") {
     setStatus({ state: "offline" });
+  } else if (engine !== null) {
+    void refreshConflicts().catch(() => undefined);
   }
 
   timer ??= window.setInterval(() => void tick(), CHECK_INTERVAL_MS);
+
+  if (engine !== null) {
+    heartbeatTimer ??= window.setInterval(() => void heartbeat(), HEARTBEAT_MS);
+    window.addEventListener("online", () => {
+      nextAttemptAt = 0;
+      void heartbeat();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        lastHeartbeatAt = 0;
+        void heartbeat();
+      }
+    });
+  }
+
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       void tick();
@@ -425,6 +728,11 @@ export async function startPersistence(): Promise<void> {
 // was just loaded.
 async function syncNowWork(): Promise<Reconciled | "failed"> {
   nextAttemptAt = 0;
+
+  if (engine !== null) {
+    // Remote changes are applied in place: no reload.
+    return runV3("manual");
+  }
 
   const outcome = await run(true, "manual");
 
@@ -505,6 +813,7 @@ async function resolveConflictWork(keep: "local" | "remote"): Promise<void> {
     records,
     resolution,
   });
+  engine?.reset();
   pendingConflict = null;
   setStatus({ state: "synced", error: null, conflict: null });
 
@@ -541,6 +850,7 @@ async function pushAfterRestoreWork(restored: BackupFile): Promise<StorageError 
     }
 
     pendingConflict = null;
+    engine?.reset();
     setStatus({ state: "synced", error: null, conflict: null });
     emit({ operation: "push", trigger: "restore", outcome: "success", records: countRecords(restored) });
 
@@ -628,6 +938,8 @@ async function pushLocalToRemoteWork(): Promise<"pushed" | "refused" | "failed">
     inFlight = null;
     pendingConflict = null;
     failures = 0;
+    // The server's records were replaced by this browser's: what was agreed before no longer holds.
+    engine?.reset();
     setStatus({ state: "synced", error: null, conflict: null });
     emit({ operation: "push", trigger: "manual", outcome: "success", records });
 
@@ -680,6 +992,7 @@ async function pullRemoteToLocalWork(): Promise<"pulled" | "refused" | "failed">
     inFlight = null;
     pendingConflict = null;
     failures = 0;
+    engine?.reset();
     setStatus({ state: "synced", error: null, conflict: null });
     emit({ operation: "pull", trigger: "manual", outcome: "success", records });
     window.location.reload();

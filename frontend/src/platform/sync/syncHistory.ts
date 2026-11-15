@@ -34,7 +34,7 @@ export interface SyncAuditEntry {
   sessionId: SessionId;
 }
 
-export const HISTORY_LIMIT = 100;
+const HISTORY_LIMIT = 100;
 
 const STORAGE_KEY = "devlife.sync-history.v1";
 
@@ -46,7 +46,7 @@ export interface AuditContext {
 }
 
 // An engine event, as a history entry.
-export function toAuditEntry(event: SyncEvent, context: AuditContext, sequence: number): SyncAuditEntry {
+function toAuditEntry(event: SyncEvent, context: AuditContext, sequence: number): SyncAuditEntry {
   return {
     id: `${Date.parse(event.at)}-${sequence}`,
     at: event.at,
@@ -61,7 +61,7 @@ export function toAuditEntry(event: SyncEvent, context: AuditContext, sequence: 
 }
 
 // Newest last, bounded: the oldest go first.
-export function appendEntry(
+function appendEntry(
   entries: readonly SyncAuditEntry[],
   entry: SyncAuditEntry,
   limit: number = HISTORY_LIMIT,

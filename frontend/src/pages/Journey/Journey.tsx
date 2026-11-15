@@ -24,11 +24,6 @@ export default function Journey() {
 
       <h1 className="page-title">Jornada</h1>
 
-      <p className="page-subtitle">
-        Onde você está no caminho completo de Java: o que já foi feito, o foco
-        atual, o próximo passo e o mapa de todos os conceitos.
-      </p>
-
       <div className="coach-section">
         <JourneyHero journey={journey} />
       </div>

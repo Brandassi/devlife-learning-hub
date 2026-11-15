@@ -34,7 +34,6 @@ interface StoredXP {
   awards: Record<string, XPAward>;
 }
 
-const listeners = new Set<() => void>();
 let awards: Map<string, XPAward> | null = null;
 let snapshot: XPProgress | null = null;
 let legacySource: (() => LegacyAnswer[]) | null = null;
@@ -153,13 +152,6 @@ function writeStored(): void {
 
 function publish(): void {
   snapshot = null;
-  listeners.forEach((listener) => listener());
-}
-
-export function subscribeToXP(listener: () => void): () => void {
-  listeners.add(listener);
-
-  return () => listeners.delete(listener);
 }
 
 if (typeof window !== "undefined") {

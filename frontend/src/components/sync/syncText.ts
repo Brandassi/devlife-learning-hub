@@ -40,8 +40,8 @@ export const healthTitles: Record<HealthLevel, string> = {
 
 export const healthLeads: Record<HealthLevel, string> = {
   healthy: "O navegador e o MySQL estão de acordo e nada está esperando para ser gravado.",
-  attention: "O DevLife continua funcionando com os dados do navegador, mas algo está atrasado ou fora do ar.",
-  critical: "Há algo que o DevLife não consegue resolver sozinho. Veja abaixo o que fazer.",
+  attention: "A UniGCB continua funcionando com os dados do navegador, mas algo está atrasado ou fora do ar.",
+  critical: "Há algo que a UniGCB não consegue resolver sozinha. Veja abaixo o que fazer.",
   disabled: "No modo Local os dados ficam só neste navegador. Não há nada para sincronizar.",
   checking: "Consultando o bridge e o banco de dados.",
 };
@@ -52,7 +52,7 @@ export const reasonTexts: Record<HealthReason, string> = {
   "bridge-offline": "O bridge não responde. Suba-o para o MySQL receber as alterações; o navegador guarda tudo até lá.",
   "database-offline": "O bridge responde, mas o banco de dados não está disponível.",
   "pending-writes": "Há alterações no navegador que o MySQL ainda não recebeu.",
-  "signature-mismatch": "As duas cópias dos dados são diferentes, embora o DevLife as considere sincronizadas.",
+  "signature-mismatch": "As duas cópias dos dados são diferentes, embora a UniGCB as considere sincronizadas.",
   "sync-delay": "As alterações pendentes estão esperando há mais tempo do que o normal.",
 };
 

@@ -10,6 +10,8 @@
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/auth/PlatformStats.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/auth/Principal.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/auth/Role.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/events/LearningEventSchema.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/events/LearningEventStore.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/ConceptDto.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/CourseDto.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/model/GraphDto.java
@@ -41,4 +43,7 @@
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/service/KnowledgeProgressResolver.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/service/KnowledgeStructureLoader.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/service/KnowledgeStructureMapper.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/sync/MergeRules.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/sync/SyncRecords.java
+/home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/sync/SyncService.java
 /home/brandassi/DevLifeLearningHub/devlife-learning-hub/src/main/java/com/devlife/util/KnowledgeStructureExportRunner.java

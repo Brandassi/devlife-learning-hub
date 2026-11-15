@@ -34,7 +34,8 @@ public final class MySqlStorageProvider implements StorageProvider {
             "review_history", "mastery", "xp_history", "notes");
 
     // What the ownership foundation adds (Sprint 22); the storage needs them as much as the data tables.
-    public static final List<String> OWNERSHIP_TABLES = List.of("devices", "sync_events", "conflict_records");
+    public static final List<String> OWNERSHIP_TABLES = List.of("devices", "sync_events", "conflict_records",
+            "sync_cursors", "sync_records", "sync_changes", "sync_ops", "device_sync_state", "learning_events");
 
     private static final int BACKUP_VERSION = 1;
     private static final int MAX_ID_LENGTH = 190;
@@ -692,6 +693,140 @@ public final class MySqlStorageProvider implements StorageProvider {
         fields.forEachRemaining(list::add);
 
         return list;
+    }
+
+    // Sync model v3 (com.devlife.sync) ---------------------------------------------------------
+
+    // The pool the sync service takes its transactions from: one transaction covers the versioned records, the
+    // change feed and the learner tables, so they can never disagree.
+    public ConnectionPool pool() {
+        return pool;
+    }
+
+    // The learner tables of one user, read inside the caller's transaction (used to build the versioned records
+    // of a user that existed before sync model v3).
+    public JsonNode snapshotOf(Connection connection, String userId) throws SQLException {
+        ObjectNode snapshot = JSON.objectNode();
+
+        snapshot.set("progress", readProgress(connection, userId));
+        snapshot.set("reviews", readReviews(connection, userId));
+        snapshot.set("practice", readExercises(connection, userId));
+        snapshot.set("mastery", readMastery(connection, userId));
+        snapshot.set("timeline", readTimeline(connection, userId));
+        snapshot.set("xp", readXp(connection, userId));
+        snapshot.set("notes", readNotes(connection, userId));
+
+        return snapshot;
+    }
+
+    // Rewrites one section of the learner tables from the versioned records, inside the caller's transaction.
+    public void materialise(Connection connection, String userId, String section, JsonNode data)
+            throws SQLException, StorageException {
+        switch (section) {
+            case "progress" -> writeProgress(connection, userId, data);
+            case "timeline" -> writeTimeline(connection, userId, data);
+            case "reviews" -> writeReviews(connection, userId, data);
+            case "practice" -> writeExercises(connection, userId, data);
+            case "xp" -> writeXp(connection, userId, data);
+            case "mastery" -> writeMastery(connection, userId, data);
+            case "notes" -> writeNotes(connection, userId, data);
+            default -> throw invalid("unknown section '" + section + "'");
+        }
+    }
+
+    // The same rules the writers apply, for one record, so a bad record is refused on its own (REJECTED) instead
+    // of failing the whole batch when the learner tables are rewritten.
+    public static void validateRecord(String section, String key, JsonNode value) throws StorageException {
+        id(key, "record key");
+
+        if (section.equals("progress") && key.equals("@last")) {
+            text(value, "conceptId");
+            return;
+        }
+
+        if (value == null || !value.isObject()) {
+            throw invalid("a " + section + " record must be an object");
+        }
+
+        switch (section) {
+            case "progress" -> {
+                if (!PROGRESS_STATUSES.contains(text(value, "status"))) {
+                    throw invalid("progress status is not valid");
+                }
+
+                number(value, "currentTime");
+                number(value, "duration");
+                number(value, "watchedPercent");
+            }
+            case "timeline" -> {
+                moment(value, "startedAt", false);
+                moment(value, "completedAt", false);
+            }
+            case "reviews" -> {
+                JsonNode schedule = value.path("schedule");
+
+                if (!schedule.isObject()) {
+                    throw invalid("a review record needs its schedule");
+                }
+
+                moment(schedule, "lastReviewedAt", false);
+                moment(schedule, "lastInteractionAt", false);
+                count(schedule, "reviewCount");
+                count(schedule, "successfulReviews");
+                count(schedule, "failedReviews");
+                number(schedule, "reviewScore");
+
+                if (!value.path("history").isArray()) {
+                    throw invalid("review history must be a list");
+                }
+
+                for (JsonNode item : value.path("history")) {
+                    String outcome = text(item, "outcome");
+
+                    if (!outcome.equals("passed") && !outcome.equals("failed")) {
+                        throw invalid("review outcome '" + outcome + "' is not valid");
+                    }
+
+                    moment(item, "at", true);
+                    count(item, "correct");
+                    count(item, "total");
+                    number(item, "scoreBefore");
+                    number(item, "scoreAfter");
+                }
+            }
+            case "practice" -> {
+                flag(value, "correct");
+                count(value, "attempts");
+                number(value, "score");
+                text(value, "lastAnswer");
+                moment(value, "lastAttemptAt", true);
+            }
+            case "xp" -> {
+                number(value, "points");
+                moment(value, "awardedAt", false);
+            }
+            case "mastery" -> {
+                count(value, "percentage");
+                text(value, "status");
+                flag(value, "videoCompleted");
+
+                for (String field : List.of("practiceCorrect", "practiceTotal", "reviewPassed", "reviewTotal", "xpEarned", "xpAvailable")) {
+                    count(value, field);
+                }
+            }
+            case "notes" -> throw invalid("a note is a text");
+            default -> throw invalid("unknown section '" + section + "'");
+        }
+    }
+
+    public static void validateKey(String key) throws StorageException {
+        id(key, "record key");
+    }
+
+    public static void validateNote(JsonNode value) throws StorageException {
+        if (value == null || !value.isTextual()) {
+            throw invalid("a note must be a text");
+        }
     }
 
     // Public API ---------------------------------------------------------------------------------

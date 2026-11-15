@@ -17,7 +17,7 @@ import type { BackupFile, BackupSummary } from "./schema";
 // touches a storage: it either returns a clean, summarised backup or throws a
 // StorageError that says what is wrong with the file.
 
-export const REQUIRED_SECTIONS = [
+const REQUIRED_SECTIONS = [
   "progress",
   "reviews",
   "practice",
@@ -25,12 +25,12 @@ export const REQUIRED_SECTIONS = [
   "timeline",
 ] as const;
 
-export const OPTIONAL_SECTIONS = ["xp", "notes"] as const;
+const OPTIONAL_SECTIONS = ["xp", "notes"] as const;
 
-export const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
+const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
 
 // Records that were left out of the restore, by section.
-export interface DroppedRecords {
+interface DroppedRecords {
   section: string;
   invalid: number;
   unknown: number;

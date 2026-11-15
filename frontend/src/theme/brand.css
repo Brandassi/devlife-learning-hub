@@ -1,0 +1,234 @@
+/* The brand mark (components/brand/BrandLogo.tsx). Not generated and not scoped to a theme: the logo is the same in
+   both. It is a transparent PNG whose blue letters need a light surface, so on the original dark theme it sits on a
+   white plate; on the corporate theme the surface is already light. */
+
+.brand-logo {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.brand-logo__image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.brand-logo--sidebar {
+  width: 136px;
+}
+
+.brand-logo--auth {
+  width: min(240px, 100%);
+}
+
+/* Enquadramento desktop em 100vh sem rolagem vertical desnecessária */
+@media (min-width: 861px) {
+  .auth {
+    height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+  }
+
+  .auth__brand {
+    height: 100vh;
+    max-height: 100vh;
+    padding: 32px 48px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .auth__panel {
+    height: 100vh;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .auth-card {
+    margin: auto 0;
+  }
+}
+
+/* The login's brand panel, three places: the seal (the logo) in the top-left corner, the mascot in the middle and
+   the name under it. The mascot is a cut-out with a transparent background: object-fit keeps it whole, a soft shadow
+   (not a border) sits it on the blue, and a light glow behind it is the only ornament. */
+.auth__brand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "top"
+    "mascot"
+    "lockup";
+  justify-items: center;
+  gap: 8px;
+}
+
+.auth__brand-top {
+  grid-area: top;
+  justify-self: start;
+  position: relative;
+  z-index: 2;
+}
+
+.auth__brand::before {
+  position: absolute;
+  top: 18%;
+  right: 10%;
+  bottom: 14%;
+  left: 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), transparent 72%);
+  content: "";
+  pointer-events: none;
+}
+
+.auth__mascot {
+  grid-area: mascot;
+  position: relative;
+  z-index: 1;
+  display: block;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: clamp(260px, 38vh, 380px);
+  min-height: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 20px 20px rgba(0, 12, 70, 0.4));
+}
+
+.auth__lockup {
+  grid-area: lockup;
+  position: relative;
+  z-index: 1;
+  text-align: center;
+}
+
+.auth__headline {
+  margin: 0;
+  font-size: clamp(28px, 2.5vw, 40px);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+.auth__product {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+
+html:not([data-theme-preview]) .brand-logo {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: #FFFFFF;
+}
+
+.sidebar__brand-block {
+  padding: 4px 12px 0;
+}
+
+@media (max-width: 900px) {
+  .brand-logo--sidebar {
+    width: 112px;
+  }
+}
+
+/* Where the login stacks (the brand becomes a banner above the card): the seal and the name on the left, the mascot on
+   the right, nothing wider than the screen. */
+@media (max-width: 860px) {
+  .auth {
+    min-height: 100vh;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .auth__brand {
+    padding: 24px 20px;
+    grid-template-columns: auto auto;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "top mascot"
+      "lockup mascot";
+    align-items: center;
+    justify-content: space-between;
+    justify-items: start;
+    gap: 12px 20px;
+  }
+
+  .auth__brand::before {
+    top: 0;
+    right: 12%;
+    bottom: 0;
+    left: 42%;
+  }
+
+  .auth__mascot {
+    align-self: center;
+    width: auto;
+    max-width: 170px;
+    height: 180px;
+    max-height: none;
+  }
+
+  .auth__panel {
+    padding: 20px 16px;
+    flex: 1;
+  }
+
+  .auth__lockup {
+    text-align: left;
+  }
+
+  .auth__headline {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .auth__product {
+    margin-top: 4px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+  }
+
+  .brand-logo--auth {
+    width: 160px;
+  }
+}
+
+@media (max-width: 560px) {
+  .auth__brand {
+    column-gap: 14px;
+  }
+
+  .auth__mascot {
+    max-width: 150px;
+    height: 168px;
+  }
+}
+
+@media (max-width: 420px) {
+  .auth__mascot {
+    max-width: 112px;
+    height: 128px;
+  }
+
+  .brand-logo--auth {
+    width: 140px;
+  }
+
+  .auth__headline {
+    font-size: 26px;
+  }
+
+  .auth__product {
+    letter-spacing: 0.14em;
+  }
+}

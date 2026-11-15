@@ -62,14 +62,6 @@ export interface ConceptContext {
   totalConcepts: number;
 }
 
-export interface LearningContext {
-  concept: ConceptDetail;
-  courseTitle: string;
-  courseProgress: number;
-  courseDescription: string;
-  related: ConceptLink[];
-}
-
 export interface ConceptSequence {
   position: number;
   total: number;

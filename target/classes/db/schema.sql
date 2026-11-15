@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS users (
     UNIQUE KEY uq_users_email (email),
     UNIQUE KEY uq_users_bootstrap (bootstrap_slot),
     KEY ix_users_role_status (role, status),
-    CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'STUDENT')),
+    CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MODERATOR', 'STUDENT')),
     CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'DISABLED'))
 ) ENGINE = InnoDB;
 
@@ -222,21 +222,149 @@ CREATE TABLE IF NOT EXISTS sync_events (
     CONSTRAINT fk_sync_events_user FOREIGN KEY (user_id) REFERENCES users (id)
 ) ENGINE = InnoDB;
 
--- Foundation of conflict handling (Sprint 22): where a conflict between two devices
--- of the same user will be recorded. Nothing writes or reads it yet.
+-- Conflicts between two devices of one user (Sprint 22 foundation, written since Sprint 24).
+-- A conflict exists only when two devices changed the SAME logical record (section + record_key)
+-- from the same base version. DETECTED = waiting for the person (notes); RESOLVED = settled, by
+-- the section's rule (resolution = AUTO) or by the person. Both values are kept, so nothing is lost.
 CREATE TABLE IF NOT EXISTS conflict_records (
-    id          BIGINT       NOT NULL AUTO_INCREMENT,
-    user_id     CHAR(36)     NOT NULL,
-    device_id   VARCHAR(64)  NULL,
-    state       VARCHAR(20)  NOT NULL DEFAULT 'DETECTED',
-    created_at  DATETIME(3)  NOT NULL,
+    id               BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id          CHAR(36)     NOT NULL,
+    device_id        VARCHAR(64)  NULL,
+    state            VARCHAR(20)  NOT NULL DEFAULT 'DETECTED',
+    created_at       DATETIME(3)  NOT NULL,
+    section          VARCHAR(20)  NULL,
+    record_key       VARCHAR(190) NULL,
+    rule             VARCHAR(30)  NULL,
+    base_version     BIGINT       NULL,
+    server_version   BIGINT       NULL,
+    remote_device_id VARCHAR(64)  NULL,
+    local_value      JSON         NULL,
+    remote_value     JSON         NULL,
+    resolved_value   JSON         NULL,
+    resolution       VARCHAR(20)  NULL,
+    resolved_at      DATETIME(3)  NULL,
     PRIMARY KEY (id),
     KEY ix_conflicts_user_state (user_id, state),
+    KEY ix_conflicts_record (user_id, section, record_key),
     CONSTRAINT fk_conflicts_user FOREIGN KEY (user_id) REFERENCES users (id),
     CONSTRAINT chk_conflicts_state CHECK (state IN ('DETECTED', 'RESOLVED', 'DISMISSED'))
 ) ENGINE = InnoDB;
 
--- Which migrations this database has had (1 = Sprint 21 baseline, 2 = ownership).
+-- Sync model v3 (Sprint 24). The versioned state of every logical record of the learner's data
+-- (progress of a lesson, a note, the review of a concept...), the feed of changes and the cursor of
+-- each user. The learner tables above stay as the readable copy of this state (the backup API reads them).
+--
+-- sync_cursors: one row per user. head_seq is the last sequence number handed out; it is only changed
+--   while the row is locked, so numbers are gapless and a reader can never miss a lower one. epoch changes
+--   when a user's state is rebuilt; a device with another epoch must start from a snapshot.
+CREATE TABLE IF NOT EXISTS sync_cursors (
+    user_id     CHAR(36)    NOT NULL,
+    head_seq    BIGINT      NOT NULL DEFAULT 0,
+    min_seq     BIGINT      NOT NULL DEFAULT 0,
+    epoch       INT         NOT NULL DEFAULT 1,
+    backfilled  TINYINT(1)  NOT NULL DEFAULT 0,
+    updated_at  DATETIME(3) NOT NULL,
+    PRIMARY KEY (user_id),
+    CONSTRAINT fk_sync_cursors_user FOREIGN KEY (user_id) REFERENCES users (id)
+) ENGINE = InnoDB;
+
+-- sync_records: the current, versioned value of a logical record. A deleted record keeps its row
+--   (a tombstone: deleted = 1) so a device that was offline learns about the deletion.
+CREATE TABLE IF NOT EXISTS sync_records (
+    user_id            CHAR(36)     NOT NULL,
+    section            VARCHAR(20)  NOT NULL,
+    record_key         VARCHAR(190) NOT NULL,
+    version            BIGINT       NOT NULL,
+    payload            JSON         NULL,
+    deleted            TINYINT(1)   NOT NULL DEFAULT 0,
+    updated_at         DATETIME(3)  NOT NULL,
+    updated_by_device  VARCHAR(64)  NULL,
+    PRIMARY KEY (user_id, section, record_key),
+    CONSTRAINT fk_sync_records_user FOREIGN KEY (user_id) REFERENCES users (id)
+) ENGINE = InnoDB;
+
+-- sync_changes: the feed. Every accepted change of a record, in order. A device asks for "everything after
+--   seq N" (its watermark). device_id is a plain value, not a foreign key: the history outlives a device.
+CREATE TABLE IF NOT EXISTS sync_changes (
+    user_id     CHAR(36)     NOT NULL,
+    seq         BIGINT       NOT NULL,
+    section     VARCHAR(20)  NOT NULL,
+    record_key  VARCHAR(190) NOT NULL,
+    kind        VARCHAR(10)  NOT NULL,
+    version     BIGINT       NOT NULL,
+    device_id   VARCHAR(64)  NULL,
+    payload     JSON         NULL,
+    created_at  DATETIME(3)  NOT NULL,
+    PRIMARY KEY (user_id, seq),
+    KEY ix_sync_changes_record (user_id, section, record_key),
+    CONSTRAINT fk_sync_changes_user FOREIGN KEY (user_id) REFERENCES users (id),
+    CONSTRAINT chk_sync_changes_kind CHECK (kind IN ('UPSERT', 'DELETE'))
+) ENGINE = InnoDB;
+
+-- sync_ops: every operation a device sent, by its id, so sending the same batch again (a retry after a lost
+--   answer) changes nothing: the stored outcome is returned instead.
+CREATE TABLE IF NOT EXISTS sync_ops (
+    user_id     CHAR(36)     NOT NULL,
+    op_id       VARCHAR(64)  NOT NULL,
+    status      VARCHAR(10)  NOT NULL,
+    version     BIGINT       NULL,
+    seq         BIGINT       NULL,
+    applied_at  DATETIME(3)  NOT NULL,
+    PRIMARY KEY (user_id, op_id),
+    KEY ix_sync_ops_applied (applied_at),
+    CONSTRAINT fk_sync_ops_user FOREIGN KEY (user_id) REFERENCES users (id)
+) ENGINE = InnoDB;
+
+-- device_sync_state: what the bridge knows about each device's synchronization. The foreign key is the
+--   same composite one the sessions use, so the row can only belong to the device's own owner.
+CREATE TABLE IF NOT EXISTS device_sync_state (
+    owner_user_id      CHAR(36)     NOT NULL,
+    device_id          VARCHAR(64)  NOT NULL,
+    last_seq_applied   BIGINT       NOT NULL DEFAULT 0,
+    last_heartbeat_at  DATETIME(3)  NULL,
+    last_pull_at       DATETIME(3)  NULL,
+    last_push_at       DATETIME(3)  NULL,
+    last_active_at     DATETIME(3)  NULL,
+    queue_depth        INT          NOT NULL DEFAULT 0,
+    state              VARCHAR(20)  NULL,
+    app_version        VARCHAR(20)  NULL,
+    last_error         VARCHAR(190) NULL,
+    last_error_at      DATETIME(3)  NULL,
+    PRIMARY KEY (owner_user_id, device_id),
+    CONSTRAINT fk_device_sync_owner_device FOREIGN KEY (owner_user_id, device_id)
+        REFERENCES devices (owner_user_id, id)
+) ENGINE = InnoDB;
+
+-- Learning event store (Sprint 26, migration 4). Every study action of a learner is an IMMUTABLE event in time: a
+-- lesson started, a video milestone, an exercise submitted, a review passed or failed, a note taken, a tick of focus.
+-- The relational tables above say where the learner IS; this says what they DID and when, which is what retention
+-- and the coach are computed from. Rows are only ever inserted: nothing in the platform updates or deletes one.
+--
+-- client_id is the id the device gave the event: sending the same batch again (a retry after a lost answer) finds it
+-- already there and changes nothing. occurred_at is when it happened on the device; received_at is when the bridge
+-- stored it (an offline device sends old events late), which is what throughput is measured on. device_id is the
+-- device of the SESSION that sent it, never a value from the request.
+CREATE TABLE IF NOT EXISTS learning_events (
+    id           BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id      CHAR(36)     NOT NULL,
+    client_id    VARCHAR(64)  NOT NULL,
+    device_id    VARCHAR(64)  NULL,
+    event_type   VARCHAR(40)  NOT NULL,
+    concept_id   VARCHAR(190) NULL,
+    occurred_at  DATETIME(3)  NOT NULL,
+    received_at  DATETIME(3)  NOT NULL,
+    payload      JSON         NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_events_client (user_id, client_id),
+    KEY ix_events_user_time (user_id, occurred_at),
+    KEY ix_events_user_concept (user_id, concept_id),
+    KEY ix_events_received (received_at),
+    CONSTRAINT fk_events_user FOREIGN KEY (user_id) REFERENCES users (id),
+    CONSTRAINT chk_events_type CHECK (event_type IN ('LESSON_STARTED', 'VIDEO_MILESTONE', 'EXERCISE_SUBMITTED',
+        'REVIEW_PASSED', 'REVIEW_FAILED', 'NOTE_TAKEN', 'SESSION_FOCUS_TICK'))
+) ENGINE = InnoDB;
+
+-- Which migrations this database has had (1 = Sprint 21 baseline, 2 = ownership, 3 = sync model v3, 4 = learning event store).
 CREATE TABLE IF NOT EXISTS schema_migrations (
     version     INT          NOT NULL,
     name        VARCHAR(80)  NOT NULL,

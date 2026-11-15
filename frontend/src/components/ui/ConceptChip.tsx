@@ -5,17 +5,15 @@ import StatusDot from "./StatusDot";
 
 interface ConceptChipProps {
   concept: ConceptReference & { status?: ConceptStatus };
-  accent?: boolean;
 }
 
 export default function ConceptChip({
   concept,
-  accent = false,
 }: ConceptChipProps) {
   return (
     <Link
       to={paths.concept(concept.id)}
-      className={`chip${accent ? " chip--accent" : ""}`}
+      className="chip"
     >
       {concept.status && <StatusDot status={concept.status} />}
       {concept.title}

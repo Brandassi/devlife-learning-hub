@@ -177,7 +177,37 @@ export const scenarios = [
     },
   },
   {
-    name: "conflict_records exists and, today, nothing writes it (Sprint 23 will)",
+    name: "concurrent requests never swap bodies: 12 users logging in and saving at the same moment each get only their own",
+    area: "Request isolation (Sprint 22.3 regression found in Sprint 24)",
+    async run({ concepts }) {
+      const users = [];
+
+      for (let index = 0; index < 12; index += 1) {
+        users.push(await registerStudent(`conc${index}`));
+      }
+
+      // every login at once, each with its own credentials: each must come back as that very user
+      const logins = await Promise.all(users.map((user) => call("POST", "/api/auth/login", { body: { identifier: user.username, password: user.password, remember: false }, deviceId: `conc-${user.username}` })));
+
+      logins.forEach((reply, index) => {
+        assert.equal(reply.status, 200, reply.text);
+        assert.equal(reply.body.user.id, users[index].id, `login ${index} returned somebody else's session`);
+      });
+
+      // every save at once, each with its own text and its own token: each user must read back only their own
+      const saves = await Promise.all(users.map((user, index) => call("PUT", "/api/notes", { token: logins[index].body.token, deviceId: `conc-${user.username}`, body: { concepts: { [concepts[0]]: `note of ${user.username}` } } })));
+
+      saves.forEach((reply) => assert.equal(reply.status, 200, reply.text));
+
+      for (const [index, user] of users.entries()) {
+        const mine = await call("GET", "/api/notes", { token: logins[index].body.token });
+
+        assert.equal(mine.body.concepts[concepts[0]], `note of ${user.username}`, `${user.username} read back somebody else's note`);
+      }
+    },
+  },
+  {
+    name: "no conflict is recorded by ordinary activity: only two devices changing the SAME record from the same version create one",
     area: "Conflict Records",
     async run() {
       assert.equal(sql("SELECT COUNT(*) FROM conflict_records")[0][0], "0");

@@ -1,6 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { getAuthState, subscribeToAuth } from "../platform/auth/sessionService";
-import type { AuthState } from "../platform/auth/authTypes";
 import { experienceModeFor } from "../platform/experience/experienceMode";
 import type { ExperienceMode } from "../platform/experience/experienceMode";
 import type { PlatformSession } from "../platform/identity/identity";
@@ -11,10 +9,6 @@ import { getPlatformSession, subscribeToPlatformSession } from "../platform/iden
 // Who is using the app, read from the platform session: the one place that knows.
 export function usePlatformSession(): PlatformSession {
   return useSyncExternalStore(subscribeToPlatformSession, getPlatformSession);
-}
-
-export function useAuthState(): AuthState {
-  return useSyncExternalStore(subscribeToAuth, getAuthState);
 }
 
 export interface Auth {

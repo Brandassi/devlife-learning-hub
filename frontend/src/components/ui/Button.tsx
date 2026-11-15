@@ -17,14 +17,14 @@ import type { LinkProps } from "react-router-dom";
 // glow): use it where buttons must not compete with the content, like the
 // graph. Icon-only buttons (size="icon") must be given an aria-label.
 
-export type ButtonVariant =
+type ButtonVariant =
   | "primary"
   | "success"
   | "warning"
   | "neutral"
   | "danger";
 
-export type ButtonSize = "md" | "sm" | "icon";
+type ButtonSize = "md" | "sm" | "icon";
 
 interface ButtonOptions {
   variant?: ButtonVariant;

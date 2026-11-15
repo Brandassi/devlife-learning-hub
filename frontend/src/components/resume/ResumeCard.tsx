@@ -4,6 +4,7 @@ import { paths } from "../../routes";
 import type { ResumeContext, ResumeDecision } from "../../types/Resume";
 import type { PlanAction, StudyPlan } from "../../types/StudyPlan";
 import { actionPath, actionTitle, formatMinutes, tierLabel } from "../coach/plan/planText";
+import { startLesson } from "../../services/progressService";
 import StartSessionButton from "../session/StartSessionButton";
 import Button from "../ui/Button";
 import ProgressBar from "../ui/ProgressBar";
@@ -163,7 +164,7 @@ function ResumeCardContent({
     return (
       <article className="resume-card" data-state="next-lesson" aria-label="Retomar">
         <div className="resume-card__main">
-          <span className="eyebrow">Próxima aula</span>
+          <span className="eyebrow">Próxima aula da trilha</span>
 
           <h2 className="resume-card__title">{nextLesson.title}</h2>
 
@@ -175,8 +176,12 @@ function ResumeCardContent({
           </p>
 
           <div className="resume-card__actions">
-            <Button to={href} variant="primary">
-              Começar aula
+            <Button
+              to={href}
+              variant="primary"
+              onClick={() => startLesson(nextLesson.conceptId)}
+            >
+              Iniciar aula
             </Button>
           </div>
         </div>

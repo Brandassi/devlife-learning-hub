@@ -5,10 +5,3 @@ export interface ConceptContent {
   objectives: string[];
   takeaways: string[];
 }
-
-export interface ContentCoverage {
-  totalConcepts: number;
-  withContent: number;
-  // Concepts whose content is absent or incomplete, in course order.
-  missing: string[];
-}

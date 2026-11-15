@@ -1,0 +1,400 @@
+/* ---------------------------------------------------------------------------
+   Preview theme "bahia-corporate" (Sprint 28.5 preview). A SANDBOX: nothing in
+   here applies unless <html data-theme-preview="bahia-corporate"> is set, which
+   only happens when localStorage["devlife.theme.preview"] is "bahia-corporate"
+   (see platform/theme/themePreview.ts). Remove the key and the default theme is
+   exactly what it was.
+
+   This file is the hand-written part: the tokens, the few places the app paints
+   with inline styles, and the details a mechanical rewrite cannot know. The rest
+   (every dark literal colour of index.css, turned light) is generated from
+   index.css by vite/themePreview.ts and loaded before this file.
+   ------------------------------------------------------------------------- */
+
+html[data-theme-preview="bahia-corporate"] {
+  color-scheme: light;
+
+  /* The palette. */
+  --brand-primary: #0038D1;
+  --brand-primary-hover: #002BB0;
+  --brand-accent: #E51E2B;
+  --brand-accent-hover: #C8141F;
+  --brand-subtle: #FFD000;
+  --bg-app: #F4F7FC;
+  --bg-surface: #FFFFFF;
+  --border-subtle: #E2E8F0;
+  --border-strong: #CBD5E1;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+
+  /* Derived surfaces: a step above and below the cards, so panels read without heavy borders. */
+  --bg-subtle: #F8FAFD;
+  --bg-field: #F1F5F9;
+  --bg-chip: #E8EEF8;
+  --bg-hover: #EDF2FA;
+  /* Blue as text: darker than the fill so it keeps its contrast on white and on tinted backgrounds. */
+  --accent-text: #0033B8;
+
+  /* The app's own tokens, pointed at the palette. */
+  --text-tertiary: #566478;
+  --text-quiet: #5F6F86;
+  --surface-quiet: var(--bg-subtle);
+  --surface-field: var(--bg-field);
+  --surface-chip: var(--bg-chip);
+  --line: var(--border-subtle);
+  --line-strong: var(--border-strong);
+  --accent: var(--brand-primary);
+  --accent-soft: var(--accent-text);
+  --accent-strong: var(--brand-primary-hover);
+  --accent-hover: #0046D5;
+  --accent-active: #00209A;
+  --on-accent: #FFFFFF;
+  --success: #15803D;
+  --success-soft: #166534;
+  --warning: #B45309;
+  --warning-soft: #92400E;
+  --danger: var(--brand-accent);
+}
+
+/* Soft, short shadows: the dark theme's deep ones are what make a light page look heavy. */
+html[data-theme-preview="bahia-corporate"] .sidebar {
+  border-right-color: var(--border-subtle);
+}
+
+/* ---- Blue, present on purpose: the institutional colour is the navigation, the secondary buttons, the login panel
+   and the welcome banner; red is the one call to action; white is the surface. ----------------------------------- */
+
+html[data-theme-preview="bahia-corporate"] .sidebar__link--active,
+html[data-theme-preview="bahia-corporate"] .sidebar__link--active:hover {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+  font-weight: 500;
+}
+
+html[data-theme-preview="bahia-corporate"] .sidebar__link--active svg {
+  color: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .sidebar__link:hover:not(.sidebar__link--active) {
+  background: rgba(0, 56, 209, 0.08);
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .account__avatar {
+  background: var(--brand-primary);
+  color: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .eyebrow {
+  color: var(--brand-primary);
+}
+
+/* Secondary buttons: blue ink and a blue border. ONLY the variables change: the orbiting ring, the shine that sweeps
+   across on hover, the glow and the press are the app's own (index.css), untouched. */
+html[data-theme-preview="bahia-corporate"] .btn--neutral:not(.btn--icon) {
+  --btn-color: var(--brand-primary);
+  --btn-border: rgba(0, 56, 209, 0.32);
+  --btn-border-hover: var(--brand-primary);
+  --btn-bg-hover: rgba(0, 56, 209, 0.07);
+  --btn-bg-active: rgba(0, 56, 209, 0.13);
+  /* The orbiting arc is the other brand colour, so it stays visible against the blue border (and the red button's
+     arc is blue): the two colours cross on every hover. */
+  --btn-ring: var(--brand-accent);
+  --btn-glow: rgba(0, 56, 209, 0.5);
+  --btn-shine: rgba(0, 56, 209, 0.18);
+}
+
+/* The action colour: the brand red is for the ONE thing to do on a screen (the primary button). Everything else
+   that is "selected" or "institutional" stays blue. */
+html[data-theme-preview="bahia-corporate"] .btn--primary {
+  --btn-bg: var(--brand-accent);
+  --btn-bg-hover: var(--brand-accent-hover);
+  --btn-bg-active: #B01019;
+  --btn-border: var(--brand-accent);
+  --btn-border-hover: var(--brand-accent-hover);
+  --btn-color: #FFFFFF;
+  --btn-ring: var(--brand-primary);
+  --btn-glow: color-mix(in srgb, var(--brand-accent) 55%, transparent);
+  --btn-shine: rgba(255, 255, 255, 0.28);
+}
+
+/* ---- The few places the app paints with inline styles (theme/colors.ts), matched by what the browser writes
+   into the style attribute. Temporary by nature: when this theme is adopted, theme/colors.ts becomes tokens and
+   these go away. !important is the only way past an inline style. ---------------------------------------- */
+
+html[data-theme-preview="bahia-corporate"] [style*="background: rgb(19, 19, 22)"] {
+  background: var(--bg-surface) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme-preview="bahia-corporate"] [style*="background: rgb(10, 10, 12)"] {
+  background: var(--bg-app) !important;
+}
+
+html[data-theme-preview="bahia-corporate"] [style*="solid rgb(26, 26, 31)"] {
+  border-color: var(--border-subtle) !important;
+}
+
+html[data-theme-preview="bahia-corporate"] [style^="color: rgb(255, 255, 255)"],
+html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(255, 255, 255)"] {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme-preview="bahia-corporate"] [style^="color: rgb(161, 161, 170)"],
+html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(161, 161, 170)"] {
+  color: var(--text-secondary) !important;
+}
+
+/* The status colours used as text (utils/status.ts): the dark theme's bright tones are unreadable on white. */
+html[data-theme-preview="bahia-corporate"] [style^="color: rgb(10, 132, 255)"],
+html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(10, 132, 255)"] {
+  color: var(--brand-primary) !important;
+}
+
+html[data-theme-preview="bahia-corporate"] [style^="color: rgb(48, 209, 88)"],
+html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(48, 209, 88)"] {
+  color: var(--success) !important;
+}
+
+html[data-theme-preview="bahia-corporate"] [style^="color: rgb(255, 159, 10)"],
+html[data-theme-preview="bahia-corporate"] [style*="; color: rgb(255, 159, 10)"] {
+  color: var(--warning) !important;
+}
+
+/* The knowledge graph paints its states with SVG attributes (components/graph/graphTheme.ts), which CSS can override:
+   in progress / focus are the institutional blues, "in review" is the action red, learned stays a calm green. */
+html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#FF9F0A"] { stroke: var(--brand-accent); }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#FF9F0A"] { fill: var(--brand-accent); }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#0A84FF"] { stroke: var(--brand-primary); }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#0A84FF"] { fill: var(--brand-primary); }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#4DA3FF"] { stroke: #3B6FE8; }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#4DA3FF"] { fill: #3B6FE8; }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [stroke="#5ED6A0"] { stroke: #1FA971; }
+html[data-theme-preview="bahia-corporate"] .graph-canvas [fill="#5ED6A0"] { fill: #1FA971; }
+
+/* Notifications: the toast library draws its own surface for its "dark" theme, with selectors more specific than
+   the app's, so the light surface is set on the toast itself. Opaque: translucent toasts stack into a smudge. */
+html[data-theme-preview="bahia-corporate"] [data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--bg-surface);
+  --normal-text: var(--text-primary);
+  --normal-border: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .devlife-toast[data-sonner-toast] {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+}
+
+html[data-theme-preview="bahia-corporate"] .devlife-toast [data-description] {
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme-preview="bahia-corporate"] .devlife-toast [data-close-button] {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+/* ---- Login: the left panel is the institutional blue, the logo on a white plate. ---------------------------------- */
+
+html[data-theme-preview="bahia-corporate"] .auth__brand {
+  background:
+    radial-gradient(70% 55% at 12% 0%, rgba(255, 255, 255, 0.18), transparent 70%),
+    linear-gradient(160deg, #0046D5 0%, #0038D1 48%, #002A9E 100%);
+  border-right: 0;
+  color: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .auth__brand .brand-logo {
+  padding: 16px 24px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 14px 36px rgba(0, 12, 70, 0.35);
+}
+
+html[data-theme-preview="bahia-corporate"] .auth__headline {
+  color: #FFFFFF;
+}
+
+/* ---- The mascot (components/mascot/MascotSpotlight.tsx). Only drawn while the preview is on. ---------------- */
+
+.mascot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.mascot__art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--bg-chip);
+  color: var(--brand-primary);
+}
+
+.mascot__art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* No image yet: a quiet dashed slot, so it is obvious where the mascot goes and nothing looks broken. */
+.mascot__art--slot {
+  border: 1.5px dashed var(--border-strong);
+  background: var(--bg-subtle);
+}
+
+.mascot__copy {
+  min-width: 0;
+}
+
+.mascot__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mascot__text {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* The welcome banner is the blue one: white ink, a yellow edge. */
+.mascot--hero {
+  padding: 14px 20px;
+  margin-bottom: 24px;
+  border: 0;
+  border-left: 4px solid var(--brand-subtle);
+  background: linear-gradient(100deg, var(--brand-primary) 0%, #0046D5 100%);
+  color: #FFFFFF;
+}
+
+.mascot--hero .mascot__text {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.mascot--hero .mascot__art {
+  background: #FFFFFF;
+  color: var(--brand-primary);
+}
+
+.mascot--hero .mascot__art--slot {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+}
+
+.mascot--hero .mascot__art {
+  width: 56px;
+  height: 56px;
+}
+
+.mascot--empty-state {
+  flex-direction: column;
+  padding: 28px 20px;
+  border-style: dashed;
+  text-align: center;
+}
+
+.mascot--empty-state .mascot__art {
+  width: 88px;
+  height: 88px;
+}
+
+.mascot--achievement {
+  padding: 16px 20px;
+  margin: 20px 0;
+  border-color: rgba(255, 208, 0, 0.7);
+  background: linear-gradient(90deg, rgba(255, 208, 0, 0.14), var(--bg-surface) 55%);
+}
+
+.mascot--achievement .mascot__art {
+  width: 64px;
+  height: 64px;
+  background: rgba(255, 208, 0, 0.22);
+  color: #8A6A00;
+}
+
+@media (max-width: 560px) {
+  .mascot--hero,
+  .mascot--achievement {
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Graph Light Theme Optimizations (UniGCB)                                   */
+/* -------------------------------------------------------------------------- */
+
+html[data-theme-preview="bahia-corporate"] .graph-stage,
+html[data-theme-preview="bahia-corporate"] .graph-canvas,
+html[data-theme-preview="bahia-corporate"] .graph-preview__canvas {
+  background: #FFFFFF;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-preview {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__edge {
+  stroke: #CBD5E1;
+  stroke-width: 1.5;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__edge--related {
+  stroke: #93C5FD;
+  stroke-width: 1.75;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__ring--track {
+  stroke: #E2E8F0;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__cluster-label {
+  stroke: #FFFFFF;
+  stroke-width: 3.5;
+  paint-order: stroke fill;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__node {
+  filter: drop-shadow(0 2px 5px rgba(15, 23, 42, 0.08));
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__label {
+  fill: #0F172A;
+  stroke: #FFFFFF;
+  stroke-width: 3;
+  paint-order: stroke fill;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 600;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__label--focus {
+  fill: #0038D1;
+  font-weight: 700;
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__halo {
+  fill: rgba(0, 56, 209, 0.08);
+  stroke: rgba(0, 56, 209, 0.45);
+}
+
+html[data-theme-preview="bahia-corporate"] .graph-canvas__check {
+  stroke: #FFFFFF;
+}
+

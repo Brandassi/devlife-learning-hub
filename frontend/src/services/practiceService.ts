@@ -13,6 +13,7 @@ import {
   isLegacyFingerprint,
 } from "./exerciseService";
 import { awardCorrectExerciseXP, registerLegacyXPSource } from "./xpService";
+import { recordLearningEvent } from "../persistence/learningEventDispatcher";
 
 // Practice progress lives next to the learner, in localStorage, one result per
 // exercise. It is independent from the video progress: answering exercises
@@ -223,15 +224,23 @@ export function submitAnswer(
     awardCorrectExerciseXP(exercise);
   }
 
+  const attempts = (getResults().get(exercise.id)?.attempts ?? 0) + 1;
+  const score = grade.correct ? exercise.points : 0;
+
   getResults().set(exercise.id, {
     correct: grade.correct,
-    attempts: (getResults().get(exercise.id)?.attempts ?? 0) + 1,
-    score: grade.correct ? exercise.points : 0,
+    attempts,
+    score,
     lastAnswer: answer,
     lastAttemptAt: new Date().toISOString(),
   });
   writeStored();
   publish();
+  recordLearningEvent({
+    eventType: "EXERCISE_SUBMITTED",
+    conceptId: exercise.conceptId,
+    payload: { exerciseId: exercise.id, correct: grade.correct, score, attempts },
+  });
 
   return grade;
 }

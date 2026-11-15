@@ -193,9 +193,3 @@ export function getLearningCoach(
     }),
   };
 }
-
-// Fixes the week's targets as soon as the app opens, so concepts learned
-// before the Home page is first visited still count for the week.
-export function startWeeklyTracking(): void {
-  getLearningCoach();
-}

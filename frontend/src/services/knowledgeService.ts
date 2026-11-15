@@ -25,7 +25,6 @@ import type {
   ConceptReference,
   ConceptRelations,
   KnowledgeInsights,
-  LearningContext,
 } from "../types/Concept";
 import type { Course } from "../types/Course";
 import type { GraphData, GraphStructure } from "../types/Graph";
@@ -256,11 +255,6 @@ function buildConceptDetail(concept: Concept): ConceptDetail {
   };
 }
 
-// GET /api/courses
-export async function getCourses(): Promise<Course[]> {
-  return getState().courses;
-}
-
 // GET /api/knowledge-areas
 export async function getKnowledgeAreas(): Promise<KnowledgeArea[]> {
   return getState().knowledgeAreas;
@@ -333,24 +327,6 @@ export async function getKnowledgeInsights(
       .filter((c) => c.connectedAreas.length > 0)
       .sort((a, b) => b.connectedAreas.length - a.connectedAreas.length),
     unconnected: insights.filter((c) => c.connections === 0),
-  };
-}
-
-// GET /api/learning-context
-export async function getLearningContext(): Promise<LearningContext | null> {
-  const { courses, currentConcept } = getState();
-  const course = courses[0];
-
-  if (!course) {
-    return null;
-  }
-
-  return {
-    concept: buildConceptDetail(currentConcept),
-    courseTitle: course.title,
-    courseProgress: course.progress,
-    courseDescription: course.description,
-    related: getRelatedConcepts(currentConcept.id),
   };
 }
 

@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
+import { closeSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { FRONTEND_DIR, LOGS_DIR, ROOT } from "./config.mjs";

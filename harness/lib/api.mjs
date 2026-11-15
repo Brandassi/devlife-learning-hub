@@ -14,6 +14,9 @@ export async function call(method, path, { token, deviceId, body, headers = {} }
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
+  }).catch((error) => {
+    // "fetch failed" alone says nothing: name the request and the real cause.
+    throw new Error(`${method} ${path} failed: ${error.message} (${error.cause?.code ?? error.cause?.message ?? error.name})`);
   });
   const text = await response.text();
   let json = null;

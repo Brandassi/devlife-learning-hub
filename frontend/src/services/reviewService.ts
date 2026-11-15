@@ -25,6 +25,7 @@ import {
 } from "./progressService";
 import { REVIEW_CONFIG, retentionScheduler } from "./reviewScoring";
 import type { ReviewScheduler } from "./reviewScoring";
+import { recordLearningEvent } from "../persistence/learningEventDispatcher";
 
 // Review Engine. It builds on top of the other engines without changing them:
 // it only reads video progress, practice results and the exercises, keeps its
@@ -565,6 +566,11 @@ export function completeReview(
 
   writeNow();
   publish();
+  recordLearningEvent({
+    eventType: passed ? "REVIEW_PASSED" : "REVIEW_FAILED",
+    conceptId,
+    payload: { correct: result.correct, total: result.total, scoreBefore, scoreAfter },
+  });
 
   return {
     conceptId,

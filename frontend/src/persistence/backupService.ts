@@ -24,7 +24,7 @@ import { flushStores, pushAfterRestore, registerMasterySource, withConceptIds } 
 
 const RESULT_KEY = "devlife.restore.result";
 
-export function getBackupCatalog(): Catalog {
+function getBackupCatalog(): Catalog {
   return {
     conceptIds: new Set(concepts.map((concept) => concept.id)),
     exerciseIds: new Set(getAllExercises().map((exercise) => exercise.id)),
@@ -55,7 +55,7 @@ registerMasterySource(computeMastery);
 // What the app sees now: the stores' own view, not just what is in the
 // browser's storage. A learner who has not watched a video in the app still has
 // the progress the generated data starts from, and that belongs in a backup.
-export async function collectBackup(): Promise<BackupFile> {
+async function collectBackup(): Promise<BackupFile> {
   flushStores();
 
   const stored = (await localProvider.loadSnapshot()) ?? emptySnapshot();
@@ -108,7 +108,7 @@ function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
 
-export function backupFileName(date: Date = new Date(), suffix = ""): string {
+function backupFileName(date: Date = new Date(), suffix = ""): string {
   return `devlife-backup-${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}${suffix}.json`;
 }
 

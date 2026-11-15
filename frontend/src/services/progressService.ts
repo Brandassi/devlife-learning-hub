@@ -6,6 +6,7 @@ import {
   statusFromWatchedPercent,
 } from "../utils/status";
 import { concepts as generatedConcepts } from "./generatedData";
+import { crossedMilestone, recordLearningEvent } from "../persistence/learningEventDispatcher";
 
 // Local progress layer. The lesson video is the source of truth: watching it
 // updates a per-concept record in localStorage, and everything else (concept
@@ -358,6 +359,21 @@ export function recordVideoProgress(
       ? now
       : undefined);
 
+  // What the learner did, as events: the first play starts the lesson, and each quarter of the video is a checkpoint.
+  if (previous === undefined) {
+    recordLearningEvent({ eventType: "LESSON_STARTED", conceptId, payload: { source: "video" } });
+  }
+
+  const milestone = crossedMilestone(previous?.watchedPercent ?? 0, watchedPercent);
+
+  if (milestone !== null) {
+    recordLearningEvent({
+      eventType: "VIDEO_MILESTONE",
+      conceptId,
+      payload: { percent: milestone, positionSeconds: Math.round(position), durationSeconds: Math.round(duration) },
+    });
+  }
+
   all.set(
     conceptId,
     withDates(
@@ -430,4 +446,78 @@ export function getConceptStatus(
   { statusById }: ProgressSnapshot = getProgressSnapshot(),
 ): ConceptStatus {
   return statusById.get(conceptId) ?? "NOT_STARTED";
+}
+
+// Inicia uma aula (status IN_PROGRESS) e dispara atualização de estado local e telemetria.
+export function startLesson(conceptId: string): void {
+  if (!knownIds.has(conceptId)) {
+    return;
+  }
+
+  const all = getRecords();
+  const previous = all.get(conceptId);
+  const now = new Date().toISOString();
+
+  if (previous && previous.status === "COMPLETED") {
+    lastConceptId = conceptId;
+    return;
+  }
+
+  const startedAt = previous?.startedAt ?? now;
+
+  all.set(
+    conceptId,
+    withDates(
+      {
+        currentTime: previous?.currentTime ?? 0,
+        duration: previous?.duration ?? 0,
+        watchedPercent: Math.max(previous?.watchedPercent ?? 0, 1),
+        status: "IN_PROGRESS",
+      },
+      startedAt,
+      undefined,
+    ),
+  );
+  lastConceptId = conceptId;
+
+  if (!previous) {
+    recordLearningEvent({ eventType: "LESSON_STARTED", conceptId, payload: { source: "start_lesson_cta" } });
+  }
+
+  writeNow();
+  publish();
+  notifyVideo(conceptId);
+}
+
+// Conclui uma aula (status COMPLETED), disparando a atualização do estado e removendo o atalho da Sidebar.
+export function completeLesson(conceptId: string): void {
+  if (!knownIds.has(conceptId)) {
+    return;
+  }
+
+  const all = getRecords();
+  const previous = all.get(conceptId);
+  const now = new Date().toISOString();
+
+  all.set(
+    conceptId,
+    withDates(
+      {
+        currentTime: previous?.duration ?? 0,
+        duration: previous?.duration ?? 0,
+        watchedPercent: 100,
+        status: "COMPLETED",
+      },
+      previous?.startedAt ?? now,
+      now,
+    ),
+  );
+
+  if (lastConceptId === conceptId) {
+    lastConceptId = null;
+  }
+
+  writeNow();
+  publish();
+  notifyVideo(conceptId);
 }

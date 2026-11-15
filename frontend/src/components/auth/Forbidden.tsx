@@ -17,7 +17,7 @@ export default function Forbidden() {
       </h1>
 
       <p className="page-subtitle">
-        Sua conta não tem permissão para ver esta página. Se você precisa de acesso, fale com um administrador do DevLife.
+        Sua conta não tem permissão para ver esta página. Se você precisa de acesso, fale com um administrador da UniGCB.
       </p>
 
       <Button to={mode ? startingPointFor(mode) : paths.home}>Voltar ao início</Button>

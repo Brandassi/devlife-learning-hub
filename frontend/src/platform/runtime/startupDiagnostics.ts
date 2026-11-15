@@ -51,7 +51,7 @@ function apiLine(): string {
   return `${resolution.resolved} (${how})`;
 }
 
-export function snapshotDiagnostics(): Record<string, string> {
+function snapshotDiagnostics(): Record<string, string> {
   return {
     "Current Origin": window.location.origin,
     "Ownership State": `${describeOwnership(window.localStorage, pieces.signedInAs)}${pieces.binding ? ` | ${pieces.binding}` : ""}`,
@@ -62,7 +62,7 @@ export function snapshotDiagnostics(): Record<string, string> {
   };
 }
 
-export function printStartupDiagnostics(reason: string): void {
+function printStartupDiagnostics(reason: string): void {
   try {
     const lines = Object.entries(snapshotDiagnostics()).map(([name, value]) => `  ${name.padEnd(16)} ${value}`);
 

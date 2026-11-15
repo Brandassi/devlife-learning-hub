@@ -7,13 +7,12 @@ import type {
   PlanFact,
   PlanImpact,
   PlanTier,
-  WeekGoal,
 } from "../../../types/StudyPlan";
 
 // The wording of the study plan. The engine (services/studyPlanEngine.ts) only
 // produces codes and numbers.
 
-export const tierLabels: Record<PlanTier, string> = {
+const tierLabels: Record<PlanTier, string> = {
   "overdue-review": "Revisão atrasada",
   "failed-review": "Revisão reprovada",
   "repeated-mistakes": "Erro repetido",
@@ -112,19 +111,6 @@ export function describeFact(fact: PlanFact): string {
   }
 }
 
-export function goalTitle(goal: WeekGoal): string {
-  switch (goal.id) {
-    case "reviews":
-      return `Fazer ${countOf(goal.count, "revisão", "revisões")}`;
-    case "mistakes":
-      return `Corrigir erros repetidos em ${countOf(goal.count, "conceito", "conceitos")}`;
-    case "practice":
-      return `Praticar ${countOf(goal.count, "conceito já estudado", "conceitos já estudados")}`;
-    case "lessons":
-      return `Avançar ${countOf(goal.count, "aula", "aulas")}`;
-  }
-}
-
 export function formatMinutes(minutes: number): string {
   if (minutes < 60) {
     return `${minutes} min`;
@@ -135,9 +121,3 @@ export function formatMinutes(minutes: number): string {
 
   return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
 }
-
-export const kindFocusLabels: Record<PlanActionKind, string> = {
-  review: "revisar o que está atrasado",
-  practice: "praticar o que já foi estudado",
-  lesson: "avançar nas aulas",
-};

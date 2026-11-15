@@ -104,7 +104,7 @@ final class Fields {
         try {
             return Role.valueOf(String.valueOf(value));
         } catch (IllegalArgumentException e) {
-            throw invalid("role", "O papel deve ser ADMIN ou STUDENT.");
+            throw invalid("role", "O papel deve ser ADMIN, MODERATOR ou STUDENT.");
         }
     }
 }

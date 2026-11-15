@@ -72,7 +72,7 @@ export interface LearningVelocity {
   trend: VelocityTrend;
 }
 
-export type ForecastStatus =
+type ForecastStatus =
   // Every exercise of the course is already done.
   | "complete"
   // A date can be estimated from the current pace.

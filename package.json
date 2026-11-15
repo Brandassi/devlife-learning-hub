@@ -15,6 +15,9 @@
     "devlife:doctor": "node runtime/devlife.mjs doctor",
     "devlife:migrate": "node runtime/devlife.mjs migrate",
     "harness": "node harness/run.mjs",
-    "harness:baseline": "node harness/run.mjs baseline"
+    "harness:baseline": "node harness/run.mjs baseline",
+    "harness:protocol": "node harness/run.mjs protocol",
+    "harness:conflicts": "node harness/run.mjs conflicts",
+    "harness:events": "node harness/run.mjs events"
   }
 }

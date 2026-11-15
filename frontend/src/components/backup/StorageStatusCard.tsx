@@ -16,12 +16,12 @@ const MODES = {
   local: {
     title: "Somente neste navegador",
     description:
-      "Os dados ficam no armazenamento do navegador. É o modo padrão e não precisa de nada além do DevLife.",
+      "Os dados ficam no armazenamento do navegador. É o modo padrão e não precisa de nada além da UniGCB.",
   },
   mysql: {
     title: "MySQL",
     description:
-      "O MySQL é o repositório oficial dos dados. O navegador guarda a cópia de trabalho e o DevLife avisa quando o banco está atrás.",
+      "O MySQL é o repositório oficial dos dados. O navegador guarda a cópia de trabalho e a UniGCB avisa quando o banco está atrás.",
   },
   hybrid: {
     title: "Híbrido (navegador + MySQL)",
@@ -113,7 +113,7 @@ export default function StorageStatusCard() {
         <div className="backup-feedback backup-feedback--warning" role="alert">
           <strong>Os dados deste navegador e os do MySQL são diferentes</strong>
           <p>
-            Ambos mudaram desde a última sincronização, então o DevLife não sobrescreveu nenhum
+            Ambos mudaram desde a última sincronização, então a UniGCB não sobrescreveu nenhum
             deles. Escolha qual manter.
           </p>
 

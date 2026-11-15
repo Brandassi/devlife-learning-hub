@@ -76,7 +76,7 @@ export default function Users() {
     <div className="platform-page">
       <PlatformHeader
         title="Usuários"
-        subtitle="Quem tem acesso ao DevLife. Contas não são excluídas: uma pessoa é desativada e pode ser reativada."
+        subtitle="Quem tem acesso à UniGCB. Contas não são excluídas: uma pessoa é desativada e pode ser reativada."
         actions={
           <Button variant="primary" onClick={() => setPanel({ mode: "create" })}>
             <UserPlus size={16} strokeWidth={1.8} aria-hidden="true" />

@@ -18,7 +18,7 @@ export interface PathConcept {
   recommended: boolean;
 }
 
-export interface ConceptPathInsights {
+interface ConceptPathInsights {
   prerequisites: number;
   // Prerequisites already learned.
   prerequisitesDone: number;

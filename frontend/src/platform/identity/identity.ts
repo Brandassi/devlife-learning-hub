@@ -27,10 +27,10 @@ export const asSessionId = (value: string): SessionId => value as SessionId;
 // The learner of a browser that has no account: the only user there is today.
 export const LOCAL_USER_ID: UserId = asUserId("local");
 
-export const USER_ROLES = ["ADMIN", "STUDENT"] as const;
+export const USER_ROLES = ["ADMIN", "MODERATOR", "STUDENT"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
-export type UserStatus = "ACTIVE" | "DISABLED";
+type UserStatus = "ACTIVE" | "DISABLED";
 
 // An account, as the server describes it. The password hash never leaves the
 // server. `createdBy` is how "only an administrator creates administrators" stays
@@ -55,7 +55,7 @@ export const fullName = (user: Pick<User, "firstName" | "lastName">): string =>
   `${user.firstName} ${user.lastName}`.trim();
 
 // How the session was proven. "none": nobody is signed in.
-export type AuthenticationKind = "none" | "credentials";
+type AuthenticationKind = "none" | "credentials";
 
 // A permission is named like the server names it (com.devlife.auth.Permission),
 // and what a session holds is what the server granted: nothing in the browser

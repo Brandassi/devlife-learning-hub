@@ -10,7 +10,7 @@ const USERNAME = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE = /^[0-9+()\-.\s]{8,20}$/;
 
-export const MIN_PASSWORD = 8;
+const MIN_PASSWORD = 8;
 
 export function checkName(value: string, label: string): string | null {
   return value.trim() ? null : `${label} é obrigatório.`;

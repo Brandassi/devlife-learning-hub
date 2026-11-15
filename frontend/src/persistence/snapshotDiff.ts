@@ -9,7 +9,7 @@ import type { BackupFile } from "./schema";
 // award, a note. What is derived (mastery) or only one side carries (the concept
 // an exercise result is filed under) is not compared, like the signature.
 
-export type DiffSection = "progress" | "timeline" | "reviews" | "practice" | "xp" | "notes";
+type DiffSection = "progress" | "timeline" | "reviews" | "practice" | "xp" | "notes";
 
 export interface SnapshotDiff {
   // In the source and not in the target; in both but different; only in the target.

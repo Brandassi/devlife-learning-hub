@@ -47,14 +47,16 @@ final class PlatformStats {
 
             try (PreparedStatement q = db.prepareStatement(
                     "SELECT COUNT(*), COALESCE(SUM(role = 'STUDENT'), 0), COALESCE(SUM(role = 'ADMIN'), 0),"
+                            + " COALESCE(SUM(role = 'MODERATOR'), 0),"
                             + " COALESCE(SUM(status = 'ACTIVE'), 0), COALESCE(SUM(status = 'DISABLED'), 0) FROM users");
                     ResultSet rows = q.executeQuery()) {
                 rows.next();
                 users.put("total", rows.getLong(1));
                 users.put("students", rows.getLong(2));
                 users.put("administrators", rows.getLong(3));
-                users.put("active", rows.getLong(4));
-                users.put("disabled", rows.getLong(5));
+                users.put("moderators", rows.getLong(4));
+                users.put("active", rows.getLong(5));
+                users.put("disabled", rows.getLong(6));
             }
 
             ObjectNode body = JSON.objectNode();

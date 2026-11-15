@@ -23,7 +23,7 @@ const SYNC_TONES: Record<HealthLevel, Tone> = {
 };
 
 const AREA_DETAILS: Record<string, string> = {
-  [paths.sync]: "Saúde, pendências e histórico do que o DevLife grava no MySQL.",
+  [paths.sync]: "Saúde, pendências e histórico do que a UniGCB grava no MySQL.",
   [paths.devices]: "Os navegadores que entraram e quem entrou em cada um.",
   [paths.ownership]: "A quem pertence cada dispositivo, sessão e dado de aprendizado.",
   [paths.recovery]: "Backup, restauração e o estado do armazenamento.",
@@ -56,7 +56,7 @@ export default function Platform() {
       <PlatformHeader
         root
         title="Plataforma"
-        subtitle="O centro de controle do DevLife: usuários, dispositivos, sincronização e recuperação."
+        subtitle="O centro de controle da UniGCB: usuários, dispositivos, sincronização e recuperação."
       />
 
       <dl className="sync-tiles sync-tiles--three" aria-label="Resumo da plataforma">

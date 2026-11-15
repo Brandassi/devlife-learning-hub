@@ -1,51 +1,37 @@
-import { Play, Waypoints } from "lucide-react";
+import { Play } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { useResumeShortcut } from "../../hooks/useResume";
-import { formatPercent } from "../../i18n/ptBR";
 import { navigationFor } from "../../platform/experience/navigation";
 import type { NavigationItem } from "../../platform/experience/navigation";
 import { paths } from "../../routes";
-import { getCourses } from "../../services/knowledgeService";
-import ProgressBar from "../ui/ProgressBar";
 import SearchTrigger from "../search/SearchTrigger";
+import BrandLogo from "../brand/BrandLogo";
+import ConflictIndicator from "../conflicts/ConflictIndicator";
 import AccountMenu from "./AccountMenu";
 
 type Item = Pick<NavigationItem, "label" | "to"> & { icon: LucideIcon };
 
 export default function Sidebar() {
-
-  const { data: courses } = useAsyncData(getCourses);
   const { session, mode } = useAuth();
 
-  const course = courses?.[0];
-  // The same decision as Home: a guided session, or else a lesson in progress,
-  // stays one click away from every page.
+  // "Continuar aula" só deve aparecer na Sidebar se houver uma aula com status IN_PROGRESS.
   const resume = useResumeShortcut();
   const shortcut: Item | null =
-    resume?.state === "session" && resume.href
-      ? { label: "Sessão em andamento", to: resume.href, icon: Play }
-      : resume?.state === "lesson" && resume.href
-        ? { label: "Continuar aula", to: resume.href, icon: Play }
-        : null;
+    resume?.state === "lesson" && resume.href
+      ? { label: "Continuar aula", to: resume.href, icon: Play }
+      : null;
 
-  
   const groups = mode === null ? [] : navigationFor(mode, session);
 
   return (
-    <aside
-      className="sidebar"
-    >
+    <aside className="sidebar">
       <div className="sidebar__top">
-
         <div className="sidebar__brand-block">
-          <span className="sidebar__mark" aria-hidden="true">
-            <Waypoints size={16} strokeWidth={1.6} />
-          </span>
-
-          <h1 className="sidebar__brand">DevLife</h1>
+          <h1 className="sidebar__brand">
+            <BrandLogo variant="sidebar" />
+          </h1>
         </div>
 
         <div className="sidebar__search">
@@ -54,7 +40,10 @@ export default function Sidebar() {
 
         <nav aria-label="Navegação principal">
           {groups.map((group, index) => {
-            const items: Item[] = index === 0 && shortcut ? [shortcut, ...group.items] : group.items;
+            const items: Item[] =
+              index === 0 && shortcut
+                ? [group.items[0], shortcut, ...group.items.slice(1)].filter(Boolean)
+                : group.items;
 
             return (
               <div key={group.id} className="sidebar__group" data-group={group.id}>
@@ -69,7 +58,7 @@ export default function Sidebar() {
                     <li key={item.to}>
                       <NavLink
                         to={item.to}
-                        end={item.to === paths.home || item.to === paths.lplatform}
+                        end={item.to === paths.home || item.to === paths.platform}
                         className={({ isActive }) =>
                           `sidebar__link${isActive ? " sidebar__link--active" : ""}`
                         }
@@ -84,27 +73,13 @@ export default function Sidebar() {
             );
           })}
         </nav>
-
       </div>
 
       <div className="sidebar__bottom">
-        {course && (
-          <div className="sidebar__journey">
-            <h4 className="sidebar__journey-title">{course.title}</h4>
-
-            <p className="sidebar__journey-area">{course.area}</p>
-
-            <div className="sidebar__journey-progress">
-              <ProgressBar value={course.progress} label={`Progresso em ${course.title}`} />
-
-              <span>{formatPercent(course.progress)}</span>
-            </div>
-          </div>
-        )}
+        <ConflictIndicator />
 
         <AccountMenu />
       </div>
-
     </aside>
   );
 }

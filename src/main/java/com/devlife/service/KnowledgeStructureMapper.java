@@ -3,8 +3,6 @@ package com.devlife.service;
 import com.devlife.model.ConceptDto;
 import com.devlife.model.CourseDto;
 import com.devlife.model.GraphDto;
-import com.devlife.model.GraphEdgeDto;
-import com.devlife.model.GraphNodeDto;
 import com.devlife.model.KnowledgeAreaDto;
 import com.devlife.model.KnowledgeConcept;
 import com.devlife.model.LearningProgress;

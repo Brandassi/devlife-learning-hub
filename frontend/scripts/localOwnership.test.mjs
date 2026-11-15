@@ -138,3 +138,31 @@ test("the storage marker is bookkeeping, not learner data: a fresh browser stays
   assert.ok(s.getItem("devlife.storage.v1"));
   assert.equal([...s.map.keys()].filter((k) => k.startsWith("devlife.stash.")).length, 0);
 });
+
+test("the theme preview key is the browser's, not the learner's: it does not make a fresh browser 'legacy' and is never set aside", () => {
+  const s = new MemoryStorage();
+
+  s.setItem("devlife.theme.preview", "bahia-corporate");
+  assert.equal(own.readStorageState(s).generation, "fresh", "a preference is not learning data");
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "fresh");
+
+  learner(s, "ana");
+  own.bindLocalDataToUser(ANA, s);
+  assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+  assert.equal(s.getItem("devlife.theme.preview"), "bahia-corporate", "still there for whoever signs in next");
+  assert.equal([...s.map.keys()].some((key) => key.startsWith("devlife.stash.") && key.includes("devlife.theme.")), false, "and never stashed");
+});
+
+test("the learning event queue is the learner's: it goes aside with its owner and never waits for somebody else's session", () => {
+  const s = new MemoryStorage();
+
+  s.setItem("devlife.owner.v1", "ana-2");
+  s.setItem("devlife.storage.v1", '{"version":2}');
+  s.setItem("devlife.events.v1", '{"version":1,"events":[{"id":"ana-event-1"}]}');
+  s.setItem("devlife.progress.v2", '{"tag":"ana"}');
+  assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+  assert.equal(s.getItem("devlife.events.v1"), null, "the administrator's session finds no events of Ana to send");
+  assert.ok(s.getItem("devlife.stash.ana-2.devlife.events.v1"), "they wait with Ana");
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "switched");
+  assert.equal(s.getItem("devlife.events.v1"), '{"version":1,"events":[{"id":"ana-event-1"}]}', "and come back to her, to be sent as hers");
+});

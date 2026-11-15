@@ -1,7 +1,8 @@
 import { Link, useParams } from "react-router-dom";
+import { useLearningFocus } from "../../hooks/useLearningFocus";
+import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
 import ConceptPathSection from "../../components/knowledge/ConceptPathSection";
-import ConceptRelationships from "../../components/knowledge/ConceptRelationships";
 import ConceptResources from "../../components/knowledge/ConceptResources";
 import LearningPath from "../../components/knowledge/LearningPath";
 import LearningResourceCard from "../../components/knowledge/LearningResourceCard";
@@ -9,8 +10,6 @@ import StudyGuide from "../../components/knowledge/StudyGuide";
 import StudyWorkspace from "../../components/knowledge/StudyWorkspace";
 import ConceptMastery from "../../components/mastery/ConceptMastery";
 import PracticeSection from "../../components/practice/PracticeSection";
-import XPProgressCard from "../../components/xp/XPProgressCard";
-import ReviewBlock from "../../components/review/ReviewBlock";
 import ConceptReadinessCard from "../../components/readiness/ConceptReadinessCard";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
 import Breadcrumb from "../../components/ui/Breadcrumb";
@@ -33,6 +32,7 @@ export default function Concept() {
   const state = useAsyncData(getConceptDetail, id);
 
   useScrollToHash(!state.loading && state.data != null);
+  useLearningFocus(id);
 
   return (
     <AsyncBoundary state={state}>
@@ -70,13 +70,19 @@ export default function Concept() {
               {concept.description}
             </section>
 
+            {concept.status === "COMPLETED" && (
+              <MascotSpotlight
+                variant="achievement"
+                title="Lição concluída"
+                text={`Você concluiu “${concept.title}”. Excelente: o conceito foi concluído com sucesso e está consolidado na sua trilha.`}
+              />
+            )}
+
             <ConceptMastery
               key={`mastery:${concept.id}`}
               conceptId={concept.id}
               detailed
             />
-
-            <XPProgressCard />
 
             <div className="stack">
               <ConceptReadinessCard
@@ -108,11 +114,6 @@ export default function Concept() {
                 hasVideo={getVideoUrl(concept.id) !== null}
               />
 
-              <ReviewBlock
-                key={`review:${concept.id}`}
-                conceptId={concept.id}
-              />
-
               <ConceptPathSection
                 key={`path:${concept.id}`}
                 concept={concept}
@@ -123,14 +124,6 @@ export default function Concept() {
                 before={before}
                 after={after}
                 sequence={sequence}
-              />
-
-              <ConceptRelationships
-                key={`relationships:${concept.id}`}
-                current={concept}
-                before={before}
-                after={after}
-                related={related}
               />
 
               <Card style={{ padding: "24px", borderRadius: "24px" }}>

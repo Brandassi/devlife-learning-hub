@@ -1,6 +1,5 @@
 import contentJson from "../generated/conceptContent.json";
-import type { ConceptContent, ContentCoverage } from "../types/ConceptContent";
-import { concepts as generatedConcepts } from "./generatedData";
+import type { ConceptContent } from "../types/ConceptContent";
 
 // conceptContent.json is keyed by conceptId: the lookup never goes through
 // titles, lesson numbers or any hand-written mapping.
@@ -23,16 +22,4 @@ export function getConceptContent(conceptId: string): ConceptContent | null {
     : undefined;
 
   return isComplete(entry) ? entry : null;
-}
-
-export function getContentCoverage(): ContentCoverage {
-  const missing = generatedConcepts
-    .filter(({ id }) => getConceptContent(id) === null)
-    .map(({ id }) => id);
-
-  return {
-    totalConcepts: generatedConcepts.length,
-    withContent: generatedConcepts.length - missing.length,
-    missing,
-  };
 }

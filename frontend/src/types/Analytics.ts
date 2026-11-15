@@ -4,7 +4,7 @@ import type { ExerciseType } from "./Exercise";
 import type { LearningInsights } from "./Insights";
 import type { XPProgress } from "./XP";
 
-export interface XPHistoryDay {
+interface XPHistoryDay {
   date: string;
   xp: number;
 }
@@ -22,7 +22,7 @@ export interface XPAnalytics extends XPProgress {
   datedXP: number;
 }
 
-export interface MasteryBandCount {
+interface MasteryBandCount {
   label: string;
   count: number;
 }

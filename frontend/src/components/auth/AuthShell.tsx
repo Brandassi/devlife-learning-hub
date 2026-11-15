@@ -1,46 +1,33 @@
-import { Waypoints } from "lucide-react";
+import mascot from "../../assets/mascot/cb-login.webp";
+import BrandLogo from "../brand/BrandLogo";
 import type { ReactNode } from "react";
 
-// The frame of the login page: DevLife on the left, the card on the right. One
-// page serves every role; what comes after signing in is what differs.
+// The frame of the login page: the brand on the left, the card on the right. One page serves every role; what
+// comes after signing in is what differs.
+//
+// The brand panel has three things, each in its own place: the institutional seal (the logo) in the top-left corner,
+// the mascot welcoming you in the middle, and the name under it: UNIGCB, and what this is, DevLife Learning OS.
 export default function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="auth">
-      <aside className="auth__brand" aria-label="DevLife">
+      <aside className="auth__brand" aria-label="UNIGCB">
         <div className="auth__brand-top">
-          <span className="auth__mark" aria-hidden="true">
-            <Waypoints size={18} strokeWidth={1.6} />
-          </span>
-
-          <span className="auth__wordmark">DevLife</span>
+          <BrandLogo variant="auth" />
         </div>
 
-        <div className="auth__pitch">
-          <p className="eyebrow">Learning OS</p>
+        <img
+          className="auth__mascot"
+          src={mascot}
+          alt="Mascote da Casas Bahia sentado numa poltrona, acenando, com um notebook no colo"
+          width={688}
+          height={900}
+          decoding="async"
+        />
 
-          <h1 className="auth__headline">Continue sua jornada de aprendizado.</h1>
-
-          <p className="auth__lead">
-            Seu segundo cérebro técnico: aulas, prática, revisões e um plano de estudo que sabe onde você parou.
-          </p>
+        <div className="auth__lockup">
+          <h1 className="auth__headline">UNIGCB</h1>
+          <p className="auth__product">Plataforma Corporativa de Aprendizado</p>
         </div>
-
-        <svg className="auth__art" viewBox="0 0 320 160" aria-hidden="true" focusable="false">
-          <g className="auth__art-lines">
-            <path d="M40 110 L110 60 L190 90 L270 40" />
-            <path d="M110 60 L150 130 L190 90" />
-            <path d="M190 90 L250 130" />
-          </g>
-
-          <g className="auth__art-nodes">
-            <circle cx="40" cy="110" r="5" />
-            <circle cx="110" cy="60" r="7" />
-            <circle cx="190" cy="90" r="9" />
-            <circle cx="270" cy="40" r="5" />
-            <circle cx="150" cy="130" r="4" />
-            <circle cx="250" cy="130" r="5" />
-          </g>
-        </svg>
       </aside>
 
       <main className="auth__panel">{children}</main>

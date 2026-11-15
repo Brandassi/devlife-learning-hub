@@ -5,6 +5,8 @@ import com.devlife.auth.AuthStore;
 import com.devlife.auth.OwnershipStore;
 import com.devlife.runtime.BridgeWatchdog;
 import com.devlife.runtime.RuntimeLog;
+import com.devlife.events.LearningEventStore;
+import com.devlife.sync.SyncService;
 import com.devlife.runtime.RuntimeMonitor;
 
 import java.io.IOException;
@@ -77,7 +79,17 @@ public final class StorageServerRunner {
         OwnershipStore ownership = pool != null ? new OwnershipStore(config, pool) : null;
         AuthService auth = accounts != null ? new AuthService(accounts, ownership) : null;
         RuntimeMonitor monitor = new RuntimeMonitor(pool, provider, accounts, ownership);
-        StorageApiServer server = new StorageApiServer(config, provider, auth, monitor, ownership);
+        SyncService sync = pool != null && provider instanceof MySqlStorageProvider mysql ? new SyncService(config, pool, mysql) : null;
+        LearningEventStore events = pool != null ? new LearningEventStore(config, pool) : null;
+        StorageApiServer server = new StorageApiServer(config, provider, auth, monitor, ownership, sync, events);
+
+        if (events != null) {
+            monitor.setEventStatistics(events::statistics);
+        }
+
+        if (sync != null) {
+            monitor.setSyncStatistics(sync::statistics);
+        }
 
         RuntimeLog.info("startup", "ponte iniciando (pid " + ProcessHandle.current().pid() + "): " + config);
 

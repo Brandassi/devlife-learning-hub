@@ -3,6 +3,7 @@ import HealthSummary from "../../components/sync/HealthSummary";
 import HistoryTable from "../../components/sync/HistoryTable";
 import DeviceCard from "../../components/sync/DeviceCard";
 import ManualActions from "../../components/sync/ManualActions";
+import SyncModelPanel from "../../components/sync/SyncModelPanel";
 import SyncStatusGrid from "../../components/sync/SyncStatusGrid";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import { useSyncCenter } from "../../hooks/useSyncCenter";
@@ -51,6 +52,8 @@ export default function Sync() {
         <HealthChecks checks={center.health.checks} probe={probe} />
         <ManualActions center={center} />
       </div>
+
+      <SyncModelPanel nowMs={nowMs} />
 
       <h2 className="home-section-title">Dispositivos</h2>
 

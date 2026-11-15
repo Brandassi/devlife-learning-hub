@@ -1,8 +1,5 @@
-import { LOCALE } from "../i18n/ptBR";
 import { colors } from "../theme";
 import type { ReviewPriority, ReviewReason } from "../types/Review";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const priorityMeta: Record<
   ReviewPriority,
@@ -20,39 +17,6 @@ export const reasonLabels: Record<ReviewReason, string> = {
   forgotten: "Provavelmente esquecido",
   "failed-review": "Última revisão não foi aprovada",
 };
-
-export function formatDate(iso: string | null): string {
-  if (iso === null) {
-    return "Nunca";
-  }
-
-  return new Date(iso).toLocaleDateString(LOCALE, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-export function formatNextReview(
-  iso: string | null,
-  nowMs: number = Date.now(),
-): string {
-  if (iso === null) {
-    return "—";
-  }
-
-  const days = Math.ceil((Date.parse(iso) - nowMs) / DAY_MS);
-
-  if (days <= 0) {
-    return "Agora";
-  }
-
-  if (days === 1) {
-    return "Amanhã";
-  }
-
-  return `Em ${days} dias · ${formatDate(iso)}`;
-}
 
 export function formatStudyTime(seconds: number): string {
   const minutes = Math.round(seconds / 60);

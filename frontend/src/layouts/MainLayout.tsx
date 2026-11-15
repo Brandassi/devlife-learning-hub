@@ -1,3 +1,4 @@
+import ConflictDrawer from "../components/conflicts/ConflictDrawer";
 import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
 import {colors} from "../theme";
@@ -18,6 +19,8 @@ export default function MainLayout({
           {children}
         </div>
       </main>
+
+      <ConflictDrawer />
     </div>
     </CommandBarProvider>
   );

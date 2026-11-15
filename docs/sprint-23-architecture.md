@@ -377,3 +377,17 @@ node harness/run.mjs multidevice --only "ALREADY RUNNING"
 These four are the exact things S2, S3 and S5 must turn green; the harness will say `TODO-NOW-PASSING` when they do.
 
 Findings added to the risk table: **#15** (fresh-device baseline seeding) and **#16** (`synced` while stale). Also observed: the bootstrap flow fixes the administrator's username (sign-in is by e-mail) and only an administrator may pull on purpose; both are unchanged, and encoded in the baseline.
+
+### S1-S5 (done in Sprint 24): sync model v3, protocol and engine
+
+Built as designed, with these differences (all documented in [sync.md](./sync.md)):
+
+- **One more table**, `sync_records` (the versioned value of each record): the architecture kept the version on the learner tables, but those are rewritten whole by the existing writers, so the versions live in their own table and the learner tables are rewritten from it in the same transaction.
+- `sync_ops` (idempotency) is in the schema from the start; `conflict_records` is extended, not replaced.
+- Backfill: existing rows become version 1 and the user's cursor floor moves above them, so a device that never synced is told `resyncRequired` and takes a snapshot.
+- The old section API was **not rejected** (decision 6 became "keep it working on top of the records"): it never erases what it does not mention, and an administrator's manual restore replaces.
+- Sync transactions run READ COMMITTED (no gap locks) and a deadlock is retried.
+- Notes in conflict are held on the device (no UI yet; S6).
+
+Harness: 15 baseline + 24 protocol + 13 multi-device scenarios pass, including the four that were `TODO` in S0. A Sprint 22.3
+regression (request bodies swapped between concurrent requests) was found by it and fixed.

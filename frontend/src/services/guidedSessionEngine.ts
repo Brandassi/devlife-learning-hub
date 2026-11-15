@@ -35,11 +35,11 @@ export type Measurer = (step: SessionStep) => StepMeasure | null;
 const CLOSED: readonly StepStatus[] = ["completed", "skipped", "resolved"];
 const OPEN: readonly StepStatus[] = ["pending", "current"];
 
-export function isClosed(step: SessionStep): boolean {
+function isClosed(step: SessionStep): boolean {
   return CLOSED.includes(step.status);
 }
 
-export function isOpen(step: SessionStep): boolean {
+function isOpen(step: SessionStep): boolean {
   return OPEN.includes(step.status);
 }
 
@@ -49,7 +49,7 @@ function replaceAt(steps: SessionStep[], index: number, step: SessionStep): Sess
 
 // The next step still to do after `index`; the first one of all when there is
 // none after it. -1 when nothing is pending.
-export function nextPendingIndex(steps: readonly SessionStep[], after: number): number {
+function nextPendingIndex(steps: readonly SessionStep[], after: number): number {
   const later = steps.findIndex((step, at) => at > after && step.status === "pending");
 
   return later !== -1 ? later : steps.findIndex((step) => step.status === "pending");

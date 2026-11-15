@@ -27,7 +27,7 @@ interface ErrorBody {
   error?: { code?: unknown; message?: unknown };
 }
 
-async function request(
+export async function request(
   url: string,
   init: RequestInit & { timeoutMs?: number } = {},
 ): Promise<unknown> {

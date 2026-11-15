@@ -4,6 +4,11 @@ import { BrowserRouter } from "react-router-dom";
 import Toaster from "./components/ui/Toaster";
 import { persistenceConfig } from "./persistence/config";
 import "./index.css";
+// The corporate theme (the default): the half generated from index.css, the brand mark, and the hand-written tokens.
+// Every rule of the theme is scoped to <html data-theme-preview="bahia-corporate">; the dark theme is index.css alone.
+import "virtual:bahia-corporate-generated.css";
+import "./theme/brand.css";
+import "./theme/bahiaCorporate.css";
 
 // What happens, in this order, every time DevLife opens:
 //
@@ -21,6 +26,11 @@ import "./index.css";
 //      the app, so the stores read the browser's storage after MySQL's data is in
 //      it (with MySQL down this still resolves: the app starts on the browser's copy).
 async function start() {
+  // The look of the app (a preview theme the browser may have switched on) is settled before anything is drawn.
+  const { installThemePreview } = await import("./platform/theme/themePreview");
+
+  await installThemePreview();
+
   const { migrateStorage } = await import("./platform/ownership/localOwnership");
   const { installDiagnosticsHelper, updateDiagnostics } = await import("./platform/runtime/startupDiagnostics");
   const { resolveApiUrl } = await import("./platform/runtime/apiUrl");
@@ -90,6 +100,10 @@ async function start() {
 
     startSyncAudit();
 
+    const { startConflictToasts } = await import("./platform/sync/syncToasts");
+
+    startConflictToasts();
+
     // Technical news about synchronization is for administrators.
     if (auth.session.user.role === "ADMIN") {
       const { startSyncToasts } = await import("./platform/sync/syncToasts");
@@ -99,6 +113,11 @@ async function start() {
 
     await startPersistence();
 
+    // What the learner does, as events, sent in batches (and kept, if the bridge is away).
+    const { startLearningEvents } = await import("./persistence/learningEventDispatcher");
+
+    startLearningEvents();
+
     const { getSyncStatus } = await import("./persistence/syncService");
 
     updateDiagnostics(
@@ -106,7 +125,7 @@ async function start() {
         sync: () => {
           const sync = getSyncStatus();
 
-          return `${sync.state}; last sync ${sync.lastSyncedAt ?? "never"}${sync.error ? `; error ${sync.error.code}` : ""}${sync.conflict ? "; conflict waiting for a decision" : ""}`;
+          return `${sync.state}; last sync ${sync.lastSyncedAt ?? "never"}${sync.error ? `; error ${sync.error.code}` : ""}${sync.conflict ? "; conflict waiting for a decision" : ""}${sync.openConflicts > 0 ? `; ${sync.openConflicts} note conflict(s) open` : ""}`;
         },
       },
       "synchronization started",
@@ -115,15 +134,7 @@ async function start() {
     updateDiagnostics({ sync: () => "local mode (no synchronization)" });
   }
 
-  const [{ default: App }, { startWeeklyTracking }, { startDailyMissions }] =
-    await Promise.all([
-      import("./App"),
-      import("./services/learningCoachService"),
-      import("./services/missionService"),
-    ]);
-
-  startWeeklyTracking();
-  startDailyMissions();
+  const { default: App } = await import("./App");
 
   root.render(
     <React.StrictMode>

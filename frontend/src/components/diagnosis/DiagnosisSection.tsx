@@ -1,137 +1,172 @@
+import { Award, AlertTriangle, ArrowRight, Play } from "lucide-react";
+import { Link } from "react-router-dom";
 import { countOf } from "../../i18n/ptBR";
-import type { AreaDiagnosis, LearningDiagnosis } from "../../types/Diagnosis";
-import { DIAGNOSIS_CONFIG } from "../../services/diagnosisEngine";
+import { paths } from "../../routes";
+import { useResumeShortcut } from "../../hooks/useResume";
+import type { LearningDiagnosis } from "../../types/Diagnosis";
+import Button from "../ui/Button";
 import Card from "../ui/Card";
-import { AreaListCard, ConceptMissedCard, RiskConceptsCard } from "./DiagnosisCards";
-import RecommendationList from "./RecommendationList";
-import { describeAreaPractice } from "./diagnosisText";
+import ProgressBar from "../ui/ProgressBar";
 
-const { strongScore, weakScore, minAreaAnswered, minAreaReviews } = DIAGNOSIS_CONFIG;
-
-// How the strong and the weak areas read: their score, and the practice behind it.
-function scoreProps(areas: AreaDiagnosis[], footnote?: string) {
-  return {
-    areas,
-    value: (area: AreaDiagnosis) => `${area.score}%`,
-    bar: (area: AreaDiagnosis) => area.score ?? 0,
-    detail: describeAreaPractice,
-    footnote,
-  };
-}
-
-function unjudgedNote(count: number): string | undefined {
-  return count > 0
-    ? `${countOf(count, "área ainda não tem", "áreas ainda não têm")} dados suficientes: são necessários ${minAreaAnswered} exercícios respondidos ou ${minAreaReviews} revisões.`
-    : undefined;
-}
-
-// Where the learner is strong, where to reinforce, what keeps being missed and
-// what to do about it, from the exercises attempted and the reviews done.
-export default function DiagnosisSection({
-  diagnosis,
-}: {
+interface DiagnosisSectionProps {
   diagnosis: LearningDiagnosis;
-}) {
-  const note = unjudgedNote(diagnosis.unjudgedAreas);
+}
+
+export default function DiagnosisSection({ diagnosis }: DiagnosisSectionProps) {
+  const resume = useResumeShortcut();
+  const topRecommendation = diagnosis.recommendations[0];
+
+  const nextStep = resume?.href
+    ? {
+        title: resume.state === "session" ? "Sessão de Estudo em Andamento" : "Continuar Aula em Andamento",
+        subtitle: "Retome o treinamento de onde parou para manter a continuidade didática.",
+        href: resume.href,
+        buttonText: "Continuar aula",
+      }
+    : topRecommendation
+      ? {
+          title: topRecommendation.title,
+          subtitle: `${topRecommendation.areaTitle} · Exercício prático recomendado para consolidar o aprendizado.`,
+          href:
+            topRecommendation.kind === "review"
+              ? paths.review(topRecommendation.conceptId)
+              : paths.concept(topRecommendation.conceptId),
+          buttonText: "Iniciar exercício",
+        }
+      : {
+          title: "Trilha de Treinamento",
+          subtitle: "Explore a jornada completa de Java para iniciar sua próxima aula.",
+          href: paths.journey,
+          buttonText: "Ver jornada",
+        };
 
   return (
-    <div className="diagnosis">
-      {!diagnosis.hasEvidence && (
+    <div className="diagnosis-panel" style={{ display: "grid", gap: "24px" }}>
+      {/* 3. Próximo Passo Didático (Destaque executivo no topo do diagnóstico) */}
+      <Card>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "20px",
+            padding: "8px 4px",
+          }}
+        >
+          <div style={{ minWidth: "260px", flex: "1" }}>
+            <span
+              className="eyebrow"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                color: "var(--brand-primary, #0038D1)",
+                fontWeight: 700,
+              }}
+            >
+              <Play size={14} strokeWidth={2.4} aria-hidden="true" />
+              Próximo Passo Didático
+            </span>
+
+            <h3 className="card-title" style={{ marginTop: "4px", fontSize: "20px" }}>
+              {nextStep.title}
+            </h3>
+
+            <p className="stat__hint" style={{ marginTop: "4px", fontSize: "14px" }}>
+              {nextStep.subtitle}
+            </p>
+          </div>
+
+          <div>
+            <Button to={nextStep.href} variant="primary" style={{ padding: "12px 24px" }}>
+              <span>{nextStep.buttonText}</span>
+              <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      <div className="analytics-grid">
+        {/* 1. Áreas de Destaque */}
         <Card>
-          <p className="study-section__empty diagnosis-empty">
-            Ainda não há exercícios respondidos nem revisões feitas. Responda alguns
-            exercícios para ver onde você vai bem e onde reforçar.
-          </p>
+          <div className="diagnosis-card" data-tone="positive">
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+              <Award size={20} color="#30D158" aria-hidden="true" />
+              <h3 className="card-title" style={{ fontSize: "18px" }}>
+                Áreas de Destaque
+              </h3>
+            </div>
+
+            <p className="stat__hint analytics-note">
+              Conceitos e áreas com alta taxa de acerto e retenção prática
+            </p>
+
+            {diagnosis.strongAreas.length === 0 ? (
+              <p className="study-section__empty diagnosis-empty">
+                Continue respondendo exercícios práticos para destacar suas áreas com maior acerto.
+              </p>
+            ) : (
+              <ul className="diagnosis-list" style={{ marginTop: "16px" }}>
+                {diagnosis.strongAreas.map((area) => (
+                  <li key={area.areaId}>
+                    <div className="diagnosis-row__head">
+                      <Link to={paths.knowledgeArea(area.areaId)} style={{ fontWeight: 600 }}>
+                        {area.title}
+                      </Link>
+                      <strong>{area.score}% acerto</strong>
+                    </div>
+
+                    <ProgressBar value={area.score ?? 0} label={`Taxa de acerto em ${area.title}`} />
+                    <p className="stat__hint diagnosis-row__detail">
+                      {area.answered} exercícios respondidos · {area.learnedConcepts} conceitos concluídos
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </Card>
-      )}
 
-      <div className="analytics-grid">
-        <AreaListCard
-          title="Você vai bem em"
-          hint={`Áreas com acerto de ${strongScore}% ou mais`}
-          empty="Nenhuma área com acerto alto e dados suficientes ainda."
-          tone="positive"
-          {...scoreProps(diagnosis.strongAreas, note)}
-        />
+        {/* 2. Pontos de Atenção (Gaps) */}
+        <Card>
+          <div className="diagnosis-card" data-tone="attention">
+            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "6px" }}>
+              <AlertTriangle size={20} color="#FF9F0A" aria-hidden="true" />
+              <h3 className="card-title" style={{ fontSize: "18px" }}>
+                Pontos de Atenção (Gaps)
+              </h3>
+            </div>
 
-        <AreaListCard
-          title="Vale reforçar"
-          hint={`Áreas com acerto abaixo de ${weakScore}%`}
-          empty="Nenhuma área com acerto baixo. Bom sinal."
-          tone="attention"
-          {...scoreProps(diagnosis.weakAreas)}
-        />
+            <p className="stat__hint analytics-note">
+              Conceitos onde houve erros em exercícios e necessitam de reforço
+            </p>
+
+            {diagnosis.missedConcepts.length === 0 ? (
+              <p className="study-section__empty diagnosis-empty">
+                Nenhum gap crítico identificado. Seu aprendizado prático está consistente e sem erros pendentes.
+              </p>
+            ) : (
+              <ol className="ranking diagnosis-ranking" style={{ marginTop: "16px" }}>
+                {diagnosis.missedConcepts.slice(0, 5).map((concept) => (
+                  <li key={concept.conceptId}>
+                    <Link to={paths.concept(concept.conceptId)}>
+                      <span style={{ fontWeight: 600 }}>{concept.title}</span>
+                      <span className="stat__hint">
+                        {concept.areaTitle} · {concept.answered} de {concept.totalExercises} respondidos ·{" "}
+                        {countOf(concept.attempts, "tentativa", "tentativas")}
+                      </span>
+                    </Link>
+                    <strong style={{ color: "#E51E2B" }}>
+                      {concept.wrong} {concept.wrong === 1 ? "erro" : "erros"}
+                    </strong>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+        </Card>
       </div>
-
-      <div className="analytics-grid">
-        <ConceptMissedCard concepts={diagnosis.missedConcepts} />
-        <RiskConceptsCard concepts={diagnosis.riskConcepts} />
-      </div>
-
-      <div className="analytics-grid">
-        <AreaListCard
-          title="Áreas com mais falhas"
-          hint="Exercícios errados e revisões reprovadas, somados"
-          empty="Nenhuma falha registrada."
-          tone="attention"
-          areas={diagnosis.failedAreas}
-          value={(area) => countOf(area.failures, "falha", "falhas")}
-          bar={(area) => area.failureRate ?? 0}
-          detail={(area) =>
-            `${countOf(area.wrong, "exercício errado", "exercícios errados")} · ${countOf(area.failedReviews, "revisão reprovada", "revisões reprovadas")}`
-          }
-        />
-
-        <AreaListCard
-          title="Áreas com risco de revisão"
-          hint="Conceitos concluídos que o motor de revisão pede para rever"
-          empty="Nenhum conceito concluído precisa de revisão."
-          tone="attention"
-          areas={diagnosis.reviewRiskAreas}
-          value={(area) => `${area.needingReview} de ${area.learnedConcepts}`}
-          bar={(area) =>
-            area.learnedConcepts === 0
-              ? 0
-              : Math.round((area.needingReview / area.learnedConcepts) * 100)
-          }
-          detail={(area) =>
-            `${countOf(area.urgentReviews, "urgente", "urgentes")} · pontuação média de revisão ${area.averageReviewScore ?? 0}`
-          }
-        />
-      </div>
-
-      <RecommendationList recommendations={diagnosis.recommendations} />
-
-      <details className="diagnosis-method">
-        <summary>Como o diagnóstico é calculado</summary>
-
-        <ul>
-          <li>
-            O acerto de um exercício é o da <strong>última tentativa</strong>; o histórico
-            guarda também quantas tentativas houve, não a ordem delas.
-          </li>
-          <li>
-            A nota de uma área mistura o acerto nos exercícios e nas revisões; as revisões
-            pesam até 40%, e só pesam tudo a partir de {minAreaReviews} revisões (uma só
-            diz pouco). Forte: {strongScore}% ou mais. Reforçar: abaixo de {weakScore}%, o
-            mesmo piso do motor de revisão. Entre os dois, a área está regular e não é listada.
-          </li>
-          <li>
-            Uma área só é julgada com {minAreaAnswered} exercícios respondidos ou{" "}
-            {minAreaReviews} revisões feitas.
-          </li>
-          <li>
-            Risco: {DIAGNOSIS_CONFIG.riskMinAttempts} tentativas ou mais em um conceito, mais de
-            uma tentativa e meia por exercício e acerto abaixo de{" "}
-            {DIAGNOSIS_CONFIG.riskMaxAccuracy}%.
-          </li>
-          <li>
-            Cada conceito recebe uma sugestão, a primeira regra que valer: estudar de novo
-            (risco), revisar (revisão reprovada ou urgente de quem já praticou), refazer os
-            exercícios errados ou praticar uma aula concluída sem exercícios.
-          </li>
-        </ul>
-      </details>
     </div>
   );
 }

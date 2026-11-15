@@ -4,8 +4,7 @@ import { useSyncStatus } from "../../hooks/useSyncStatus";
 import { signOut } from "../../platform/auth/sessionService";
 import { fullName } from "../../platform/identity/identity";
 import { studentSyncNotice } from "../../platform/sync/studentSyncNotice";
-
-const roleLabels = { ADMIN: "Administrador", STUDENT: "Estudante" } as const;
+import { roleLabels } from "../platform/permissionLabels";
 
 function initials(first: string, last: string): string {
   return `${first.charAt(0)}${last.charAt(0)}`.toUpperCase();

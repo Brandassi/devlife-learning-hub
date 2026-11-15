@@ -1,3 +1,5 @@
+import { recordLearningEvent } from "../persistence/learningEventDispatcher";
+
 // Personal notes live next to the learner, in localStorage, one entry per
 // concept: "notes:<conceptId>". They are independent from the progress store.
 // The knowledge search reads them through listNotes and learns that they
@@ -73,11 +75,35 @@ export function saveNotes(conceptId: string, notes: string): void {
   }
 
   try {
+    const previous = window.localStorage.getItem(storageKey(conceptId));
+
     window.localStorage.setItem(storageKey(conceptId), notes);
     revision += 1;
+    announce(conceptId, previous, notes);
   } catch {
     // Quota or privacy mode: the notes stay editable but are not persisted.
   }
+}
+
+// The note as a learning event: written for the first time, or edited. The notes autosave after every pause in
+// typing, so one concept's edits are announced at most once a minute (a person writing for ten minutes did one thing).
+const NOTE_EVENT_EVERY_MS = 60_000;
+const lastAnnounced = new Map<string, number>();
+
+function announce(conceptId: string, previous: string | null, notes: string): void {
+  if (previous === notes) {
+    return;
+  }
+
+  const created = previous === null || previous.trim() === "";
+  const at = Date.now();
+
+  if (!created && at - (lastAnnounced.get(conceptId) ?? 0) < NOTE_EVENT_EVERY_MS) {
+    return;
+  }
+
+  lastAnnounced.set(conceptId, at);
+  recordLearningEvent({ eventType: "NOTE_TAKEN", conceptId, payload: { action: created ? "created" : "edited", length: notes.length } });
 }
 
 export function clearNotes(conceptId: string): void {

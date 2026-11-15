@@ -120,7 +120,7 @@ export async function startMysql({ fresh = true } = {}) {
   };
 }
 
-function bridgeEnvironment() {
+export function bridgeEnvironment() {
   return {
     ...process.env,
     DEVLIFE_MYSQL_HOST: "127.0.0.1",

@@ -2,7 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 import Button from "../ui/Button";
 
-export type InsightTone = "positive" | "attention" | "info" | "neutral";
+type InsightTone = "positive" | "attention" | "info" | "neutral";
 
 export interface InsightMetric {
   label: string;

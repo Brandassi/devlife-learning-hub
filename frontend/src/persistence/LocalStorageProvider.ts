@@ -31,7 +31,7 @@ import type {
 //
 // The keys and versions below must match the ones in the stores.
 
-export const LOCAL_KEYS = {
+const LOCAL_KEYS = {
   progress: "devlife.progress.v2",
   practice: "devlife.practice.v1",
   review: "devlife.review.v1",

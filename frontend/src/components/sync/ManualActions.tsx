@@ -138,7 +138,7 @@ export default function ManualActions({ center }: { center: SyncCenter }) {
       <h3 className="card-title">Ações manuais</h3>
       <p className="backup-lead">
         {remote
-          ? "O DevLife sincroniza sozinho. Use estas ações só quando quiser forçar um lado."
+          ? "A UniGCB sincroniza sozinha. Use estas ações só quando quiser forçar um lado."
           : "No modo Local não há MySQL para sincronizar. As ações ficam disponíveis nos modos Híbrido e Nuvem."}
       </p>
 

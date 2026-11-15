@@ -72,6 +72,32 @@ function readLesson(): LessonBrief | null {
   };
 }
 
+function readNextLesson(): LessonBrief | null {
+  const snapshot = getProgressSnapshot();
+  const nextId =
+    snapshot.currentConceptId !== null && snapshot.statusById.get(snapshot.currentConceptId) !== "IN_PROGRESS"
+      ? snapshot.currentConceptId
+      : snapshot.nextConceptId;
+
+  if (!nextId) {
+    return null;
+  }
+
+  const concept = concepts.find((c) => c.id === nextId);
+
+  if (!concept) {
+    return null;
+  }
+
+  return {
+    conceptId: concept.id,
+    title: concept.title,
+    areaTitle: areaTitle.get(concept.areaId) ?? concept.areaId,
+    watchedPercent: 0,
+    lessonMinutes: getLessonMinutes(concept.id),
+  };
+}
+
 const firstConceptId = concepts[0]?.id ?? null;
 
 // The cheap answer: a session or a lesson in progress, or null. For the places
@@ -96,5 +122,6 @@ export function getResume(plan?: StudyPlan): ResumeDecision {
     plan: () => plan ?? getStudyPlan(),
     firstConceptId,
     totalConcepts: concepts.length,
+    fallbackNextLesson: readNextLesson(),
   });
 }

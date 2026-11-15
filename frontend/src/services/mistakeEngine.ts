@@ -28,7 +28,7 @@ import { gradeExercise } from "./exerciseService";
 // A finished review keeps only how it ended, so a failed review counts against
 // the concept but cannot say which question was missed.
 
-export const MISTAKE_CONFIG = {
+const MISTAKE_CONFIG = {
   // Many attempts, low accuracy: the diagnosis' own rule.
   manyAttempts: DIAGNOSIS_CONFIG.riskMinAttempts,
   attemptsPerExercise: DIAGNOSIS_CONFIG.riskMinAttemptsPerExercise,

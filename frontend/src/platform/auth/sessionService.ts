@@ -1,3 +1,4 @@
+import { flushLearningEvents } from "../../persistence/learningEventDispatcher";
 import { setRequestAuth } from "../../persistence/requestAuth";
 import { getCurrentDeviceId } from "../device/deviceStore";
 import { asSessionId, asUserId } from "../identity/identity";
@@ -35,7 +36,7 @@ export function getAuthState(): AuthState {
   return state;
 }
 
-export function subscribeToAuth(listener: () => void): () => void {
+function subscribeToAuth(listener: () => void): () => void {
   listeners.add(listener);
 
   return () => listeners.delete(listener);
@@ -116,7 +117,7 @@ function goToLogin(): void {
 
 // The server turned the session down. The page reloads at /login (a clean start,
 // with no data of this session in memory) and says why there.
-export function expireSession(): void {
+function expireSession(): void {
   if (state.status !== "authenticated") {
     return;
   }
@@ -128,6 +129,9 @@ export function expireSession(): void {
 }
 
 export async function signOut(): Promise<void> {
+  // What the learner did and the bridge has not heard yet goes first (a moment, no more: leaving is never held up).
+  await Promise.race([flushLearningEvents().catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 1_500))]);
+
   try {
     await api("auth/logout", { method: "POST" });
   } catch {

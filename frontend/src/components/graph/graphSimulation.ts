@@ -34,10 +34,10 @@ export interface LayoutLink extends SimulationLinkDatum<LayoutNode> {
 export type LayoutSimulation = Simulation<LayoutNode, LayoutLink>;
 
 const NO_AREA = "none";
-const RING_ALLOWANCE = 5;
-const NODE_CLEARANCE = 4;
-const LINK_DISTANCE = 52;
-const CLUSTER_GAP = 70;
+const RING_ALLOWANCE = 6;
+const NODE_CLEARANCE = 8;
+const LINK_DISTANCE = 74;
+const CLUSTER_GAP = 100;
 const ANCHOR_STRENGTH = 0.06;
 // The canvas is wider than tall, so the areas are spread on a slightly wide ellipse.
 const ANCHOR_ASPECT = 1.15;
@@ -93,7 +93,7 @@ function hash(text: string): number {
 }
 
 function clusterRadius(size: number): number {
-  return 34 * Math.sqrt(size) + 30;
+  return 42 * Math.sqrt(size) + 40;
 }
 
 // One anchor per area on a ring. Areas that share many relations are chained
@@ -328,15 +328,15 @@ export function createLayoutSimulation(
     .force(
       "charge",
       forceManyBody<LayoutNode>()
-        .strength((node) => -(110 + node.radius * 9))
-        .distanceMax(380)
-        .theta(1.2),
+        .strength((node) => -(190 + node.radius * 14))
+        .distanceMax(550)
+        .theta(1.1),
     )
     .force(
       "collide",
       forceCollide<LayoutNode>(
-        (node) => node.radius + RING_ALLOWANCE + NODE_CLEARANCE,
-      ).strength(0.85),
+        (node) => node.radius + RING_ALLOWANCE + NODE_CLEARANCE + 4,
+      ).strength(0.92),
     )
     .force(
       "x",

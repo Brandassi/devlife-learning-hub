@@ -34,6 +34,7 @@ export interface ResumeInput {
   plan: (() => StudyPlan) | null;
   firstConceptId: string | null;
   totalConcepts: number;
+  fallbackNextLesson?: LessonBrief | null;
 }
 
 function conceptHref(conceptId: string): string {
@@ -95,10 +96,11 @@ export function decideResume(input: ResumeInput): ResumeDecision | null {
   }
 
   // A lesson the plan recommends starting (one already started is state 2).
-  const next = plan.ranked.find(
-    (action) =>
-      action.kind === "lesson" && action.reasons.some((fact) => fact.code === "next-lesson"),
-  );
+  const next =
+    plan.ranked.find(
+      (action) =>
+        action.kind === "lesson" && action.reasons.some((fact) => fact.code === "next-lesson"),
+    ) ?? plan.ranked.find((action) => action.kind === "lesson");
 
   if (next !== undefined) {
     return {
@@ -113,6 +115,24 @@ export function decideResume(input: ResumeInput): ResumeDecision | null {
         areaTitle: next.areaTitle,
         minutes: next.minutes,
         reasons: next.reasons,
+      },
+      context: known,
+    };
+  }
+
+  if (input.fallbackNextLesson) {
+    return {
+      ...NOTHING,
+      state: "next-lesson",
+      href: conceptHref(input.fallbackNextLesson.conceptId),
+      redirectHref: conceptHref(input.fallbackNextLesson.conceptId),
+      conceptId: input.fallbackNextLesson.conceptId,
+      nextLesson: {
+        conceptId: input.fallbackNextLesson.conceptId,
+        title: input.fallbackNextLesson.title,
+        areaTitle: input.fallbackNextLesson.areaTitle,
+        minutes: input.fallbackNextLesson.lessonMinutes,
+        reasons: [],
       },
       context: known,
     };

@@ -1,0 +1,169 @@
+import { ArrowLeft, Check, GitMerge, PenLine } from "lucide-react";
+import { useMemo, useState } from "react";
+import { toStorageError } from "../../persistence/errors";
+import type { ConflictRecord, ResolveChoice } from "../../persistence/syncClient";
+import { resolveNoteConflict } from "../../persistence/syncService";
+import { notify } from "../../platform/notifications/notify";
+import { viewOf } from "../../platform/sync/noteConflicts";
+import { diffNotes, diffStats, suggestMerge } from "../../platform/sync/noteDiff";
+import Button from "../ui/Button";
+import DiffPane from "./DiffPane";
+
+interface ConflictInspectorProps {
+  conflict: ConflictRecord;
+  title: string;
+  deviceNames: ReadonlyMap<string, string>;
+  currentDeviceId: string | null;
+  onBack: () => void;
+  // The conflict is settled (here) or turned out to be settled already (elsewhere).
+  onDone: () => void;
+}
+
+function whereOf(id: string | null, names: ReadonlyMap<string, string>, current: string | null): string {
+  if (id === null) {
+    return "Outro dispositivo";
+  }
+
+  return id === current ? "Este dispositivo" : (names.get(id) ?? "Outro dispositivo");
+}
+
+// Looks at one note that was edited on two devices, side by side, and settles it. Nothing here deletes a version:
+// both texts stay in the conflict's record whatever is chosen.
+export default function ConflictInspector({ conflict, title, deviceNames, currentDeviceId, onBack, onDone }: ConflictInspectorProps) {
+  const view = useMemo(() => viewOf(conflict, currentDeviceId), [conflict, currentDeviceId]);
+  const segments = useMemo(() => diffNotes(view.mine ?? "", view.theirs ?? ""), [view]);
+  const stats = useMemo(() => diffStats(segments), [segments]);
+  const [merging, setMerging] = useState(false);
+  const [draft, setDraft] = useState(() => suggestMerge(view.mine, view.theirs));
+  const [busy, setBusy] = useState<ResolveChoice | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function settle(choice: ResolveChoice, value?: string): Promise<void> {
+    setBusy(choice);
+    setError(null);
+
+    try {
+      const outcome = await resolveNoteConflict(conflict, choice, value);
+
+      if (outcome === "kept-edit") {
+        notify.conflictKeptEdit(title);
+      } else {
+        notify.conflictResolved(title);
+      }
+
+      onDone();
+    } catch (failure) {
+      const problem = toStorageError(failure);
+
+      if (problem.code === "NOT_FOUND") {
+        notify.conflictFailure("Este conflito já foi resolvido em outro dispositivo.");
+        onDone();
+      } else {
+        setError(problem.code === "SERVER_UNREACHABLE" ? "Sem conexão com o servidor agora. Nada foi alterado: tente de novo." : problem.message);
+      }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  const working = busy !== null;
+  const bothSame = view.mine === view.theirs;
+
+  return (
+    <div className="conflict-inspector">
+      <button type="button" className="conflict-back" onClick={onBack} disabled={working}>
+        <ArrowLeft size={15} strokeWidth={1.6} aria-hidden="true" />
+        Todos os conflitos
+      </button>
+
+      <h3 className="conflict-inspector__title">{title}</h3>
+
+      <p className="conflict-inspector__lead">
+        Você editou esta anotação em dois dispositivos. Escolha o que fica: as duas versões continuam guardadas.
+      </p>
+
+      <div className="conflict-diff">
+        <DiffPane
+          side="mine"
+          title="Minha versão"
+          subtitle={whereOf(view.mineDeviceId, deviceNames, currentDeviceId)}
+          segments={segments}
+          deleted={view.mine === null}
+        />
+
+        <DiffPane
+          side="theirs"
+          title="Versão do outro dispositivo"
+          subtitle={whereOf(view.theirsDeviceId, deviceNames, currentDeviceId)}
+          segments={segments}
+          deleted={view.theirs === null}
+        />
+      </div>
+
+      <p className="conflict-inspector__stats" aria-live="polite">
+        {bothSame
+          ? "Os textos são iguais."
+          : `${stats.onlyMine} ${stats.onlyMine === 1 ? "palavra só" : "palavras só"} na sua · ${stats.onlyTheirs} ${stats.onlyTheirs === 1 ? "palavra só" : "palavras só"} na outra`}
+      </p>
+
+      {merging ? (
+        <div className="conflict-merge">
+          <label className="conflict-merge__label" htmlFor="conflict-merge-text">
+            Texto final
+          </label>
+
+          <textarea
+            id="conflict-merge-text"
+            className="conflict-merge__editor"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            rows={9}
+            spellCheck
+            autoFocus
+            disabled={working}
+          />
+
+          <p className="conflict-merge__hint">Começa com a outra versão e as linhas que só você escreveu. Edite como quiser.</p>
+
+          <div className="conflict-actions">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => void settle("custom", draft)}
+              disabled={working || draft.trim() === ""}
+            >
+              <Check size={15} strokeWidth={1.8} aria-hidden="true" />
+              {busy === "custom" ? "Salvando…" : "Salvar versão mesclada"}
+            </Button>
+
+            <Button variant="neutral" size="sm" subtle onClick={() => setMerging(false)} disabled={working}>
+              Cancelar
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="conflict-actions">
+          <Button variant="neutral" size="sm" onClick={() => void settle(view.chooseMine)} disabled={working}>
+            {busy === view.chooseMine ? "Salvando…" : view.mine === null ? "Manter apagada" : "Manter a minha"}
+          </Button>
+
+          <Button variant="neutral" size="sm" onClick={() => void settle(view.chooseTheirs)} disabled={working}>
+            {busy === view.chooseTheirs ? "Salvando…" : view.theirs === null ? "Adotar exclusão" : "Adotar a outra"}
+          </Button>
+
+          <Button variant="primary" size="sm" onClick={() => setMerging(true)} disabled={working || view.mine === null || view.theirs === null}>
+            <GitMerge size={15} strokeWidth={1.8} aria-hidden="true" />
+            Mesclar
+          </Button>
+        </div>
+      )}
+
+      {error && (
+        <p className="conflict-error" role="alert">
+          <PenLine size={14} strokeWidth={1.6} aria-hidden="true" />
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}

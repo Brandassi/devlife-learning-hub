@@ -4,7 +4,7 @@ import type { ReviewPriority, ReviewReason } from "./Review";
 // Language-neutral coach data; the wording lives in components/coach/coachText.ts.
 
 // Order of the priority engine: the lower the rank, the more it matters.
-export type CoachActionKind =
+type CoachActionKind =
   | "urgent-review"
   | "in-progress-concept"
   | "next-concept"
@@ -30,7 +30,7 @@ export interface CoachAction {
 
 // A fact that explains a recommendation. `value` is the number the fact is
 // about (a score, a percentage, a count of days or items).
-export type CoachFactCode =
+type CoachFactCode =
   | "review-score-urgent"
   | "review-score"
   | "days-without-review"
@@ -64,7 +64,7 @@ export interface ExplainedCoachAction extends CoachAction {
   why: CoachFact[];
 }
 
-export type RouteRole = "completed" | "current" | "next";
+type RouteRole = "completed" | "current" | "next";
 
 export interface RouteStep {
   conceptId: string;

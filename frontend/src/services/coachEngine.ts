@@ -244,7 +244,7 @@ export function getWeekStart(now: Date): string {
   return toLocalDay(monday);
 }
 
-export function getWeekEnd(weekStart: string): string {
+function getWeekEnd(weekStart: string): string {
   const sunday = parseLocalDay(weekStart);
 
   sunday.setDate(sunday.getDate() + 6);

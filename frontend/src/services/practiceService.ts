@@ -12,7 +12,6 @@ import {
   gradeExercise,
   isLegacyFingerprint,
 } from "./exerciseService";
-import { awardCorrectExerciseXP, registerLegacyXPSource } from "./xpService";
 import { recordLearningEvent } from "../persistence/learningEventDispatcher";
 
 // Practice progress lives next to the learner, in localStorage, one result per
@@ -196,16 +195,6 @@ if (typeof window !== "undefined") {
   });
 }
 
-registerLegacyXPSource(() =>
-  [...getResults()].flatMap(([id, result]) => {
-    const exercise = getExerciseById(id);
-
-    return result.correct && exercise
-      ? [{ exercise, at: result.lastAttemptAt }]
-      : [];
-  }),
-);
-
 // Keeps its identity until the exercise is answered again, so it works as a
 // store snapshot.
 export function getExerciseResult(exerciseId: string): ExerciseResult | null {
@@ -219,10 +208,6 @@ export function submitAnswer(
   answer: ExerciseAnswer,
 ): ExerciseGrade {
   const grade = gradeExercise(exercise, answer);
-
-  if (grade.correct) {
-    awardCorrectExerciseXP(exercise);
-  }
 
   const attempts = (getResults().get(exercise.id)?.attempts ?? 0) + 1;
   const score = grade.correct ? exercise.points : 0;

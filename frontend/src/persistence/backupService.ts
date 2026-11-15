@@ -93,7 +93,6 @@ async function collectBackup(): Promise<BackupFile> {
     reviews: stored.reviews,
     practice: stored.practice,
     mastery: computeMastery(),
-    xp: stored.xp,
     notes: stored.notes,
   };
 
@@ -157,7 +156,7 @@ export interface RestoreResult {
 
 // Replaces the learner's data with the backup's. The browser's data is written
 // all at once or not at all; if that fails nothing has changed. A section the
-// file does not have is not touched (notes) or rebuilt by the app (XP). The
+// file does not have is not touched (notes). The
 // page then reloads, because the stores hold the old data in memory and would
 // write it back over the restored one.
 export async function restoreBackup(

@@ -8,7 +8,6 @@ import type {
   ReviewsSection,
   SnapshotPayload,
   TimelineSection,
-  XPSection,
 } from "./schema";
 
 // Is the bridge to MySQL answering, and is the database ready?
@@ -40,9 +39,6 @@ export interface StorageProvider {
   // The exercise attempts (the "practice" section of a backup).
   loadExercises(): Promise<PracticeSection | null>;
   saveExercises(practice: PracticeSection): Promise<void>;
-
-  loadXP(): Promise<XPSection | null>;
-  saveXP(xp: XPSection): Promise<void>;
 
   // Derived data: the browser does not store it (loads null, saves nothing).
   loadMastery(): Promise<MasterySection | null>;

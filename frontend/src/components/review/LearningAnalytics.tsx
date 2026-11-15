@@ -67,15 +67,6 @@ export default function LearningAnalytics() {
             </p>
           </div>
 
-          <div>
-            <span className="eyebrow">XP e nível</span>
-            <p className="stat__value">
-              {analytics.totalXP} XP · Nível {analytics.currentLevel}
-            </p>
-            <p className="stat__hint">
-              {analytics.xpToNextLevel} XP para o próximo nível
-            </p>
-          </div>
         </div>
       </Card>
     </div>

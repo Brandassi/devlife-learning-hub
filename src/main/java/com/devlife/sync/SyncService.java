@@ -162,6 +162,19 @@ public final class SyncService {
         return new StorageException(StorageErrorCode.INVALID_DATA, message);
     }
 
+    private static JsonNode withoutGamificationFields(String section, JsonNode value) {
+        if (!"mastery".equals(section) || value == null || !value.isObject()) {
+            return value;
+        }
+
+        ObjectNode clean = ((ObjectNode) value).deepCopy();
+
+        clean.remove("xpEarned");
+        clean.remove("xpAvailable");
+
+        return clean;
+    }
+
     // The cursor -----------------------------------------------------------------------------------------
 
     private static final class Cursor {
@@ -298,14 +311,16 @@ public final class SyncService {
 
     private ObjectNode changeNode(ResultSet rows) throws SQLException {
         ObjectNode change = JSON.objectNode();
+        String section = rows.getString("section");
 
         change.put("seq", rows.getLong("seq"));
-        change.put("section", rows.getString("section"));
+        change.put("section", section);
         change.put("key", rows.getString("record_key"));
         change.put("kind", rows.getString("kind"));
         change.put("version", rows.getLong("version"));
         change.put("deviceId", rows.getString("device_id"));
-        change.set("value", rows.getString("payload") == null ? JSON.nullNode() : parse(rows.getString("payload")));
+        change.set("value", withoutGamificationFields(section,
+                rows.getString("payload") == null ? JSON.nullNode() : parse(rows.getString("payload"))));
 
         return change;
     }
@@ -317,7 +332,7 @@ public final class SyncService {
 
         try (PreparedStatement q = db.prepareStatement(
                 "SELECT seq, section, record_key, kind, version, device_id, payload FROM sync_changes"
-                        + " WHERE user_id = ? AND seq > ? AND seq <= ? ORDER BY seq LIMIT ?")) {
+                        + " WHERE user_id = ? AND section <> 'xp' AND seq > ? AND seq <= ? ORDER BY seq LIMIT ?")) {
             q.setString(1, userId);
             q.setLong(2, since);
             q.setLong(3, cursor.head);
@@ -347,7 +362,7 @@ public final class SyncService {
     }
 
     private static boolean hasAfter(Connection db, String userId, long last, long head) throws SQLException {
-        try (PreparedStatement q = db.prepareStatement("SELECT 1 FROM sync_changes WHERE user_id = ? AND seq > ? AND seq <= ? LIMIT 1")) {
+        try (PreparedStatement q = db.prepareStatement("SELECT 1 FROM sync_changes WHERE user_id = ? AND section <> 'xp' AND seq > ? AND seq <= ? LIMIT 1")) {
             q.setString(1, userId);
             q.setLong(2, last);
             q.setLong(3, head);
@@ -396,7 +411,7 @@ public final class SyncService {
             ArrayNode records = JSON.arrayNode();
 
             try (PreparedStatement q = db.prepareStatement(
-                    "SELECT section, record_key, version, payload FROM sync_records WHERE user_id = ? AND deleted = 0 ORDER BY section, record_key")) {
+                    "SELECT section, record_key, version, payload FROM sync_records WHERE user_id = ? AND section <> 'xp' AND deleted = 0 ORDER BY section, record_key")) {
                 q.setString(1, userId);
 
                 try (ResultSet rows = q.executeQuery()) {
@@ -406,7 +421,7 @@ public final class SyncService {
                         record.put("section", rows.getString(1));
                         record.put("key", rows.getString(2));
                         record.put("version", rows.getLong(3));
-                        record.set("value", parse(rows.getString(4)));
+                        record.set("value", withoutGamificationFields(rows.getString(1), parse(rows.getString(4))));
                     }
                 }
             }
@@ -575,7 +590,7 @@ public final class SyncService {
         long baseVersion = base.isIntegralNumber() ? base.asLong() : MergeRules.UNKNOWN_BASE;
 
         return new Op(node.path("opId").asText(), section, node.path("key").asText(""), kind, baseVersion,
-                kind.equals("DELETE") ? null : node.path("value"));
+                kind.equals("DELETE") ? null : withoutGamificationFields(section, node.path("value")));
     }
 
     private record Outcome(String status, long version, long seq, JsonNode value, Long conflictId, String error) {
@@ -624,7 +639,7 @@ public final class SyncService {
             }
 
             if (outcome.value() != null) {
-                result.set("value", outcome.value());
+                result.set("value", withoutGamificationFields(op.section(), outcome.value()));
             }
 
             if (outcome.conflictId() != null) {
@@ -944,7 +959,7 @@ public final class SyncService {
             try (PreparedStatement q = db.prepareStatement(
                     "SELECT id, section, record_key, rule, state, created_at, device_id, remote_device_id, base_version, server_version,"
                             + " local_value, remote_value, resolved_value, resolution, resolved_at FROM conflict_records"
-                            + " WHERE user_id = ? AND section IS NOT NULL" + (state == null ? "" : " AND state = ?") + " ORDER BY id DESC LIMIT 200")) {
+                                    + " WHERE user_id = ? AND section IS NOT NULL AND section <> 'xp'" + (state == null ? "" : " AND state = ?") + " ORDER BY id DESC LIMIT 200")) {
                 q.setString(1, userId);
 
                 if (state != null) {
@@ -965,9 +980,9 @@ public final class SyncService {
                         item.put("remoteDeviceId", rows.getString(8));
                         item.put("baseVersion", rows.getLong(9));
                         item.put("serverVersion", rows.getLong(10));
-                        item.set("localValue", orNull(parse(rows.getString(11))));
-                        item.set("remoteValue", orNull(parse(rows.getString(12))));
-                        item.set("resolvedValue", orNull(parse(rows.getString(13))));
+                        item.set("localValue", orNull(withoutGamificationFields(rows.getString(2), parse(rows.getString(11)))));
+                        item.set("remoteValue", orNull(withoutGamificationFields(rows.getString(2), parse(rows.getString(12)))));
+                        item.set("resolvedValue", orNull(withoutGamificationFields(rows.getString(2), parse(rows.getString(13)))));
                         item.put("resolution", rows.getString(14));
                         item.put("resolvedAt", iso(rows.getObject(15, LocalDateTime.class)));
                     }
@@ -1029,6 +1044,7 @@ public final class SyncService {
             }
 
             JsonNode chosen = choice.equals("local") ? localValue : choice.equals("remote") ? remoteValue : custom;
+            chosen = withoutGamificationFields(section, chosen);
             long version = 0;
             boolean exists = false;
 
@@ -1171,7 +1187,8 @@ public final class SyncService {
 
                 for (Map.Entry<String, JsonNode> record : incoming.entrySet()) {
                     ops.add(new Op("legacy-" + System.nanoTime() + "-" + sequence++, section, record.getKey(), "UPSERT",
-                            replace ? MergeRules.REPLACE : MergeRules.UNKNOWN_BASE, record.getValue()));
+                            replace ? MergeRules.REPLACE : MergeRules.UNKNOWN_BASE,
+                            withoutGamificationFields(section, record.getValue())));
                 }
 
                 if (replace) {

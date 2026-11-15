@@ -42,7 +42,7 @@ import java.util.regex.Pattern;
 //   GET  /api/health              always answers, even with MySQL down: the state of every part, as the watchdog saw it
 //   GET  /api/snapshot            every section (the backup schema)
 //   PUT  /api/snapshot            replaces every section, in one transaction
-//   GET|PUT /api/{progress|timeline|reviews|practice|xp|mastery|notes}
+//   GET|PUT /api/{progress|timeline|reviews|practice|mastery|notes}
 //   /api/auth, /api/users, /api/platform   accounts and sessions (com.devlife.auth.AuthApi)
 //   GET  /api/platform/health     ADMIN: the same health, with the numbers, the pool and the watchdog's counters
 //
@@ -74,7 +74,6 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             "timeline", new Section(StorageProvider::loadTimeline, StorageProvider::saveTimeline),
             "reviews", new Section(StorageProvider::loadReviews, StorageProvider::saveReviews),
             "practice", new Section(StorageProvider::loadExercises, StorageProvider::saveExercises),
-            "xp", new Section(StorageProvider::loadXp, StorageProvider::saveXp),
             "mastery", new Section(StorageProvider::loadMastery, StorageProvider::saveMastery),
             "notes", new Section(StorageProvider::loadNotes, StorageProvider::saveNotes),
             "snapshot", new Section(StorageProvider::loadSnapshot, StorageProvider::saveSnapshot));

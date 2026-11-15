@@ -70,7 +70,6 @@ export function snapshotSignature(snapshot: BackupFile | null): string {
           .sort((a, b) => (a.conceptId < b.conceptId ? -1 : 1)),
         reviews: snapshot.reviews,
         practice: { results },
-        xp: snapshot.xp,
         notes: snapshot.notes,
       }),
     ),

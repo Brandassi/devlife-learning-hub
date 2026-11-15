@@ -8,7 +8,6 @@ import { concepts as generatedConcepts } from "./generatedData";
 import { getVideoProgress } from "./progressService";
 import { getConceptReview } from "./reviewService";
 import { getVideoUrl } from "./videoService";
-import { getConceptXP } from "./xpService";
 
 // Mastery is derived from the existing persisted progress, practice, and
 // review stores, so it remains consistent without a second copy of state.
@@ -47,7 +46,6 @@ export function getConceptMastery(conceptId: string): ConceptMastery {
     MASTERY_WEIGHTS.review *
       (reviewSuccessRate === null ? 0 : reviewSuccessRate / 100);
   const percentage = Math.round(weightedScore);
-  const xp = getConceptXP(conceptId);
   const hasActivity =
     videoProgress !== null ||
     practice.lastPracticedAt !== null ||
@@ -73,8 +71,6 @@ export function getConceptMastery(conceptId: string): ConceptMastery {
     practiceTotal: practice.totalExercises,
     reviewPassed: review.successfulReviews,
     reviewTotal: review.reviewCount,
-    xpEarned: xp.earned,
-    xpAvailable: xp.available,
   };
 }
 

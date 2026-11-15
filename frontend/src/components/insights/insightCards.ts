@@ -1,21 +1,17 @@
 import {
-  CalendarClock,
   Compass,
-  Gauge,
   Layers,
   RotateCcw,
   Target,
   TriangleAlert,
   Trophy,
 } from "lucide-react";
-import { LOCALE, countOf } from "../../i18n/ptBR";
+import { countOf } from "../../i18n/ptBR";
 import { paths } from "../../routes";
 import type {
   AreaInsight,
-  CompletionForecast,
   ConceptInsight,
   LearningInsights,
-  LearningVelocity,
   ReviewTargetRecommendation,
 } from "../../types/Insights";
 import { priorityMeta, reasonLabels } from "../../utils/reviewFormat";
@@ -28,37 +24,8 @@ export interface InsightCardEntry extends InsightCardProps {
   id: string;
 }
 
-const numberFormat = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1 });
-
-function formatNumber(value: number): string {
-  return numberFormat.format(value);
-}
-
-function formatDay(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-
-  return new Date(year, month - 1, date).toLocaleDateString(LOCALE, {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
 function formatPercent(value: number | null): string {
   return value === null ? "—" : `${value}%`;
-}
-
-// "5 dias", "3 semanas", "4 meses".
-function formatDuration(days: number): string {
-  if (days < 14) {
-    return countOf(days, "dia", "dias");
-  }
-
-  if (days < 60) {
-    return countOf(Math.round(days / 7), "semana", "semanas");
-  }
-
-  return countOf(Math.round(days / 30), "mês", "meses");
 }
 
 function conceptMetrics(concept: ConceptInsight): InsightMetric[] {
@@ -70,13 +37,6 @@ function conceptMetrics(concept: ConceptInsight): InsightMetric[] {
     metrics.push({
       label: "Exercícios corretos",
       value: `${concept.practiceCorrect}/${concept.practiceTotal}`,
-    });
-  }
-
-  if (concept.xpAvailable > 0) {
-    metrics.push({
-      label: "XP",
-      value: `${concept.xpEarned}/${concept.xpAvailable}`,
     });
   }
 
@@ -98,7 +58,6 @@ function areaMetrics(area: AreaInsight): InsightMetric[] {
       value: `${area.masteredConcepts}/${area.totalConcepts}`,
     },
     { label: "Prática", value: formatPercent(area.practiceAccuracy) },
-    { label: "XP", value: `${area.xpEarned}/${area.xpAvailable}` },
   ];
 }
 
@@ -302,127 +261,6 @@ function reviewTargetCard(
   };
 }
 
-const trendInsights = {
-  up: {
-    tone: "positive",
-    text: "Acelerando em relação à semana anterior",
-  },
-  steady: {
-    tone: "info",
-    text: "Estável em relação à semana anterior",
-  },
-  down: {
-    tone: "attention",
-    text: "Desacelerando em relação à semana anterior",
-  },
-} as const;
-
-function velocityCard(velocity: LearningVelocity): InsightCardEntry {
-  const base: InsightCardEntry = {
-    id: "velocity",
-    label: "Ritmo de aprendizado",
-    icon: Gauge,
-  };
-
-  if (velocity.trend === "none") {
-    return {
-      ...base,
-      tone: "attention",
-      empty:
-        "Nenhuma atividade nos últimos 14 dias. Responda exercícios para medir seu ritmo.",
-    };
-  }
-
-  const { tone, text } = trendInsights[velocity.trend];
-
-  return {
-    ...base,
-    tone,
-    title: `${formatNumber(velocity.xpPerWeek)} XP por semana`,
-    detail: text,
-    metrics: [
-      {
-        label: "Exercícios por semana",
-        value: formatNumber(velocity.exercisesPerWeek),
-      },
-      { label: "Dias ativos", value: `${velocity.activeDays} de 14` },
-      { label: "XP nos últimos 7 dias", value: String(velocity.xpLast7Days) },
-      {
-        label: "XP nos 7 dias anteriores",
-        value: String(velocity.xpPrevious7Days),
-      },
-    ],
-  };
-}
-
-const confidenceLabels = {
-  low: "Baixa",
-  medium: "Média",
-  high: "Alta",
-} as const;
-
-function forecastCard(forecast: CompletionForecast): InsightCardEntry {
-  const base: InsightCardEntry = {
-    id: "completion-forecast",
-    label: "Previsão de conclusão do curso",
-    icon: CalendarClock,
-  };
-  const progress: InsightMetric = {
-    label: "Exercícios concluídos",
-    value: `${forecast.completionPercent}%`,
-  };
-  const pace: InsightMetric = {
-    label: "Ritmo",
-    value: `${formatNumber(forecast.xpPerDay)} XP por dia`,
-  };
-  const remaining: InsightMetric = {
-    label: "XP restante",
-    value: String(forecast.remainingXP),
-  };
-
-  switch (forecast.status) {
-    case "complete":
-      return {
-        ...base,
-        tone: "positive",
-        title: "Curso concluído",
-        detail: "Você ganhou todo o XP dos exercícios do curso.",
-        metrics: [
-          progress,
-          { label: "XP", value: `${forecast.totalXP}/${forecast.maxXP}` },
-        ],
-      };
-    case "projected":
-      return {
-        ...base,
-        tone: "info",
-        title: formatDay(forecast.estimatedDate ?? ""),
-        detail: `No ritmo atual, em cerca de ${formatDuration(forecast.daysRemaining ?? 0)}`,
-        metrics: [
-          progress,
-          remaining,
-          pace,
-          { label: "Confiança", value: confidenceLabels[forecast.confidence] },
-        ],
-      };
-    case "far":
-      return {
-        ...base,
-        tone: "attention",
-        title: "Mais de 2 anos",
-        detail: "No ritmo atual, a conclusão ainda está muito distante.",
-        metrics: [progress, remaining, pace],
-      };
-    default:
-      return {
-        ...base,
-        tone: "neutral",
-        empty:
-          "Sem previsão ainda. Responda exercícios corretamente para estimar quando você conclui o curso.",
-      };
-  }
-}
-
 export function buildInsightCards(
   insights: LearningInsights,
 ): InsightCardEntry[] {
@@ -433,7 +271,5 @@ export function buildInsightCards(
     weakestAreaCard(insights.weakestArea),
     nextConceptCard(insights.nextConcept),
     reviewTargetCard(insights.reviewTarget),
-    velocityCard(insights.velocity),
-    forecastCard(insights.forecast),
   ];
 }

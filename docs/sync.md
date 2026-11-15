@@ -19,9 +19,10 @@ The unit is a **record**, addressed by `(section, key)`, not a whole snapshot:
 | `timeline` | the dates of one lesson | concept id |
 | `reviews` | schedule + history of one concept | concept id |
 | `practice` | the latest attempt of one exercise | exercise id |
-| `xp` | the award of one exercise | exercise id |
 | `notes` | one lesson's note (a text) | concept id |
 | `mastery` | derived data; the last writer wins and it is never adopted by a browser | concept id |
+
+XP is not a supported sync section. Legacy XP rows are excluded from snapshots, feeds, and conflict responses.
 
 Two devices that change **different records never meet**: each sends its own and receives the other's. The server
 only has to decide when two devices change **the same record from the same version**, and only then a conflict exists.
@@ -71,7 +72,6 @@ explicit restore (`X-DevLife-Sync-Intent: manual`) replaces the section exactly.
 | timeline | append-only: the earliest date of each event | none |
 | reviews | newest review wins; the history is the union | `RESOLVED` / `AUTO` |
 | practice | newest attempt wins, `attempts` is the larger | `RESOLVED` / `AUTO` |
-| xp | an award is given once | none |
 | notes | **manual**: the server keeps its text; both texts are in a `DETECTED` conflict (one per record, never one per attempt) | `DETECTED` until resolved |
 
 ## The browser's engine (`frontend/src/persistence/syncEngine.ts`)

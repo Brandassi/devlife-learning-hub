@@ -8,7 +8,7 @@ import { API_PORT, MYSQL_PORT, harnessPaths, sql } from "../lib/stack.mjs";
 // Regression baseline of what Sprint 21, 21.5, 22 and 22.1 guarantee. Sprint 23 must keep every one of these
 // passing: it is the "no regressions" half of the audit. Pure API, no browser.
 
-const LEARNING_TABLES = ["progress", "timeline_events", "exercise_attempts", "review_schedule", "review_history", "mastery", "xp_history", "notes"];
+const LEARNING_TABLES = ["progress", "timeline_events", "exercise_attempts", "review_schedule", "review_history", "mastery", "notes"];
 const progressBody = (ids) => ({ lastConceptId: ids[0] ?? null, concepts: Object.fromEntries(ids.map((id) => [id, { currentTime: 10, duration: 100, watchedPercent: 10, status: "IN_PROGRESS" }])) });
 
 export const scenarios = [
@@ -69,9 +69,65 @@ export const scenarios = [
     name: "every section needs a session",
     area: "Route Protection",
     async run() {
-      for (const section of ["progress", "timeline", "reviews", "notes", "xp", "practice", "mastery"]) {
+      for (const section of ["progress", "timeline", "reviews", "notes", "practice", "mastery"]) {
         assert.equal((await call("GET", `/api/${section}`)).status, 401, section);
       }
+    },
+  },
+  {
+    name: "legacy gamification fields are ignored and never returned",
+    area: "Backup Compatibility",
+    async run({ admin }) {
+      const legacy = await registerStudent("legacy");
+      const conceptId = "legacy-backup-concept";
+      const snapshot = {
+        version: 1,
+        createdAt: "2026-11-14T00:00:00.000Z",
+        progress: { lastConceptId: null, concepts: {} },
+        timeline: { lessons: [] },
+        reviews: { history: {}, schedule: {} },
+        practice: { results: {} },
+        mastery: {
+          snapshotAt: "2026-11-14T00:00:00.000Z",
+          concepts: {
+            [conceptId]: {
+              percentage: 0,
+              status: "NOT_STARTED",
+              videoCompleted: false,
+              practiceCorrect: 0,
+              practiceTotal: 0,
+              reviewPassed: 0,
+              reviewTotal: 0,
+              xpEarned: 90,
+              xpAvailable: 100,
+            },
+          },
+        },
+        xp: { awards: { "legacy-exercise": { points: 90 } } },
+        notes: { concepts: {} },
+      };
+
+      const restored = await call("PUT", "/api/snapshot", {
+        token: legacy.token,
+        deviceId: "legacy-backup",
+        body: snapshot,
+      });
+
+      assert.equal(restored.status, 200, restored.text);
+
+      const response = await call("GET", "/api/snapshot", { token: legacy.token });
+
+      assert.equal(response.status, 200);
+      assert.equal(Object.hasOwn(response.body, "xp"), false);
+      assert.equal(Object.hasOwn(response.body.mastery.concepts[conceptId], "xpEarned"), false);
+      assert.equal(Object.hasOwn(response.body.mastery.concepts[conceptId], "xpAvailable"), false);
+      assert.equal((await call("GET", "/api/xp", { token: legacy.token })).status, 404);
+
+      const analytics = await call("GET", "/api/platform/analytics", { token: admin.token });
+
+      assert.equal(analytics.status, 200);
+      assert.equal(Object.hasOwn(analytics.body, "xp"), false);
+      assert.equal(Object.hasOwn(analytics.body.rows, "xp_history"), false);
     },
   },
   {

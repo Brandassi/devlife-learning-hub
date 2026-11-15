@@ -9,8 +9,6 @@ export interface ConceptMastery {
   practiceTotal: number;
   reviewPassed: number;
   reviewTotal: number;
-  xpEarned: number;
-  xpAvailable: number;
 }
 
 // What still separates a concept from mastery, in the units of the mastery model.

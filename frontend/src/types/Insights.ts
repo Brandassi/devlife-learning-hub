@@ -13,8 +13,6 @@ export interface ConceptInsight {
   // Mastery, 0-100.
   percentage: number;
   status: MasteryStatus;
-  xpEarned: number;
-  xpAvailable: number;
   practiceCorrect: number;
   practiceTotal: number;
   // Review score, 0-100; null until the concept is tracked by the review engine.
@@ -30,8 +28,6 @@ export interface AreaInsight {
   totalConcepts: number;
   startedConcepts: number;
   practiceAccuracy: number | null;
-  xpEarned: number;
-  xpAvailable: number;
 }
 
 export interface NextConceptRecommendation {
@@ -58,46 +54,6 @@ export interface ReviewTargetRecommendation {
   queueSize: number;
 }
 
-export type VelocityTrend = "up" | "steady" | "down" | "none";
-
-export interface LearningVelocity {
-  // Days observed: from the first activity of the window, between 7 and 14.
-  observedDays: number;
-  xpPerWeek: number;
-  exercisesPerWeek: number;
-  // Days with XP or exercises in the 14-day window.
-  activeDays: number;
-  xpLast7Days: number;
-  xpPrevious7Days: number;
-  trend: VelocityTrend;
-}
-
-type ForecastStatus =
-  // Every exercise of the course is already done.
-  | "complete"
-  // A date can be estimated from the current pace.
-  | "projected"
-  // The pace is too slow for a date within the forecast horizon.
-  | "far"
-  // No recent XP: there is no pace to project.
-  | "unknown";
-
-export type ForecastConfidence = "low" | "medium" | "high";
-
-export interface CompletionForecast {
-  status: ForecastStatus;
-  confidence: ForecastConfidence;
-  totalXP: number;
-  maxXP: number;
-  remainingXP: number;
-  // Share of the exercise bank earned, 0-100.
-  completionPercent: number;
-  xpPerDay: number;
-  daysRemaining: number | null;
-  // Local day, "YYYY-MM-DD".
-  estimatedDate: string | null;
-}
-
 export interface LearningInsights {
   strongestConcept: ConceptInsight | null;
   weakestConcept: ConceptInsight | null;
@@ -105,6 +61,4 @@ export interface LearningInsights {
   weakestArea: AreaInsight | null;
   nextConcept: NextConceptRecommendation | null;
   reviewTarget: ReviewTargetRecommendation | null;
-  velocity: LearningVelocity;
-  forecast: CompletionForecast;
 }

@@ -22,7 +22,7 @@ import java.util.TreeMap;
 //   timeline   append-only: the union, the earliest date of each event is kept
 //   reviews    newest review wins; the history is the union of both
 //   practice   newest attempt wins; attempts is the larger count
-//   xp         an award is given once: the first one stays
+
 //   notes      manual: the server keeps its text and the conflict waits for the person
 //   mastery    derived data: the last writer wins
 public final class MergeRules {
@@ -110,7 +110,7 @@ public final class MergeRules {
             case "practice" -> concurrent
                     ? result(current, practice(current, incoming), !same(current, incoming), Rule.NEWEST_ATTEMPT_WINS, false)
                     : result(current, incoming, false, Rule.NONE, false);
-            case "xp" -> keep(current);
+
             case "notes" -> concurrent
                     ? (same(current, incoming) ? keep(current) : manual(current))
                     : result(current, incoming, false, Rule.NONE, false);

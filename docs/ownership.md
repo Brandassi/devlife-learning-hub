@@ -8,7 +8,7 @@ Authentication, sessions, roles and the bootstrap-administrator flow are unchang
 
 ```
 users ──┬── progress, timeline_events, exercise_attempts, review_schedule,
-        │   review_history, mastery, xp_history, notes     (user_id, first in every key)
+        │   review_history, mastery, xp_history (legacy), notes (user_id, first in every key)
         ├── devices            (owner_user_id, id)           a browser installation, as ONE user's device
         ├── auth_sessions      (user_id, device_id) ──► devices (owner_user_id, id)
         ├── sync_events        (user_id, device_id, session_id, ...)   the sync trail
@@ -44,7 +44,7 @@ Limitation: learning data with **no** administrator in `users` has no owner to r
 
 | Request | Result |
 |---|---|
-| `GET /api/{progress,timeline,reviews,practice,xp,mastery,notes,snapshot}` | the **authenticated user's** rows |
+| `GET /api/{progress,timeline,reviews,practice,mastery,notes,snapshot}` | the **authenticated user's** rows |
 | `PUT /api/...` | replaces **only the authenticated user's** rows |
 | no / invalid token | 401 |
 
@@ -57,6 +57,8 @@ Administrators use the same routes and get *their own* data. What they additiona
 | `GET /api/platform/analytics` | totals only; the per-event feed was removed because it listed everybody's learning events |
 
 A student gets 403 on all of them. The device name travels in `X-DevLife-Device-Name` (URL-encoded) next to `X-DevLife-Device`.
+
+The legacy `xp_history` table is retained for existing databases but is not exposed by the API.
 
 ## 4. The browser
 

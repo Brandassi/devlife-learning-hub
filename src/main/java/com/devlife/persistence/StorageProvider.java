@@ -32,10 +32,6 @@ public interface StorageProvider {
 
     void saveExercises(String userId, JsonNode practice) throws StorageException;
 
-    JsonNode loadXp(String userId) throws StorageException;
-
-    void saveXp(String userId, JsonNode xp) throws StorageException;
-
     JsonNode loadMastery(String userId) throws StorageException;
 
     void saveMastery(String userId, JsonNode mastery) throws StorageException;

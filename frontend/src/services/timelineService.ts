@@ -7,12 +7,11 @@ import { getProgressSnapshot, getVideoProgress } from "./progressService";
 import { getResourceByConceptId } from "./resourceService";
 import { getConceptReview } from "./reviewService";
 import { buildStudyTimeline } from "./timelineEngine";
-import { getXPHistory } from "./xpService";
 
 // Learning history over time. It owns nothing and stores nothing: every event
 // already carries its date in the service that produced it (the lesson dates in
 // progress, the last attempt of each exercise in practice, the history of each
-// concept in review, the XP of each day), and timelineEngine arranges them.
+// concept in review), and timelineEngine arranges them.
 
 // "14:09" or "1:02:03" -> seconds.
 function parseDuration(duration: string): number {
@@ -82,7 +81,6 @@ export function getStudyTimeline(now: Date = new Date()): StudyTimeline {
     starts,
     exercises,
     reviews,
-    xpDays: getXPHistory().days,
     lessonSeconds,
   });
 }

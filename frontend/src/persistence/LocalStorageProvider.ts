@@ -6,7 +6,6 @@ import {
   sanitizeProgress,
   sanitizeReviews,
   sanitizeTimeline,
-  sanitizeXP,
   toMoment,
 } from "./sanitize";
 import { BACKUP_VERSION } from "./schema";
@@ -20,12 +19,11 @@ import type {
   ReviewsSection,
   SnapshotPayload,
   TimelineSection,
-  XPSection,
 } from "./schema";
 
 // The browser's storage: the default provider, and what the app has always
 // used. This is the one place that knows the keys and the stored formats of the
-// progress, practice, review and XP stores and of the notes; the stores keep
+// progress, practice, review stores and of the notes; the stores keep
 // reading and writing their own keys (they are synchronous and keep a working
 // copy in memory), and everything else goes through here.
 //
@@ -35,14 +33,12 @@ const LOCAL_KEYS = {
   progress: "devlife.progress.v2",
   practice: "devlife.practice.v1",
   review: "devlife.review.v1",
-  xp: "devlife.xp.v1",
   notesPrefix: "notes:",
 } as const;
 
 const PROGRESS_VERSION = 2;
 const PRACTICE_VERSION = 1;
 const REVIEW_VERSION = 1;
-const XP_VERSION = 1;
 
 type Raw = Record<string, unknown>;
 
@@ -235,14 +231,6 @@ function composePractice(practice: PracticeSection): string {
   return JSON.stringify({ version: PRACTICE_VERSION, results });
 }
 
-// An empty XP section removes the key: the XP store then rebuilds the awards
-// from the practice results, as it does for a learner who never had any.
-function composeXP(xp: XPSection): string | null {
-  return Object.keys(xp.awards).length === 0
-    ? null
-    : JSON.stringify({ version: XP_VERSION, awards: xp.awards });
-}
-
 export class LocalStorageProvider implements StorageProvider {
   readonly name = "local";
 
@@ -317,16 +305,6 @@ export class LocalStorageProvider implements StorageProvider {
     writeKeys({ [LOCAL_KEYS.practice]: composePractice(practice) });
   }
 
-  async loadXP(): Promise<XPSection | null> {
-    const stored = readStored(LOCAL_KEYS.xp, XP_VERSION);
-
-    return stored ? sanitizeXP(stored).value : null;
-  }
-
-  async saveXP(xp: XPSection): Promise<void> {
-    writeKeys({ [LOCAL_KEYS.xp]: composeXP(xp) });
-  }
-
   // Mastery is derived data: the browser does not keep it.
   async loadMastery(): Promise<null> {
     return null;
@@ -370,12 +348,11 @@ export class LocalStorageProvider implements StorageProvider {
   // What is stored, section by section. Mastery is not stored, so it comes
   // back empty; the backup service computes it.
   async loadSnapshot(): Promise<BackupFile | null> {
-    const [progress, timeline, reviews, practice, xp, notes] = await Promise.all([
+    const [progress, timeline, reviews, practice, notes] = await Promise.all([
       this.loadProgress(),
       this.loadTimeline(),
       this.loadReviews(),
       this.loadExercises(),
-      this.loadXP(),
       this.loadNotes(),
     ]);
     const snapshot: BackupFile = {
@@ -385,7 +362,6 @@ export class LocalStorageProvider implements StorageProvider {
       timeline: timeline ?? { lessons: [] },
       reviews: reviews ?? { history: {}, schedule: {} },
       practice: practice ?? { results: {} },
-      xp: xp ?? { awards: {} },
       notes: notes ?? { concepts: {} },
       mastery: { snapshotAt: new Date().toISOString(), concepts: {} },
     };
@@ -394,7 +370,7 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   // Every key is written, or none: a failure half way puts the rest back.
-  // Notes and XP missing from the snapshot are left as they are.
+  // Notes missing from the snapshot are left as they are.
   async saveSnapshot(snapshot: SnapshotPayload): Promise<void> {
     const entries: Record<string, string | null> = {
       [LOCAL_KEYS.progress]: composeProgress(
@@ -403,7 +379,6 @@ export class LocalStorageProvider implements StorageProvider {
       ),
       [LOCAL_KEYS.review]: composeReviews(snapshot.reviews),
       [LOCAL_KEYS.practice]: composePractice(snapshot.practice),
-      [LOCAL_KEYS.xp]: composeXP(snapshot.xp),
     };
 
     for (const key of noteKeys()) {

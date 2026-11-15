@@ -37,7 +37,6 @@ export interface DailyActivity {
   lessons: number;
   exercises: number;
   reviews: number;
-  xp: number;
   // lessons + exercises + reviews.
   total: number;
 }

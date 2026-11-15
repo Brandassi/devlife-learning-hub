@@ -247,21 +247,6 @@ export const scenarios = [
     },
   },
   {
-    name: "xp: an award is given once; a second device's award for the same exercise changes nothing",
-    area: "XP rule",
-    async run({ student, concepts }) {
-      const a = await device(student, "a");
-      const b = await device(student, "b");
-
-      await a.push([upsert("xp", concepts[10], { points: 10, awardedAt: "2026-11-01T10:00:00.000Z" })]);
-
-      const again = await b.push([upsert("xp", concepts[10], { points: 10, awardedAt: "2026-11-05T10:00:00.000Z" })]);
-
-      assert.equal(result(again).status, "MERGED");
-      assert.equal(sql(`SELECT COUNT(*), MAX(points) FROM xp_history WHERE user_id='${student.id}'`)[0].join(), "1,10");
-    },
-  },
-  {
     name: "a record the server refuses is REJECTED on its own; the rest of the batch is applied",
     area: "Validation",
     async run({ student, concepts }) {
@@ -503,7 +488,7 @@ export const scenarios = [
     async run({ student, concepts }) {
       const java = (main, ...args) => spawnSync("java", javaArgs(main, ...args), { cwd: ROOT, env: bridgeEnvironment(), encoding: "utf8" });
       const preflight = () => java("com.devlife.runtime.PreflightRunner").stdout.split("\n").filter((line) => line.startsWith("{")).map((line) => JSON.parse(line));
-      const LEARNING = ["progress", "timeline_events", "exercise_attempts", "review_schedule", "review_history", "mastery", "xp_history", "notes", "users", "devices", "auth_sessions", "sync_events"];
+      const LEARNING = ["progress", "timeline_events", "exercise_attempts", "review_schedule", "review_history", "mastery", "notes", "users", "devices", "auth_sessions", "sync_events"];
       const counts = () => LEARNING.map((table) => `${table}=${sql(`SELECT COUNT(*) FROM ${table}`)[0][0]}`).join(" ");
 
       // the state of a Sprint 22 database: learner rows exist, and none of the sync model v3 objects do

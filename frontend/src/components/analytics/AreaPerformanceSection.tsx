@@ -45,12 +45,6 @@ export default function AreaPerformanceSection({
                 <dt>Revisão</dt>
                 <dd>{percent(area.reviewAccuracy)}</dd>
               </div>
-              <div>
-                <dt>XP</dt>
-                <dd>
-                  {area.xpEarned}/{area.xpAvailable}
-                </dd>
-              </div>
             </dl>
           </li>
         ))}

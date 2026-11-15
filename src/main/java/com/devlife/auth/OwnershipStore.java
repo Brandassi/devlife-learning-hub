@@ -36,7 +36,6 @@ public final class OwnershipStore {
             + " + (SELECT COUNT(*) FROM review_schedule r WHERE r.user_id = u.id)"
             + " + (SELECT COUNT(*) FROM review_history h WHERE h.user_id = u.id)"
             + " + (SELECT COUNT(*) FROM mastery m WHERE m.user_id = u.id)"
-            + " + (SELECT COUNT(*) FROM xp_history x WHERE x.user_id = u.id)"
             + " + (SELECT COUNT(*) FROM notes n WHERE n.user_id = u.id)";
 
     private final StorageConfig config;
@@ -108,7 +107,7 @@ public final class OwnershipStore {
             return new Census(
                     scalar(db, "SELECT COUNT(*) FROM (SELECT user_id FROM progress UNION SELECT user_id FROM timeline_events"
                             + " UNION SELECT user_id FROM exercise_attempts UNION SELECT user_id FROM review_schedule"
-                            + " UNION SELECT user_id FROM mastery UNION SELECT user_id FROM xp_history"
+                            + " UNION SELECT user_id FROM mastery"
                             + " UNION SELECT user_id FROM notes) owners"),
                     scalar(db, "SELECT COUNT(*) FROM devices"),
                     scalar(db, "SELECT COUNT(*) FROM auth_sessions WHERE revoked_at IS NULL AND expires_at > ?", now()));

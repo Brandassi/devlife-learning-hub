@@ -31,7 +31,7 @@ public final class MySqlStorageProvider implements StorageProvider {
 
     public static final List<String> TABLES = List.of(
             "progress", "timeline_events", "exercise_attempts", "review_schedule",
-            "review_history", "mastery", "xp_history", "notes");
+            "review_history", "mastery", "notes");
 
     // What the ownership foundation adds (Sprint 22); the storage needs them as much as the data tables.
     public static final List<String> OWNERSHIP_TABLES = List.of("devices", "sync_events", "conflict_records",
@@ -362,29 +362,6 @@ public final class MySqlStorageProvider implements StorageProvider {
         }
     }
 
-    private void writeXp(Connection connection, String userId, JsonNode section) throws SQLException, StorageException {
-        JsonNode awards = object(object(section, "xp").path("awards"), "xp.awards");
-
-        deleteOwned(connection, "xp_history", userId);
-
-        try (PreparedStatement insert = connection.prepareStatement(
-                "INSERT INTO xp_history (exercise_id, points, fingerprint, awarded_at, user_id) VALUES (?, ?, ?, ?, ?)")) {
-            for (Map.Entry<String, JsonNode> entry : entries(awards)) {
-                JsonNode award = entry.getValue();
-
-                insert.setString(1, id(entry.getKey(), "exercise id"));
-                insert.setDouble(2, number(award, "points"));
-                insert.setString(3, award.path("exerciseFingerprint").isTextual()
-                        ? award.path("exerciseFingerprint").asText() : null);
-                insert.setObject(4, moment(award, "awardedAt", false));
-                insert.setString(5, userId);
-                insert.addBatch();
-            }
-
-            insert.executeBatch();
-        }
-    }
-
     private void writeMastery(Connection connection, String userId, JsonNode section) throws SQLException, StorageException {
         JsonNode root = object(section, "mastery");
         JsonNode concepts = object(root.path("concepts"), "mastery.concepts");
@@ -407,8 +384,8 @@ public final class MySqlStorageProvider implements StorageProvider {
                 insert.setInt(6, count(record, "practiceTotal"));
                 insert.setInt(7, count(record, "reviewPassed"));
                 insert.setInt(8, count(record, "reviewTotal"));
-                insert.setInt(9, count(record, "xpEarned"));
-                insert.setInt(10, count(record, "xpAvailable"));
+                insert.setInt(9, 0);
+                insert.setInt(10, 0);
                 insert.setObject(11, snapshotAt);
                 insert.setString(12, userId);
                 insert.addBatch();
@@ -587,43 +564,13 @@ public final class MySqlStorageProvider implements StorageProvider {
         return section;
     }
 
-    private ObjectNode readXp(Connection connection, String userId) throws SQLException {
-        ObjectNode awards = JSON.objectNode();
-
-        try (PreparedStatement statement = scoped(connection,
-                        "SELECT exercise_id, points, fingerprint, awarded_at FROM xp_history WHERE user_id = ? ORDER BY exercise_id", userId);
-                ResultSet rows = statement.executeQuery()) {
-            while (rows.next()) {
-                ObjectNode award = awards.putObject(rows.getString("exercise_id"));
-
-                award.put("points", rows.getDouble("points"));
-
-                if (rows.getString("fingerprint") != null) {
-                    award.put("exerciseFingerprint", rows.getString("fingerprint"));
-                }
-
-                LocalDateTime at = rows.getObject("awarded_at", LocalDateTime.class);
-
-                if (at != null) {
-                    award.put("awardedAt", format(at));
-                }
-            }
-        }
-
-        ObjectNode section = JSON.objectNode();
-
-        section.set("awards", awards);
-
-        return section;
-    }
-
     private ObjectNode readMastery(Connection connection, String userId) throws SQLException {
         ObjectNode concepts = JSON.objectNode();
         String snapshotAt = null;
 
         try (PreparedStatement statement = scoped(connection,
                         "SELECT concept_id, percentage, status, video_completed, practice_correct, practice_total, "
-                                + "review_passed, review_total, xp_earned, xp_available, snapshot_at "
+                                + "review_passed, review_total, snapshot_at "
                                 + "FROM mastery WHERE user_id = ? ORDER BY concept_id", userId);
                 ResultSet rows = statement.executeQuery()) {
             while (rows.next()) {
@@ -636,8 +583,6 @@ public final class MySqlStorageProvider implements StorageProvider {
                 record.put("practiceTotal", rows.getInt("practice_total"));
                 record.put("reviewPassed", rows.getInt("review_passed"));
                 record.put("reviewTotal", rows.getInt("review_total"));
-                record.put("xpEarned", rows.getInt("xp_earned"));
-                record.put("xpAvailable", rows.getInt("xp_available"));
                 snapshotAt = format(rows.getObject("snapshot_at", LocalDateTime.class));
             }
         }
@@ -713,7 +658,6 @@ public final class MySqlStorageProvider implements StorageProvider {
         snapshot.set("practice", readExercises(connection, userId));
         snapshot.set("mastery", readMastery(connection, userId));
         snapshot.set("timeline", readTimeline(connection, userId));
-        snapshot.set("xp", readXp(connection, userId));
         snapshot.set("notes", readNotes(connection, userId));
 
         return snapshot;
@@ -727,7 +671,6 @@ public final class MySqlStorageProvider implements StorageProvider {
             case "timeline" -> writeTimeline(connection, userId, data);
             case "reviews" -> writeReviews(connection, userId, data);
             case "practice" -> writeExercises(connection, userId, data);
-            case "xp" -> writeXp(connection, userId, data);
             case "mastery" -> writeMastery(connection, userId, data);
             case "notes" -> writeNotes(connection, userId, data);
             default -> throw invalid("unknown section '" + section + "'");
@@ -801,16 +744,12 @@ public final class MySqlStorageProvider implements StorageProvider {
                 text(value, "lastAnswer");
                 moment(value, "lastAttemptAt", true);
             }
-            case "xp" -> {
-                number(value, "points");
-                moment(value, "awardedAt", false);
-            }
             case "mastery" -> {
                 count(value, "percentage");
                 text(value, "status");
                 flag(value, "videoCompleted");
 
-                for (String field : List.of("practiceCorrect", "practiceTotal", "reviewPassed", "reviewTotal", "xpEarned", "xpAvailable")) {
+                for (String field : List.of("practiceCorrect", "practiceTotal", "reviewPassed", "reviewTotal")) {
                     count(value, field);
                 }
             }
@@ -872,16 +811,6 @@ public final class MySqlStorageProvider implements StorageProvider {
     }
 
     @Override
-    public JsonNode loadXp(String userId) throws StorageException {
-        return read(connection -> readXp(connection, userId));
-    }
-
-    @Override
-    public void saveXp(String userId, JsonNode xp) throws StorageException {
-        write(connection -> writeXp(connection, userId, xp));
-    }
-
-    @Override
     public JsonNode loadMastery(String userId) throws StorageException {
         return read(connection -> readMastery(connection, userId));
     }
@@ -913,7 +842,6 @@ public final class MySqlStorageProvider implements StorageProvider {
             snapshot.set("practice", readExercises(connection, userId));
             snapshot.set("mastery", readMastery(connection, userId));
             snapshot.set("timeline", readTimeline(connection, userId));
-            snapshot.set("xp", readXp(connection, userId));
             snapshot.set("notes", readNotes(connection, userId));
 
             return snapshot;
@@ -942,10 +870,6 @@ public final class MySqlStorageProvider implements StorageProvider {
 
             if (snapshot.has("mastery")) {
                 writeMastery(connection, userId, snapshot.get("mastery"));
-            }
-
-            if (snapshot.has("xp")) {
-                writeXp(connection, userId, snapshot.get("xp"));
             }
 
             if (snapshot.has("notes")) {

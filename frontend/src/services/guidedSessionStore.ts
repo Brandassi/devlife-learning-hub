@@ -15,7 +15,7 @@ import { baselineOf, masteryOf, measureStep } from "./guidedSessionService";
 // Keeps the guided session while the app runs. It lives in the tab's
 // sessionStorage, so a reload resumes it and closing the tab ends it: it is a
 // session of study, not learner data. It is deliberately not part of the
-// learner's stored data (progress, practice, review, XP, notes), so it is never
+// learner's stored data (progress, practice, review, notes), so it is never
 // backed up, restored or synchronised with MySQL.
 
 const STORAGE_KEY = "devlife.session.v1";

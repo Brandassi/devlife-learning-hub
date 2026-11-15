@@ -231,7 +231,7 @@ export function getAllExercises(): readonly Exercise[] {
   return exercises;
 }
 
-// What a stored result or XP award is bound to. Only the fields that decide
+// What a stored result is bound to. Only the fields that decide
 // whether an answer is right take part, so editorial changes (prompt,
 // explanation, code, points...) never invalidate progress, while a changed
 // answer key does.

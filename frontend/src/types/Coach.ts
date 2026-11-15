@@ -88,7 +88,6 @@ export interface LearningRoute {
 }
 
 export interface WeeklyTargets {
-  xp: number;
   reviews: number;
   concepts: number;
 }
@@ -114,7 +113,6 @@ export interface WeeklyGoal {
   weekEnd: string;
   // Days left in the week, today included.
   daysLeft: number;
-  xp: WeeklyGoalItem;
   reviews: WeeklyGoalItem;
   concepts: WeeklyGoalItem;
   // Average of the items that have a target, 0-100.

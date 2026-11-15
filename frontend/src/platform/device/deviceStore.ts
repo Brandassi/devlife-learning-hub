@@ -14,7 +14,7 @@ import type { DeviceEnvironment, DeviceRecord } from "./deviceRegistry";
 // It lives under its own key, which is no part of the learner's data: it is
 // never backed up, restored or synchronised, and clearing it only makes this
 // browser a new device. It never reads or writes progress, practice, review,
-// XP or notes.
+// or notes.
 
 const STORAGE_KEY = "devlife.devices.v1";
 const HEARTBEAT_MS = 60_000;

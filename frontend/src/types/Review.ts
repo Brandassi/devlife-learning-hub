@@ -140,9 +140,6 @@ export interface LearningAnalytics {
   totalConcepts: number;
   averageMastery: number;
   masteredConcepts: number;
-  totalXP: number;
-  currentLevel: number;
-  xpToNextLevel: number;
   // 0-100; null until an exercise is answered.
   exerciseAccuracy: number | null;
   exercisesAnswered: number;

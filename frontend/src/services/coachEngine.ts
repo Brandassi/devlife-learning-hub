@@ -13,7 +13,7 @@ import type { LearningInsights } from "../types/Insights";
 import type { ReviewQueueItem } from "../types/Review";
 
 // The coach's decisions, as pure functions: they only interpret what the
-// other engines (progress, review, XP, analytics, insights) already measured.
+// other engines (progress, review, analytics, insights) already measured.
 // services/learningCoachService.ts gathers those inputs and persists the
 // weekly baseline.
 
@@ -214,11 +214,6 @@ export function buildLearningRoute({
 
 // Weekly goal --------------------------------------------------------------------
 
-const DEFAULT_WEEKLY_XP = 100;
-const MIN_WEEKLY_XP = 50;
-const MAX_WEEKLY_XP = 500;
-// The goal asks for a little more than the recent weekly pace.
-const XP_STRETCH = 1.2;
 const MAX_WEEKLY_REVIEWS = 5;
 const WEEKLY_CONCEPTS = 2;
 
@@ -255,34 +250,16 @@ function getWeekEnd(weekStart: string): string {
 interface BaselineInput {
   weekStart: string;
   completedIds: ReadonlySet<string>;
-  // Weekly XP pace of the insights (velocity).
-  xpPerWeek: number;
-  maxXP: number;
-  totalXP: number;
   reviewQueueSize: number;
   pendingConcepts: number;
 }
 
 // Fixes what the week asks for, from the state the week starts in:
-//   XP        120% of the recent weekly pace (100 without history), between 50
-//             and 500, and never more than the XP left in the exercise bank
 //   reviews   the concepts waiting for review, between 1 and 5; none before
 //             any concept is learned
 //   concepts  2, or fewer when fewer are left
 export function createWeekBaseline(input: BaselineInput): WeekBaseline {
-  const remainingXP = Math.max(input.maxXP - input.totalXP, 0);
-  const paceXP =
-    input.xpPerWeek > 0
-      ? Math.min(
-          MAX_WEEKLY_XP,
-          Math.max(
-            MIN_WEEKLY_XP,
-            Math.ceil((input.xpPerWeek * XP_STRETCH) / 10) * 10,
-          ),
-        )
-      : DEFAULT_WEEKLY_XP;
   const targets: WeeklyTargets = {
-    xp: input.maxXP > 0 ? Math.min(paceXP, remainingXP) : 0,
     reviews:
       input.completedIds.size === 0
         ? 0
@@ -300,8 +277,6 @@ export function createWeekBaseline(input: BaselineInput): WeekBaseline {
 interface GoalInput {
   baseline: WeekBaseline;
   now: Date;
-  // XP per local day, at least from the start of the week.
-  xpDays: { date: string; xp: number }[];
   reviewsThisWeek: number;
   completedIds: ReadonlySet<string>;
 }
@@ -314,14 +289,13 @@ function toItem(target: number, done: number): WeeklyGoalItem {
   };
 }
 
-// Progress of the week against its fixed targets. XP and reviews come from
-// dated records; a concept counts when it became learned after the baseline.
+// Progress of the week against its fixed targets; a concept counts when it
+// became learned after the baseline.
 // The completion is the average of the items that have a target; a week
 // without any target (nothing left to do) is complete.
 export function buildWeeklyGoal({
   baseline,
   now,
-  xpDays,
   reviewsThisWeek,
   completedIds,
 }: GoalInput): WeeklyGoal {
@@ -329,12 +303,6 @@ export function buildWeeklyGoal({
   const known = new Set(baseline.completedIds);
   const weekEnd = getWeekEnd(weekStart);
   const items = {
-    xp: toItem(
-      targets.xp,
-      xpDays
-        .filter((day) => day.date >= weekStart)
-        .reduce((total, day) => total + day.xp, 0),
-    ),
     reviews: toItem(targets.reviews, reviewsThisWeek),
     concepts: toItem(
       targets.concepts,

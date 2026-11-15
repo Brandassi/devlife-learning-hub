@@ -10,7 +10,6 @@ import {
   sanitizeProgress,
   sanitizeReviews,
   sanitizeTimeline,
-  sanitizeXP,
 } from "./sanitize";
 import { BACKUP_VERSION } from "./schema";
 import type { BackupFile, SnapshotPayload } from "./schema";
@@ -147,16 +146,6 @@ export class MySqlStorageProvider implements StorageProvider {
     return this.save("practice", practice);
   }
 
-  async loadXP() {
-    const section = sanitizeXP(await this.load("xp")).value;
-
-    return Object.keys(section.awards).length === 0 ? null : section;
-  }
-
-  saveXP(xp: Parameters<StorageProvider["saveXP"]>[0]) {
-    return this.save("xp", xp);
-  }
-
   async loadMastery() {
     const section = sanitizeMastery(await this.load("mastery")).value;
 
@@ -186,7 +175,6 @@ export class MySqlStorageProvider implements StorageProvider {
       timeline: sanitizeTimeline(raw.timeline).value,
       reviews: sanitizeReviews(raw.reviews).value,
       practice: sanitizePractice(raw.practice).value,
-      xp: sanitizeXP(raw.xp).value,
       notes: sanitizeNotes(raw.notes).value,
       mastery: sanitizeMastery(raw.mastery).value,
     };

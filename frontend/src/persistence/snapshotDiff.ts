@@ -5,11 +5,11 @@ import type { BackupFile } from "./schema";
 // definition of a record everywhere. Pure: it reads nothing and changes nothing.
 //
 // A record is one entry of a stored section: a lesson's progress, a lesson date,
-// a concept's review schedule or review history, an exercise result, an XP
-// award, a note. What is derived (mastery) or only one side carries (the concept
+// a concept's review schedule or review history, an exercise result, a note.
+// What is derived (mastery) or only one side carries (the concept
 // an exercise result is filed under) is not compared, like the signature.
 
-type DiffSection = "progress" | "timeline" | "reviews" | "practice" | "xp" | "notes";
+type DiffSection = "progress" | "timeline" | "reviews" | "practice" | "notes";
 
 export interface SnapshotDiff {
   // In the source and not in the target; in both but different; only in the target.
@@ -45,7 +45,6 @@ function recordsOf(snapshot: BackupFile | null): Record<DiffSection, Records> {
     timeline: new Map(),
     reviews: new Map(),
     practice: new Map(),
-    xp: new Map(),
     notes: new Map(),
   };
 
@@ -80,10 +79,6 @@ function recordsOf(snapshot: BackupFile | null): Record<DiffSection, Records> {
     sections.practice.set(id, stable(rest));
   }
 
-  for (const [id, award] of Object.entries(snapshot.xp.awards)) {
-    sections.xp.set(id, stable(award));
-  }
-
   for (const [id, note] of Object.entries(snapshot.notes.concepts)) {
     sections.notes.set(id, stable(note));
   }
@@ -91,7 +86,7 @@ function recordsOf(snapshot: BackupFile | null): Record<DiffSection, Records> {
   return sections;
 }
 
-const SECTIONS: readonly DiffSection[] = ["progress", "timeline", "reviews", "practice", "xp", "notes"];
+const SECTIONS: readonly DiffSection[] = ["progress", "timeline", "reviews", "practice", "notes"];
 
 // How many records of the source the target lacks or holds differently, and
 // how many only the target holds: what it takes to make the target equal to the
@@ -104,7 +99,7 @@ export function diffSnapshots(source: BackupFile | null, target: BackupFile | nu
     changed: 0,
     removed: 0,
     total: 0,
-    bySection: { progress: 0, timeline: 0, reviews: 0, practice: 0, xp: 0, notes: 0 },
+    bySection: { progress: 0, timeline: 0, reviews: 0, practice: 0, notes: 0 },
   };
 
   for (const section of SECTIONS) {

@@ -30,7 +30,7 @@ export default function ExportBackupCard() {
       <h3 className="card-title">Exportar backup</h3>
 
       <p className="backup-lead">
-        Gera um arquivo com o seu progresso, a linha do tempo, as revisões, os exercícios, o XP,
+        Gera um arquivo com o seu progresso, a linha do tempo, as revisões, os exercícios,
         a maestria e as anotações. Conteúdo que a UniGCB regenera sozinha (conceitos, grafo,
         recursos, vídeos) não entra.
       </p>

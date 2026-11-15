@@ -11,7 +11,6 @@ export function isEmptySnapshot(snapshot: BackupFile): boolean {
     snapshot.timeline.lessons.length === 0 &&
     Object.keys(snapshot.reviews.schedule).length === 0 &&
     Object.keys(snapshot.practice.results).length === 0 &&
-    Object.keys(snapshot.xp.awards).length === 0 &&
     Object.keys(snapshot.notes.concepts).length === 0
   );
 }
@@ -26,7 +25,6 @@ export function emptySnapshot(): BackupFile {
     timeline: { lessons: [] },
     reviews: { history: {}, schedule: {} },
     practice: { results: {} },
-    xp: { awards: {} },
     notes: { concepts: {} },
     mastery: { snapshotAt: now, concepts: {} },
   };

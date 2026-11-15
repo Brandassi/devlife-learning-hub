@@ -57,16 +57,6 @@ final class DisabledStorageProvider implements StorageProvider {
     }
 
     @Override
-    public JsonNode loadXp(String userId) throws StorageException {
-        throw disabled();
-    }
-
-    @Override
-    public void saveXp(String userId, JsonNode xp) throws StorageException {
-        throw disabled();
-    }
-
-    @Override
     public JsonNode loadMastery(String userId) throws StorageException {
         throw disabled();
     }

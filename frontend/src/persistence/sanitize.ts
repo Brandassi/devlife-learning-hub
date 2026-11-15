@@ -13,8 +13,6 @@ import type {
   ReviewScheduleRecord,
   ReviewsSection,
   TimelineSection,
-  XPAward,
-  XPSection,
 } from "./schema";
 
 // Every record that comes from outside (a backup file, MySQL, the browser's own
@@ -371,37 +369,6 @@ export function sanitizePractice(
   return { value: { results: kept }, invalid, unknown };
 }
 
-// XP ----------------------------------------------------------------------------------------------
-
-function toAward(value: unknown): XPAward | null {
-  if (!isRecord(value) || !isNumber(value.points)) {
-    return null;
-  }
-
-  const awardedAt = toMoment(value.awardedAt);
-
-  return {
-    points: value.points,
-    ...(typeof value.exerciseFingerprint === "string"
-      ? { exerciseFingerprint: value.exerciseFingerprint }
-      : {}),
-    ...(awardedAt === undefined ? {} : { awardedAt }),
-  };
-}
-
-export function sanitizeXP(
-  raw: unknown,
-  catalog: Catalog = {},
-): Sanitized<XPSection> {
-  const { kept, invalid, unknown } = walk(
-    map(section(raw, "xp"), "awards", "xp"),
-    catalog.exerciseIds,
-    (_, value) => toAward(value),
-  );
-
-  return { value: { awards: kept }, invalid, unknown };
-}
-
 // Mastery -----------------------------------------------------------------------------------------------
 
 function toMastery(value: unknown): MasteryRecord | null {
@@ -413,9 +380,7 @@ function toMastery(value: unknown): MasteryRecord | null {
     !isCount(value.practiceCorrect) ||
     !isCount(value.practiceTotal) ||
     !isCount(value.reviewPassed) ||
-    !isCount(value.reviewTotal) ||
-    !isCount(value.xpEarned) ||
-    !isCount(value.xpAvailable)
+    !isCount(value.reviewTotal)
   ) {
     return null;
   }
@@ -428,8 +393,6 @@ function toMastery(value: unknown): MasteryRecord | null {
     practiceTotal: value.practiceTotal,
     reviewPassed: value.reviewPassed,
     reviewTotal: value.reviewTotal,
-    xpEarned: value.xpEarned,
-    xpAvailable: value.xpAvailable,
   };
 }
 

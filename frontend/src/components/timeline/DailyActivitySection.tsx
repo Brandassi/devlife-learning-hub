@@ -42,7 +42,7 @@ export default function DailyActivitySection({ daily }: { daily: DailyActivity[]
             ))}
           </ol>
 
-          <div className="xp-chart__axis" aria-hidden="true">
+          <div className="timeline-chart__axis" aria-hidden="true">
             <span>{formatShortDay(daily[0].date)}</span>
             <span>{formatShortDay(daily[daily.length - 1].date)}</span>
           </div>

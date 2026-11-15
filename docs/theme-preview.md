@@ -39,7 +39,7 @@ belongs to the browser, not the learner: `localOwnership` leaves it alone when a
 | `src/assets/mascot/` | drop `cb-hero.png`, `cb-congrats.png` (and optionally `cb-empty.png`) here; `.webp`/`.svg` work too. Until then each variant shows a labelled dashed slot, never a broken image |
 
 Colour use: the **red is only the primary button** (the one thing to do on a screen) and the "in review" nodes of the
-graph; **blue** is selection and the institution; **yellow** is a detail (XP bar, the mascot's card), never text or a surface.
+graph; **blue** is selection and the institution; **yellow** is a detail, never text or a surface.
 
 ## Verified
 

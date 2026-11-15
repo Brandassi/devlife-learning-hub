@@ -21,7 +21,6 @@ const SECTION_LABELS: Record<string, string> = {
   reviews: "revisões",
   practice: "exercícios",
   mastery: "maestria",
-  xp: "XP",
   notes: "anotações",
 };
 
@@ -200,8 +199,6 @@ export default function RestoreBackupCard() {
               {[
                 parsed.missingOptional.includes("notes") &&
                   "O arquivo não tem anotações: as atuais serão mantidas.",
-                parsed.missingOptional.includes("xp") &&
-                  "O arquivo não tem XP: ele será recalculado a partir dos exercícios.",
               ]
                 .filter(Boolean)
                 .join(" ")}

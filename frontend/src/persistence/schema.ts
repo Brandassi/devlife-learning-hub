@@ -6,11 +6,7 @@ import type { ReviewHistoryEntry } from "../types/Review";
 // regenerate (concepts, content, resources, areas, graph, videos, course
 // metadata) is not part of it.
 //
-// A backup file:
-//   { "version": 1, "createdAt": "...", "progress": {}, "reviews": {},
-//     "practice": {}, "mastery": {}, "timeline": {}, "xp": {}, "notes": {} }
-// progress, reviews, practice, mastery and timeline are required; xp and notes
-// may be left out of a file (see backupValidation.ts).
+// A backup stores progress, reviews, practice, mastery, timeline and notes.
 
 export const BACKUP_VERSION = 1;
 
@@ -71,16 +67,6 @@ export interface PracticeSection {
   results: Record<string, PracticeResult>;
 }
 
-export interface XPAward {
-  points: number;
-  exerciseFingerprint?: string;
-  awardedAt?: string;
-}
-
-export interface XPSection {
-  awards: Record<string, XPAward>;
-}
-
 // What the mastery model said when the backup was made. Mastery is derived from
 // progress, practice and review, so a restore does not load it back: the app
 // computes it again from the data that was restored.
@@ -92,8 +78,6 @@ export interface MasteryRecord {
   practiceTotal: number;
   reviewPassed: number;
   reviewTotal: number;
-  xpEarned: number;
-  xpAvailable: number;
 }
 
 export interface MasterySection {
@@ -114,7 +98,6 @@ export interface BackupFile {
   practice: PracticeSection;
   mastery: MasterySection;
   timeline: TimelineSection;
-  xp: XPSection;
   notes: NotesSection;
 }
 
@@ -129,6 +112,5 @@ export interface BackupSummary {
   exerciseRecords: number;
   timelineEntries: number;
   masteryRecords: number;
-  xpAwards: number;
   notes: number;
 }

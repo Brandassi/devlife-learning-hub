@@ -20,7 +20,7 @@ import type { StorageHealth } from "./StorageProvider";
 
 // Keeps the browser's storage and MySQL in step, in the mysql and hybrid modes.
 //
-// The stores of the app (progress, practice, review, XP, notes) are
+// The stores of the app (progress, practice, review, notes) are
 // synchronous and keep their working copy in the browser, so the browser's
 // storage is always the copy the app runs on. This module is what makes MySQL
 // follow it, and what loads MySQL's data into the browser at startup:
@@ -1037,4 +1037,3 @@ export function pushLocalToRemote(): Promise<"pushed" | "refused" | "failed"> {
 export function pullRemoteToLocal(): Promise<"pulled" | "refused" | "failed"> {
   return asManualSync(() => pullRemoteToLocalWork());
 }
-

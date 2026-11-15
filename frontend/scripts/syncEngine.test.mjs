@@ -14,7 +14,7 @@ test.after(() => vite.close());
 const empty = () => ({
   version: 1, createdAt: "2026-11-13T00:00:00.000Z",
   progress: { lastConceptId: null, concepts: {} }, timeline: { lessons: [] }, reviews: { history: {}, schedule: {} },
-  practice: { results: {} }, xp: { awards: {} }, notes: { concepts: {} }, mastery: { snapshotAt: "2026-11-13T00:00:00.000Z", concepts: {} },
+  practice: { results: {} }, notes: { concepts: {} }, mastery: { snapshotAt: "2026-11-13T00:00:00.000Z", concepts: {} },
 });
 const lesson = (percent, status = "IN_PROGRESS") => ({ currentTime: percent, duration: 100, watchedPercent: percent, status });
 const seed = { currentTime: 0, duration: 0, watchedPercent: 100, status: "COMPLETED" };

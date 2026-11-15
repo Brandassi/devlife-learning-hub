@@ -22,7 +22,6 @@ import java.util.TreeSet;
 //   timeline  the dates of one lesson     key = concept id
 //   reviews   schedule + history of one   key = concept id
 //   practice  the latest attempt          key = exercise id
-//   xp        the award of one exercise   key = exercise id
 //   notes     one lesson's note (a text)  key = concept id
 //   mastery   derived; the last writer wins
 //
@@ -30,7 +29,7 @@ import java.util.TreeSet;
 // tables are written from what it returns.
 public final class SyncRecords {
 
-    public static final List<String> SECTIONS = List.of("progress", "timeline", "reviews", "practice", "xp", "notes", "mastery");
+    public static final List<String> SECTIONS = List.of("progress", "timeline", "reviews", "practice", "notes", "mastery");
     public static final String LAST = "@last";
 
     private static final JsonNodeFactory JSON = JsonNodeFactory.instance;
@@ -102,7 +101,6 @@ public final class SyncRecords {
                 }
             }
             case "practice" -> fields(data.path("results")).forEach(entry -> records.put(entry.getKey(), entry.getValue()));
-            case "xp" -> fields(data.path("awards")).forEach(entry -> records.put(entry.getKey(), entry.getValue()));
             case "notes" -> fields(data.path("concepts")).forEach(entry -> {
                 if (entry.getValue().isTextual() && !entry.getValue().asText().isBlank()) {
                     records.put(entry.getKey(), entry.getValue());
@@ -161,11 +159,6 @@ public final class SyncRecords {
                 ObjectNode results = out.putObject("results");
 
                 records.forEach(results::set);
-            }
-            case "xp" -> {
-                ObjectNode awards = out.putObject("awards");
-
-                records.forEach(awards::set);
             }
             case "notes" -> {
                 ObjectNode concepts = out.putObject("concepts");

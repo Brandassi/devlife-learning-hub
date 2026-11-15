@@ -12,7 +12,6 @@ export interface PlatformAnalytics {
   // Rows in each of the learner's tables.
   rows: Record<string, number>;
   completedConcepts: number;
-  xp: number;
   timelineByDay: { day: string; type: "lesson_started" | "lesson_completed"; total: number }[];
 }
 

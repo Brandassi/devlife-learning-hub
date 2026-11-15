@@ -48,14 +48,6 @@ function MasteryContents({
               </dd>
             </div>
           )}
-          {mastery.xpAvailable > 0 && (
-            <div>
-              <dt>XP ganho</dt>
-              <dd>
-                {mastery.xpEarned}/{mastery.xpAvailable}
-              </dd>
-            </div>
-          )}
           {mastery.reviewTotal > 0 && (
             <div>
               <dt>Revisões aprovadas</dt>

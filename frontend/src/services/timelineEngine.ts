@@ -11,8 +11,8 @@ import { addDays, toLocalDay } from "../utils/localDay";
 
 // The study timeline's decisions, as pure functions. They only arrange what the
 // other services already recorded with a date: the lessons completed and
-// started (progress), the exercises answered (practice), the reviews done
-// (review) and the XP earned. services/timelineService.ts gathers those
+// started (progress), the exercises answered (practice), and reviews done.
+// services/timelineService.ts gathers those
 // inputs. Nothing here is stored.
 
 interface TimelineConcept {
@@ -39,7 +39,6 @@ export interface TimelineInput {
     correct: number;
     total: number;
   }[];
-  xpDays: { date: string; xp: number }[];
   // Length of the lesson of each concept, in seconds.
   lessonSeconds: ReadonlyMap<string, number>;
 }
@@ -123,8 +122,6 @@ function buildDaily(
   const lessons = count(completions);
   const exercises = count(input.exercises);
   const reviews = count(input.reviews);
-  const xp = new Map(input.xpDays.map(({ date, xp: value }) => [date, value]));
-
   return days.map((date) => {
     const lessonCount = lessons.get(date) ?? 0;
     const exerciseCount = exercises.get(date) ?? 0;
@@ -135,7 +132,6 @@ function buildDaily(
       lessons: lessonCount,
       exercises: exerciseCount,
       reviews: reviewCount,
-      xp: xp.get(date) ?? 0,
       total: lessonCount + exerciseCount + reviewCount,
     };
   });

@@ -63,7 +63,7 @@ Guards the database enforces: usernames and e-mails are unique; the bootstrap is
 | `GET /api/auth/session`, `POST /api/auth/logout` | signed in |
 | `GET /api/users?search=&role=&status=`, `POST /api/users`, `PATCH /api/users/{id}`, `POST /api/users/{id}/disable`, `.../activate` | `user:manage` (`user:create-administrator` to make an administrator) |
 | `GET /api/platform/summary`, `analytics`, `devices`, `roles` | administrators |
-| `GET\|PUT /api/{progress,timeline,reviews,practice,xp,mastery,notes,snapshot}` | `system:auto-sync`; with `X-DevLife-Sync-Intent: manual`, `admin:manual-sync` |
+| `GET\|PUT /api/{progress,timeline,reviews,practice,mastery,notes,snapshot}` | `system:auto-sync`; with `X-DevLife-Sync-Intent: manual`, `admin:manual-sync` |
 | `GET /api/health` | open; database and error detail only for administrators |
 
 Errors are `{"error": {"code", "message", "field"?}}`; validation failures name the `field`.

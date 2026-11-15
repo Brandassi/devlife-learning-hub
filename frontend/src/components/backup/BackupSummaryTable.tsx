@@ -6,7 +6,6 @@ const ROWS: { key: keyof BackupSummary; label: string }[] = [
   { key: "exerciseRecords", label: "Registros de exercícios" },
   { key: "timelineEntries", label: "Entradas da linha do tempo" },
   { key: "masteryRecords", label: "Registros de maestria" },
-  { key: "xpAwards", label: "Prêmios de XP" },
   { key: "notes", label: "Anotações" },
 ];
 

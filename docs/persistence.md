@@ -21,7 +21,7 @@ config/storage.properties    storage.mode=hybrid        (or DEVLIFE_STORAGE_MODE
 
 `storage.mode` on the Java side only decides whether the bridge talks to MySQL; the frontend flag decides whether the app talks to the bridge. Set both.
 
-> The stores of the app (progress, practice, review, XP, notes) are synchronous and keep their working copy in the browser. That is why `mysql` and `hybrid` share the same working copy and differ in what they promise: in `hybrid` the browser holds a complete durable copy and a MySQL failure is just "pending"; in `mysql` MySQL is the store of record and a failure is reported as an error.
+> The stores of the app (progress, practice, review, notes) are synchronous and keep their working copy in the browser. That is why `mysql` and `hybrid` share the same working copy and differ in what they promise: in `hybrid` the browser holds a complete durable copy and a MySQL failure is just "pending"; in `mysql` MySQL is the store of record and a failure is reported as an error.
 
 ## 2. Architecture
 
@@ -42,7 +42,7 @@ Frontend (`frontend/src/persistence/`):
 
 | File | Responsibility |
 |---|---|
-| `StorageProvider.ts` | the contract: `loadProgress/saveProgress`, `loadTimeline/saveTimeline`, `loadReviews/saveReviews`, `loadExercises/saveExercises`, `loadXP/saveXP`, `loadMastery/saveMastery`, `loadNotes/saveNotes`, `loadSnapshot/saveSnapshot`, `health` |
+| `StorageProvider.ts` | the contract: `loadProgress/saveProgress`, `loadTimeline/saveTimeline`, `loadReviews/saveReviews`, `loadExercises/saveExercises`, `loadMastery/saveMastery`, `loadNotes/saveNotes`, `loadSnapshot/saveSnapshot`, `health` |
 | `LocalStorageProvider.ts` | the browser's storage. The only file that knows its keys and formats. Multi-key writes are all-or-nothing |
 | `MySqlStorageProvider.ts` | client of the Java bridge, with timeouts and error mapping |
 | `HybridStorageProvider.ts` | writes both (browser required, MySQL tolerated); reads MySQL first, falls back to the browser when MySQL fails or has nothing |
@@ -70,17 +70,17 @@ Since Sprint 21.5 the bridge uses one HikariCP pool, survives MySQL outages and 
   "reviews":  { "history": { "<conceptId>": [ { "at": "...", "outcome": "passed", "correct": 3, "total": 4, "scoreBefore": 40, "scoreAfter": 80 } ] },
                 "schedule": { "<conceptId>": { "lastReviewedAt": "...", "lastInteractionAt": "...", "reviewCount": 1, "successfulReviews": 1, "failedReviews": 0, "reviewScore": 80 } } },
   "practice": { "results": { "<exerciseId>": { "correct": true, "attempts": 2, "score": 10, "lastAnswer": "0", "lastAttemptAt": "...", "conceptId": "..." } } },
-  "mastery":  { "snapshotAt": "...", "concepts": { "<conceptId>": { "percentage": 50, "status": "IN_PROGRESS", "videoCompleted": true, "practiceCorrect": 0, "practiceTotal": 3, "reviewPassed": 1, "reviewTotal": 1, "xpEarned": 0, "xpAvailable": 40 } } },
+  "mastery":  { "snapshotAt": "...", "concepts": { "<conceptId>": { "percentage": 50, "status": "IN_PROGRESS", "videoCompleted": true, "practiceCorrect": 0, "practiceTotal": 3, "reviewPassed": 1, "reviewTotal": 1 } } },
   "timeline": { "lessons": [ { "conceptId": "...", "startedAt": "...", "completedAt": "..." } ] },
-  "xp":       { "awards": { "<exerciseId>": { "points": 10, "awardedAt": "..." } } },
   "notes":    { "concepts": { "<conceptId>": "text" } }
 }
 ```
 
 A full example is in [`examples/devlife-backup-example.json`](./examples/devlife-backup-example.json).
 
-- Required sections: `progress`, `reviews`, `practice`, `mastery`, `timeline`. `xp` and `notes` are optional (a file without them is valid).
-- `xp` and `notes` go beyond the sections in the brief: personal notes cannot be regenerated, and XP is its own store.
+- Required sections: `progress`, `reviews`, `practice`, `mastery`, `timeline`. `notes` is optional (a file without it is valid).
+- Legacy `xp`, `xpEarned`, and `xpAvailable` fields are ignored during restore and are never included in responses.
+- `notes` is optional because personal notes cannot be regenerated.
 - **Not included** (everything the app regenerates): `concepts.json`, `graph.json`, `knowledgeAreas.json`, `conceptContent.json`, `conceptResources.json`, courses, videos.
 - `mastery` is derived from progress, practice and review. It is exported for reference and **ignored on restore**: the app recomputes it.
 - Diagnosis has no data of its own: it is derived from practice and review, which are in the file.
@@ -101,12 +101,12 @@ A full example is in [`examples/devlife-backup-example.json`](./examples/devlife
    | `MISSING_SECTION` | a required section is absent (the message lists which) |
 
 3. **Per-record checks.** Invalid records, and records about concepts or exercises that no longer exist, are dropped and **counted**; the page lists them. One bad record never hides the good ones.
-4. **Preview.** A table compares the file with the current data: concepts completed, review records, exercise records, timeline entries, mastery records, XP awards, notes. Changed rows are highlighted.
+4. **Preview.** A table compares the file with the current data: concepts completed, review records, exercise records, timeline entries, mastery records, and notes. Changed rows are highlighted.
 5. **Confirmation.** The restore button stays disabled until the learner ticks *"Entendo que isto substitui o progresso atual"*. A second box (on by default) downloads `devlife-backup-YYYY-MM-DD-before-restore.json` first.
 6. **Write.** All browser keys are written together; if any write fails (for example, quota) the keys already written are put back and nothing changes. Then, in `mysql`/`hybrid`, MySQL receives the same data; if that fails the restore stands and the page says MySQL is behind.
 7. **Reload.** The stores hold the old data in memory and would write it back over the restore, so the page reloads and shows the outcome once.
 
-A missing `notes` section keeps the current notes; a missing `xp` section makes the app rebuild XP from the exercises.
+A missing `notes` section keeps the current notes.
 
 ## 5. Synchronisation (mysql and hybrid)
 
@@ -138,7 +138,7 @@ Generated content stays in JSON, so `concept_id` and `exercise_id` are plain key
 | `review_schedule` | per concept: counters and score the scheduler needs |
 | `review_history` | every finished review |
 | `mastery` | snapshot of the (derived) mastery model |
-| `xp_history` | XP awarded per exercise, with date |
+| `xp_history` | legacy XP awards; retained in existing schemas but no longer read or exposed |
 | `notes` | personal notes (**added**: not regenerable) |
 
 ```mermaid

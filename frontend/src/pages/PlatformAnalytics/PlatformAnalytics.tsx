@@ -12,7 +12,6 @@ const TABLE_LABELS: Record<string, string> = {
   review_schedule: "Revisões agendadas",
   review_history: "Histórico de revisões",
   mastery: "Maestria",
-  xp_history: "XP concedido",
   notes: "Anotações",
 };
 
@@ -61,7 +60,6 @@ export default function PlatformAnalytics() {
         <StatTile label="Sessões abertas" value={summary?.activeSessions ?? "—"} />
         <StatTile label="Dispositivos ativos" value={summary?.activeDevices ?? "—"} hint={devices ? `${devices.length} sessões recentes` : undefined} />
         <StatTile label="Aulas concluídas" value={data?.completedConcepts ?? "—"} />
-        <StatTile label="XP total" value={data ? Math.round(data.xp) : "—"} />
       </dl>
 
       <div className="sync-grid">

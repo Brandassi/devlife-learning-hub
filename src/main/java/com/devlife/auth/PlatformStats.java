@@ -86,12 +86,6 @@ final class PlatformStats {
 
             body.put("completedConcepts", scalar(db, "SELECT COUNT(*) FROM progress WHERE status = 'COMPLETED'"));
 
-            try (PreparedStatement q = db.prepareStatement("SELECT COALESCE(SUM(points), 0) FROM xp_history");
-                    ResultSet rows = q.executeQuery()) {
-                rows.next();
-                body.put("xp", rows.getDouble(1));
-            }
-
             ArrayNode days = body.putArray("timelineByDay");
 
             try (PreparedStatement q = db.prepareStatement(

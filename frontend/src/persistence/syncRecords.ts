@@ -3,11 +3,11 @@ import { valueSignature } from "./signature";
 
 // The learner's data as LOGICAL RECORDS, the unit of sync model v3 (the same split the bridge makes, see
 // com.devlife.sync.SyncRecords): a lesson's progress, a lesson's dates, a concept's reviews, an exercise result,
-// an XP award, a note. A record has an id ("section|key"), a value and, once it has been synchronized, a version.
+// a note. A record has an id ("section|key"), a value and, once it has been synchronized, a version.
 //
 // Pure: it reads nothing and changes nothing but what it is handed.
 
-export type RecordSection = "progress" | "timeline" | "reviews" | "practice" | "xp" | "notes" | "mastery";
+export type RecordSection = "progress" | "timeline" | "reviews" | "practice" | "notes" | "mastery";
 
 // The lesson to resume, kept as a record of its own in the progress section.
 const LAST = "@last";
@@ -76,10 +76,6 @@ export function explodeSnapshot(snapshot: BackupFile | null, mastery?: MasterySe
 
     for (const [key, value] of Object.entries(snapshot.practice.results)) {
       put("practice", key, value);
-    }
-
-    for (const [key, value] of Object.entries(snapshot.xp.awards)) {
-      put("xp", key, value);
     }
 
     for (const [key, value] of Object.entries(snapshot.notes.concepts)) {
@@ -190,13 +186,6 @@ export function withRecords(snapshot: BackupFile | null, changes: Map<string, un
           delete next.practice.results[key];
         } else {
           next.practice.results[key] = value as BackupFile["practice"]["results"][string];
-        }
-        break;
-      case "xp":
-        if (gone) {
-          delete next.xp.awards[key];
-        } else {
-          next.xp.awards[key] = value as BackupFile["xp"]["awards"][string];
         }
         break;
       case "notes":

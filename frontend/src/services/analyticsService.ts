@@ -4,7 +4,6 @@ import type {
   MasteryDistribution,
   PracticeTypeAccuracy,
   RankedConcept,
-  XPAnalytics,
 } from "../types/Analytics";
 import type { ExerciseType } from "../types/Exercise";
 import type { MasteryStatus } from "../types/Mastery";
@@ -21,7 +20,6 @@ import { getProgressSnapshot, getVideoProgress } from "./progressService";
 import { getResourceByConceptId } from "./resourceService";
 import { getConceptReview, getReviewQueue } from "./reviewService";
 import { getConceptMastery, getMasterySummary } from "./masteryService";
-import { getXPHistory, getXPProgress, toLocalDay } from "./xpService";
 
 // Reusable learning metrics, computed from the other engines. Pass an area id
 // to scope them to one knowledge area.
@@ -57,7 +55,6 @@ export function getLearningAnalytics(areaId?: string): LearningAnalytics {
     (concept) => areaId === undefined || concept.areaId === areaId,
   );
   const mastery = getMasterySummary(areaId);
-  const xp = getXPProgress();
 
   let timeStudiedSeconds = 0;
   let videosCompleted = 0;
@@ -95,9 +92,6 @@ export function getLearningAnalytics(areaId?: string): LearningAnalytics {
     totalConcepts: scoped.length,
     averageMastery: mastery.averageMastery,
     masteredConcepts: mastery.masteredConcepts,
-    totalXP: xp.totalXP,
-    currentLevel: xp.currentLevel,
-    xpToNextLevel: xp.xpToNextLevel,
     exerciseAccuracy:
       exercisesAnswered === 0
         ? null
@@ -115,7 +109,6 @@ export function getLearningAnalytics(areaId?: string): LearningAnalytics {
 
 // Analytics dashboard -----------------------------------------------------------
 
-const RECENT_XP_DAYS = 14;
 const RANKING_SIZE = 5;
 const MASTERY_BANDS = [
   { label: "0%", min: 0, max: 0 },
@@ -127,34 +120,6 @@ const MASTERY_BANDS = [
 
 function toPercent(part: number, total: number): number | null {
   return total === 0 ? null : Math.round((part / total) * 100);
-}
-
-function buildXPAnalytics(maxXP: number): XPAnalytics {
-  const progress = getXPProgress();
-  const { days, undatedXP } = getXPHistory();
-  const byDay = new Map(days.map(({ date, xp }) => [date, xp]));
-  const today = new Date();
-  const recentDays = Array.from({ length: RECENT_XP_DAYS }, (_, index) => {
-    const date = toLocalDay(
-      new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        today.getDate() - (RECENT_XP_DAYS - 1 - index),
-      ),
-    );
-
-    return { date, xp: byDay.get(date) ?? 0 };
-  });
-
-  return {
-    ...progress,
-    maxXP,
-    bankPercent: toPercent(progress.totalXP, maxXP) ?? 0,
-    maxLevel: Math.floor(maxXP / progress.xpPerLevel) + 1,
-    recentDays,
-    undatedXP,
-    datedXP: days.reduce((total, { xp }) => total + xp, 0),
-  };
 }
 
 function buildPracticeByType(): PracticeTypeAccuracy[] {
@@ -180,15 +145,6 @@ function buildPracticeByType(): PracticeTypeAccuracy[] {
   }));
 }
 
-// Local day of the latest attempt of every answered exercise.
-function getExerciseDays(): string[] {
-  return getAllExercises().flatMap((exercise) => {
-    const result = getExerciseResult(exercise.id);
-
-    return result ? [toLocalDay(result.lastAttemptAt)] : [];
-  });
-}
-
 // The concept the learner is on: the one being watched, or the first of the
 // path not completed yet.
 function getCurrentConcept() {
@@ -205,8 +161,7 @@ function getCurrentConcept() {
   };
 }
 
-// Everything the Analytics page shows, from a single pass over the concepts and
-// the existing engines (mastery, practice, review, XP).
+// Learning metrics, from a single pass over concepts and the existing engines.
 export function getAnalyticsDashboard(): AnalyticsDashboard {
   const areaTitleById = new Map(generatedAreas.map((a) => [a.id, a.title]));
   const areaTotals = new Map<
@@ -219,8 +174,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
       correct: number;
       reviews: number;
       reviewsPassed: number;
-      xpEarned: number;
-      xpAvailable: number;
     }
   >(
     generatedAreas.map((area) => [
@@ -233,8 +186,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
         correct: 0,
         reviews: 0,
         reviewsPassed: 0,
-        xpEarned: 0,
-        xpAvailable: 0,
       },
     ]),
   );
@@ -246,11 +197,9 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
   const bandCounts = MASTERY_BANDS.map(() => 0);
   const ranked: (RankedConcept & {
     order: number;
-    xpEarned: number;
     practiceCorrect: number;
   })[] = [];
   const insightConcepts: ConceptInsight[] = [];
-  let maxXP = 0;
 
   generatedConcepts.forEach((concept, order) => {
     const mastery = getConceptMastery(concept.id);
@@ -263,8 +212,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
         ({ min, max }) => mastery.percentage >= min && mastery.percentage <= max,
       )
     ] += 1;
-    maxXP += mastery.xpAvailable;
-
     if (totals) {
       totals.concepts += 1;
       totals.mastered += mastery.status === "MASTERED" ? 1 : 0;
@@ -273,8 +220,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
       totals.correct += practice.correctAnswers;
       totals.reviews += mastery.reviewTotal;
       totals.reviewsPassed += mastery.reviewPassed;
-      totals.xpEarned += mastery.xpEarned;
-      totals.xpAvailable += mastery.xpAvailable;
     }
 
     const review = getConceptReview(concept.id);
@@ -286,8 +231,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
       areaTitle: areaTitleById.get(concept.areaId) ?? concept.areaId,
       percentage: mastery.percentage,
       status: mastery.status,
-      xpEarned: mastery.xpEarned,
-      xpAvailable: mastery.xpAvailable,
       practiceCorrect: mastery.practiceCorrect,
       practiceTotal: mastery.practiceTotal,
       reviewScore: review.tracking ? Math.round(review.score) : null,
@@ -300,7 +243,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
       percentage: mastery.percentage,
       status: mastery.status,
       order,
-      xpEarned: mastery.xpEarned,
       practiceCorrect: mastery.practiceCorrect,
     });
   });
@@ -344,17 +286,12 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
         exercisesAnswered: totals.answered,
         reviewAccuracy: toPercent(totals.reviewsPassed, totals.reviews),
         reviewsCompleted: totals.reviews,
-        xpEarned: totals.xpEarned,
-        xpAvailable: totals.xpAvailable,
       },
     ];
   });
 
-  const xp = buildXPAnalytics(maxXP);
-
   return {
     overview: getLearningAnalytics(),
-    xp,
     mastery,
     areas,
     practiceByType: buildPracticeByType(),
@@ -365,7 +302,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
       .sort(
         (a, b) =>
           b.percentage - a.percentage ||
-          b.xpEarned - a.xpEarned ||
           a.order - b.order,
       )
       .slice(0, RANKING_SIZE)
@@ -383,8 +319,6 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
     insights: buildLearningInsights({
       concepts: insightConcepts,
       areas,
-      xp,
-      exerciseDays: getExerciseDays(),
       currentConcept: getCurrentConcept(),
       reviewQueue: getReviewQueue(),
     }),

@@ -6,7 +6,6 @@ import {
   sanitizeProgress,
   sanitizeReviews,
   sanitizeTimeline,
-  sanitizeXP,
   toMoment,
 } from "./sanitize";
 import type { Catalog } from "./sanitize";
@@ -25,7 +24,7 @@ const REQUIRED_SECTIONS = [
   "timeline",
 ] as const;
 
-const OPTIONAL_SECTIONS = ["xp", "notes"] as const;
+const OPTIONAL_SECTIONS = ["notes"] as const;
 
 const MAX_BACKUP_BYTES = 16 * 1024 * 1024;
 
@@ -57,7 +56,6 @@ export function summarizeBackup(backup: BackupFile): BackupSummary {
       0,
     ),
     masteryRecords: Object.keys(backup.mastery.concepts).length,
-    xpAwards: Object.keys(backup.xp.awards).length,
     notes: Object.keys(backup.notes.concepts).length,
   };
 }
@@ -119,7 +117,6 @@ export function parseBackup(text: string, catalog: Catalog = {}): ParsedBackup {
   const reviews = sanitizeReviews(root.reviews, catalog);
   const practice = sanitizePractice(root.practice, catalog);
   const mastery = sanitizeMastery(root.mastery, catalog);
-  const xp = sanitizeXP(root.xp ?? { awards: {} }, catalog);
   const notes = sanitizeNotes(root.notes ?? { concepts: {} }, catalog);
 
   // A date belongs to a lesson that has progress; any other would be lost.
@@ -136,7 +133,6 @@ export function parseBackup(text: string, catalog: Catalog = {}): ParsedBackup {
     reviews: reviews.value,
     practice: practice.value,
     mastery: mastery.value,
-    xp: xp.value,
     notes: notes.value,
   };
   const dropped = [
@@ -145,7 +141,6 @@ export function parseBackup(text: string, catalog: Catalog = {}): ParsedBackup {
     { section: "reviews", ...count(reviews) },
     { section: "practice", ...count(practice) },
     { section: "mastery", ...count(mastery) },
-    { section: "xp", ...count(xp) },
     { section: "notes", ...count(notes) },
   ].filter((entry) => entry.invalid > 0 || entry.unknown > 0);
 

@@ -2,25 +2,6 @@ import type { LearningAnalytics } from "./Review";
 import type { MasteryStatus } from "./Mastery";
 import type { ExerciseType } from "./Exercise";
 import type { LearningInsights } from "./Insights";
-import type { XPProgress } from "./XP";
-
-interface XPHistoryDay {
-  date: string;
-  xp: number;
-}
-
-export interface XPAnalytics extends XPProgress {
-  // XP the whole exercise bank offers, and how much of it was earned.
-  maxXP: number;
-  bankPercent: number;
-  // Highest level reachable by earning every exercise.
-  maxLevel: number;
-  // Daily XP of the last days, oldest first, with empty days included.
-  recentDays: XPHistoryDay[];
-  // XP earned before dates were recorded.
-  undatedXP: number;
-  datedXP: number;
-}
 
 interface MasteryBandCount {
   label: string;
@@ -46,8 +27,6 @@ export interface AreaPerformance {
   // 0-100; null until a review of the area is completed.
   reviewAccuracy: number | null;
   reviewsCompleted: number;
-  xpEarned: number;
-  xpAvailable: number;
 }
 
 export interface PracticeTypeAccuracy {
@@ -68,7 +47,6 @@ export interface RankedConcept {
 
 export interface AnalyticsDashboard {
   overview: LearningAnalytics;
-  xp: XPAnalytics;
   mastery: MasteryDistribution;
   areas: AreaPerformance[];
   practiceByType: PracticeTypeAccuracy[];

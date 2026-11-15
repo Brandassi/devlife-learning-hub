@@ -87,14 +87,6 @@ export class HybridStorageProvider implements StorageProvider {
     return this.write((p, v) => p.saveExercises(v), practice);
   }
 
-  loadXP() {
-    return this.read((p) => p.loadXP());
-  }
-
-  saveXP(xp: Parameters<StorageProvider["saveXP"]>[0]) {
-    return this.write((p, v) => p.saveXP(v), xp);
-  }
-
   loadMastery() {
     return this.read((p) => p.loadMastery());
   }

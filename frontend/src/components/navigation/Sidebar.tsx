@@ -2,10 +2,11 @@ import { Play } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { useResumeShortcut } from "../../hooks/useResume";
+import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { navigationFor } from "../../platform/experience/navigation";
 import type { NavigationItem } from "../../platform/experience/navigation";
 import { paths } from "../../routes";
+import { getProgressSnapshot } from "../../services/progressService";
 import SearchTrigger from "../search/SearchTrigger";
 import BrandLogo from "../brand/BrandLogo";
 import ConflictIndicator from "../conflicts/ConflictIndicator";
@@ -16,11 +17,16 @@ type Item = Pick<NavigationItem, "label" | "to"> & { icon: LucideIcon };
 export default function Sidebar() {
   const { session, mode } = useAuth();
 
-  // "Continuar aula" só deve aparecer na Sidebar se houver uma aula com status IN_PROGRESS.
-  const resume = useResumeShortcut();
+  useProgressRevision();
+  const progress = getProgressSnapshot();
+  const hasLessonInProgress = [...progress.statusById.values()].includes("IN_PROGRESS");
   const shortcut: Item | null =
-    resume?.state === "lesson" && resume.href
-      ? { label: "Continuar aula", to: resume.href, icon: Play }
+    hasLessonInProgress && progress.recommendedConceptId
+      ? {
+          label: "Continuar aula",
+          to: paths.concept(progress.recommendedConceptId),
+          icon: Play,
+        }
       : null;
 
   const groups = mode === null ? [] : navigationFor(mode, session);

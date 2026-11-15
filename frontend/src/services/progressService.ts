@@ -11,10 +11,9 @@ import { crossedMilestone, recordLearningEvent } from "../persistence/learningEv
 // Local progress layer. The lesson video is the source of truth: watching it
 // updates a per-concept record in localStorage, and everything else (concept
 // status, current/next concept, course and area percentages) is derived from
-// those records. There is no manual completion.
+// those records. Manual completion enters the same status store.
 //
-// The generated JSON is only the baseline used until the learner watches a
-// first video inside the app (migration).
+// The generated JSON is only the baseline until the learner updates progress.
 
 const STORAGE_KEY = "devlife.progress.v2";
 const LEGACY_STORAGE_KEY = "devlife.progress.v1";
@@ -33,10 +32,19 @@ interface StoredProgress {
 export interface ProgressSnapshot {
   revision: number;
   statusById: ReadonlyMap<string, ConceptStatus>;
-  // Concepts already gone through (completed, or completed and due for review).
+  // Concepts completed in the learning path.
   completedIds: ReadonlySet<string>;
   currentConceptId: string | null;
   nextConceptId: string | null;
+  recommendedConceptId: string | null;
+}
+
+export function shouldEmitLessonStarted(previous: VideoProgress | undefined): boolean {
+  return previous === undefined || previous.status === "NOT_STARTED";
+}
+
+export function shouldEmitLessonCompleted(previous: VideoProgress | undefined): boolean {
+  return previous?.status !== "COMPLETED";
 }
 
 // The generated concept order is the learning path.
@@ -363,7 +371,7 @@ export function recordVideoProgress(
       : undefined);
 
   // What the learner did, as events: the first play starts the lesson, and each quarter of the video is a checkpoint.
-  if (previous === undefined) {
+  if (shouldEmitLessonStarted(previous)) {
     recordLearningEvent({ eventType: "LESSON_STARTED", conceptId, payload: { source: "video" } });
   }
 
@@ -437,6 +445,7 @@ export function getProgressSnapshot(): ProgressSnapshot {
     statusById,
     completedIds,
     currentConceptId,
+    recommendedConceptId: pending[0] ?? null,
     nextConceptId:
       pathIds.slice(afterCurrent).find((id) => !completedIds.has(id)) ?? null,
   };
@@ -483,7 +492,7 @@ export function startLesson(conceptId: string): void {
   );
   lastConceptId = conceptId;
 
-  if (!previous) {
+  if (shouldEmitLessonStarted(previous)) {
     recordLearningEvent({ eventType: "LESSON_STARTED", conceptId, payload: { source: "start_lesson_cta" } });
   }
 
@@ -500,6 +509,11 @@ export function completeLesson(conceptId: string): void {
 
   const all = getRecords();
   const previous = all.get(conceptId);
+
+  if (!shouldEmitLessonCompleted(previous)) {
+    return;
+  }
+
   const now = new Date().toISOString();
 
   all.set(
@@ -515,6 +529,12 @@ export function completeLesson(conceptId: string): void {
       now,
     ),
   );
+
+  recordLearningEvent({
+    eventType: "VIDEO_MILESTONE",
+    conceptId,
+    payload: { percent: 100, source: "manual_completion" },
+  });
 
   if (lastConceptId === conceptId) {
     lastConceptId = null;

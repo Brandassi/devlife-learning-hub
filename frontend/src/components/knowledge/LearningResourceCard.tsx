@@ -1,11 +1,12 @@
 import { VideoOff } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SyntheticEvent } from "react";
 import {
   flushProgress,
   getResumeTime,
   recordVideoProgress,
 } from "../../services/progressService";
+import { useLearningFocus } from "../../hooks/useLearningFocus";
 import { getVideoUrl } from "../../services/videoService";
 import type { CourseResource } from "../../types/Resource";
 import Card from "../ui/Card";
@@ -27,10 +28,15 @@ function LocalVideo({
   title: string;
 }) {
   const [failedId, setFailedId] = useState<string | null>(null);
+  const lastTimeUpdateAt = useRef<number | null>(null);
   const src = failedId === conceptId ? null : getVideoUrl(conceptId);
+  const focus = useLearningFocus(conceptId);
 
   // Whatever was played is already in memory: write it when leaving.
   useEffect(() => flushProgress, [conceptId]);
+  useEffect(() => {
+    lastTimeUpdateAt.current = null;
+  }, [conceptId]);
 
   const save = ({ currentTarget: video }: SyntheticEvent<HTMLVideoElement>) =>
     recordVideoProgress(conceptId, video.currentTime, video.duration);
@@ -56,17 +62,33 @@ function LocalVideo({
         onLoadedMetadata={({ currentTarget: video }) => {
           video.currentTime = getResumeTime(conceptId, video.duration);
         }}
-        onPlay={save}
+        onPlay={(event) => {
+          save(event);
+          focus?.onPlay();
+        }}
         onTimeUpdate={(event) => {
           // Scrubbing a paused video does not count as watching it.
-          if (!event.currentTarget.paused) save(event);
+          if (event.currentTarget.paused) return;
+
+          const now = Date.now();
+
+          if (
+            lastTimeUpdateAt.current === null ||
+            now - lastTimeUpdateAt.current >= 1000
+          ) {
+            lastTimeUpdateAt.current = now;
+            save(event);
+          }
         }}
+        onSeeked={save}
         onPause={(event) => {
           save(event);
+          focus?.onPause();
           flushProgress();
         }}
         onEnded={(event) => {
           save(event);
+          focus?.onPause();
           flushProgress();
         }}
         onError={() => setFailedId(conceptId)}

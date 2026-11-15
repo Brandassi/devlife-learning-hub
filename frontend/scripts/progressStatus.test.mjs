@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { createServer } from "vite";
 
+process.env.VITE_STORAGE_MODE = "local";
+
 const storage = new Map([
   [
     "devlife.progress.v2",
@@ -36,7 +38,7 @@ const { statusFromWatchedPercent } = await vite.ssrLoadModule(
 const { getNextRecommendedLesson } = await vite.ssrLoadModule(
   "/src/utils/learningPath.ts",
 );
-const { crossedMilestone } = await vite.ssrLoadModule(
+const { crossedMilestone, fetchLearningFocusTotal } = await vite.ssrLoadModule(
   "/src/persistence/learningEventDispatcher.ts",
 );
 
@@ -110,4 +112,8 @@ test("the next recommended lesson is the first non-completed lesson in path orde
     getNextRecommendedLesson(lessons.slice(0, 1)),
     null,
   );
+});
+
+test("local storage mode reports zero because it has no event store", async () => {
+  assert.equal(await fetchLearningFocusTotal(), 0);
 });

@@ -374,6 +374,10 @@ export async function fetchLearningSummary(since?: string, until?: string): Prom
 }
 
 export async function fetchLearningFocusTotal(): Promise<number> {
+  if (persistenceConfig.mode === "local") {
+    return 0;
+  }
+
   const result = (await request(`${persistenceConfig.apiUrl}/api/events/focus-total`)) as {
     focusSeconds: number;
   };

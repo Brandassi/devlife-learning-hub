@@ -533,7 +533,7 @@ export function completeLesson(conceptId: string): void {
   recordLearningEvent({
     eventType: "VIDEO_MILESTONE",
     conceptId,
-    payload: { percent: 100, source: "manual_completion" },
+    payload: { percent: 100 },
   });
 
   if (lastConceptId === conceptId) {

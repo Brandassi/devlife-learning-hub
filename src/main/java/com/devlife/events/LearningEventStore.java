@@ -492,6 +492,28 @@ public final class LearningEventStore {
         });
     }
 
+    public ObjectNode focusTotal(String userId) throws StorageException {
+        return transaction(db -> {
+            long focusSeconds = 0;
+
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT COALESCE(SUM(CAST(JSON_UNQUOTE(JSON_EXTRACT(payload, '$.seconds')) AS UNSIGNED)), 0)"
+                            + " FROM learning_events WHERE user_id = ? AND event_type = 'SESSION_FOCUS_TICK'")) {
+                q.setString(1, userId);
+
+                try (ResultSet rows = q.executeQuery()) {
+                    rows.next();
+                    focusSeconds = rows.getLong(1);
+                }
+            }
+
+            ObjectNode out = JSON.objectNode();
+
+            out.put("focusSeconds", focusSeconds);
+            return out;
+        });
+    }
+
     // For the platform health: how fast events are arriving (by when the bridge stored them, not when they happened:
     // an offline device sends old ones late) and what the bridge has done with them since it started.
     public Map<String, Object> statistics() {

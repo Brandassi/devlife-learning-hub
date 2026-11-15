@@ -34,6 +34,7 @@ async function session(user, name) {
     token,
     batch: (events, extra = {}) => call("POST", "/api/events/batch", { token, deviceId, body: events, ...extra }),
     summary: (query = "") => call("GET", `/api/events/summary${query}`, { token, deviceId }),
+    focusTotal: () => call("GET", "/api/events/focus-total", { token, deviceId }),
   };
 }
 
@@ -259,6 +260,7 @@ export const scenarios = [
       assert.ok(!seenByA.concepts.some((c) => c.conceptId === "secret-b"));
       assert.equal((await call("POST", "/api/events/batch", { body: [GOOD.NOTE_TAKEN()] })).status, 401);
       assert.equal((await call("GET", "/api/events/summary")).status, 401);
+      assert.equal((await call("GET", "/api/events/focus-total")).status, 401);
     },
   },
   {
@@ -297,6 +299,11 @@ export const scenarios = [
       assert.equal(wide.totalEvents, 10);
       assert.equal(wide.focusSeconds, 420, "the old 300 s tick is in a wider period");
       assert.equal(wide.conceptsTouched, 4);
+
+      const total = await a.focusTotal();
+
+      assert.equal(total.status, 200, total.text);
+      assert.equal(total.body.focusSeconds, 420, "all focus events are included independently of summary range");
 
       const nothing = (await a.summary(`?since=${encodeURIComponent(new Date(base + 3_600_000).toISOString())}&until=${encodeURIComponent(new Date(base + 7_200_000).toISOString())}`)).body;
 

@@ -484,6 +484,10 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
 
                 reply(exchange, 200, events.summary(userId, query.get("since"), query.get("until")));
             }
+            case "focus-total" -> {
+                requireMethod(method, "GET");
+                reply(exchange, 200, events.focusTotal(userId));
+            }
             default -> throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: " + method + " /api/events/" + name);
         }
     }

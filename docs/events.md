@@ -1,7 +1,7 @@
 # Learning event store (Sprint 26)
 
-The relational tables say where the learner **is** (progress, notes, reviews); the event store says what they **did** and
-when. Every study action is an **immutable event in time**: the base for retention metrics and for the coach (Sprint 27).
+The relational tables say where the learner **is** (progress and notes); the event store says what they **did** and when.
+Every study action is an **immutable event in time**, including the focus ticks used by corporate analytics.
 
 ```
 app services ──record()──► queue in the browser (devlife.events.v1) ──flush──► POST /api/events/batch ──► learning_events
@@ -31,7 +31,7 @@ Migration 4 is additive and idempotent (the table comes from `schema.sql`, the m
 | `EXERCISE_SUBMITTED` | an exercise answered | `{exerciseId, correct, score?, attempts?}` |
 | `REVIEW_PASSED` / `REVIEW_FAILED` | a spaced review finished | `{correct, total, scoreBefore?, scoreAfter?}` |
 | `NOTE_TAKEN` | a note written or edited (at most once a minute per concept) | `{action: created\|edited, length}` |
-| `SESSION_FOCUS_TICK` | every 30 s the lesson page is visible **and** focused | `{seconds: 1..300}` (no concept needed) |
+| `SESSION_FOCUS_TICK` | lesson playback time while the page is visible **and** focused; partial intervals are flushed on pause, end, or loss of focus | `{seconds: 1..300}` (no concept needed) |
 
 A jump from 0 to 80 % (a seek) is **one** `VIDEO_MILESTONE` (75), the highest crossed, so a seek bar does not inflate the history.
 
@@ -43,6 +43,7 @@ A jump from 0 to 80 % (a seek) is **one** `VIDEO_MILESTONE` (75), the highest cr
   Without an `id` one is derived from the content, so even an id-less retry is idempotent. 400 if it is not a list, 413 over 200 events.
 - `GET /api/events/summary?since=ISO&until=ISO` (default: today, UTC; at most 366 days): `totalEvents`, `focusSeconds`/`focusMinutes`,
   `byType`, `conceptsTouched`, the 20 busiest `concepts`, `lastEventAt`.
+- `GET /api/events/focus-total`: all-time `focusSeconds` for the signed-in user, used by `/analytics`.
 - No endpoint updates or deletes an event, and no statement in the code does (a harness scenario reads the sources to prove it).
 - `/api/platform/health` (ADMIN) gains `learningEvents`: `lastMinute`, `last5Minutes`, `lastReceivedAt` and, since the bridge started,
   `batches`, `accepted`, `duplicates`, `rejected`.
@@ -55,7 +56,7 @@ A jump from 0 to 80 % (a seek) is **one** `VIDEO_MILESTONE` (75), the highest cr
   sent under another's session. Sign-out first gives the queue a moment (1.5 s) to flush.
 - A batch the bridge calls malformed (400/413) is dropped so it cannot block the queue; an event it `REJECTED` is forgotten and counted.
   Over 5,000 waiting events the oldest focus ticks go first, then the oldest of the rest.
-- Local storage mode (no bridge): nothing is recorded.
+- Focus accrues only while a lesson video is playing and the page is visible and focused. Local storage mode (no bridge): nothing is recorded.
 
 ## Proof
 

@@ -372,3 +372,15 @@ export async function fetchLearningSummary(since?: string, until?: string): Prom
 
   return (await request(`${persistenceConfig.apiUrl}/api/events/summary${query === "" ? "" : `?${query}`}`)) as LearningSummary;
 }
+
+export async function fetchLearningFocusTotal(): Promise<number> {
+  const result = (await request(`${persistenceConfig.apiUrl}/api/events/focus-total`)) as {
+    focusSeconds: number;
+  };
+
+  if (!Number.isSafeInteger(result.focusSeconds) || result.focusSeconds < 0) {
+    throw new StorageError("INVALID_DATA", "O servidor retornou um total de foco inválido");
+  }
+
+  return result.focusSeconds;
+}

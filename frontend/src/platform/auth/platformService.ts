@@ -2,10 +2,18 @@ import { api } from "./authClient";
 
 // What the server reports about the platform, for administrators.
 
+export interface StudentProgressSummary {
+  userId: string;
+  completedLessons: number;
+  inProgressLessons: number;
+}
+
 export interface PlatformSummary {
   users: { total: number; students: number; administrators: number; moderators?: number; active: number; disabled: number };
   activeSessions: number;
   activeDevices: number;
+  learning?: { completedLessons: number; inProgressLessons: number };
+  studentsProgress?: StudentProgressSummary[];
 }
 
 export interface PlatformAnalytics {
@@ -78,7 +86,7 @@ interface OwnershipUser {
   userId: string;
   username: string;
   name: string;
-  role: "ADMIN" | "STUDENT";
+  role: "ADMIN" | "MODERATOR" | "STUDENT";
   status: "ACTIVE" | "DISABLED";
   bootstrap: boolean;
   devices: number;

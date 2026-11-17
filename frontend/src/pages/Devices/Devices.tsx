@@ -23,7 +23,7 @@ export default function Devices() {
     <div className="platform-page">
       <PlatformHeader
         title="Dispositivos"
-        subtitle="Os navegadores que entraram na UniGCB: o que está em uso agora e quem entrou em cada um."
+        subtitle="Os navegadores que entraram na Devlife: o que está em uso agora e quem entrou em cada um."
       />
 
       <h2 className="home-section-title">Este navegador</h2>

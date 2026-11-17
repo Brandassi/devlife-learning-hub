@@ -177,6 +177,88 @@ export const scenarios = [
       }
 
       assert.equal((await call("GET", "/api/users", { token: student.token })).status, 403);
+
+      // Sprint 29.1: MODERATOR governance & privilege escalation protection.
+      const modUsername = `mod_${Date.now()}`;
+      const createdMod = await call("POST", "/api/users", {
+        token: admin.token,
+        body: {
+          firstName: "Mod",
+          lastName: "Team",
+          username: modUsername,
+          email: `${modUsername}@example.com`,
+          phone: "(11) 91234-5678",
+          password: "Harness-pass-1!",
+          role: "MODERATOR",
+        },
+      });
+      assert.equal(createdMod.status, 201, createdMod.text);
+      assert.equal(createdMod.body.user.role, "MODERATOR");
+
+      const modSession = await login({ username: modUsername, password: "Harness-pass-1!" }, "mod-dev");
+
+      // Moderator can access /api/platform/summary and /api/users, and create a STUDENT.
+      assert.equal((await call("GET", "/api/platform/summary", { token: modSession.token })).status, 200);
+      assert.equal((await call("GET", "/api/users", { token: modSession.token })).status, 200);
+
+      const modCreatedStudent = await call("POST", "/api/users", {
+        token: modSession.token,
+        body: {
+          firstName: "Colab",
+          lastName: "One",
+          username: `colab_${Date.now()}`,
+          email: `colab_${Date.now()}@example.com`,
+          phone: "(11) 91234-5678",
+          password: "Harness-pass-1!",
+          role: "STUDENT",
+        },
+      });
+      assert.equal(modCreatedStudent.status, 201, modCreatedStudent.text);
+      assert.equal(modCreatedStudent.body.user.role, "STUDENT");
+
+      // Moderator cannot create MODERATOR or ADMIN via /api/users or /api/auth/register, nor promote a user.
+      for (const escalatedRole of ["MODERATOR", "ADMIN"]) {
+        const viaUsers = await call("POST", "/api/users", {
+          token: modSession.token,
+          body: {
+            firstName: "Esc",
+            lastName: "Try",
+            username: `esc_u_${escalatedRole.toLowerCase()}_${Date.now()}`,
+            email: `esc_u_${escalatedRole.toLowerCase()}_${Date.now()}@example.com`,
+            phone: "(11) 91234-5678",
+            password: "Harness-pass-1!",
+            role: escalatedRole,
+          },
+        });
+        assert.equal(viaUsers.status, 403, `POST /api/users as MODERATOR with role=${escalatedRole}`);
+        assert.match(viaUsers.body?.error?.message ?? "", /Moderadores só têm permissão para cadastrar colaboradores\./);
+
+        const viaRegister = await call("POST", "/api/auth/register", {
+          token: modSession.token,
+          body: {
+            firstName: "Esc",
+            lastName: "Reg",
+            username: `esc_r_${escalatedRole.toLowerCase()}_${Date.now()}`,
+            email: `esc_r_${escalatedRole.toLowerCase()}_${Date.now()}@example.com`,
+            phone: "(11) 91234-5678",
+            password: "Harness-pass-1!",
+            role: escalatedRole,
+          },
+        });
+        assert.equal(viaRegister.status, 403, `POST /api/auth/register as MODERATOR with role=${escalatedRole}`);
+        assert.match(viaRegister.body?.error?.message ?? "", /Moderadores só têm permissão para cadastrar colaboradores\./);
+
+        const viaPatch = await call("PATCH", `/api/users/${modCreatedStudent.body.user.id}`, {
+          token: modSession.token,
+          body: { role: escalatedRole },
+        });
+        assert.equal(viaPatch.status, 403, `PATCH /api/users as MODERATOR with role=${escalatedRole}`);
+      }
+
+      // Moderator is blocked from technical / admin-only endpoints.
+      for (const adminPath of ["/api/platform/ownership", "/api/platform/devices", "/api/platform/roles", "/api/platform/analytics"]) {
+        assert.equal((await call("GET", adminPath, { token: modSession.token })).status, 403, `${adminPath} moderator`);
+      }
     },
   },
   {

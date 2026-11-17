@@ -18,7 +18,7 @@ belongs to the browser, not the learner: `localOwnership` leaves it alone when a
 ## Brand
 
 - The logo is `images/unigcb.png` (Uni Grupo Casas Bahia), used **everywhere**: the sidebar, the login page and the browser tab
-  (`public/favicon.png`, the "U" emblem, legible at 16-32 px). `src/assets/brand/unigcb.png` is the same image cropped to its content (it has a
+  (, the "U" emblem, legible at 16-32 px). `src/assets/brand/unigcb.png` is the same image cropped to its content (it has a
   transparent background, so it sits on any surface; on the dark theme it gets a white plate). `components/brand/BrandLogo.tsx` is the one component.
 - Login: the left panel is the institutional blue; logo and name ("UNIGCB") are one centred signature with a short yellow rule.
 - Blue is the navigation (the active item is solid blue), the secondary buttons, the login panel and the welcome banner; red is

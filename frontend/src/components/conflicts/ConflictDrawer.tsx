@@ -128,7 +128,7 @@ export default function ConflictDrawer() {
             />
           ) : data.failed && data.conflicts.length === 0 ? (
             <p className="conflict-empty" role="status">
-              Não foi possível carregar os conflitos agora. A UniGCB tenta de novo sozinha.
+              Não foi possível carregar os conflitos agora. A Devlife tenta de novo sozinha.
             </p>
           ) : data.conflicts.length === 0 && preview && !data.loading ? (
             <MascotSpotlight variant="empty-state" title="Tudo em dia" text="Nenhum conflito: suas anotações estão iguais em todos os dispositivos." />

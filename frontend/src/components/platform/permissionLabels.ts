@@ -5,7 +5,7 @@ export const permissionLabels: Record<string, { title: string; detail: string }>
   "learning:use": { title: "Usar o aprendizado", detail: "Aulas, prática, revisões, coach, grafo e análises pessoais." },
   "system:auto-sync": {
     title: "Sincronização automática",
-    detail: "A UniGCB manter o navegador e o MySQL em dia, sozinha. Não é uma ação da pessoa.",
+    detail: "A Devlife manter o navegador e o MySQL em dia, sozinha. Não é uma ação da pessoa.",
   },
   "admin:manual-sync": {
     title: "Sincronização manual",
@@ -27,4 +27,4 @@ export const permissionLabels: Record<string, { title: string; detail: string }>
   },
 };
 
-export const roleLabels = { ADMIN: "Administrador", MODERATOR: "Moderador", STUDENT: "Estudante" } as const;
+export const roleLabels = { ADMIN: "Administrador", MODERATOR: "Moderador", STUDENT: "Colaborador" } as const;

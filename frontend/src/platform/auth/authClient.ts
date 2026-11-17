@@ -75,7 +75,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
       signal: controller.signal,
     });
   } catch {
-    throw new ApiError("SERVER_UNREACHABLE", "Não foi possível falar com o servidor da UniGCB.", 0);
+    throw new ApiError("SERVER_UNREACHABLE", "Não foi possível falar com o servidor da Devlife.", 0);
   } finally {
     window.clearTimeout(timer);
   }
@@ -116,7 +116,7 @@ export function describeApiError(error: unknown): string {
 
   switch (error.code) {
     case "SERVER_UNREACHABLE":
-      return "O servidor da UniGCB não respondeu. Verifique se a ponte Java está em execução.";
+      return "O servidor da Devlife não respondeu. Verifique se a ponte Java está em execução.";
     case "STORAGE_DISABLED":
       return "O servidor está em modo local. As contas exigem MySQL (storage.mode=hybrid ou mysql).";
     case "MISSING_SCHEMA":

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import {
   ENV_FILE_LABEL, FRONTEND_DIR, RUNTIME_LOG, checkVariables, frontendSettings, loadConfig, loadEnvFile,
@@ -318,9 +318,9 @@ const BRIDGE_MILESTONES = [
   ["ready", "Bridge pronta"],
 ];
 
-function bridgeLogSize() {
+function bridgeLogOffset() {
   try {
-    return statSync(RUNTIME_LOG).size;
+    return readFileSync(RUNTIME_LOG, "utf8").length;
   } catch {
     return 0;
   }
@@ -375,7 +375,7 @@ async function startBackend(reuse) {
   if (reuse.bridge) {
     step("Java Bridge já está rodando", bridgeUrl(config));
   } else {
-    const logFrom = bridgeLogSize();
+    const logFrom = bridgeLogOffset();
 
     owned.bridge = startBridge();
     logEvent("INFO", "bridge-start", `pid ${owned.bridge.child.pid}`);

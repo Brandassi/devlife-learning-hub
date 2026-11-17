@@ -1,0 +1,144 @@
+import { ArrowRight, BookOpen, CheckCircle2, Cloud, Code2, Layers, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import Breadcrumb from "../../components/ui/Breadcrumb";
+import Button from "../../components/ui/Button";
+import Card from "../../components/ui/Card";
+import ProgressBar from "../../components/ui/ProgressBar";
+import { useProgressRevision } from "../../hooks/useProgressRevision";
+import { paths } from "../../routes";
+import {
+  getActiveCourse,
+  getCourses,
+  setActiveCourse,
+  subscribeActiveCourse,
+} from "../../services/courseService";
+import type { Course } from "../../types/Course";
+
+function CourseIcon({ category }: { category: string }) {
+  switch (category) {
+    case "Frontend":
+      return <Layers size={20} strokeWidth={1.8} aria-hidden="true" />;
+    case "DevOps":
+      return <Cloud size={20} strokeWidth={1.8} aria-hidden="true" />;
+    default:
+      return <Code2 size={20} strokeWidth={1.8} aria-hidden="true" />;
+  }
+}
+
+export default function Courses() {
+  useProgressRevision();
+  const navigate = useNavigate();
+  const [activeCourseId, setActiveCourseId] = useState(() => getActiveCourse().id);
+
+  useEffect(() => {
+    return subscribeActiveCourse(() => {
+      setActiveCourseId(getActiveCourse().id);
+    });
+  }, []);
+
+  const catalog = getCourses();
+
+  function handleSelectCourse(course: Course) {
+    setActiveCourse(course.id);
+    setActiveCourseId(course.id);
+    navigate(paths.journey);
+  }
+
+  return (
+    <main className="courses-page">
+      <Breadcrumb
+        items={[
+          { label: "Início", to: paths.home },
+          { label: "Catálogo de Trilhas", to: paths.courses },
+        ]}
+      />
+
+      <header className="courses-page__header">
+        <span className="eyebrow">Catálogo de Formação Devlife</span>
+        <h1 className="page-title">Trilhas de Capacitação</h1>
+        <p className="page-subtitle">
+          Explore as formações técnicas da Devlife. Selecione sua trilha ativa para acompanhar os módulos,
+          aulas práticas e evolução na jornada.
+        </p>
+      </header>
+
+      <section className="courses-grid" aria-label="Catálogo de trilhas corporativas">
+        {catalog.map((course) => {
+          const isActive = course.id === activeCourseId;
+          const progress = Math.round(course.progress ?? 0);
+          const isCanonical = Boolean(course.isDefault);
+
+          return (
+            <Card
+              key={course.id}
+              className={`course-card${isActive ? " course-card--active" : ""}`}
+            >
+              <div className="course-card__top">
+                <span className="course-card__icon">
+                  <CourseIcon category={course.category} />
+                </span>
+
+                <div className="course-card__badges">
+                  <span className="course-card__category" data-category={course.category}>
+                    {course.category}
+                  </span>
+                  {isActive ? (
+                    <span className="course-card__status course-card__status--enrolled">
+                      <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />
+                      {isCanonical ? `Matriculado · ${progress}%` : "Trilha ativa"}
+                    </span>
+                  ) : (
+                    <span className="course-card__status">
+                      <Sparkles size={13} strokeWidth={1.8} aria-hidden="true" />
+                      Disponível
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="course-card__body">
+                <h2 className="course-card__title">{course.title}</h2>
+                <p className="course-card__description">{course.description}</p>
+              </div>
+
+              <div className="course-card__metrics" aria-label="Carga didática">
+                <span>
+                  <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" />
+                  <strong>{course.modulesCount}</strong> {course.modulesCount === 1 ? "módulo" : "módulos"}
+                </span>
+                <span className="course-card__dot" aria-hidden="true">
+                  ·
+                </span>
+                <span>
+                  <strong>{course.lessonsCount}</strong> {course.lessonsCount === 1 ? "aula" : "aulas"}
+                </span>
+              </div>
+
+              {isCanonical && (
+                <div className="course-card__progress">
+                  <div className="course-card__progress-row">
+                    <span>Progresso na trilha</span>
+                    <strong>{progress}%</strong>
+                  </div>
+                  <ProgressBar value={progress} label={`Progresso em ${course.title}`} />
+                </div>
+              )}
+
+              <div className="course-card__actions">
+                <Button
+                  variant={isActive ? "primary" : "neutral"}
+                  fullWidth
+                  onClick={() => handleSelectCourse(course)}
+                >
+                  {isActive ? "Continuar trilha" : "Acessar trilha"}
+                  <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
+                </Button>
+              </div>
+            </Card>
+          );
+        })}
+      </section>
+    </main>
+  );
+}

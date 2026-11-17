@@ -80,6 +80,18 @@ public final class AuthApi {
         return auth.authenticate(request.token());
     }
 
+    private Principal optionalPrincipal(Request request) {
+        if (request.token() == null || request.token().isBlank()) {
+            return null;
+        }
+
+        try {
+            return auth.authenticate(request.token());
+        } catch (StorageException e) {
+            return null;
+        }
+    }
+
     private JsonNode bodyOf(Request request) throws StorageException {
         if (request.body() == null || !request.body().isObject()) {
             throw new StorageException(StorageErrorCode.INVALID_DATA, "O corpo da requisição deve ser um objeto JSON.");
@@ -103,7 +115,8 @@ public final class AuthApi {
             case "login POST":
                 return ok(auth.login(bodyOf(request), request.deviceId(), request.deviceName(), request.userAgent()));
             case "register POST":
-                return new Reply(201, auth.register(bodyOf(request), request.deviceId(), request.deviceName(), request.userAgent()));
+                return new Reply(201, auth.register(optionalPrincipal(request), bodyOf(request), request.deviceId(),
+                        request.deviceName(), request.userAgent()));
             case "session GET":
                 return ok(auth.describe(principal(request)));
             case "logout POST":

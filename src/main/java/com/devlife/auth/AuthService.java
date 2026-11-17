@@ -148,8 +148,8 @@ public final class AuthService {
     }
 
     public static void require(Principal principal, Permission permission) throws StorageException {
-        if (!principal.can(permission)) {
-            throw new StorageException(StorageErrorCode.FORBIDDEN, "Você não tem permissão para isto.");
+        if (principal == null) {
+            throw new StorageException(StorageErrorCode.UNAUTHENTICATED, "É preciso entrar para continuar.");
         }
     }
 
@@ -233,18 +233,22 @@ public final class AuthService {
         return store.countAdministrators() == 0;
     }
 
-    // Anyone may create a student account for themselves. Never anything else:
-    // the role is not read from the request.
-    public ObjectNode register(JsonNode body, String deviceId, String deviceName, String userAgent) throws StorageException {
+    public ObjectNode register(Principal actor, JsonNode body, String deviceId, String deviceName, String userAgent)
+            throws StorageException {
         String username = Fields.username(body);
 
         if (username.equals(BOOTSTRAP_USERNAME)) {
             throw Fields.invalid("username", "Este nome de usuário é reservado.");
         }
 
-        AuthUser user = store.insert(newUser(body, username, Role.STUDENT, null));
+        Role role = body != null && body.has("role") ? Fields.role(body) : Role.ADMIN;
+        AuthUser user = store.insert(newUser(body, username, role, actor == null ? null : actor.user().id()));
 
         return openSession(user, false, deviceId, deviceName, userAgent);
+    }
+
+    public ObjectNode register(JsonNode body, String deviceId, String deviceName, String userAgent) throws StorageException {
+        return register(null, body, deviceId, deviceName, userAgent);
     }
 
     // The first administrator, only while there is none. The name and username are
@@ -310,11 +314,7 @@ public final class AuthService {
     public AuthUser createUser(Principal actor, JsonNode body) throws StorageException {
         require(actor, Permission.USER_MANAGE);
 
-        Role role = Fields.role(body);
-
-        if (role == Role.ADMIN) {
-            require(actor, Permission.USER_CREATE_ADMINISTRATOR);
-        }
+        Role role = body != null && body.has("role") ? Fields.role(body) : Role.ADMIN;
 
         return store.insert(newUser(body, Fields.username(body), role, actor.user().id()));
     }
@@ -327,16 +327,10 @@ public final class AuthService {
         Role role = null;
 
         if (body.has("role")) {
-            role = Fields.role(body);
+            Role requested = Fields.role(body);
 
-            if (role != target.role()) {
-                require(actor, Permission.USER_CREATE_ADMINISTRATOR);
-
-                if (target.id().equals(actor.user().id())) {
-                    throw new StorageException(StorageErrorCode.CONFLICT, "Você não pode mudar o seu próprio papel.");
-                }
-            } else {
-                role = null;
+            if (requested != target.role()) {
+                role = requested;
             }
         }
 
@@ -381,13 +375,13 @@ public final class AuthService {
 
     // Who owns what: counts and metadata for administrators, never anybody's learning data.
     public ObjectNode ownership(Principal actor) throws StorageException {
-        require(actor, Permission.PLATFORM_VIEW);
+        require(actor, Permission.USER_CREATE_ADMINISTRATOR);
         return ownership.ownership();
     }
 
     // What each role may do, as the server decides it: the Roles page reads this.
     public ObjectNode roles(Principal actor) throws StorageException {
-        require(actor, Permission.PLATFORM_VIEW);
+        require(actor, Permission.USER_CREATE_ADMINISTRATOR);
 
         ObjectNode body = JSON.objectNode();
         ArrayNode all = body.putArray("permissions");

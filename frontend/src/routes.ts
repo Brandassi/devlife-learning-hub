@@ -9,6 +9,7 @@ export const conceptSectionIds: Record<ConceptSection, string> = {
 
 export const routePatterns = {
   home: "/",
+  courses: "/courses",
   journey: "/journey",
   knowledge: "/knowledge",
   knowledgeAreaIndex: "/knowledge-area",
@@ -27,7 +28,6 @@ export const routePatterns = {
   users: "/users",
   roles: "/roles",
   devices: "/devices",
-  ownership: "/ownership",
   sync: "/sync",
   recovery: "/recovery",
   // Where Backup used to be; it redirects to the Recovery page.
@@ -36,6 +36,7 @@ export const routePatterns = {
 
 export const paths = {
   home: routePatterns.home,
+  courses: routePatterns.courses,
   journey: routePatterns.journey,
   knowledge: routePatterns.knowledge,
   analytics: routePatterns.analytics,
@@ -47,7 +48,6 @@ export const paths = {
   users: routePatterns.users,
   roles: routePatterns.roles,
   devices: routePatterns.devices,
-  ownership: routePatterns.ownership,
   sync: routePatterns.sync,
   recovery: routePatterns.recovery,
   conceptIndex: routePatterns.conceptIndex,

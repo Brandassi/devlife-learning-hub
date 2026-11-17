@@ -126,6 +126,19 @@ html[data-theme-preview="bahia-corporate"] .home-hero {
 html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__greeting,
 html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__action h2 {
   color: #FFFFFF;
+  font-family: var(--font-display);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__module {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-family: var(--font-display);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__module:hover {
+  background: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.5);
 }
 
 html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__action p {
@@ -134,7 +147,7 @@ html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__action p {
 
 html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__cta.btn--primary {
   color: #FFFFFF;
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-sans);
 }
 
 html[data-theme-preview="bahia-corporate"] .home-hero .home-hero__progress {
@@ -447,10 +460,10 @@ html[data-theme-preview="bahia-corporate"] .auth__brand {
 }
 
 html[data-theme-preview="bahia-corporate"] .auth__brand .brand-logo {
-  padding: 16px 24px;
-  border-radius: 22px;
+  padding: 8px 14px;
+  border-radius: 14px;
   background: #FFFFFF;
-  box-shadow: 0 14px 36px rgba(0, 12, 70, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 12, 70, 0.2);
 }
 
 html[data-theme-preview="bahia-corporate"] .auth__headline {

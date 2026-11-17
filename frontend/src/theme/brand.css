@@ -1,6 +1,4 @@
-/* The brand mark (components/brand/BrandLogo.tsx). Not generated and not scoped to a theme: the logo is the same in
-   both. It is a transparent PNG whose blue letters need a light surface, so on the original dark theme it sits on a
-   white plate; on the corporate theme the surface is already light. */
+/* The login and sidebar brand layout */
 
 .brand-logo {
   display: inline-flex;
@@ -18,7 +16,8 @@
 }
 
 .brand-logo--auth {
-  width: min(240px, 100%);
+  width: 130px;
+  max-width: 136px;
 }
 
 /* Enquadramento desktop em 100vh sem rolagem vertical desnecessária */
@@ -26,19 +25,19 @@
   .auth {
     height: 100vh;
     max-height: 100vh;
-    overflow-y: auto;
+    overflow: hidden;
   }
 
   .auth__brand {
-    height: 100vh;
+    height: 100%;
     max-height: 100vh;
-    padding: 32px 48px;
+    padding: 28px 44px;
     box-sizing: border-box;
     overflow: hidden;
   }
 
   .auth__panel {
-    height: 100vh;
+    height: 100%;
     max-height: 100vh;
     overflow-y: auto;
     padding: 24px;
@@ -50,19 +49,13 @@
   }
 }
 
-/* The login's brand panel, three places: the seal (the logo) in the top-left corner, the mascot in the middle and
-   the name under it. The mascot is a cut-out with a transparent background: object-fit keeps it whole, a soft shadow
-   (not a border) sits it on the blue, and a light glow behind it is the only ornament. */
+/* The login's brand panel: Devlife lockup centered in the panel. */
 .auth__brand {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr) auto;
-  grid-template-areas:
-    "top"
-    "mascot"
-    "lockup";
-  justify-items: center;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 .auth__brand-top {
@@ -70,6 +63,18 @@
   justify-self: start;
   position: relative;
   z-index: 2;
+}
+
+.auth__brand-center {
+  grid-area: center;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
 }
 
 .auth__brand::before {
@@ -85,7 +90,6 @@
 }
 
 .auth__mascot {
-  grid-area: mascot;
   position: relative;
   z-index: 1;
   display: block;
@@ -93,14 +97,14 @@
   width: auto;
   max-width: 100%;
   height: auto;
-  max-height: clamp(260px, 38vh, 380px);
+  max-height: clamp(200px, 32vh, 280px);
   min-height: 0;
+  margin-bottom: 14px;
   object-fit: contain;
-  filter: drop-shadow(0 20px 20px rgba(0, 12, 70, 0.4));
+  filter: drop-shadow(0 18px 20px rgba(0, 12, 70, 0.36));
 }
 
 .auth__lockup {
-  grid-area: lockup;
   position: relative;
   z-index: 1;
   text-align: center;
@@ -108,24 +112,26 @@
 
 .auth__headline {
   margin: 0;
-  font-size: clamp(28px, 2.5vw, 40px);
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3vw, 36px);
   font-weight: 800;
-  letter-spacing: 0.05em;
-  line-height: 1;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  color: #FFFFFF;
 }
 
 .auth__product {
-  margin: 8px 0 0;
-  font-size: 13px;
+  margin: 6px 0 0;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.18em;
-  line-height: 1.3;
+  letter-spacing: 0.2em;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.85);
   text-transform: uppercase;
-  opacity: 0.88;
 }
 
 html:not([data-theme-preview]) .brand-logo {
-  padding: 8px 12px;
+  padding: 8px 14px;
   border-radius: 14px;
   background: #FFFFFF;
 }
@@ -151,16 +157,22 @@ html:not([data-theme-preview]) .brand-logo {
   }
 
   .auth__brand {
-    padding: 24px 20px;
-    grid-template-columns: auto auto;
+    padding: 20px;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto auto;
     grid-template-areas:
-      "top mascot"
-      "lockup mascot";
+      "top"
+      "center";
+    align-items: center;
+    justify-items: stretch;
+    gap: 12px;
+  }
+
+  .auth__brand-center {
+    flex-direction: row-reverse;
     align-items: center;
     justify-content: space-between;
-    justify-items: start;
-    gap: 12px 20px;
+    gap: 16px;
   }
 
   .auth__brand::before {
@@ -173,9 +185,10 @@ html:not([data-theme-preview]) .brand-logo {
   .auth__mascot {
     align-self: center;
     width: auto;
-    max-width: 170px;
-    height: 180px;
+    max-width: 130px;
+    height: 130px;
     max-height: none;
+    margin-bottom: 0;
   }
 
   .auth__panel {
@@ -189,7 +202,7 @@ html:not([data-theme-preview]) .brand-logo {
 
   .auth__headline {
     margin: 0;
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .auth__product {
@@ -199,33 +212,33 @@ html:not([data-theme-preview]) .brand-logo {
   }
 
   .brand-logo--auth {
-    width: 160px;
+    width: 110px;
   }
 }
 
 @media (max-width: 560px) {
-  .auth__brand {
-    column-gap: 14px;
+  .auth__brand-center {
+    gap: 12px;
   }
 
   .auth__mascot {
-    max-width: 150px;
-    height: 168px;
+    max-width: 118px;
+    height: 120px;
   }
 }
 
 @media (max-width: 420px) {
   .auth__mascot {
-    max-width: 112px;
-    height: 128px;
+    max-width: 104px;
+    height: 110px;
   }
 
   .brand-logo--auth {
-    width: 140px;
+    width: 105px;
   }
 
   .auth__headline {
-    font-size: 26px;
+    font-size: 24px;
   }
 
   .auth__product {

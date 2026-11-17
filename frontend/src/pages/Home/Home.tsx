@@ -6,6 +6,7 @@ import {
   NotebookPen,
   Route,
 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -16,6 +17,7 @@ import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { paths } from "../../routes";
 import { fullName } from "../../platform/identity/identity";
+import { getActiveCourse, subscribeActiveCourse } from "../../services/courseService";
 import {
   getConcepts,
   getKnowledgeAreas,
@@ -82,6 +84,13 @@ export default function Home() {
   const { data: analytics, error: analyticsError } =
     useAsyncData(loadAnalytics);
   const { session } = useAuth();
+  const [activeCourseTitle, setActiveCourseTitle] = useState(() => getActiveCourse().title);
+
+  useEffect(() => {
+    return subscribeActiveCourse(() => {
+      setActiveCourseTitle(getActiveCourse().title);
+    });
+  }, []);
 
   if (!knowledgeAreas || !path) {
     return null;
@@ -142,6 +151,7 @@ export default function Home() {
   return (
     <main className="home-executive">
       <header className="home-executive__header">
+        <span className="eyebrow">{activeCourseTitle}</span>
         <div className="home-executive__search">
           <SearchTrigger label="Buscar aulas, notas e conteúdo" />
         </div>
@@ -159,7 +169,7 @@ export default function Home() {
           </span>
           {activeLesson && (
             <span className="home-hero__module">
-              {areaById.get(activeLesson.areaId) ?? "Trilha Java"}
+              {areaById.get(activeLesson.areaId) ?? activeCourseTitle}
             </span>
           )}
           <h2>{activeLesson?.title ?? "Parabéns pela jornada concluída"}</h2>
@@ -195,7 +205,7 @@ export default function Home() {
 
         <div className="home-hero__progress">
           <div className="home-hero__progress-heading">
-            <span>TRILHA JAVA</span>
+            <span>{activeCourseTitle.toUpperCase()}</span>
             <BookOpenCheck size={20} aria-hidden="true" />
           </div>
           <strong>

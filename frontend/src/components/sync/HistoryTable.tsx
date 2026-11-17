@@ -27,7 +27,7 @@ export default function HistoryTable({
       {history.length === 0 ? (
         <p className="study-section__empty sync-empty">
           Nenhuma sincronização foi registrada neste navegador ainda. Ela aparece aqui assim que
-          a UniGCB enviar ou receber dados do MySQL.
+          a Devlife enviar ou receber dados do MySQL.
         </p>
       ) : (
         <>

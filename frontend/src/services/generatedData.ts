@@ -116,7 +116,13 @@ export const courses: Course[] = generatedCourses.map((course) => {
 
   return {
     id: course.id,
+    slug: course.id === "java" ? "java-se-completo" : course.id,
     title: course.title,
+    category: "Backend",
+    modulesCount: knowledgeAreas.length,
+    lessonsCount: concepts.length,
+    isDefault: true,
+    status: "PUBLISHED",
     progress: course.progress,
     nextConcept: next?.title ?? "",
     area: current ? (areaTitleById.get(current.areaId) ?? current.areaId) : "",

@@ -4,6 +4,7 @@ import RuntimeStatusCard from "../../components/platform/RuntimeStatusCard";
 import StatTile from "../../components/platform/StatTile";
 import type { Tone } from "../../components/platform/StatTile";
 import { healthTitles } from "../../components/sync/syncText";
+import { useAuth } from "../../hooks/useAuth";
 import { useServerQuery } from "../../hooks/useServerQuery";
 import { useSyncCenter } from "../../hooks/useSyncCenter";
 import { navigationFor } from "../../platform/experience/navigation";
@@ -23,21 +24,18 @@ const SYNC_TONES: Record<HealthLevel, Tone> = {
 };
 
 const AREA_DETAILS: Record<string, string> = {
-  [paths.sync]: "Saúde, pendências e histórico do que a UniGCB grava no MySQL.",
+  [paths.sync]: "Saúde, pendências e histórico do que a Devlife grava no MySQL.",
   [paths.devices]: "Os navegadores que entraram e quem entrou em cada um.",
-  [paths.ownership]: "A quem pertence cada dispositivo, sessão e dado de aprendizado.",
   [paths.recovery]: "Backup, restauração e o estado do armazenamento.",
-  [paths.users]: "Criar estudantes e administradores, desativar e reativar.",
-  [paths.roles]: "O que cada papel pode fazer.",
+  [paths.users]: "Criar e gerenciar usuários, desativar e reativar.",
   [paths.platformAnalytics]: "Linha do tempo e métricas de todos os usuários.",
 };
 
-// The Platform Control Center: who is on the platform, which devices are in use,
-// and whether everything is working, at a glance. Administrators only.
 export default function Platform() {
+  const { session } = useAuth();
   const { data: summary, error } = useServerQuery(getPlatformSummary, REFRESH_MS);
   const center = useSyncCenter();
-  const platform = navigationFor("ADMIN", center.session).find((group) => group.id === "platform");
+  const platform = navigationFor("ADMIN", session).find((group) => group.id === "platform");
 
   const syncLevel = center.health.level;
   // The server could not even be asked: nothing else matters more.
@@ -56,12 +54,12 @@ export default function Platform() {
       <PlatformHeader
         root
         title="Plataforma"
-        subtitle="O centro de controle da UniGCB: usuários, dispositivos, sincronização e recuperação."
+        subtitle="O centro de controle da Devlife: usuários, dispositivos, sincronização e recuperação."
       />
 
       <dl className="sync-tiles sync-tiles--three" aria-label="Resumo da plataforma">
         <StatTile label="Total de usuários" value={summary?.users.total ?? "—"} hint={summary ? `${summary.users.active} ativos` : undefined} />
-        <StatTile label="Estudantes" value={summary?.users.students ?? "—"} />
+        <StatTile label="Colaboradores" value={summary?.users.students ?? "—"} />
         <StatTile label="Administradores" value={summary?.users.administrators ?? "—"} />
         <StatTile
           label="Dispositivos ativos"

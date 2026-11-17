@@ -698,3 +698,244 @@
 3:25:08 PM [vite] (client) hmr update /src/pages/Journey/Journey.tsx
 3:25:20 PM [vite] (client) hmr update /src/components/journey/ConceptInspectionPanel.tsx
 3:25:52 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+
+--- 2026-11-16T12:10:08.486Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 2787 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:10:16 AM [vite] (client) [optimizer] scanning dependencies...
+9:10:18 AM [vite] (client) [optimizer] bundling dependencies...
+10:09:52 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:09:55 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:09:57 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:10:09 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:10:22 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:11:17 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:11:26 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:17:55 AM [vite] (client) hmr update /src/components/auth/RouteGuard.tsx, /src/App.tsx, /src/pages/Home/Home.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Login/Login.tsx, /src/components/auth/CreateAccountForm.tsx, /src/components/auth/BootstrapForm.tsx, /src/components/auth/SignInForm.tsx and 2 more
+10:17:55 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+10:17:55 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx
+10:17:55 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+10:18:21 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/pages/PlatformAnalytics/PlatformAnalytics.tsx, /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/pages/Ownership/Ownership.tsx, /src/components/platform/RuntimeStatusCard.tsx
+10:18:22 AM [vite] (client) hmr update /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/pages/Ownership/Ownership.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:18:22 AM [vite] (client) page reload src/platform/notifications/notify.ts
+10:19:04 AM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+10:19:37 AM [vite] (client) hmr update /src/pages/Users/Users.tsx
+10:20:05 AM [vite] (client) hmr update /src/pages/Roles/Roles.tsx
+10:20:19 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:24:14 AM [vite] (client) page reload index.html
+10:25:04 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:26:02 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:26:17 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:26:39 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:26:57 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:27:05 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:27:21 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:27:22 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:27:57 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:09 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:17 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:19 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:24 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:31 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:33 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:40 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:45 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:47 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:28:55 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+10:28:57 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+10:29:57 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:30:14 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:30:24 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:30:49 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:30:55 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:30:58 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:02 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:03 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:06 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:20 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:23 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:24 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:45 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:48 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:31:49 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:32:05 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:32:07 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:32:24 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:46:31 AM [vite] (client) page reload index.html
+10:46:31 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+10:46:31 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:46:31 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:46:57 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/pages/PlatformAnalytics/PlatformAnalytics.tsx, /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/pages/Ownership/Ownership.tsx, /src/components/platform/RuntimeStatusCard.tsx
+10:47:47 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx
+10:57:00 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+10:57:00 AM [vite] (client) hmr update /src/theme/brand.css
+10:57:00 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+
+--- 2026-11-16T15:53:57.359Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+12:53:59 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.4  ready in 925 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+12:54:00 PM [vite] (client) [optimizer] scanning dependencies...
+12:54:04 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+12:56:36 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+12:56:41 PM [vite] (client) [console.error] Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+12:56:42 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+12:56:48 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+1:00:44 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+1:00:47 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+1:12:26 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+1:31:10 PM [vite] (client) [console.error] Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+1:31:10 PM [vite] (client) [console.error] Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+1:31:10 PM [vite] (client) [console.error] Maximum update depth exceeded. This can happen when a component calls setState inside useEffect, but useEffect either doesn't have a dependency array, or one of the dependencies changes on every render.
+1:31:13 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+1:31:47 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:02:25 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:05:19 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:23:04 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:52:23 PM [vite] (client) hmr update /src/components/conflicts/ConflictDrawer.tsx, /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Knowledge/Knowledge.tsx, /src/pages/Concept/Concept.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/graph/MetroMapPreview.tsx, /src/pages/Analytics/Analytics.tsx, /src/components/journey/ConceptInspectionPanel.tsx, /src/components/search/Search.tsx, /src/components/navigation/Sidebar.tsx, /src/components/knowledge/LearningResourceCard.tsx and 8 more
+2:53:26 PM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/components/graph/MetroMapPreview.tsx and 18 more
+2:53:26 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+2:53:26 PM [vite] (client) hmr update /src/components/auth/RouteGuard.tsx, /src/App.tsx, /src/pages/Home/Home.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Sync/Sync.tsx, /src/components/platform/UserForm.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Login/Login.tsx, /src/components/auth/BootstrapForm.tsx, /src/components/auth/CreateAccountForm.tsx and 3 more
+2:54:04 PM [vite] (client) hmr update /src/App.tsx
+2:54:35 PM [vite] (client) hmr update /src/components/platform/UsersTable.tsx
+2:54:35 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:56:54 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:57:17 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:57:21 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:58:00 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:58:26 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:58:31 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+2:59:07 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:01:34 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:06:23 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:06:27 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:07:47 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx
+3:07:47 PM [vite] (client) hmr update /src/pages/Courses/Courses.tsx
+3:07:47 PM [vite] (client) page reload src/platform/identity/identity.ts
+3:07:47 PM [vite] (client) hmr update /src/pages/Courses/Courses.tsx
+3:07:48 PM [vite] (client) [console.error] The result of getSnapshot should be cached to avoid an infinite loop
+3:07:50 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:07:51 PM [vite] (client) [Unhandled error] Error: Maximum update depth exceeded. This can happen when a component repeatedly calls setState inside componentWillUpdate or componentDidUpdate. React limits the number of nested updates to prevent infinite loops.
+ > getRootForUpdatedFiber node_modules/react-dom/cjs/react-dom-client.development.js:4919:10
+ > enqueueConcurrentRenderForLane node_modules/react-dom/cjs/react-dom-client.development.js:4883:13
+ > forceStoreRerender node_modules/react-dom/cjs/react-dom-client.development.js:8643:17
+ > updateStoreInstance node_modules/react-dom/cjs/react-dom-client.development.js:8623:38
+ > Object.react_stack_bottom_frame node_modules/react-dom/cjs/react-dom-client.development.js:28656:19
+ > runWithFiberInDEV node_modules/react-dom/cjs/react-dom-client.development.js:1045:29
+ > commitHookEffectListMount node_modules/react-dom/cjs/react-dom-client.development.js:13748:28
+ > commitHookPassiveMountEffects node_modules/react-dom/cjs/react-dom-client.development.js:13835:10
+ > commitPassiveMountOnFiber node_modules/react-dom/cjs/react-dom-client.development.js:16906:12
+ > recursivelyTraversePassiveMountEffects node_modules/react-dom/cjs/react-dom-client.development.js:16851:12
+
+3:07:51 PM [vite] (client) [console.warn] An error occurred in the <Platform> component.
+
+Consider adding an error boundary to your tree to customize error handling behavior.
+Visit https://react.dev/link/error-boundaries to learn more about error boundaries.
+
+3:07:52 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:08:23 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+3:08:23 PM [vite] (client) hmr update /src/components/platform/UsersTable.tsx
+3:08:23 PM [vite] (client) hmr update /src/pages/Users/Users.tsx
+3:08:23 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+3:09:20 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+3:09:20 PM [vite] (client) hmr update /src/components/navigation/AccountMenu.tsx
+3:09:20 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+3:09:25 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:10:54 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:11:28 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:13:56 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:14:04 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+3:14:07 PM [vite] (client) [console.warn] [devlife] http://localhost:8787 não responde deste navegador, mas http://localhost:5173 sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando http://localhost:5173.
+
+--- 2026-11-17T12:12:38.736Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+9:12:44 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.4  ready in 2685 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:12:45 AM [vite] (client) [optimizer] scanning dependencies...
+9:12:48 AM [vite] (client) [optimizer] bundling dependencies...
+9:46:48 AM [vite] (client) page reload index.html
+9:46:51 AM [vite] (client) page reload index.html
+9:46:59 AM [vite] (client) page reload index.html
+9:47:02 AM [vite] (client) page reload index.html
+9:47:11 AM [vite] (client) page reload index.html
+9:47:12 AM [vite] (client) page reload index.html
+9:47:24 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+9:47:29 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+9:47:34 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+9:47:38 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+9:47:51 AM [vite] (client) hmr update /src/components/auth/Forbidden.tsx
+10:18:28 AM [vite] (client) page reload index.html
+10:19:03 AM [vite] (client) hmr update /src/components/brand/BrandLogo.tsx
+10:19:44 AM [vite] (client) hmr update /src/theme/brand.css
+10:19:44 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/pages/Platform/Platform.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/backup/ExportBackupCard.tsx
+10:19:44 AM [vite] (client) page reload index.html
+10:19:44 AM [vite] (client) page reload src/platform/notifications/notify.ts
+10:19:44 AM [vite] (client) hmr update /src/pages/Roles/Roles.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/sync/SyncModelPanel.tsx
+10:19:44 AM [vite] (client) page reload src/platform/auth/authClient.ts
+10:19:44 AM [vite] (client) hmr update /src/components/backup/RestoreBackupCard.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/sync/HistoryTable.tsx
+10:19:44 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/pages/Ownership/Ownership.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/backup/StorageStatusCard.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/sync/ManualActions.tsx
+10:19:44 AM [vite] (client) hmr update /src/pages/Courses/Courses.tsx
+10:19:44 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/sync/HealthChecks.tsx, /src/components/sync/HealthSummary.tsx, /src/components/sync/HistoryTable.tsx, /src/components/sync/DeviceCard.tsx, /src/components/sync/SyncStatusGrid.tsx
+10:19:44 AM [vite] (client) hmr update /src/components/conflicts/ConflictDrawer.tsx
+10:19:44 AM [vite] (client) hmr update /src/pages/Devices/Devices.tsx
+10:21:28 AM [vite] (client) hmr update /src/pages/Login/Login.tsx
+10:21:28 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+10:21:28 AM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Sync/Sync.tsx, /src/components/platform/UserForm.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Login/Login.tsx, /src/components/auth/CreateAccountForm.tsx, /src/components/auth/SignInForm.tsx and 1 more
+10:21:28 AM [vite] (client) page reload src/platform/auth/sessionService.ts
+10:21:28 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+10:21:28 AM [vite] (client) hmr update /src/components/auth/RouteGuard.tsx, /src/App.tsx, /src/pages/Home/Home.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Sync/Sync.tsx, /src/components/platform/UserForm.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Login/Login.tsx, /src/components/auth/CreateAccountForm.tsx, /src/components/auth/SignInForm.tsx and 3 more
+10:21:29 AM [vite] (client) page reload src/platform/auth/sessionService.ts
+10:21:29 AM [vite] (client) hmr update /src/components/brand/BrandLogo.tsx
+10:21:29 AM [vite] (client) page reload src/assets/brand/unigcb.png
+10:23:48 AM [vite] (client) hmr update /src/components/platform/UsersTable.tsx
+10:23:48 AM [vite] (client) hmr update /src/components/navigation/AccountMenu.tsx
+10:23:48 AM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+10:23:48 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx
+10:23:48 AM [vite] (client) hmr update /src/pages/Users/Users.tsx
+10:25:09 AM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Sync/Sync.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Login/Login.tsx, /src/components/auth/CreateAccountForm.tsx, /src/components/auth/SignInForm.tsx, /src/components/auth/BootstrapForm.tsx
+10:25:09 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+10:25:09 AM [vite] (client) page reload src/platform/identity/permissions.ts
+10:34:50 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:34:58 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:35:08 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:37:07 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+10:38:33 AM [vite] (client) page reload index.html
+10:39:01 AM [vite] (client) page reload index.html
+10:39:03 AM [vite] (client) page reload index.html
+10:39:08 AM [vite] (client) page reload index.html
+10:41:21 AM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+10:43:21 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:43:24 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+10:43:24 AM [vite] (client) page reload index.html
+11:00:43 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+11:00:43 AM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx and 19 more
+11:00:43 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx
+11:00:43 AM [vite] (client) hmr update /src/App.tsx
+11:00:51 AM [vite] (client) hmr update /src/pages/Ownership/Ownership.tsx

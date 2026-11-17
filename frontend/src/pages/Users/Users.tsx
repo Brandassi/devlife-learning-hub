@@ -10,6 +10,7 @@ import { useNow } from "../../hooks/useNow";
 import { activateUser, disableUser, listUsers, reportUserFailure } from "../../platform/auth/userService";
 import type { UserFilters } from "../../platform/auth/userService";
 import type { User } from "../../platform/identity/identity";
+import { getCourses } from "../../services/courseService";
 
 type Panel = { mode: "create" } | { mode: "edit"; user: User } | null;
 
@@ -17,11 +18,16 @@ type Panel = { mode: "create" } | { mode: "edit"; user: User } | null;
 // update, disable and activate. No deletion. What a user may do here is checked
 // by the server on every call; the form only offers what the server would allow.
 export default function Users() {
-  const { session, can } = useAuth();
+  const { session } = useAuth();
   const nowMs = useNow();
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Pick<UserFilters, "role" | "status">>({ role: "", status: "" });
+  const [filters, setFilters] = useState<Pick<UserFilters, "role" | "status" | "courseId">>({
+    role: "",
+    status: "",
+    courseId: "",
+  });
+  const availableCourses = getCourses();
   const [users, setUsers] = useState<User[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
@@ -76,7 +82,7 @@ export default function Users() {
     <div className="platform-page">
       <PlatformHeader
         title="Usuários"
-        subtitle="Quem tem acesso à UniGCB. Contas não são excluídas: uma pessoa é desativada e pode ser reativada."
+        subtitle="Quem tem acesso à Devlife. Contas não são excluídas: uma pessoa é desativada e pode ser reativada."
         actions={
           <Button variant="primary" onClick={() => setPanel({ mode: "create" })}>
             <UserPlus size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -90,7 +96,6 @@ export default function Users() {
           <UserForm
             key={panel.mode === "edit" ? panel.user.id : "new"}
             editing={panel.mode === "edit" ? panel.user : null}
-            canCreateAdministrator={can("user:create-administrator")}
             onCancel={() => setPanel(null)}
             onDone={() => {
               setPanel(null);
@@ -115,18 +120,21 @@ export default function Users() {
           />
         </div>
 
-        <label className="visually-hidden" htmlFor="users-role">
-          Filtrar por papel
+        <label className="visually-hidden" htmlFor="users-course">
+          Filtrar por trilha
         </label>
         <select
-          id="users-role"
+          id="users-course"
           className="users-select"
-          value={filters.role}
-          onChange={(event) => setFilters((current) => ({ ...current, role: event.target.value as UserFilters["role"] }))}
+          value={filters.courseId ?? ""}
+          onChange={(event) => setFilters((current) => ({ ...current, courseId: event.target.value }))}
         >
-          <option value="">Todos os papéis</option>
-          <option value="ADMIN">Administradores</option>
-          <option value="STUDENT">Estudantes</option>
+          <option value="">Todas as trilhas</option>
+          {availableCourses.map((course) => (
+            <option key={course.id} value={course.id}>
+              {course.title}
+            </option>
+          ))}
         </select>
 
         <label className="visually-hidden" htmlFor="users-status">

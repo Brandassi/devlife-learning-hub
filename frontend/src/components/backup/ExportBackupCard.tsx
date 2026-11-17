@@ -31,7 +31,7 @@ export default function ExportBackupCard() {
 
       <p className="backup-lead">
         Gera um arquivo com o seu progresso, a linha do tempo, as revisões, os exercícios,
-        a maestria e as anotações. Conteúdo que a UniGCB regenera sozinha (conceitos, grafo,
+        a maestria e as anotações. Conteúdo que a Devlife regenera sozinha (conceitos, grafo,
         recursos, vídeos) não entra.
       </p>
 

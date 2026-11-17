@@ -8,14 +8,13 @@ import type { NavigationItem } from "../../platform/experience/navigation";
 import { paths } from "../../routes";
 import { getProgressSnapshot } from "../../services/progressService";
 import SearchTrigger from "../search/SearchTrigger";
-import BrandLogo from "../brand/BrandLogo";
 import ConflictIndicator from "../conflicts/ConflictIndicator";
 import AccountMenu from "./AccountMenu";
 
 type Item = Pick<NavigationItem, "label" | "to"> & { icon: LucideIcon };
 
 export default function Sidebar() {
-  const { session, mode } = useAuth();
+  const { session, signedIn } = useAuth();
 
   useProgressRevision();
   const progress = getProgressSnapshot();
@@ -29,15 +28,13 @@ export default function Sidebar() {
         }
       : null;
 
-  const groups = mode === null ? [] : navigationFor(mode, session);
+  const groups = !signedIn ? [] : navigationFor("ADMIN", session);
 
   return (
     <aside className="sidebar">
       <div className="sidebar__top">
         <div className="sidebar__brand-block">
-          <h1 className="sidebar__brand">
-            <BrandLogo variant="sidebar" />
-          </h1>
+          <h1 className="sidebar__brand">Devlife</h1>
         </div>
 
         <div className="sidebar__search">

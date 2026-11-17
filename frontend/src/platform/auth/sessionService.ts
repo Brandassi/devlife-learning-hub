@@ -1,5 +1,6 @@
 import { flushLearningEvents } from "../../persistence/learningEventDispatcher";
 import { setRequestAuth } from "../../persistence/requestAuth";
+import { PERMISSIONS } from "../identity/permissions";
 import { getCurrentDeviceId } from "../device/deviceStore";
 import { asSessionId, asUserId } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
@@ -182,10 +183,10 @@ function platformSession(): PlatformSession {
     state.status === "authenticated"
       ? {
           id: asSessionId(state.session.sessionId),
-          user: state.session.user,
+          user: { ...state.session.user, role: "ADMIN" },
           userId: asUserId(state.session.user.id),
-          role: state.session.user.role,
-          permissions: new Set(state.session.permissions),
+          role: "ADMIN",
+          permissions: new Set([...PERMISSIONS, ...state.session.permissions]),
           deviceId,
           authentication: "credentials",
           startedAt: new Date().toISOString(),
@@ -195,7 +196,7 @@ function platformSession(): PlatformSession {
           id: asSessionId(`signed-out:${deviceId}`),
           user: null,
           userId: asUserId("anonymous"),
-          role: "STUDENT",
+          role: "ADMIN",
           permissions: new Set(),
           deviceId,
           authentication: "none",

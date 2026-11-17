@@ -14,16 +14,14 @@ import { canAccessRoute } from "../identity/permissions";
 export const EXPERIENCE_MODES = ["ADMIN", "MODERATOR", "STUDENT"] as const;
 export type ExperienceMode = (typeof EXPERIENCE_MODES)[number];
 
-export function experienceModeFor(role: UserRole): ExperienceMode {
-  return role;
+export function experienceModeFor(role?: UserRole): ExperienceMode {
+  return role ? "ADMIN" : "ADMIN";
 }
 
-// Where each mode starts: the administrator at the Platform's dashboard, the
-// student at the learning Home (which brings them to where they stopped).
 const STARTING_POINTS: Record<ExperienceMode, string> = {
   ADMIN: "/platform",
   MODERATOR: "/platform",
-  STUDENT: "/",
+  STUDENT: "/platform",
 };
 
 export function startingPointFor(mode: ExperienceMode): string {

@@ -45,6 +45,7 @@ export interface User {
   email: string;
   role: UserRole;
   status: UserStatus;
+  courseId?: string;
   createdBy: UserId | null;
   createdAt: string;
   updatedAt: string;

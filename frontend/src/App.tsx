@@ -8,6 +8,7 @@ import { startingPointFor } from "./platform/experience/experienceMode";
 import { paths, routePatterns } from "./routes";
 
 import Home from "./pages/Home/Home";
+import Courses from "./pages/Courses/Courses";
 import Journey from "./pages/Journey/Journey";
 import Knowledge from "./pages/Knowledge/Knowledge";
 import Concept from "./pages/Concept/Concept";
@@ -23,7 +24,6 @@ import PlatformAnalytics from "./pages/PlatformAnalytics/PlatformAnalytics";
 import Users from "./pages/Users/Users";
 import Roles from "./pages/Roles/Roles";
 import Devices from "./pages/Devices/Devices";
-import Ownership from "./pages/Ownership/Ownership";
 
 export default function App() {
   const { mode } = useAuth();
@@ -56,6 +56,11 @@ export default function App() {
           <Route
             path={routePatterns.home}
             element={<Home />}
+          />
+
+          <Route
+            path={routePatterns.courses}
+            element={<Courses />}
           />
 
           <Route
@@ -127,11 +132,6 @@ export default function App() {
           <Route
             path={routePatterns.devices}
             element={<Devices />}
-          />
-
-          <Route
-            path={routePatterns.ownership}
-            element={<Ownership />}
           />
 
           <Route

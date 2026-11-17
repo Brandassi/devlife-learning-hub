@@ -84,7 +84,7 @@ export default function SyncModelPanel({ nowMs }: { nowMs: number }) {
     try {
       const outcome = await forceFullSync();
 
-      setForced(outcome === "failed" ? "Não foi possível agora. A UniGCB tenta de novo sozinha." : "Sincronização completa concluída. Nada foi substituído.");
+      setForced(outcome === "failed" ? "Não foi possível agora. A Devlife tenta de novo sozinha." : "Sincronização completa concluída. Nada foi substituído.");
       refresh();
     } finally {
       setForcing(false);

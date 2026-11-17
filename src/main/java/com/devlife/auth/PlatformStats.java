@@ -67,6 +67,34 @@ final class PlatformStats {
             body.put("activeDevices", scalar(db,
                     "SELECT COUNT(DISTINCT user_id, device_id) FROM auth_sessions WHERE revoked_at IS NULL AND expires_at > ?"
                             + " AND last_seen_at > ? AND device_id IS NOT NULL", now, now.minusMinutes(ACTIVE_MINUTES)));
+
+            ObjectNode learning = JSON.objectNode();
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT COALESCE(SUM(p.status = 'COMPLETED'), 0), COALESCE(SUM(p.status = 'IN_PROGRESS'), 0)"
+                            + " FROM progress p JOIN users u ON u.id = p.user_id WHERE u.role = 'STUDENT'");
+                    ResultSet rows = q.executeQuery()) {
+                rows.next();
+                learning.put("completedLessons", rows.getLong(1));
+                learning.put("inProgressLessons", rows.getLong(2));
+            }
+            body.set("learning", learning);
+
+            ArrayNode studentsProgress = body.putArray("studentsProgress");
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT u.id, COALESCE(SUM(p.status = 'COMPLETED'), 0) AS completed,"
+                            + " COALESCE(SUM(p.status = 'IN_PROGRESS'), 0) AS in_progress"
+                            + " FROM users u LEFT JOIN progress p ON p.user_id = u.id"
+                            + " WHERE u.role = 'STUDENT' GROUP BY u.id")) {
+                try (ResultSet rows = q.executeQuery()) {
+                    while (rows.next()) {
+                        ObjectNode item = studentsProgress.addObject();
+                        item.put("userId", rows.getString("id"));
+                        item.put("completedLessons", rows.getLong("completed"));
+                        item.put("inProgressLessons", rows.getLong("in_progress"));
+                    }
+                }
+            }
+
             return body;
         } catch (SQLException e) {
             throw store.translate(e);

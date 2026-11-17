@@ -10,7 +10,7 @@ import { toast } from "sonner";
 const SHORT = 4_000;
 const LONG = 7_000;
 
-const roleLabels = { ADMIN: "administrador", MODERATOR: "moderador", STUDENT: "estudante" } as const;
+const roleLabels = { ADMIN: "administrador", MODERATOR: "moderador", STUDENT: "colaborador" } as const;
 
 export const notify = {
 
@@ -37,7 +37,7 @@ export const notify = {
     });
   },
   loginSuccess(name: string) {
-    toast.success(`Olá, ${name}`, { id: "login-success", description: "Você entrou na UniGCB.", duration: SHORT });
+    toast.success(`Olá, ${name}`, { id: "login-success", description: "Você entrou na Devlife.", duration: SHORT });
   },
 
   loginFailure(message: string) {
@@ -47,7 +47,7 @@ export const notify = {
   registrationSuccess(name: string) {
     toast.success("Conta criada", {
       id: "registration-success",
-      description: `Bem-vindo à UniGCB, ${name}.`,
+      description: `Bem-vindo à Devlife, ${name}.`,
       duration: SHORT,
     });
   },
@@ -124,7 +124,7 @@ export const notify = {
   databaseUnavailable() {
     toast.error("Database Unavailable", {
       id: "runtime-database",
-      description: "O MySQL não responde. A UniGCB tenta reconectar sozinha; seus dados no navegador estão preservados.",
+      description: "O MySQL não responde. A Devlife tenta reconectar sozinha; seus dados no navegador estão preservados.",
       duration: LONG,
     });
   },

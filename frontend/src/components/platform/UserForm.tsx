@@ -13,31 +13,34 @@ import {
 import type { FieldErrors } from "../../platform/auth/formRules";
 import { createUser, reportUserFailure, updateUser } from "../../platform/auth/userService";
 import type { User, UserRole } from "../../platform/identity/identity";
+import { DEFAULT_COURSE_ID, getCourses, getUserCourseId } from "../../services/courseService";
 import Field from "../auth/Field";
 import Button from "../ui/Button";
-import { roleLabels } from "./permissionLabels";
 
-// Creates an account, or edits one. Everything is validated again by the server,
-// which also decides whether this person may make an administrator.
 export default function UserForm({
   editing,
-  canCreateAdministrator,
   onDone,
   onCancel,
 }: {
-  // The user being edited; null creates a new one.
   editing: User | null;
-  canCreateAdministrator: boolean;
+  canCreateAdministrator?: boolean;
   onDone: (user: User) => void;
   onCancel: () => void;
 }) {
+  const defaultRole: UserRole = "ADMIN";
+  const availableCourses = getCourses();
+  const initialCourseId = editing
+    ? getUserCourseId(editing.id, editing.courseId)
+    : DEFAULT_COURSE_ID;
+
   const [values, setValues] = useState({
     firstName: editing?.firstName ?? "",
     lastName: editing?.lastName ?? "",
     username: editing?.username ?? "",
     phone: editing?.phone ?? "",
     email: editing?.email ?? "",
-    role: (editing?.role ?? "STUDENT") as UserRole,
+    role: defaultRole,
+    courseId: initialCourseId,
     password: "",
     confirmPassword: "",
   });
@@ -51,7 +54,6 @@ export default function UserForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
 
-    // Editing leaves the password alone unless a new one is typed.
     const password = editing === null || values.password !== "" || values.confirmPassword !== "";
     const problems = collect({
       firstName: checkName(values.firstName, "O nome"),
@@ -79,10 +81,11 @@ export default function UserForm({
             lastName: values.lastName,
             phone: values.phone,
             email: values.email,
-            ...(values.role !== editing.role ? { role: values.role } : {}),
+            courseId: values.courseId,
+            ...(editing.role !== defaultRole ? { role: defaultRole } : {}),
             ...(values.password ? { password: values.password } : {}),
           })
-        : await createUser(values);
+        : await createUser({ ...values, role: defaultRole, courseId: values.courseId });
 
       onDone(saved);
     } catch (error) {
@@ -112,19 +115,20 @@ export default function UserForm({
         <Field label="E-mail" type="email" value={values.email} onChange={change("email")} error={errors.email} />
 
         <div className="field">
-          <label className="field__label" htmlFor="user-role">
-            Papel
+          <label className="field__label" htmlFor="user-course">
+            Trilha de Formação
           </label>
           <select
-            id="user-role"
+            id="user-course"
             className="field__input field__select"
-            value={values.role}
-            onChange={change("role")}
-            disabled={editing !== null && !canCreateAdministrator}
+            value={values.courseId}
+            onChange={change("courseId")}
           >
-            <option value="STUDENT">{roleLabels.STUDENT}</option>
-            <option value="MODERATOR">{roleLabels.MODERATOR}</option>
-            {(canCreateAdministrator || values.role === "ADMIN") && <option value="ADMIN">{roleLabels.ADMIN}</option>}
+            {availableCourses.map((course) => (
+              <option key={course.id} value={course.id}>
+                {course.title}
+              </option>
+            ))}
           </select>
         </div>
 

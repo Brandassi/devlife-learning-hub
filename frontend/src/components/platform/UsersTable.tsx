@@ -2,6 +2,7 @@ import { useState } from "react";
 import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { formatDay, formatRelative } from "../../platform/sync/format";
+import { getUserCourse } from "../../services/courseService";
 import Button from "../ui/Button";
 import { roleLabels } from "./permissionLabels";
 
@@ -34,6 +35,7 @@ export default function UsersTable({
           <tr>
             <th scope="col">Pessoa</th>
             <th scope="col">Papel</th>
+            <th scope="col">Trilhas</th>
             <th scope="col">Status</th>
             <th scope="col">Último acesso</th>
             <th scope="col">
@@ -60,9 +62,13 @@ export default function UsersTable({
                 </td>
 
                 <td data-label="Papel">
-                  <span className="chip" data-role={user.role}>
-                    {roleLabels[user.role]}
+                  <span className="chip" data-role="ADMIN">
+                    {roleLabels.ADMIN}
                   </span>
+                </td>
+
+                <td data-label="Trilhas">
+                  <span className="chip">{getUserCourse(user.id, user.courseId).title}</span>
                 </td>
 
                 <td data-label="Status">

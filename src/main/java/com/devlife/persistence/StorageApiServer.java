@@ -301,6 +301,15 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             return;
         }
 
+        if (name.equals("courses")) {
+            if (!method.equals("GET")) {
+                throw new StorageException(StorageErrorCode.NOT_FOUND, "Method " + method + " is not supported");
+            }
+
+            reply(exchange, 200, coursesCatalog());
+            return;
+        }
+
         if (AuthApi.handles(name)) {
             routeAuth(exchange, name, method);
             return;
@@ -674,6 +683,49 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
                 health.missingTables().forEach(error.putArray("missingTables")::add);
             }
         }
+
+        return body;
+    }
+
+    private JsonNode coursesCatalog() {
+        ObjectNode body = json.createObjectNode();
+        var list = body.putArray("courses");
+
+        list.addObject()
+                .put("id", "java-se-completo")
+                .put("slug", "java-se-completo")
+                .put("title", "Java & Arquitetura Backend")
+                .put("category", "Backend")
+                .put("description", "Formação completa em Java SE, Orientação a Objetos, Coleções, Exceções, Threads, JDBC e fundamentos de arquitetura backend.")
+                .put("icon", "coffee")
+                .put("modulesCount", 9)
+                .put("lessonsCount", 116)
+                .put("isDefault", true)
+                .put("status", "PUBLISHED");
+
+        list.addObject()
+                .put("id", "react-typescript-core")
+                .put("slug", "react-typescript-core")
+                .put("title", "React & Engenharia de Front-end")
+                .put("category", "Frontend")
+                .put("description", "descrição")
+                .put("icon", "layout")
+                .put("modulesCount", 6)
+                .put("lessonsCount", 48)
+                .put("isDefault", false)
+                .put("status", "PUBLISHED");
+
+        list.addObject()
+                .put("id", "cloud-devops-retail")
+                .put("slug", "cloud-devops-retail")
+                .put("title", "Cloud & DevOps para Retail Tech")
+                .put("category", "DevOps")
+                .put("description", "descrição")
+                .put("icon", "cloud")
+                .put("modulesCount", 5)
+                .put("lessonsCount", 36)
+                .put("isDefault", false)
+                .put("status", "PUBLISHED");
 
         return body;
     }

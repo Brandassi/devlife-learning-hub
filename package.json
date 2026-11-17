@@ -14,6 +14,7 @@
     "devlife:frontend": "node runtime/devlife.mjs frontend",
     "devlife:doctor": "node runtime/devlife.mjs doctor",
     "devlife:migrate": "node runtime/devlife.mjs migrate",
+    "devlife:tunnel": "bash -c 'mkdir -p ~/.local/bin && [ -x ~/.local/bin/cloudflared ] || (curl -sSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o ~/.local/bin/cloudflared && chmod +x ~/.local/bin/cloudflared); ~/.local/bin/cloudflared tunnel --no-autoupdate --url http://localhost:5173'",
     "harness": "node harness/run.mjs",
     "harness:baseline": "node harness/run.mjs baseline",
     "harness:protocol": "node harness/run.mjs protocol",

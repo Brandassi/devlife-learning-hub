@@ -29,7 +29,7 @@ export interface ServerDevice {
   deviceId: string | null;
   userId: string;
   username: string;
-  role: "ADMIN" | "MODERATOR" | "STUDENT";
+  role: "ADMIN" | "MANAGER" | "MODERATOR" | "STUDENT";
   userAgent: string | null;
   startedAt: string;
   lastSeenAt: string;
@@ -39,7 +39,7 @@ export interface ServerDevice {
 
 export interface RoleMatrix {
   permissions: string[];
-  roles: Record<"ADMIN" | "MODERATOR" | "STUDENT", string[]>;
+  roles: Record<"ADMIN" | "MANAGER" | "MODERATOR" | "STUDENT", string[]>;
 }
 
 export const getPlatformSummary = () => api<PlatformSummary>("platform/summary");

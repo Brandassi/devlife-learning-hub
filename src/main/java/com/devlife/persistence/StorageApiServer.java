@@ -788,7 +788,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
 
         if (origin != null && LOCAL_ORIGIN.matcher(origin).matches()) {
             headers.add("Access-Control-Allow-Origin", origin);
-            headers.add("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS");
+            headers.add("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
             headers.add("Access-Control-Allow-Headers",
                     "Content-Type, Authorization, X-DevLife-Device, X-DevLife-Device-Name, X-DevLife-Sync-Intent");
         }

@@ -30,8 +30,16 @@ export function lastApiResolution(): ApiResolution | null {
 
 export async function resolveApiUrl(timeoutMs: number = PROBE_MS): Promise<ApiResolution> {
   const configured = persistenceConfig.configuredApiUrl;
-  const origin = window.location.origin.replace(/\/+$/, "");
-  const candidates = origin === configured ? [configured] : [configured, origin];
+  const origin = (window.location?.origin ?? configured).replace(/\/+$/, "");
+  const isExternalOrigin =
+    Boolean(window.location?.hostname) &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1";
+  const candidates = isExternalOrigin
+    ? [origin]
+    : origin === configured
+      ? [configured]
+      : [configured, origin];
   const probes = await Promise.all(candidates.map((url) => probeHealth(url, timeoutMs)));
   const answered = probes.findIndex((probe) => probe.health !== null);
 

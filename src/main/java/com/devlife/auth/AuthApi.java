@@ -151,6 +151,18 @@ public final class AuthApi {
             return ok(wrap("user", auth.updateUser(actor, parts[1], bodyOf(request)).toJson()));
         }
 
+        if (parts.length == 3 && method.equals("GET") && parts[2].equals("progress")) {
+            return ok(auth.userProgress(actor, parts[1]));
+        }
+
+        if (parts.length == 2 && method.equals("DELETE")) {
+            return ok(wrap("user", auth.deleteUser(actor, parts[1]).toJson()));
+        }
+
+        if (parts.length == 3 && method.equals("POST") && parts[2].equals("delete")) {
+            return ok(wrap("user", auth.deleteUser(actor, parts[1]).toJson()));
+        }
+
         if (parts.length == 3 && method.equals("POST") && parts[2].equals("disable")) {
             return ok(wrap("user", auth.setStatus(actor, parts[1], AccountStatus.DISABLED).toJson()));
         }

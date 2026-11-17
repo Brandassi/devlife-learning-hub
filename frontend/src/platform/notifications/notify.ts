@@ -10,7 +10,12 @@ import { toast } from "sonner";
 const SHORT = 4_000;
 const LONG = 7_000;
 
-const roleLabels = { ADMIN: "administrador", MODERATOR: "moderador", STUDENT: "colaborador" } as const;
+const roleLabels = {
+  ADMIN: "administrador",
+  MANAGER: "gestora / liderança",
+  MODERATOR: "moderador",
+  STUDENT: "colaborador",
+} as const;
 
 export const notify = {
 
@@ -77,6 +82,13 @@ export const notify = {
 
   userActivated(name: string) {
     toast.success("Usuário reativado", { description: `${name} já pode entrar de novo.`, duration: SHORT });
+  },
+
+  userDeleted(name: string) {
+    toast.success("Usuário excluído", {
+      description: `${name} foi removido permanentemente da plataforma.`,
+      duration: SHORT,
+    });
   },
 
   userFailure(message: string) {

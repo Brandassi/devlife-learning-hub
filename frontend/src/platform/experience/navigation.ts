@@ -8,6 +8,7 @@ import {
   MonitorSmartphone,
   RefreshCw,
   Route,
+  UserCheck,
   Users,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -38,6 +39,7 @@ const LEARNING: NavigationItem[] = [
 
 const PLATFORM: NavigationItem[] = [
   { label: "Plataforma", to: paths.platform, icon: LayoutDashboard, requires: "platform:view" },
+  { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "platform:view" },
   { label: "Sincronização", to: paths.sync, icon: RefreshCw, requires: "sync:view" },
   { label: "Dispositivos", to: paths.devices, icon: MonitorSmartphone, requires: "device:view-all" },
   { label: "Recuperação", to: paths.recovery, icon: DatabaseBackup, requires: "recovery:use" },
@@ -50,11 +52,22 @@ const GROUPS: NavigationGroup[] = [
   { id: "platform", label: "Plataforma", items: PLATFORM },
 ];
 
+const MANAGER_GROUPS: NavigationGroup[] = [
+  {
+    id: "learning",
+    label: null,
+    items: [
+      { label: "Acompanhamento de Alunos", to: paths.manager, icon: UserCheck, requires: "platform:view" },
+    ],
+  },
+];
+
 export function navigationFor(
   mode?: ExperienceMode,
-  session?: Pick<PlatformSession, "permissions">,
+  session?: Pick<PlatformSession, "permissions" | "role">,
 ): NavigationGroup[] {
-  void mode;
-  void session;
+  if (mode === "MANAGER" || session?.role === "MANAGER") {
+    return MANAGER_GROUPS;
+  }
   return GROUPS;
 }

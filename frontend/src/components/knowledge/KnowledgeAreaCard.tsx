@@ -37,8 +37,6 @@ export default function KnowledgeAreaCard({
           height: "100%",
           padding: compact ? "16px" : "20px",
           borderRadius: "20px",
-          background: compact ? "#FFFFFF" : undefined,
-          border: compact ? "1px solid #E2E8F0" : undefined,
         }}
       >
         <h3 className="area-card__title">

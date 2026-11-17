@@ -356,11 +356,26 @@ public final class AuthService {
         return store.modify(id, new AuthStore.Modification(null, null, null, null, null, status, null));
     }
 
+    public AuthUser deleteUser(Principal actor, String id) throws StorageException {
+        require(actor, Permission.USER_MANAGE);
+
+        if (id.equals(actor.user().id())) {
+            throw new StorageException(StorageErrorCode.CONFLICT, "Você não pode excluir a sua própria conta.");
+        }
+
+        return store.delete(id);
+    }
+
     // The platform ----------------------------------------------------------------------------
 
     public ObjectNode summary(Principal actor) throws StorageException {
         require(actor, Permission.PLATFORM_VIEW);
         return stats.summary();
+    }
+
+    public ObjectNode userProgress(Principal actor, String userId) throws StorageException {
+        require(actor, Permission.PLATFORM_VIEW);
+        return stats.userProgress(userId);
     }
 
     public ObjectNode analytics(Principal actor) throws StorageException {

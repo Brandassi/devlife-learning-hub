@@ -43,7 +43,7 @@ export function deviceHeaders(): Record<string, string> {
 }
 
 export interface ApiOptions {
-  method?: "GET" | "POST" | "PATCH";
+  method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   // Only the sign-in calls opt out: there is no session yet.
   authenticated?: boolean;

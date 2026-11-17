@@ -7,6 +7,7 @@ import java.util.Set;
 // may, plus the platform.
 public enum Role {
     ADMIN(EnumSet.allOf(Permission.class)),
+    MANAGER(EnumSet.allOf(Permission.class)),
     MODERATOR(EnumSet.allOf(Permission.class)),
     STUDENT(EnumSet.allOf(Permission.class));
 

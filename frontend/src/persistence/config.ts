@@ -24,21 +24,32 @@ export interface PersistenceConfig {
   warning?: string;
 }
 
+function isRemoteTunnelOrigin(): boolean {
+  if (typeof window === "undefined" || !window.location) {
+    return false;
+  }
+  const host = window.location.hostname;
+  return Boolean(host) && host !== "localhost" && host !== "127.0.0.1";
+}
+
 function readPersistenceConfig(
   env: Record<string, unknown> = import.meta.env,
 ): PersistenceConfig {
   const mode = env.VITE_STORAGE_MODE;
   const url = env.VITE_STORAGE_API_URL;
   const requested = (typeof mode === "string" ? mode : "local").trim().toLowerCase() || "local";
-  const apiUrl = (typeof url === "string" && url.trim() ? url.trim() : DEFAULT_API_URL).replace(/\/+$/, "");
+  const configuredApiUrl = (typeof url === "string" && url.trim() ? url.trim() : DEFAULT_API_URL).replace(/\/+$/, "");
+  const apiUrl = isRemoteTunnelOrigin()
+    ? (window.location.origin ?? configuredApiUrl).replace(/\/+$/, "")
+    : configuredApiUrl;
   const known = MODES.find((mode) => mode === requested);
 
   return known
-    ? { mode: known, apiUrl, configuredApiUrl: apiUrl }
+    ? { mode: known, apiUrl, configuredApiUrl }
     : {
         mode: "local",
         apiUrl,
-        configuredApiUrl: apiUrl,
+        configuredApiUrl,
         warning: `VITE_STORAGE_MODE="${requested}" não é válido (use local, mysql ou hybrid); usando local.`,
       };
 }

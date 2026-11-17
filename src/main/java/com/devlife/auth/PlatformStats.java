@@ -84,7 +84,7 @@ final class PlatformStats {
                     "SELECT u.id, COALESCE(SUM(p.status = 'COMPLETED'), 0) AS completed,"
                             + " COALESCE(SUM(p.status = 'IN_PROGRESS'), 0) AS in_progress"
                             + " FROM users u LEFT JOIN progress p ON p.user_id = u.id"
-                            + " WHERE u.role = 'STUDENT' GROUP BY u.id")) {
+                            + " GROUP BY u.id")) {
                 try (ResultSet rows = q.executeQuery()) {
                     while (rows.next()) {
                         ObjectNode item = studentsProgress.addObject();
@@ -93,6 +93,44 @@ final class PlatformStats {
                         item.put("inProgressLessons", rows.getLong("in_progress"));
                     }
                 }
+            }
+
+            return body;
+        } catch (SQLException e) {
+            throw store.translate(e);
+        }
+    }
+
+    ObjectNode userProgress(String userId) throws StorageException {
+        try (Connection db = store.connect();
+                PreparedStatement q = db.prepareStatement(
+                        "SELECT concept_id, current_seconds, duration_seconds, watched_percent, status, is_last_played"
+                                + " FROM progress WHERE user_id = ?")) {
+            q.setString(1, userId);
+
+            ObjectNode body = JSON.objectNode();
+            body.put("userId", userId);
+            String lastConceptId = null;
+            ObjectNode concepts = body.putObject("concepts");
+
+            try (ResultSet rows = q.executeQuery()) {
+                while (rows.next()) {
+                    String conceptId = rows.getString("concept_id");
+                    ObjectNode record = concepts.putObject(conceptId);
+                    record.put("currentTime", rows.getDouble("current_seconds"));
+                    record.put("duration", rows.getDouble("duration_seconds"));
+                    record.put("watchedPercent", rows.getDouble("watched_percent"));
+                    record.put("status", rows.getString("status"));
+                    if (rows.getBoolean("is_last_played")) {
+                        lastConceptId = conceptId;
+                    }
+                }
+            }
+
+            if (lastConceptId == null) {
+                body.putNull("lastConceptId");
+            } else {
+                body.put("lastConceptId", lastConceptId);
             }
 
             return body;

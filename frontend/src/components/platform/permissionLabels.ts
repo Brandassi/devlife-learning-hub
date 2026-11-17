@@ -27,4 +27,9 @@ export const permissionLabels: Record<string, { title: string; detail: string }>
   },
 };
 
-export const roleLabels = { ADMIN: "Administrador", MODERATOR: "Moderador", STUDENT: "Colaborador" } as const;
+export const roleLabels = {
+  ADMIN: "Administrador",
+  MANAGER: "Gestora / Liderança",
+  MODERATOR: "Moderador",
+  STUDENT: "Colaborador",
+} as const;

@@ -303,7 +303,7 @@ export default function Home() {
         <div className="home-feature-grid">
           <Card
             className="home-panel"
-            style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "18px", padding: "20px" }}
+            style={{ borderRadius: "18px", padding: "20px" }}
           >
             <div className="home-panel__heading">
               <div>
@@ -342,7 +342,7 @@ export default function Home() {
         </div>
         <Card
           className="home-panel"
-          style={{ background: "#FFFFFF", border: "1px solid #E2E8F0", borderRadius: "18px", padding: "20px" }}
+          style={{ borderRadius: "18px", padding: "20px" }}
         >
           {recentlyCompleted.length > 0 ? (
             <div className="home-lesson-list">

@@ -1,6 +1,19 @@
-import { ArrowRight, BookOpen, CheckCircle2, Cloud, Code2, Layers, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Cloud,
+  Code2,
+  Cpu,
+  Database,
+  Layers,
+  Plus,
+  Smartphone,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import CourseCreateModal from "../../components/courses/CourseCreateModal";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -21,6 +34,12 @@ function CourseIcon({ category }: { category: string }) {
       return <Layers size={20} strokeWidth={1.8} aria-hidden="true" />;
     case "DevOps":
       return <Cloud size={20} strokeWidth={1.8} aria-hidden="true" />;
+    case "Arquitetura":
+      return <Cpu size={20} strokeWidth={1.8} aria-hidden="true" />;
+    case "Banco de Dados":
+      return <Database size={20} strokeWidth={1.8} aria-hidden="true" />;
+    case "Mobile":
+      return <Smartphone size={20} strokeWidth={1.8} aria-hidden="true" />;
     default:
       return <Code2 size={20} strokeWidth={1.8} aria-hidden="true" />;
   }
@@ -30,14 +49,15 @@ export default function Courses() {
   useProgressRevision();
   const navigate = useNavigate();
   const [activeCourseId, setActiveCourseId] = useState(() => getActiveCourse().id);
+  const [catalog, setCatalog] = useState<Course[]>(() => getCourses());
+  const [createOpen, setCreateOpen] = useState(false);
 
   useEffect(() => {
     return subscribeActiveCourse(() => {
       setActiveCourseId(getActiveCourse().id);
+      setCatalog(getCourses());
     });
   }, []);
-
-  const catalog = getCourses();
 
   function handleSelectCourse(course: Course) {
     setActiveCourse(course.id);
@@ -55,13 +75,28 @@ export default function Courses() {
       />
 
       <header className="courses-page__header">
-        <span className="eyebrow">Catálogo de Formação Devlife</span>
-        <h1 className="page-title">Trilhas de Capacitação</h1>
-        <p className="page-subtitle">
-          Explore as formações técnicas da Devlife. Selecione sua trilha ativa para acompanhar os módulos,
-          aulas práticas e evolução na jornada.
-        </p>
+        <div className="courses-page__header-top">
+          <div>
+            <span className="eyebrow">Catálogo de Formação Devlife</span>
+            <h1 className="page-title">Trilhas de Capacitação</h1>
+            <p className="page-subtitle">
+              Explore as formações técnicas da Devlife. Selecione sua trilha ativa para acompanhar os módulos,
+              aulas práticas e evolução na jornada.
+            </p>
+          </div>
+
+          <Button variant="primary" onClick={() => setCreateOpen(true)}>
+            <Plus size={16} strokeWidth={2} aria-hidden="true" />
+            Novo Curso
+          </Button>
+        </div>
       </header>
+
+      <CourseCreateModal
+        open={createOpen}
+        onClose={() => setCreateOpen(false)}
+        onCreated={() => setCatalog(getCourses())}
+      />
 
       <section className="courses-grid" aria-label="Catálogo de trilhas corporativas">
         {catalog.map((course) => {
@@ -83,6 +118,11 @@ export default function Courses() {
                   <span className="course-card__category" data-category={course.category}>
                     {course.category}
                   </span>
+                  {course.level && (
+                    <span className="course-card__status">
+                      {course.level}
+                    </span>
+                  )}
                   {isActive ? (
                     <span className="course-card__status course-card__status--enrolled">
                       <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />

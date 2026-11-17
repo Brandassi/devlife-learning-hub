@@ -27,7 +27,7 @@ export default function AccountMenu() {
   }
 
   return (
-    <div className="account" data-mode="ADMIN">
+    <div className="account" data-mode={mode}>
       <div className="account__row">
         <span className="account__avatar" aria-hidden="true">
           {initials(user.firstName, user.lastName)}
@@ -38,7 +38,7 @@ export default function AccountMenu() {
             {fullName(user)}
           </span>
           <span className="account__role" title={activeCourseTitle}>
-            {roleLabels.ADMIN} · {activeCourseTitle}
+            {session.role === "MANAGER" ? roleLabels.MANAGER : roleLabels.ADMIN} · {activeCourseTitle}
           </span>
         </div>
 

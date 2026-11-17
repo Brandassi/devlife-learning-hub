@@ -19,6 +19,7 @@ export const routePatterns = {
   // Legacy path kept only for redirecting old bookmarks to the Journey.
   graph: "/graph",
   analytics: "/analytics",
+  manager: "/manager",
   timeline: "/timeline",
   session: "/session",
   login: "/login",
@@ -40,6 +41,7 @@ export const paths = {
   journey: routePatterns.journey,
   knowledge: routePatterns.knowledge,
   analytics: routePatterns.analytics,
+  manager: routePatterns.manager,
   timeline: routePatterns.timeline,
   session: routePatterns.session,
   login: routePatterns.login,

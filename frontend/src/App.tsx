@@ -24,6 +24,7 @@ import PlatformAnalytics from "./pages/PlatformAnalytics/PlatformAnalytics";
 import Users from "./pages/Users/Users";
 import Roles from "./pages/Roles/Roles";
 import Devices from "./pages/Devices/Devices";
+import ManagerView from "./pages/Manager/ManagerView";
 
 export default function App() {
   const { mode } = useAuth();
@@ -96,6 +97,11 @@ export default function App() {
           <Route
             path={routePatterns.analytics}
             element={<Analytics />}
+          />
+
+          <Route
+            path={routePatterns.manager}
+            element={<ManagerView />}
           />
 
           <Route

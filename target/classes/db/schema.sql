@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS users (
     UNIQUE KEY uq_users_email (email),
     UNIQUE KEY uq_users_bootstrap (bootstrap_slot),
     KEY ix_users_role_status (role, status),
-    CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MODERATOR', 'STUDENT')),
+    CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MANAGER', 'MODERATOR', 'STUDENT')),
     CONSTRAINT chk_users_status CHECK (status IN ('ACTIVE', 'DISABLED'))
 ) ENGINE = InnoDB;
 

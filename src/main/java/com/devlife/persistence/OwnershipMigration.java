@@ -276,7 +276,7 @@ public final class OwnershipMigration {
             // Check constraint may not exist or may have already been dropped
         }
         try (Statement s = db.createStatement()) {
-            s.execute("ALTER TABLE users ADD CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MODERATOR', 'STUDENT'))");
+            s.execute("ALTER TABLE users ADD CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MANAGER', 'MODERATOR', 'STUDENT'))");
         } catch (SQLException ignored) {
             // Constraint may already be present or check constraints unsupported
         }

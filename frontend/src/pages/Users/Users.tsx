@@ -7,8 +7,9 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import { useAuth } from "../../hooks/useAuth";
 import { useNow } from "../../hooks/useNow";
-import { activateUser, disableUser, listUsers, reportUserFailure } from "../../platform/auth/userService";
+import { activateUser, deleteUser, disableUser, listUsers, reportUserFailure } from "../../platform/auth/userService";
 import type { UserFilters } from "../../platform/auth/userService";
+import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { getCourses } from "../../services/courseService";
 
@@ -65,7 +66,7 @@ export default function Users() {
 
   const reload = () => setRevision((value) => value + 1);
 
-  async function change(user: User, action: (id: string) => Promise<User>) {
+  async function change(user: User, action: (id: string) => Promise<unknown>) {
     setBusyId(user.id);
 
     try {
@@ -173,6 +174,7 @@ export default function Users() {
           onEdit={(user) => setPanel({ mode: "edit", user })}
           onDisable={(user) => void change(user, disableUser)}
           onActivate={(user) => void change(user, activateUser)}
+          onDelete={(user) => void change(user, (id) => deleteUser(id, fullName(user)))}
         />
       )}
     </div>

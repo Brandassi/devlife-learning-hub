@@ -43,10 +43,28 @@ function subscribeToAuth(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+function resolveUserRole(userId: string, serverRole: AuthSession["user"]["role"]): AuthSession["user"]["role"] {
+  try {
+    const raw = window.localStorage.getItem("devlife.user_roles.v1");
+    const map: unknown = raw ? JSON.parse(raw) : null;
+    if (map && typeof map === "object" && !Array.isArray(map)) {
+      const override = (map as Record<string, string>)[userId];
+      if (override === "MANAGER") {
+        return "MANAGER";
+      }
+    }
+  } catch {
+    // Ignore storage read errors.
+  }
+
+  return serverRole === "MANAGER" ? "MANAGER" : "ADMIN";
+}
+
 function toSession(body: SessionBody, remember: boolean): AuthSession {
+  const effectiveRole = resolveUserRole(body.user.id, body.user.role);
   return {
     sessionId: body.sessionId,
-    user: body.user,
+    user: { ...body.user, role: effectiveRole },
     permissions: body.permissions,
     expiresAt: body.expiresAt,
     remember,
@@ -183,9 +201,12 @@ function platformSession(): PlatformSession {
     state.status === "authenticated"
       ? {
           id: asSessionId(state.session.sessionId),
-          user: { ...state.session.user, role: "ADMIN" },
+          user: {
+            ...state.session.user,
+            role: state.session.user.role === "MANAGER" ? "MANAGER" : "ADMIN",
+          },
           userId: asUserId(state.session.user.id),
-          role: "ADMIN",
+          role: state.session.user.role === "MANAGER" ? "MANAGER" : "ADMIN",
           permissions: new Set([...PERMISSIONS, ...state.session.permissions]),
           deviceId,
           authentication: "credentials",

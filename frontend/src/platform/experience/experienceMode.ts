@@ -11,15 +11,16 @@ import { canAccessRoute } from "../identity/permissions";
 // The role is one per user, and an administrator already has every student
 // feature, so a mode is the role itself and not a combination of anything.
 
-export const EXPERIENCE_MODES = ["ADMIN", "MODERATOR", "STUDENT"] as const;
+export const EXPERIENCE_MODES = ["ADMIN", "MANAGER", "MODERATOR", "STUDENT"] as const;
 export type ExperienceMode = (typeof EXPERIENCE_MODES)[number];
 
 export function experienceModeFor(role?: UserRole): ExperienceMode {
-  return role ? "ADMIN" : "ADMIN";
+  return role === "MANAGER" ? "MANAGER" : "ADMIN";
 }
 
 const STARTING_POINTS: Record<ExperienceMode, string> = {
   ADMIN: "/platform",
+  MANAGER: "/manager",
   MODERATOR: "/platform",
   STUDENT: "/platform",
 };

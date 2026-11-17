@@ -41,7 +41,7 @@ function applyThemePreview(): void {
   window.dispatchEvent(new Event(CHANGED));
 }
 
-function toggleThemePreview(enable: boolean): void {
+export function toggleThemePreview(enable: boolean = !isThemePreviewOn()): void {
   try {
     window.localStorage.setItem(PREVIEW_KEY, enable ? PREVIEW_NAME : DARK);
   } catch {

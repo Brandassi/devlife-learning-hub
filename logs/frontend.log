@@ -939,3 +939,553 @@ Visit https://react.dev/link/error-boundaries to learn more about error boundari
 11:00:43 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx
 11:00:43 AM [vite] (client) hmr update /src/App.tsx
 11:00:51 AM [vite] (client) hmr update /src/pages/Ownership/Ownership.tsx
+11:23:17 AM [vite] (client) page reload src/platform/theme/themePreview.ts
+11:23:17 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+11:23:43 AM [vite] (client) hmr update /src/pages/Home/Home.tsx
+11:23:44 AM [vite] (client) hmr update /src/components/knowledge/KnowledgeAreaCard.tsx
+11:25:43 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:25:43 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:25:43 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+11:25:43 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+11:25:43 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+11:25:43 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+11:25:43 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+11:25:43 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+11:26:06 AM [vite] (client) Pre-transform error: <css input>:9331:1: Unclosed block
+11:26:06 AM [vite] (client) Pre-transform error: [postcss] /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:1: Unclosed block
+  Plugin: vite:css
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:0
+  9329 |  }
+  9330 |  
+  9331 |  @media (max-width: 420px) {
+       |  ^
+  9332 |    .analytics-kpi-grid {
+  9333 |      gap: 9px;
+11:26:06 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+11:26:06 AM [vite] Internal server error: [postcss] /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:1: Unclosed block
+  Plugin: vite:css
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:0
+  9329 |  }
+  9330 |  
+  9331 |  @media (max-width: 420px) {
+       |  ^
+  9332 |    .analytics-kpi-grid {
+  9333 |      gap: 9px;
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at new LazyResult (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/lazy-result.js:171:16)
+      at Processor.process (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/processor.js:53:14)
+      at runPostCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30506:66)
+      at async compilePostCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30490:6)
+      at async compileCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30420:26)
+11:26:11 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+11:26:11 AM [vite] Internal server error: [postcss] /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:1: Unclosed block
+  Plugin: vite:css
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:0
+  9329 |  }
+  9330 |  
+  9331 |  @media (max-width: 420px) {
+       |  ^
+  9332 |    .analytics-kpi-grid {
+  9333 |      gap: 9px;
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at new LazyResult (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/lazy-result.js:171:16)
+      at Processor.process (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/processor.js:53:14)
+      at runPostCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30506:66)
+      at async compilePostCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30490:6)
+      at async compileCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30420:26)
+11:26:12 AM [vite] Internal server error: <css input>:9331:1: Unclosed block
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at Function.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at themePreviewCss (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:77:23)
+      at LoadPluginContext.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/.vite-temp/vite.config.ts.timestamp-1794917563308-e4cd9f4b724bc.mjs:130:11)
+      at EnvironmentPluginContainer.load (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8503:56)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20137:21)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+11:26:12 AM [vite] Internal server error: [postcss] /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:1: Unclosed block
+  Plugin: vite:css
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/index.css:9331:0
+  9329 |  }
+  9330 |  
+  9331 |  @media (max-width: 420px) {
+       |  ^
+  9332 |    .analytics-kpi-grid {
+  9333 |      gap: 9px;
+      at Input.error (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/input.js:135:16)
+      at Parser.unclosedBlock (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:590:22)
+      at Parser.endFile (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:342:35)
+      at Parser.parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parser.js:486:10)
+      at parse (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/parse.js:11:12)
+      at new LazyResult (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/lazy-result.js:171:16)
+      at Processor.process (/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/postcss/lib/processor.js:53:14)
+      at runPostCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30506:66)
+      at async compilePostCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30490:6)
+      at async compileCSS (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:30420:26)
+11:26:15 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:26:15 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:31:24 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx, /src/components/navigation/Sidebar.tsx?t=1794925873
+11:31:24 AM [vite] (client) hmr update /src/components/navigation/ThemeToggle.tsx
+11:31:24 AM [vite] (client) page reload src/platform/theme/themePreview.ts
+11:32:10 AM [vite] (client) hmr update /src/pages/Concept/ConceptIndex.tsx
+11:32:32 AM [vite] (client) hmr update /src/components/navigation/ThemeToggle.tsx
+11:32:32 AM [vite] (client) page reload src/platform/theme/themePreview.ts
+11:32:34 AM [vite] (client) hmr update /src/pages/Concept/ConceptIndex.tsx
+11:34:04 AM [vite] (client) hmr update /src/pages/Concept/ConceptIndex.tsx
+11:40:29 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:40:29 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:50:48 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+11:50:48 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+11:52:07 AM [vite] (client) hmr update /src/pages/Courses/Courses.tsx
+11:52:07 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:52:07 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:24:28 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx, /src/components/navigation/Sidebar.tsx?t=1794925873
+1:24:28 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx
+1:24:28 PM [vite] (client) hmr update /src/App.tsx
+1:24:28 PM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx and 20 more
+1:24:28 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx, /src/components/navigation/Sidebar.tsx?t=1794925873
+1:24:28 PM [vite] (client) hmr update /src/App.tsx
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:28 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:28 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:28 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+1:24:29 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:29 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:30 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+1:24:30 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:30 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:30 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+1:24:31 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:31 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:24:31 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:31 PM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+1:24:31 PM [vite] Internal server error: Failed to resolve import "./pages/Manager/ManagerView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:27:24
+  23 |  import Roles from "./pages/Roles/Roles";
+  24 |  import Devices from "./pages/Devices/Devices";
+  25 |  import ManagerView from "./pages/Manager/ManagerView";
+     |                           ^
+  26 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  27 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 24)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+1:26:17 PM [vite] (client) page reload src/pages/Manager/ManagerView.tsx
+1:26:17 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:26:17 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:41:54 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/pages/PlatformAnalytics/PlatformAnalytics.tsx, /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/components/platform/RuntimeStatusCard.tsx
+1:41:54 PM [vite] (client) hmr update /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+1:41:54 PM [vite] (client) page reload src/platform/auth/authClient.ts
+1:41:54 PM [vite] (client) page reload src/platform/identity/identity.ts
+1:41:54 PM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Users/Users.tsx, /src/pages/Devices/Devices.tsx, /src/components/navigation/Sidebar.tsx, /src/components/auth/Forbidden.tsx, /src/pages/Sync/Sync.tsx, /src/components/navigation/AccountMenu.tsx, /src/components/navigation/Sidebar.tsx?t=1794925873, /src/pages/Manager/ManagerView.tsx, /src/components/auth/CreateAccountForm.tsx, /src/components/auth/SignInForm.tsx and 1 more
+1:41:54 PM [vite] (client) page reload src/platform/auth/sessionService.ts
+1:41:54 PM [vite] (client) page reload src/platform/notifications/notify.ts
+1:41:54 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx
+1:41:54 PM [vite] (client) page reload src/platform/notifications/notify.ts
+1:41:54 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx
+1:43:14 PM [vite] (client) hmr update /src/pages/Users/Users.tsx
+1:43:14 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+1:43:14 PM [vite] (client) hmr update /src/components/platform/UsersTable.tsx
+1:43:14 PM [vite] (client) page reload src/platform/auth/sessionService.ts
+1:43:14 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+1:43:14 PM [vite] (client) hmr update /src/pages/Users/Users.tsx
+1:43:14 PM [vite] (client) hmr update /src/pages/Users/Users.tsx
+1:43:14 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+1:44:18 PM [vite] (client) hmr update /src/components/navigation/AccountMenu.tsx
+1:44:18 PM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx, /src/components/courses/CourseCreateModal.tsx, /src/pages/Manager/ManagerView.tsx
+1:46:14 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:46:14 PM [vite] (client) hmr update /src/components/courses/CourseCreateModal.tsx
+1:55:20 PM [vite] vite.config.ts changed, restarting server...
+1:55:23 PM [vite] (client) page reload src/platform/runtime/apiUrl.ts
+1:55:23 PM [vite] (client) page reload src/persistence/config.ts
+1:55:32 PM [vite] server restarted.
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.29.24.82:5173/  eth0
+  ➜  Network: http://100.65.0.2:5173/    sta0
+1:58:51 PM [vite] (client) page reload src/platform/runtime/apiUrl.ts
+1:58:51 PM [vite] (client) page reload src/persistence/config.ts
+
+--- 2026-11-17T17:17:03.631Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 679 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.29.24.82:5173/  eth0
+  ➜  Network: http://100.65.0.2:5173/    sta0
+2:30:42 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:30:42 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:44:07 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx
+2:44:08 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:45:02 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+2:45:02 PM [vite] (client) hmr update /src/components/auth/RouteGuard.tsx
+2:45:02 PM [vite] (client) page reload src/platform/identity/permissions.ts
+2:45:02 PM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+2:46:25 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:46:25 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:46:25 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:47:28 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:49:57 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:50:21 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:50:21 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:50:22 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:50:24 PM [vite] http proxy error: /api/platform/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)

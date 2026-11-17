@@ -27,7 +27,7 @@ export const asSessionId = (value: string): SessionId => value as SessionId;
 // The learner of a browser that has no account: the only user there is today.
 export const LOCAL_USER_ID: UserId = asUserId("local");
 
-export const USER_ROLES = ["ADMIN", "MODERATOR", "STUDENT"] as const;
+export const USER_ROLES = ["ADMIN", "MANAGER", "MODERATOR", "STUDENT"] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 type UserStatus = "ACTIVE" | "DISABLED";

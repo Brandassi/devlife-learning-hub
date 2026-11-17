@@ -16,6 +16,7 @@ import type { User, UserRole } from "../../platform/identity/identity";
 import { DEFAULT_COURSE_ID, getCourses, getUserCourseId } from "../../services/courseService";
 import Field from "../auth/Field";
 import Button from "../ui/Button";
+import { roleLabels } from "./permissionLabels";
 
 export default function UserForm({
   editing,
@@ -27,7 +28,7 @@ export default function UserForm({
   onDone: (user: User) => void;
   onCancel: () => void;
 }) {
-  const defaultRole: UserRole = "ADMIN";
+  const initialRole: UserRole = editing?.role === "MANAGER" ? "MANAGER" : "ADMIN";
   const availableCourses = getCourses();
   const initialCourseId = editing
     ? getUserCourseId(editing.id, editing.courseId)
@@ -39,7 +40,7 @@ export default function UserForm({
     username: editing?.username ?? "",
     phone: editing?.phone ?? "",
     email: editing?.email ?? "",
-    role: defaultRole,
+    role: initialRole,
     courseId: initialCourseId,
     password: "",
     confirmPassword: "",
@@ -82,10 +83,10 @@ export default function UserForm({
             phone: values.phone,
             email: values.email,
             courseId: values.courseId,
-            ...(editing.role !== defaultRole ? { role: defaultRole } : {}),
+            role: values.role,
             ...(values.password ? { password: values.password } : {}),
           })
-        : await createUser({ ...values, role: defaultRole, courseId: values.courseId });
+        : await createUser({ ...values, role: values.role, courseId: values.courseId });
 
       onDone(saved);
     } catch (error) {
@@ -113,6 +114,21 @@ export default function UserForm({
         />
         <Field label="Telefone" type="tel" value={values.phone} onChange={change("phone")} error={errors.phone} />
         <Field label="E-mail" type="email" value={values.email} onChange={change("email")} error={errors.email} />
+
+        <div className="field">
+          <label className="field__label" htmlFor="user-role">
+            Papel / Perfil de Acesso
+          </label>
+          <select
+            id="user-role"
+            className="field__input field__select"
+            value={values.role}
+            onChange={change("role")}
+          >
+            <option value="ADMIN">{roleLabels.ADMIN}</option>
+            <option value="MANAGER">{roleLabels.MANAGER}</option>
+          </select>
+        </div>
 
         <div className="field">
           <label className="field__label" htmlFor="user-course">

@@ -55,6 +55,24 @@ public final class AuthStore {
     public AuthStore(StorageConfig config, ConnectionPool pool) {
         this.config = config;
         this.pool = pool;
+        ensureRoleConstraint();
+    }
+
+    private void ensureRoleConstraint() {
+        try (Connection db = connect(); java.sql.Statement s = db.createStatement()) {
+            try {
+                s.execute("ALTER TABLE users DROP CHECK chk_users_role");
+            } catch (SQLException ignored) {
+                // Constraint may not exist yet.
+            }
+            try {
+                s.execute("ALTER TABLE users ADD CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MANAGER', 'MODERATOR', 'STUDENT'))");
+            } catch (SQLException ignored) {
+                // Ignore if already updated or unsupported.
+            }
+        } catch ( Exception ignored) {
+            // Best-effort schema migration on startup.
+        }
     }
 
     static LocalDateTime now() {
@@ -370,6 +388,118 @@ public final class AuthStore {
         }
 
         return findById(id).orElseThrow();
+    }
+
+    private static final String[] USER_OWNED_TABLES = {
+        "auth_sessions",
+        "review_history",
+        "review_schedule",
+        "progress",
+        "timeline_events",
+        "exercise_attempts",
+        "mastery",
+        "xp_history",
+        "notes",
+        "sync_events",
+        "conflict_records",
+        "sync_cursors",
+        "sync_records",
+        "sync_changes",
+        "sync_ops",
+        "learning_events"
+    };
+
+    public AuthUser delete(String id) throws StorageException {
+        ensureRoleConstraint();
+
+        try (Connection db = connect()) {
+            db.setAutoCommit(false);
+
+            try {
+                List<String> activeAdministrators = new ArrayList<>();
+
+                try (PreparedStatement q = db.prepareStatement(
+                        "SELECT id FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE' FOR UPDATE");
+                        ResultSet rows = q.executeQuery()) {
+                    while (rows.next()) {
+                        activeAdministrators.add(rows.getString(1));
+                    }
+                }
+
+                AuthUser current;
+
+                try (PreparedStatement q = db.prepareStatement(
+                        "SELECT " + USER_COLUMNS + " FROM users WHERE id = ? FOR UPDATE")) {
+                    q.setString(1, id);
+
+                    try (ResultSet rows = q.executeQuery()) {
+                        if (!rows.next()) {
+                            throw new StorageException(StorageErrorCode.NOT_FOUND, "Usuário não encontrado.");
+                        }
+
+                        current = user(rows);
+                    }
+                }
+
+                boolean lastAdministrator = activeAdministrators.size() == 1 && activeAdministrators.contains(id);
+
+                if (lastAdministrator) {
+                    throw new StorageException(StorageErrorCode.CONFLICT,
+                            "É preciso manter pelo menos um administrador ativo.");
+                }
+
+                for (String table : USER_OWNED_TABLES) {
+                    try (PreparedStatement q = db.prepareStatement("DELETE FROM " + table + " WHERE user_id = ?")) {
+                        q.setString(1, id);
+                        q.executeUpdate();
+                    } catch (SQLException ignored) {
+                        // Table may not exist in older schemas.
+                    }
+                }
+
+                try (PreparedStatement q = db.prepareStatement("DELETE FROM device_sync_state WHERE owner_user_id = ?")) {
+                    q.setString(1, id);
+                    q.executeUpdate();
+                } catch (SQLException ignored) {
+                }
+
+                try (PreparedStatement q = db.prepareStatement("DELETE FROM devices WHERE owner_user_id = ?")) {
+                    q.setString(1, id);
+                    q.executeUpdate();
+                } catch (SQLException ignored) {
+                }
+
+                try (PreparedStatement q = db.prepareStatement("UPDATE users SET created_by = NULL WHERE created_by = ?")) {
+                    q.setString(1, id);
+                    q.executeUpdate();
+                }
+
+                try (PreparedStatement q = db.prepareStatement("DELETE FROM users WHERE id = ?")) {
+                    q.setString(1, id);
+                    q.executeUpdate();
+                }
+
+                db.commit();
+                return current;
+            } catch (SQLException | StorageException | RuntimeException e) {
+                try {
+                    db.rollback();
+                } catch (SQLException ignored) {
+                }
+
+                if (e instanceof SQLException sql) {
+                    throw translate(sql);
+                }
+
+                if (e instanceof StorageException storage) {
+                    throw storage;
+                }
+
+                throw (RuntimeException) e;
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
     }
 
     public void touchLogin(String userId) throws StorageException {

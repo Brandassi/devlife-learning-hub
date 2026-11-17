@@ -1,9 +1,13 @@
 import { concepts, knowledgeAreas } from "./generatedData";
+import videoManifest from "../generated/videoManifest.json";
 import { calculatePercentage, getProgressSnapshot } from "./progressService";
-import type { Course } from "../types/Course";
+import type { Course, CourseVideoLesson, CreateCourseInput } from "../types/Course";
+
+export type { CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
 export const ACTIVE_COURSE_STORAGE_KEY = "devlife.active_course.v1";
 export const USER_ENROLLMENTS_STORAGE_KEY = "devlife.user_enrollments.v1";
+export const CUSTOM_COURSES_STORAGE_KEY = "devlife.custom_courses.v1";
 export const DEFAULT_COURSE_ID = "java-se-completo";
 
 const CORPORATE_CATALOG: readonly Course[] = [
@@ -50,6 +54,54 @@ const CORPORATE_CATALOG: readonly Course[] = [
 
 const listeners = new Set<() => void>();
 
+export function slugifyCourseTitle(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function readCustomCoursesFromStorage(): Course[] {
+  if (typeof window === "undefined") {
+    return [];
+  }
+
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_COURSES_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : null;
+    if (Array.isArray(parsed)) {
+      return parsed.filter(
+        (item): item is Course =>
+          Boolean(item) &&
+          typeof item === "object" &&
+          typeof (item as Course).id === "string" &&
+          typeof (item as Course).title === "string",
+      );
+    }
+  } catch {
+    // Ignore storage read errors.
+  }
+
+  return [];
+}
+
+function getAllCatalogCourses(): Course[] {
+  const custom = readCustomCoursesFromStorage();
+  const seen = new Set(CORPORATE_CATALOG.map((course) => course.id));
+  const merged = [...CORPORATE_CATALOG];
+
+  for (const course of custom) {
+    if (!seen.has(course.id)) {
+      seen.add(course.id);
+      merged.push(course);
+    }
+  }
+
+  return merged;
+}
+
 function readActiveCourseIdFromStorage(): string {
   if (typeof window === "undefined") {
     return DEFAULT_COURSE_ID;
@@ -57,7 +109,8 @@ function readActiveCourseIdFromStorage(): string {
 
   try {
     const stored = window.localStorage.getItem(ACTIVE_COURSE_STORAGE_KEY)?.trim();
-    if (stored && CORPORATE_CATALOG.some((course) => course.id === stored || course.slug === stored)) {
+    const all = getAllCatalogCourses();
+    if (stored && all.some((course) => course.id === stored || course.slug === stored)) {
       return stored;
     }
   } catch {
@@ -80,16 +133,144 @@ function withDynamicProgress(course: Course): Course {
     };
   }
 
-  return { ...course, progress: 0 };
+  return { ...course, progress: course.progress ?? 0 };
 }
 
 export function getCourses(): Course[] {
-  return CORPORATE_CATALOG.map(withDynamicProgress);
+  return getAllCatalogCourses().map(withDynamicProgress);
 }
 
 export function getCourseById(id: string): Course | undefined {
-  const found = CORPORATE_CATALOG.find((course) => course.id === id || course.slug === id);
+  const found = getAllCatalogCourses().find((course) => course.id === id || course.slug === id);
   return found ? withDynamicProgress(found) : undefined;
+}
+
+export function createCourse(data: CreateCourseInput): Course {
+  const title = data.title.trim();
+  const category = data.category.trim() || "Backend";
+  const description = data.description.trim();
+  const baseSlug = slugifyCourseTitle(data.slug?.trim() || title) || `trilha-${Date.now()}`;
+  const existing = getAllCatalogCourses();
+  let slug = baseSlug;
+  let counter = 2;
+
+  while (existing.some((course) => course.id === slug || course.slug === slug)) {
+    slug = `${baseSlug}-${counter}`;
+    counter += 1;
+  }
+
+  const lessons = data.lessons ?? [];
+  const created: Course = {
+    id: slug,
+    slug,
+    title,
+    category,
+    description,
+    level: data.level ?? "Intermediário",
+    modulesCount: data.modulesCount ?? (lessons.length > 0 ? Math.max(1, Math.ceil(lessons.length / 6)) : 4),
+    lessonsCount: data.lessonsCount ?? (lessons.length > 0 ? lessons.length : 24),
+    isDefault: false,
+    status: "PUBLISHED",
+    progress: 0,
+    videoSource: data.videoSource,
+    youtubePlaylistUrl: data.youtubePlaylistUrl,
+    youtubePlaylistId: data.youtubePlaylistId,
+    lessons: lessons.length > 0 ? lessons : undefined,
+  };
+
+  if (typeof window !== "undefined") {
+    try {
+      const currentCustom = readCustomCoursesFromStorage();
+      window.localStorage.setItem(
+        CUSTOM_COURSES_STORAGE_KEY,
+        JSON.stringify([...currentCustom, created]),
+      );
+    } catch {
+      // Ignore storage write errors.
+    }
+  }
+
+  listeners.forEach((listener) => listener());
+  return withDynamicProgress(created);
+}
+
+export interface LocalVideoAsset {
+  conceptId: string;
+  file: string;
+  defaultTitle: string;
+  url: string;
+}
+
+export function getLocalVideoAssets(): LocalVideoAsset[] {
+  const conceptTitles = new Map(concepts.map((concept) => [concept.id, concept.title]));
+  const manifestRecord = videoManifest as Record<string, { file: string }>;
+
+  return Object.entries(manifestRecord).map(([conceptId, entry]) => ({
+    conceptId,
+    file: entry.file,
+    defaultTitle:
+      conceptTitles.get(conceptId) ??
+      conceptId
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" "),
+    url: `/videos/${encodeURIComponent(entry.file)}`,
+  }));
+}
+
+export function extractYouTubePlaylistId(input: string): string | null {
+  const trimmed = input.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  try {
+    const url = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+    const listParam = url.searchParams.get("list");
+    if (listParam && /^[A-Za-z0-9_-]{6,}$/.test(listParam)) {
+      return listParam;
+    }
+  } catch {
+    // Fallback to regex / raw ID matching below.
+  }
+
+  const match = /[?&]list=([A-Za-z0-9_-]{6,})/.exec(trimmed);
+  if (match) {
+    return match[1];
+  }
+
+  if (/^(PL|UU|LL|FL|OL|RD)[A-Za-z0-9_-]{4,}$/.test(trimmed) || /^[A-Za-z0-9_-]{12,}$/.test(trimmed)) {
+    return trimmed;
+  }
+
+  return null;
+}
+
+export function generatePlaylistLessons(
+  playlistInput: string,
+  courseTitle: string,
+  count = 8,
+): { playlistId: string; lessons: CourseVideoLesson[] } | null {
+  const playlistId = extractYouTubePlaylistId(playlistInput);
+  if (!playlistId) {
+    return null;
+  }
+
+  const baseTitle = courseTitle.trim() || "Trilha Técnica";
+  const safeCount = Math.max(1, Math.min(50, count));
+  const lessons: CourseVideoLesson[] = Array.from({ length: safeCount }, (_, index) => {
+    const order = index + 1;
+    return {
+      id: `${playlistId}-aula-${order}`,
+      order,
+      title: `Aula ${String(order).padStart(2, "0")} · ${baseTitle}`,
+      source: "youtube-playlist",
+      playlistId,
+      videoUrl: `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(playlistId)}&index=${order}`,
+    };
+  });
+
+  return { playlistId, lessons };
 }
 
 export function getActiveCourse(): Course {

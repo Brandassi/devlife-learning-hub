@@ -41,8 +41,13 @@ export function can(session: Pick<PlatformSession, "permissions">, permission: P
   return true;
 }
 
-export function canAccessRoute(session: Pick<PlatformSession, "permissions">, path: string): boolean {
-  void session;
+export function canAccessRoute(
+  session: Pick<PlatformSession, "permissions"> & Partial<Pick<PlatformSession, "role">>,
+  path: string,
+): boolean {
+  if (session.role === "MANAGER") {
+    return path === "/manager" || path.startsWith("/manager/");
+  }
   void path;
   return true;
 }

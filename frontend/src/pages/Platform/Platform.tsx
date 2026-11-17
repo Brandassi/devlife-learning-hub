@@ -24,6 +24,7 @@ const SYNC_TONES: Record<HealthLevel, Tone> = {
 };
 
 const AREA_DETAILS: Record<string, string> = {
+  [paths.manager]: "Acompanhamento executivo, competências, foco e evidências de estudo para 1:1.",
   [paths.sync]: "Saúde, pendências e histórico do que a Devlife grava no MySQL.",
   [paths.devices]: "Os navegadores que entraram e quem entrou em cada um.",
   [paths.recovery]: "Backup, restauração e o estado do armazenamento.",

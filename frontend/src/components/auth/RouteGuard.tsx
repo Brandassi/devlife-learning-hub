@@ -20,6 +20,10 @@ export default function RouteGuard() {
     return <Navigate to={`${paths.login}?next=${next}`} replace />;
   }
 
+  if (session.role === "MANAGER" && location.pathname !== paths.manager && !location.pathname.startsWith(`${paths.manager}/`)) {
+    return <Navigate to={paths.manager} replace />;
+  }
+
   if (!canAccessRoute(session, location.pathname)) {
     return <Forbidden />;
   }

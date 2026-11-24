@@ -1,9 +1,9 @@
 import { concepts, knowledgeAreas } from "./generatedData";
 import videoManifest from "../generated/videoManifest.json";
 import { calculatePercentage, getProgressSnapshot } from "./progressService";
-import type { Course, CourseVideoLesson, CreateCourseInput } from "../types/Course";
+import type { Course, CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
-export type { CourseVideoLesson, CreateCourseInput } from "../types/Course";
+export type { CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
 export const ACTIVE_COURSE_STORAGE_KEY = "devlife.active_course.v1";
 export const USER_ENROLLMENTS_STORAGE_KEY = "devlife.user_enrollments.v1";
@@ -160,6 +160,21 @@ export function createCourse(data: CreateCourseInput): Course {
   }
 
   const lessons = data.lessons ?? [];
+  const modules: CourseModuleItem[] =
+    data.modules && data.modules.length > 0
+      ? data.modules
+      : lessons.length > 0
+        ? Array.from({ length: Math.max(1, Math.ceil(lessons.length / 6)) }, (_, mIdx) => {
+            const chunk = lessons.slice(mIdx * 6, (mIdx + 1) * 6);
+            return {
+              id: `${slug}-modulo-${mIdx + 1}`,
+              title: `Módulo ${mIdx + 1} · ${title}`,
+              order: mIdx + 1,
+              lessonIds: chunk.map((item) => item.id),
+            };
+          })
+        : [];
+
   const created: Course = {
     id: slug,
     slug,
@@ -167,7 +182,7 @@ export function createCourse(data: CreateCourseInput): Course {
     category,
     description,
     level: data.level ?? "Intermediário",
-    modulesCount: data.modulesCount ?? (lessons.length > 0 ? Math.max(1, Math.ceil(lessons.length / 6)) : 4),
+    modulesCount: data.modulesCount ?? (modules.length > 0 ? modules.length : 4),
     lessonsCount: data.lessonsCount ?? (lessons.length > 0 ? lessons.length : 24),
     isDefault: false,
     status: "PUBLISHED",
@@ -175,6 +190,9 @@ export function createCourse(data: CreateCourseInput): Course {
     videoSource: data.videoSource,
     youtubePlaylistUrl: data.youtubePlaylistUrl,
     youtubePlaylistId: data.youtubePlaylistId,
+    authorName: data.authorName,
+    thumbnailUrl: data.thumbnailUrl,
+    modules: modules.length > 0 ? modules : undefined,
     lessons: lessons.length > 0 ? lessons : undefined,
   };
 
@@ -271,6 +289,77 @@ export function generatePlaylistLessons(
   });
 
   return { playlistId, lessons };
+}
+
+export interface YouTubeOEmbedMetadata {
+  title: string;
+  authorName: string;
+  thumbnailUrl?: string;
+  playlistId?: string;
+}
+
+export async function fetchYouTubeOEmbed(inputUrl: string): Promise<YouTubeOEmbedMetadata | null> {
+  const trimmed = inputUrl.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  const playlistId = extractYouTubePlaylistId(trimmed) ?? undefined;
+  const targetUrl =
+    trimmed.startsWith("http://") || trimmed.startsWith("https://")
+      ? trimmed
+      : playlistId
+        ? `https://www.youtube.com/playlist?list=${encodeURIComponent(playlistId)}`
+        : `https://${trimmed}`;
+
+  try {
+    const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(targetUrl)}&format=json`;
+    const response = await fetch(endpoint);
+    if (!response.ok) {
+      return null;
+    }
+    const body = (await response.json()) as {
+      title?: unknown;
+      author_name?: unknown;
+      thumbnail_url?: unknown;
+    };
+
+    if (typeof body.title !== "string" || !body.title.trim()) {
+      return null;
+    }
+
+    return {
+      title: body.title.trim(),
+      authorName: typeof body.author_name === "string" ? body.author_name.trim() : "YouTube",
+      thumbnailUrl: typeof body.thumbnail_url === "string" ? body.thumbnail_url : undefined,
+      playlistId,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function findCourseLessonVideo(conceptId: string): CourseVideoLesson | null {
+  const active = getActiveCourse();
+  if (active.lessons && active.lessons.length > 0) {
+    const byId = active.lessons.find((lesson) => lesson.id === conceptId);
+    if (byId) {
+      return byId;
+    }
+    const conceptIdx = concepts.findIndex((c) => c.id === conceptId);
+    if (conceptIdx >= 0 && conceptIdx < active.lessons.length) {
+      return active.lessons[conceptIdx];
+    }
+  }
+
+  for (const course of getAllCatalogCourses()) {
+    const found = course.lessons?.find((lesson) => lesson.id === conceptId);
+    if (found) {
+      return found;
+    }
+  }
+
+  return null;
 }
 
 export function getActiveCourse(): Course {

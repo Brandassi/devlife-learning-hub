@@ -10,7 +10,7 @@ export default function StatusDot({ status }: StatusDotProps) {
 
   return (
     <span
-      className="status-dot"
+      className={`status-dot${status === "COMPLETED" ? " celebrate-pop" : ""}`}
       style={{ background: color }}
       role="img"
       aria-label={label}

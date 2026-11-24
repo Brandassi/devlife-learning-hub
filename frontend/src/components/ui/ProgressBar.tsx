@@ -15,7 +15,10 @@ export default function ProgressBar({ value, label }: ProgressBarProps) {
       aria-valuemax={100}
       aria-valuenow={clamped}
     >
-      <div className="progress-bar__fill" style={{ width: `${clamped}%` }} />
+      <div
+        className={`progress-bar__fill${clamped > 0 ? " progress-bar-shimmer" : ""}`}
+        style={{ width: `${clamped}%` }}
+      />
     </div>
   );
 }

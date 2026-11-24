@@ -62,18 +62,13 @@ function bridgePort(): number {
 export default defineConfig({
   plugins: [react(), canonicalOriginGuard(), themePreviewPlugin(fileURLToPath(new URL('./src/index.css', import.meta.url)))],
   server: {
-    host: true,
     port: CANONICAL_PORT,
     strictPort: true,
-    allowedHosts: true,
     // /api on this page's own origin reaches the bridge. Where the bridge's own port cannot be
     // reached from the browser (a remote or WSL workspace that forwards only this port, a blocked
     // port), the app switches to it by itself (src/platform/runtime/apiUrl.ts).
     proxy: {
-      '/api': {
-        target: `http://127.0.0.1:${bridgePort()}`,
-        changeOrigin: true,
-      },
+      '^/api(?:/|$)': `http://127.0.0.1:${bridgePort()}`,
     },
   },
 })

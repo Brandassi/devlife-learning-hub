@@ -35,10 +35,15 @@ public final class AuthStore {
 
     // What an update may change; null leaves a field as it is.
     public record Modification(String firstName, String lastName, String phone, String email,
-            Role role, AccountStatus status, String passwordHash) {
+            Role role, AccountStatus status, String passwordHash, boolean revokeSessions) {
+
+        public Modification(String firstName, String lastName, String phone, String email,
+                Role role, AccountStatus status, String passwordHash) {
+            this(firstName, lastName, phone, email, role, status, passwordHash, true);
+        }
 
         boolean endsSessions() {
-            return role != null || status != null || passwordHash != null;
+            return revokeSessions && (role != null || status != null || passwordHash != null);
         }
     }
 
@@ -69,6 +74,39 @@ public final class AuthStore {
                 s.execute("ALTER TABLE users ADD CONSTRAINT chk_users_role CHECK (role IN ('ADMIN', 'MANAGER', 'MODERATOR', 'STUDENT'))");
             } catch (SQLException ignored) {
                 // Ignore if already updated or unsupported.
+            }
+            try {
+                s.execute("CREATE TABLE IF NOT EXISTS manager_feedbacks ("
+                        + " id VARCHAR(64) PRIMARY KEY,"
+                        + " student_id CHAR(36) NOT NULL,"
+                        + " manager_id CHAR(36) NOT NULL,"
+                        + " goal VARCHAR(255) NOT NULL,"
+                        + " notes TEXT,"
+                        + " student_reply TEXT NULL,"
+                        + " student_ack_at DATETIME(3) NULL,"
+                        + " sprint_tag VARCHAR(64),"
+                        + " feedback_type VARCHAR(32) DEFAULT 'MENTORSHIP',"
+                        + " status VARCHAR(32) DEFAULT 'ACTIVE',"
+                        + " created_at DATETIME(3) NOT NULL,"
+                        + " updated_at DATETIME(3) NOT NULL,"
+                        + " KEY ix_fb_student_status (student_id, status, updated_at),"
+                        + " CONSTRAINT fk_fb_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,"
+                        + " CONSTRAINT fk_fb_manager FOREIGN KEY (manager_id) REFERENCES users(id) ON DELETE CASCADE"
+                        + ") ENGINE = InnoDB");
+            } catch (SQLException ignored) {
+                // Ignore if already created.
+            }
+            try {
+                s.execute("ALTER TABLE manager_feedbacks ADD COLUMN student_reply TEXT NULL AFTER notes");
+            } catch (SQLException ignored) {
+            }
+            try {
+                s.execute("ALTER TABLE manager_feedbacks ADD COLUMN student_ack_at DATETIME(3) NULL AFTER student_reply");
+            } catch (SQLException ignored) {
+            }
+            try {
+                s.execute("ALTER TABLE manager_feedbacks ADD COLUMN feedback_type VARCHAR(32) DEFAULT 'MENTORSHIP' AFTER sprint_tag");
+            } catch (SQLException ignored) {
             }
         } catch ( Exception ignored) {
             // Best-effort schema migration on startup.
@@ -222,6 +260,7 @@ public final class AuthStore {
     }
 
     public AuthUser insert(NewUser user) throws StorageException {
+        ensureRoleConstraint();
         String id = UUID.randomUUID().toString();
 
         try (Connection db = connect(); PreparedStatement q = db.prepareStatement(
@@ -306,6 +345,7 @@ public final class AuthStore {
     // least one active administrator; a new role, status or password ends the
     // user's sessions, so it takes effect at once, on every device.
     public AuthUser modify(String id, Modification change) throws StorageException {
+        ensureRoleConstraint();
         try (Connection db = connect()) {
             db.setAutoCommit(false);
 
@@ -455,6 +495,13 @@ public final class AuthStore {
                     } catch (SQLException ignored) {
                         // Table may not exist in older schemas.
                     }
+                }
+
+                try (PreparedStatement q = db.prepareStatement("DELETE FROM manager_feedbacks WHERE student_id = ? OR manager_id = ?")) {
+                    q.setString(1, id);
+                    q.setString(2, id);
+                    q.executeUpdate();
+                } catch (SQLException ignored) {
                 }
 
                 try (PreparedStatement q = db.prepareStatement("DELETE FROM device_sync_state WHERE owner_user_id = ?")) {
@@ -639,6 +686,259 @@ public final class AuthStore {
             q.setString(2, userId);
             q.executeUpdate();
         }
+    }
+
+    public record ManagerFeedback(
+            String id,
+            String studentId,
+            String managerId,
+            String managerName,
+            String goal,
+            String notes,
+            String studentReply,
+            LocalDateTime studentAckAt,
+            String sprintTag,
+            String feedbackType,
+            String status,
+            LocalDateTime createdAt,
+            LocalDateTime updatedAt) {
+
+        public com.fasterxml.jackson.databind.node.ObjectNode toJson() {
+            com.fasterxml.jackson.databind.node.ObjectNode node =
+                    com.fasterxml.jackson.databind.node.JsonNodeFactory.instance.objectNode();
+            node.put("id", id);
+            node.put("studentId", studentId);
+            node.put("managerId", managerId);
+            node.put("managerName", managerName);
+            node.put("goal", goal);
+            node.put("notes", notes == null ? "" : notes);
+            node.put("studentReply", studentReply == null ? "" : studentReply);
+            if (studentAckAt == null) {
+                node.putNull("studentAckAt");
+            } else {
+                node.put("studentAckAt", AuthUser.iso(studentAckAt));
+            }
+            node.put("sprintTag", sprintTag == null ? "" : sprintTag);
+            node.put("feedbackType", feedbackType == null ? "MENTORSHIP" : feedbackType);
+            node.put("status", status);
+            String alignmentStatus = (studentReply != null && !studentReply.isBlank())
+                    ? "EM_DISCUSSAO"
+                    : (studentAckAt != null ? "CIENTE" : "NOVO");
+            node.put("alignmentStatus", alignmentStatus);
+            node.put("createdAt", AuthUser.iso(createdAt));
+            node.put("updatedAt", AuthUser.iso(updatedAt));
+            return node;
+        }
+    }
+
+    private static final String FEEDBACK_SELECT =
+            "SELECT f.id, f.student_id, f.manager_id, CONCAT(m.first_name, ' ', m.last_name) AS manager_name,"
+                    + " f.goal, f.notes, f.student_reply, f.student_ack_at, f.sprint_tag, f.feedback_type,"
+                    + " f.status, f.created_at, f.updated_at"
+                    + " FROM manager_feedbacks f"
+                    + " LEFT JOIN users m ON m.id = f.manager_id";
+
+    private static ManagerFeedback mapFeedback(ResultSet rows) throws SQLException {
+        return new ManagerFeedback(
+                rows.getString("id"),
+                rows.getString("student_id"),
+                rows.getString("manager_id"),
+                rows.getString("manager_name") == null ? "Gestão DevLife" : rows.getString("manager_name").trim(),
+                rows.getString("goal"),
+                rows.getString("notes"),
+                rows.getString("student_reply"),
+                rows.getObject("student_ack_at", LocalDateTime.class),
+                rows.getString("sprint_tag"),
+                rows.getString("feedback_type"),
+                rows.getString("status"),
+                rows.getObject("created_at", LocalDateTime.class),
+                rows.getObject("updated_at", LocalDateTime.class));
+    }
+
+    public Optional<ManagerFeedback> findFeedbackById(String id) throws StorageException {
+        ensureRoleConstraint();
+
+        try (Connection db = connect();
+                PreparedStatement q = db.prepareStatement(FEEDBACK_SELECT + " WHERE f.id = ? LIMIT 1")) {
+            q.setString(1, id);
+
+            try (ResultSet rows = q.executeQuery()) {
+                return rows.next() ? Optional.of(mapFeedback(rows)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+    }
+
+    public Optional<ManagerFeedback> findActiveFeedback(String studentId) throws StorageException {
+        ensureRoleConstraint();
+
+        try (Connection db = connect();
+                PreparedStatement q = db.prepareStatement(
+                        FEEDBACK_SELECT
+                                + " WHERE f.student_id = ? AND f.status != 'ARCHIVED'"
+                                + " ORDER BY f.created_at DESC, f.updated_at DESC LIMIT 1")) {
+            q.setString(1, studentId);
+
+            try (ResultSet rows = q.executeQuery()) {
+                return rows.next() ? Optional.of(mapFeedback(rows)) : Optional.empty();
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+    }
+
+    public List<ManagerFeedback> listFeedbackHistory(String studentId) throws StorageException {
+        ensureRoleConstraint();
+
+        try (Connection db = connect();
+                PreparedStatement q = db.prepareStatement(
+                        FEEDBACK_SELECT
+                                + " WHERE f.student_id = ?"
+                                + " ORDER BY f.created_at DESC, f.updated_at DESC LIMIT 100")) {
+            q.setString(1, studentId);
+
+            try (ResultSet rows = q.executeQuery()) {
+                List<ManagerFeedback> items = new ArrayList<>();
+                while (rows.next()) {
+                    items.add(mapFeedback(rows));
+                }
+                return items;
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+    }
+
+    public ManagerFeedback saveFeedback(
+            String studentId,
+            String managerId,
+            String goal,
+            String notes,
+            String sprintTag) throws StorageException {
+        ensureRoleConstraint();
+        LocalDateTime at = now();
+        String id = UUID.randomUUID().toString();
+
+        try (Connection db = connect()) {
+            db.setAutoCommit(false);
+
+            try {
+                try (PreparedStatement deactivate = db.prepareStatement(
+                        "UPDATE manager_feedbacks SET status = 'ARCHIVED', updated_at = ?"
+                                + " WHERE student_id = ? AND status != 'ARCHIVED'")) {
+                    deactivate.setObject(1, at);
+                    deactivate.setString(2, studentId);
+                    deactivate.executeUpdate();
+                }
+
+                try (PreparedStatement insert = db.prepareStatement(
+                        "INSERT INTO manager_feedbacks (id, student_id, manager_id, goal, notes, sprint_tag, feedback_type, status, created_at, updated_at)"
+                                + " VALUES (?,?,?,?,?,?,'MENTORSHIP','ACTIVE',?,?)")) {
+                    insert.setString(1, id);
+                    insert.setString(2, studentId);
+                    insert.setString(3, managerId);
+                    insert.setString(4, goal);
+                    insert.setString(5, notes == null ? "" : notes);
+                    insert.setString(6, sprintTag == null ? "" : sprintTag);
+                    insert.setObject(7, at);
+                    insert.setObject(8, at);
+                    insert.executeUpdate();
+                }
+
+                db.commit();
+            } catch (SQLException e) {
+                db.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+
+        return findFeedbackById(id).orElseThrow();
+    }
+
+    public ManagerFeedback acknowledgeFeedback(String id) throws StorageException {
+        ensureRoleConstraint();
+        LocalDateTime at = now();
+
+        try (Connection db = connect();
+                PreparedStatement q = db.prepareStatement(
+                        "UPDATE manager_feedbacks SET student_ack_at = COALESCE(student_ack_at, ?), updated_at = ? WHERE id = ?")) {
+            q.setObject(1, at);
+            q.setObject(2, at);
+            q.setString(3, id);
+            if (q.executeUpdate() == 0) {
+                throw new StorageException(StorageErrorCode.NOT_FOUND, "Direcionamento não encontrado.");
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+
+        return findFeedbackById(id).orElseThrow();
+    }
+
+    public ManagerFeedback replyToFeedback(String id, String reply) throws StorageException {
+        ensureRoleConstraint();
+        LocalDateTime at = now();
+
+        try (Connection db = connect();
+                PreparedStatement q = db.prepareStatement(
+                        "UPDATE manager_feedbacks SET student_reply = ?, student_ack_at = COALESCE(student_ack_at, ?), updated_at = ? WHERE id = ?")) {
+            q.setString(1, reply);
+            q.setObject(2, at);
+            q.setObject(3, at);
+            q.setString(4, id);
+            if (q.executeUpdate() == 0) {
+                throw new StorageException(StorageErrorCode.NOT_FOUND, "Direcionamento não encontrado.");
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+
+        return findFeedbackById(id).orElseThrow();
+    }
+
+    public ManagerFeedback setFeedbackStatus(String id, String status) throws StorageException {
+        ensureRoleConstraint();
+        LocalDateTime at = now();
+
+        if ("ACKNOWLEDGED".equalsIgnoreCase(status) || "CIENTE".equalsIgnoreCase(status)) {
+            return acknowledgeFeedback(id);
+        }
+
+        ManagerFeedback current = findFeedbackById(id)
+                .orElseThrow(() -> new StorageException(StorageErrorCode.NOT_FOUND, "Direcionamento não encontrado."));
+
+        try (Connection db = connect()) {
+            db.setAutoCommit(false);
+            try {
+                if ("ACTIVE".equalsIgnoreCase(status)) {
+                    try (PreparedStatement archiveOthers = db.prepareStatement(
+                            "UPDATE manager_feedbacks SET status = 'ARCHIVED', updated_at = ? WHERE student_id = ? AND id != ?")) {
+                        archiveOthers.setObject(1, at);
+                        archiveOthers.setString(2, current.studentId());
+                        archiveOthers.setString(3, id);
+                        archiveOthers.executeUpdate();
+                    }
+                }
+                try (PreparedStatement q = db.prepareStatement(
+                        "UPDATE manager_feedbacks SET status = ?, updated_at = ? WHERE id = ?")) {
+                    q.setString(1, status.toUpperCase(java.util.Locale.ROOT));
+                    q.setObject(2, at);
+                    q.setString(3, id);
+                    q.executeUpdate();
+                }
+                db.commit();
+            } catch (SQLException e) {
+                db.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw translate(e);
+        }
+
+        return findFeedbackById(id).orElseThrow();
     }
 
     // Forgets sessions that ended a month ago; the recent ones stay for the audit.

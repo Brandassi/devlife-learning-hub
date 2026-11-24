@@ -4,9 +4,11 @@ import type { FormEvent } from "react";
 import {
   createCourse,
   extractYouTubePlaylistId,
+  fetchYouTubeOEmbed,
   generatePlaylistLessons,
   getLocalVideoAssets,
   slugifyCourseTitle,
+  type YouTubeOEmbedMetadata,
 } from "../../services/courseService";
 import type {
   Course,
@@ -48,6 +50,8 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
   const [playlistCount, setPlaylistCount] = useState(6);
   const [playlistLessons, setPlaylistLessons] = useState<CourseVideoLesson[]>([]);
   const [playlistError, setPlaylistError] = useState<string | null>(null);
+  const [oembedMeta, setOembedMeta] = useState<YouTubeOEmbedMetadata | null>(null);
+  const [fetchingOembed, setFetchingOembed] = useState(false);
 
   const [localPairings, setLocalPairings] = useState<
     { id: string; title: string; file: string }[]
@@ -93,14 +97,35 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
     setSlug(slugifyCourseTitle(nextSlug));
   }
 
-  function handleImportPlaylist() {
+  async function handleImportPlaylist() {
     setPlaylistError(null);
-    const parsed = generatePlaylistLessons(playlistUrl, title || "Formação Técnica", playlistCount);
+    setFetchingOembed(true);
+    const meta = await fetchYouTubeOEmbed(playlistUrl);
+    setFetchingOembed(false);
+
+    if (meta) {
+      setOembedMeta(meta);
+      if (!title.trim()) {
+        handleTitleChange(meta.title);
+      }
+      if (!description.trim()) {
+        setDescription(`Formação importada via YouTube (${meta.authorName}): ${meta.title}.`);
+      }
+    }
+
+    const baseTitle = title.trim() || meta?.title || "Formação Técnica";
+    const parsed = generatePlaylistLessons(playlistUrl, baseTitle, playlistCount);
     if (!parsed) {
       setPlaylistError("Informe uma URL ou ID válido de playlist do YouTube (ex.: youtube.com/playlist?list=PL...).");
       return;
     }
-    setPlaylistLessons(parsed.lessons);
+    setPlaylistLessons(
+      parsed.lessons.map((lesson) => ({
+        ...lesson,
+        authorName: meta?.authorName,
+        thumbnailUrl: meta?.thumbnailUrl,
+      })),
+    );
   }
 
   function handlePlaylistLessonTitle(index: number, nextLessonTitle: string) {
@@ -214,6 +239,8 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
       videoSource,
       youtubePlaylistUrl: playlistUrl.trim() || undefined,
       youtubePlaylistId: resolvedPlaylistId ?? (extractYouTubePlaylistId(playlistUrl) || undefined),
+      authorName: oembedMeta?.authorName,
+      thumbnailUrl: oembedMeta?.thumbnailUrl,
       lessons: resolvedLessons,
       lessonsCount: resolvedLessons.length > 0 ? resolvedLessons.length : undefined,
     });
@@ -227,6 +254,7 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
     setPlaylistUrl("");
     setPlaylistLessons([]);
     setPlaylistError(null);
+    setOembedMeta(null);
     setErrors({});
 
     onCreated?.(created);
@@ -436,16 +464,32 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
                   </div>
 
                   <div className="course-ingestion__playlist-btn">
-                    <Button type="button" variant="neutral" size="sm" onClick={handleImportPlaylist}>
+                    <Button
+                      type="button"
+                      variant="neutral"
+                      size="sm"
+                      disabled={fetchingOembed}
+                      onClick={() => void handleImportPlaylist()}
+                    >
                       <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
-                      Gerar Aulas da Playlist
+                      {fetchingOembed ? "Consultando oEmbed…" : "Gerar Aulas da Playlist"}
                     </Button>
                   </div>
                 </div>
 
-                {detectedPlaylistId && (
+                {(detectedPlaylistId || oembedMeta) && (
                   <p className="field__hint">
-                    Playlist detectada: <code>{detectedPlaylistId}</code>
+                    {detectedPlaylistId && (
+                      <>
+                        Playlist detectada: <code>{detectedPlaylistId}</code>
+                      </>
+                    )}
+                    {oembedMeta && (
+                      <>
+                        {" "}
+                        · Título oEmbed: <strong>{oembedMeta.title}</strong> ({oembedMeta.authorName})
+                      </>
+                    )}
                   </p>
                 )}
 

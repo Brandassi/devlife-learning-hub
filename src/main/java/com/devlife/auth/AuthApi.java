@@ -45,7 +45,7 @@ public final class AuthApi {
 
     public static boolean handles(String path) {
         return path.startsWith("auth/") || path.equals("users") || path.startsWith("users/")
-                || path.startsWith("platform/");
+                || path.startsWith("platform/") || path.startsWith("manager/");
     }
 
     public Reply handle(Request request) throws StorageException {
@@ -56,6 +56,7 @@ public final class AuthApi {
             case "auth" -> authRoute(request, parts, method);
             case "users" -> usersRoute(request, parts, method);
             case "platform" -> platformRoute(request, parts, method);
+            case "manager" -> managerRoute(request, parts, method);
             default -> throw notFound(request);
         };
     }
@@ -147,7 +148,7 @@ public final class AuthApi {
             return new Reply(201, wrap("user", auth.createUser(actor, bodyOf(request)).toJson()));
         }
 
-        if (parts.length == 2 && method.equals("PATCH")) {
+        if (parts.length == 2 && (method.equals("PATCH") || method.equals("PUT"))) {
             return ok(wrap("user", auth.updateUser(actor, parts[1], bodyOf(request)).toJson()));
         }
 
@@ -189,5 +190,36 @@ public final class AuthApi {
             case "ownership" -> ok(auth.ownership(actor));
             default -> throw notFound(request);
         };
+    }
+
+    private Reply managerRoute(Request request, String[] parts, String method) throws StorageException {
+        Principal actor = principal(request);
+
+        if (parts.length == 3 && parts[1].equals("feedback") && method.equals("GET")) {
+            return ok(auth.getManagerFeedback(actor, parts[2]));
+        }
+
+        if (parts.length == 4 && parts[1].equals("feedback") && parts[3].equals("history") && method.equals("GET")) {
+            return ok(auth.getManagerFeedbackHistory(actor, parts[2]));
+        }
+
+        if (parts.length == 4 && parts[1].equals("feedback") && parts[3].equals("ack") && method.equals("POST")) {
+            return ok(auth.acknowledgeManagerFeedback(actor, parts[2]));
+        }
+
+        if (parts.length == 4 && parts[1].equals("feedback") && parts[3].equals("reply") && method.equals("POST")) {
+            return ok(auth.replyManagerFeedback(actor, parts[2], bodyOf(request)));
+        }
+
+        if (parts.length == 4 && parts[1].equals("feedback") && parts[3].equals("status")
+                && (method.equals("PATCH") || method.equals("POST") || method.equals("PUT"))) {
+            return ok(auth.updateManagerFeedbackStatus(actor, parts[2], bodyOf(request)));
+        }
+
+        if (parts.length == 2 && parts[1].equals("feedback") && method.equals("POST")) {
+            return ok(auth.saveManagerFeedback(actor, bodyOf(request)));
+        }
+
+        throw notFound(request);
     }
 }

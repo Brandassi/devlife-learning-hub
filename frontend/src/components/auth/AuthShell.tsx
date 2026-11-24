@@ -1,5 +1,6 @@
 import mascot from "../../assets/mascot/cb-login.webp";
 import type { ReactNode } from "react";
+import ThemeToggle from "../navigation/ThemeToggle";
 
 // The frame of the login page: the brand on the left, the card on the right.
 export default function AuthShell({ children }: { children: ReactNode }) {
@@ -23,7 +24,12 @@ export default function AuthShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <main className="auth__panel">{children}</main>
+      <main className="auth__panel">
+        <div className="auth__theme-switch">
+          <ThemeToggle />
+        </div>
+        {children}
+      </main>
     </div>
   );
 }

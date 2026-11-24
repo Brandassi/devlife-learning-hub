@@ -91,6 +91,34 @@ export const notify = {
     });
   },
 
+  passwordUpdated() {
+    toast.success("Senha atualizada", {
+      description: "Sua nova senha foi salva com segurança no banco de dados.",
+      duration: SHORT,
+    });
+  },
+
+  feedbackSaved() {
+    toast.success("Direcionamento salvo", {
+      description: "A meta e as observações da sprint já estão disponíveis para o colaborador.",
+      duration: SHORT,
+    });
+  },
+
+  feedbackAcknowledged() {
+    toast.success("Leitura confirmada", {
+      description: "Sua liderança foi notificada de que você está ciente deste direcionamento.",
+      duration: SHORT,
+    });
+  },
+
+  feedbackReplied() {
+    toast.success("Resposta enviada", {
+      description: "Seu comentário técnico foi registrado no histórico do alinhamento 1:1.",
+      duration: SHORT,
+    });
+  },
+
   userFailure(message: string) {
     toast.error("Não foi possível concluir", { description: message, duration: LONG });
   },
@@ -147,6 +175,32 @@ export const notify = {
 
   runtimeReady() {
     toast.success("Runtime Ready", { id: "runtime-ready", description: "Ponte, banco, autenticação e sincronização em ordem.", duration: SHORT });
+  },
+
+  lessonCompleted(title?: string) {
+    toast.success("Aula concluída!", {
+      id: "lesson-completed",
+      description: title
+        ? `“${title}” foi consolidada na sua trilha de evolução.`
+        : "Mais um conceito consolidado na sua trilha de evolução.",
+      duration: SHORT,
+    });
+  },
+
+  courseCompleted(title: string) {
+    toast.success("Trilha 100% concluída!", {
+      id: "course-completed",
+      description: `Parabéns! Você dominou todos os módulos de ${title}.`,
+      duration: LONG,
+    });
+  },
+
+  courseCompletedShared(title: string) {
+    toast.success("Conquista copiada!", {
+      id: "course-completed-shared",
+      description: `O resumo da conclusão de ${title} foi copiado para a área de transferência.`,
+      duration: SHORT,
+    });
   },
 };
 

@@ -31,35 +31,34 @@ export function lastApiResolution(): ApiResolution | null {
 export async function resolveApiUrl(timeoutMs: number = PROBE_MS): Promise<ApiResolution> {
   const configured = persistenceConfig.configuredApiUrl;
   const origin = (window.location?.origin ?? configured).replace(/\/+$/, "");
-  const isExternalOrigin =
-    Boolean(window.location?.hostname) &&
-    window.location.hostname !== "localhost" &&
-    window.location.hostname !== "127.0.0.1";
-  const candidates = isExternalOrigin
-    ? [origin]
-    : origin === configured
-      ? [configured]
-      : [configured, origin];
-  const probes = await Promise.all(candidates.map((url) => probeHealth(url, timeoutMs)));
-  const answered = probes.findIndex((probe) => probe.health !== null);
 
-  if (answered < 0) {
-    persistenceConfig.apiUrl = configured;
-    last = { configured, resolved: configured, via: "unresolved", probes };
-
+  const originProbe = await probeHealth(origin, timeoutMs);
+  if (originProbe.health !== null) {
+    persistenceConfig.apiUrl = origin;
+    last = {
+      configured,
+      resolved: origin,
+      via: origin === configured ? "configured" : "same-origin",
+      probes: [originProbe],
+    };
     return last;
   }
 
-  const resolved = candidates[answered];
-
-  persistenceConfig.apiUrl = resolved;
-  last = { configured, resolved, via: resolved === configured ? "configured" : "same-origin", probes };
-
-  if (last.via === "same-origin") {
-    console.warn(
-      `[devlife] ${configured} não responde deste navegador, mas ${resolved} sim (o servidor de desenvolvimento encaminha /api para a ponte). Usando ${resolved}.`,
-    );
+  if (origin === configured) {
+    persistenceConfig.apiUrl = configured;
+    last = { configured, resolved: configured, via: "unresolved", probes: [originProbe] };
+    return last;
   }
 
+  const configuredProbe = await probeHealth(configured, timeoutMs);
+  const probes = [originProbe, configuredProbe];
+  if (configuredProbe.health !== null) {
+    persistenceConfig.apiUrl = configured;
+    last = { configured, resolved: configured, via: "configured", probes };
+    return last;
+  }
+
+  persistenceConfig.apiUrl = configured;
+  last = { configured, resolved: configured, via: "unresolved", probes };
   return last;
 }

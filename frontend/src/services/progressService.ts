@@ -7,6 +7,13 @@ import {
 } from "../utils/status";
 import { concepts as generatedConcepts } from "./generatedData";
 import { crossedMilestone, recordLearningEvent } from "../persistence/learningEventDispatcher";
+import {
+  hasCelebratedCourseCompletion,
+  markCourseCompletionCelebrated,
+  openCourseCompletedModal,
+  triggerCourseCompletedCelebration,
+  triggerLessonConfetti,
+} from "./celebrationService";
 
 // Local progress layer. The lesson video is the source of truth: watching it
 // updates a per-concept record in localStorage, and everything else (concept
@@ -178,16 +185,8 @@ function readLegacyCompleted(): string[] | null {
   }
 }
 
-// Migration: without any local progress, the generated "estudado" concepts are
-// the baseline.
-function readBaseline(): string[] {
-  return generatedConcepts
-    .filter((concept) => concept.status === "COMPLETED")
-    .map((concept) => concept.id);
-}
-
 function seedRecords(): Map<string, VideoProgress> {
-  const completed = readLegacyCompleted() ?? readBaseline();
+  const completed = readLegacyCompleted() ?? [];
 
   return new Map(
     completed.map((id) => [
@@ -255,6 +254,23 @@ function publish(): void {
 
 function notifyVideo(conceptId: string): void {
   videoListeners.get(conceptId)?.forEach((listener) => listener());
+}
+
+function checkAndCelebrateCourseCompletion(wasCompletedBefore: boolean): void {
+  if (wasCompletedBefore || pathIds.length === 0) {
+    return;
+  }
+
+  const all = getRecords();
+  const completedCount = pathIds.filter((id) =>
+    isLearned(all.get(id)?.status ?? "NOT_STARTED"),
+  ).length;
+
+  if (completedCount >= pathIds.length && !hasCelebratedCourseCompletion()) {
+    markCourseCompletionCelebrated();
+    triggerCourseCompletedCelebration();
+    openCourseCompletedModal();
+  }
 }
 
 export function subscribeToProgress(listener: () => void): () => void {
@@ -344,6 +360,9 @@ export function recordVideoProgress(
 
   const all = getRecords();
   const previous = all.get(conceptId);
+  const wasAllCompleted =
+    pathIds.length > 0 &&
+    pathIds.every((id) => isLearned(all.get(id)?.status ?? "NOT_STARTED"));
   const position = Math.min(Math.max(currentTime, 0), duration);
   const reached = (position / duration) * 100;
   // A started video is at least at 1%, so it never reads as NOT_STARTED.
@@ -404,6 +423,10 @@ export function recordVideoProgress(
   if (previous?.status !== status) {
     publish();
     writeNow();
+    if (status === "COMPLETED") {
+      triggerLessonConfetti();
+      checkAndCelebrateCourseCompletion(wasAllCompleted);
+    }
     return;
   }
 
@@ -514,6 +537,9 @@ export function completeLesson(conceptId: string): void {
     return;
   }
 
+  const wasAllCompleted =
+    pathIds.length > 0 &&
+    pathIds.every((id) => isLearned(all.get(id)?.status ?? "NOT_STARTED"));
   const now = new Date().toISOString();
 
   all.set(
@@ -543,4 +569,6 @@ export function completeLesson(conceptId: string): void {
   writeNow();
   publish();
   notifyVideo(conceptId);
+  triggerLessonConfetti();
+  checkAndCelebrateCourseCompletion(wasAllCompleted);
 }

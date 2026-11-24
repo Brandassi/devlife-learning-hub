@@ -1,0 +1,758 @@
+import {
+  Activity,
+  AlertCircle,
+  AlertTriangle,
+  BookOpenCheck,
+  Check,
+  CheckCircle2,
+  Copy,
+  Flame,
+  PlayCircle,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+  Siren,
+  Sparkles,
+  Terminal,
+  Wrench,
+} from "lucide-react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { FormEvent } from "react";
+import { Link } from "react-router-dom";
+import Breadcrumb from "../../components/ui/Breadcrumb";
+import Button from "../../components/ui/Button";
+import Card from "../../components/ui/Card";
+import ProgressBar from "../../components/ui/ProgressBar";
+import { paths } from "../../routes";
+import { triggerLessonConfetti } from "../../services/celebrationService";
+import {
+  getIncidentResolutions,
+  getDailyIncidentHistory,
+  getDailyIncidentScenario,
+  getDailyIncidentStreak,
+  getIncidentDate,
+  DAILY_INCIDENT_STREAK_KEY,
+  INCIDENT_SCENARIOS,
+  recordDailyIncident,
+  recordIncidentDiagnosis,
+  subscribeToIncidentLab,
+} from "../../services/incidentLabService";
+import type {
+  IncidentLevel,
+  IncidentOption,
+  IncidentScenario,
+  StoredIncidentResolution,
+} from "../../services/incidentLabService";
+
+const EMPTY_RESOLUTIONS: Record<string, StoredIncidentResolution> = {};
+
+const SEVERITY_META: Record<IncidentScenario["severity"], { badgeClass: string }> = {
+  "P1 - CRÍTICO": {
+    badgeClass: "incident-severity--critical",
+  },
+  "P2 - ALTO": {
+    badgeClass: "incident-severity--high",
+  },
+  "P3 - MÉDIO": {
+    badgeClass: "incident-severity--medium",
+  },
+};
+
+type DifficultyFilter = "TODAY" | "ALL" | "BÁSICO" | "AVANÇADO";
+
+export default function IncidentLabView() {
+  const resolutions = useSyncExternalStore(
+    subscribeToIncidentLab,
+    getIncidentResolutions,
+    () => EMPTY_RESOLUTIONS,
+  );
+
+  const [today, setToday] = useState(() => getIncidentDate());
+  const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("ALL");
+  const dailyScenario = getDailyIncidentScenario(new Date(`${today}T00:00:00Z`));
+  const [dailyHistory, setDailyHistory] = useState<Record<string, string>>({});
+  const [dailyError, setDailyError] = useState("");
+  useEffect(() => {
+    function refreshHistory() {
+      try {
+        setDailyHistory(getDailyIncidentHistory());
+        setDailyError("");
+      } catch (error) {
+        console.error("[devlife] Falha ao carregar o histórico de plantões:", error);
+        setDailyError("Não foi possível carregar o histórico de plantões neste navegador.");
+      }
+    }
+    refreshHistory();
+    const timer = window.setInterval(() => {
+      const currentDay = getIncidentDate();
+      if (currentDay !== today) {
+        setDifficultyFilter("ALL");
+        setToday(currentDay);
+      }
+    }, 30_000);
+    function handleStorage(event: StorageEvent) {
+      if (event.key === DAILY_INCIDENT_STREAK_KEY || event.key === null) refreshHistory();
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("storage", handleStorage);
+    };
+  }, [today]);
+
+  const [selectedId, setSelectedId] = useState<string>(() => getDailyIncidentScenario().id);
+  const activeScenario = useMemo(
+    () => INCIDENT_SCENARIOS.find((s) => s.id === selectedId) ?? INCIDENT_SCENARIOS[0],
+    [selectedId],
+  );
+
+  const storedForActive = resolutions[activeScenario.id];
+  const [selectedOptionId, setSelectedOptionId] = useState<string>(
+    () => storedForActive?.selectedOptionId ?? "",
+  );
+  const [validatedOption, setValidatedOption] = useState<IncidentOption | null>(() => {
+    if (!storedForActive?.resolved) {
+      return null;
+    }
+    return (
+      activeScenario.options.find((o) => o.id === storedForActive.selectedOptionId) ??
+      activeScenario.options.find((o) => o.isRootCause) ??
+      null
+    );
+  });
+  const [copiedFix, setCopiedFix] = useState(false);
+  const [copiedPrompt, setCopiedPrompt] = useState(false);
+  const [copyError, setCopyError] = useState("");
+  const filteredScenarios = useMemo(
+    () =>
+      INCIDENT_SCENARIOS.filter((scenario) => {
+        if (difficultyFilter === "TODAY") {
+          return scenario.id === dailyScenario.id;
+        }
+        if (difficultyFilter === "ALL") {
+          return true;
+        }
+        if (difficultyFilter === "BÁSICO") {
+          return scenario.level === "BÁSICO";
+        }
+        return scenario.level !== "BÁSICO";
+      }),
+    [difficultyFilter, dailyScenario.id],
+  );
+
+  function handleSelectScenario(scenario: IncidentScenario) {
+    setSelectedId(scenario.id);
+    const saved = resolutions[scenario.id];
+    setSelectedOptionId(saved?.selectedOptionId ?? "");
+    if (saved?.resolved) {
+      setValidatedOption(
+        scenario.options.find((o) => o.id === saved.selectedOptionId) ??
+          scenario.options.find((o) => o.isRootCause) ??
+          null,
+      );
+    } else {
+      setValidatedOption(null);
+    }
+    setCopiedFix(false);
+    setCopiedPrompt(false);
+    setCopyError("");
+  }
+
+  function handleValidateDiagnosis(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedOptionId) {
+      return;
+    }
+
+    const outcome = recordIncidentDiagnosis(activeScenario.id, selectedOptionId);
+    if (!outcome) {
+      return;
+    }
+
+    setValidatedOption(outcome.option);
+    if (outcome.option.isRootCause) {
+      const currentDate = new Date();
+      if (activeScenario.id === getDailyIncidentScenario(currentDate).id) {
+        try {
+          recordDailyIncident(activeScenario.id, currentDate);
+          setDailyHistory(getDailyIncidentHistory());
+          setDailyError("");
+        } catch (error) {
+          console.error("[devlife] Falha ao salvar o plantão:", error);
+          setDailyError("Não foi possível salvar o plantão. Verifique o armazenamento do navegador e tente novamente.");
+        }
+      }
+      triggerLessonConfetti();
+    }
+  }
+
+  function handleRetry() {
+    setValidatedOption(null);
+    setSelectedOptionId("");
+  }
+
+  async function copyToClipboard(text: string, setCopied: (copied: boolean) => void) {
+    try {
+      if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) {
+        throw new Error("A cópia não está disponível neste navegador.");
+      }
+      await navigator.clipboard.writeText(text);
+      setCopyError("");
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch (error) {
+      setCopyError(
+        error instanceof Error
+          ? error.message
+          : "Não foi possível copiar. Selecione e copie o texto manualmente.",
+      );
+    }
+  }
+
+  function handleCopyRecommendedFix() {
+    void copyToClipboard(activeScenario.recommendedFix, setCopiedFix);
+  }
+
+  function handleCopyPrompt() {
+    void copyToClipboard(activeScenario.aiPromptTemplate, setCopiedPrompt);
+  }
+
+  const resolvedCount = useMemo(
+    () => INCIDENT_SCENARIOS.filter((s) => resolutions[s.id]?.resolved).length,
+    [resolutions],
+  );
+  const totalScenarios = INCIDENT_SCENARIOS.length;
+  const resolvedPercent =
+    totalScenarios === 0 ? 0 : Math.round((resolvedCount / totalScenarios) * 100);
+
+  const logLines = useMemo(
+    () => activeScenario.rawLogSnippet.trim().split("\n"),
+    [activeScenario.rawLogSnippet],
+  );
+  const isResolved = validatedOption?.isRootCause === true;
+  const isWrong = validatedOption !== null && !validatedOption.isRootCause;
+  const severityMeta = SEVERITY_META[activeScenario.severity];
+  const dailyResolved = dailyHistory[today] === dailyScenario.id;
+  const streak = getDailyIncidentStreak(dailyHistory, new Date(`${today}T00:00:00Z`));
+
+  function loadDailyScenario() {
+    setDifficultyFilter("TODAY");
+    handleSelectScenario(dailyScenario);
+    if (!dailyResolved) {
+      setSelectedOptionId("");
+      setValidatedOption(null);
+    }
+  }
+
+  function levelLabel(level: IncidentLevel): string {
+    if (level === "BÁSICO") {
+      return "Básico · Iniciante";
+    }
+    return level === "INTERMEDIÁRIO" ? "Intermediário" : "Avançado";
+  }
+
+  return (
+    <div className="incident-lab-page">
+      <Breadcrumb
+        items={[
+          { label: "Início", to: paths.home },
+          { label: "Simulador de Incidentes", to: paths.incidents },
+        ]}
+      />
+
+      <section className="daily-incident" aria-labelledby="daily-incident-title">
+        <div>
+          <span className="daily-incident__badge"><Siren size={14} aria-hidden="true" /> Plantão do dia · UTC</span>
+          <h2 id="daily-incident-title">
+            Plantão de Sustentação de Hoje — {new Intl.DateTimeFormat("pt-BR", {
+              dateStyle: "long", timeZone: "UTC",
+            }).format(new Date(`${today}T00:00:00Z`))}
+          </h2>
+          <p>{dailyScenario.ticketNumber} · {dailyScenario.title}</p>
+          <p><strong>{streak} {streak === 1 ? "dia consecutivo" : "dias consecutivos"}</strong> · {dailyResolved ? "Plantão de hoje mitigado" : "Plantão de hoje pendente"}</p>
+        </div>
+        <Button type="button" variant="primary" size="sm" onClick={loadDailyScenario}>
+          <Siren size={15} aria-hidden="true" /> Acessar chamados de hoje
+        </Button>
+      </section>
+      {dailyError && <p className="daily-incident__error" role="alert">{dailyError}</p>}
+
+      <header className="playbook-hero incident-hero">
+        <div className="playbook-hero__top">
+          <div className="playbook-hero__title-block">
+            <span className="eyebrow" style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <Siren size={14} aria-hidden="true" />
+              War Room Lab · Observabilidade & Sustentação N3
+            </span>
+            <h1 className="page-title" style={{ marginTop: "6px", marginBottom: "8px" }}>
+              Simulador de Incidentes em Produção
+            </h1>
+            <p className="page-subtitle" style={{ marginBottom: 0 }}>
+              Investigue chamados críticos da operação, inspecione a stack trace real no terminal de
+              logs e identifique a causa raiz antes de aplicar o hotfix.
+            </p>
+          </div>
+
+          <div className="playbook-hero__counter">
+            <span className="playbook-hero__counter-badge">
+              <Activity size={15} strokeWidth={2} aria-hidden="true" />
+              {resolvedCount} / {totalScenarios} incidentes mitigados
+            </span>
+            <span className="playbook-hero__counter-sub">
+              Taxa de resolução de chamados: {resolvedPercent}%
+            </span>
+            <ProgressBar
+              value={resolvedPercent}
+              label={`Incidentes resolvidos: ${resolvedCount} de ${totalScenarios}`}
+            />
+          </div>
+        </div>
+      </header>
+
+      <section className="incident-filter" aria-label="Filtrar chamados por dificuldade">
+        <span className="incident-filter__label">Chamados</span>
+        <div className="incident-filter__controls" role="group" aria-label="Dificuldade">
+          {([
+            ["TODAY", "Plantão de Hoje"],
+            ["ALL", "Todos os Chamados"],
+            ["BÁSICO", "Básicos"],
+            ["AVANÇADO", "Avançados"],
+          ] as const).map(([filter, label]) => (
+            <button
+              key={filter}
+              type="button"
+              className={`incident-filter__button${
+                difficultyFilter === filter ? " incident-filter__button--active" : ""
+              }`}
+              aria-pressed={difficultyFilter === filter}
+              onClick={() => {
+                if (filter === "TODAY") {
+                  loadDailyScenario();
+                  return;
+                }
+                setDifficultyFilter(filter);
+                const matchingScenarios = INCIDENT_SCENARIOS.filter((scenario) => {
+                  if (filter === "ALL") {
+                    return true;
+                  }
+                  return filter === "BÁSICO"
+                    ? scenario.level === "BÁSICO"
+                    : scenario.level !== "BÁSICO";
+                });
+                if (!matchingScenarios.some((scenario) => scenario.id === selectedId)) {
+                  const firstMatch = matchingScenarios[0];
+                  if (firstMatch) {
+                    handleSelectScenario(firstMatch);
+                  }
+                }
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section aria-label="Fila de Chamados de Produção" className="incident-tickets-grid">
+        {filteredScenarios.map((scenario) => {
+          const isCurrent = scenario.id === activeScenario.id;
+          const isTicketSolved = Boolean(resolutions[scenario.id]?.resolved);
+          const meta = SEVERITY_META[scenario.severity];
+
+          return (
+            <button
+              key={scenario.id}
+              type="button"
+              onClick={() => handleSelectScenario(scenario)}
+              className={`incident-ticket-btn${isCurrent ? " incident-ticket-btn--active" : ""}${
+                isTicketSolved ? " incident-ticket-btn--solved" : ""
+              }`}
+              aria-pressed={isCurrent}
+            >
+              <div className="incident-ticket-btn__top">
+                <span className="incident-ticket-btn__number">{scenario.ticketNumber}</span>
+                <span className={`incident-severity ${meta.badgeClass}`}>
+                  {scenario.severity}
+                </span>
+              </div>
+
+              <strong className="incident-ticket-btn__title">{scenario.title}</strong>
+              <span className="incident-level">{levelLabel(scenario.level)}</span>
+
+              <div className="incident-ticket-btn__footer">
+                <span className="incident-ticket-btn__service">{scenario.serviceName}</span>
+                <span
+                  className={`incident-ticket-btn__status ${
+                    isTicketSolved
+                      ? "incident-ticket-btn__status--solved"
+                      : "incident-ticket-btn__status--open"
+                  }`}
+                >
+                  {isTicketSolved ? (
+                    <>
+                      <CheckCircle2 size={12} strokeWidth={2.2} aria-hidden="true" />
+                      Mitigado
+                    </>
+                  ) : (
+                    <>
+                      <Flame size={12} strokeWidth={2} aria-hidden="true" />
+                      Em Aberto
+                    </>
+                  )}
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+
+      <Card>
+        <article className="incident-workspace" aria-labelledby="incident-active-title">
+          <div className="lesson-challenge__header">
+            <div className="lesson-challenge__title-group">
+              <div className="lesson-challenge__badges-row">
+                <span className="incident-ticket-tag">
+                  <Terminal size={13} strokeWidth={2} aria-hidden="true" />
+                  Chamado {activeScenario.ticketNumber}
+                </span>
+                <span className={`incident-severity ${severityMeta.badgeClass}`}>
+                  {activeScenario.severity}
+                </span>
+                <span className="incident-level">{levelLabel(activeScenario.level)}</span>
+                <span className="lesson-challenge__branch-badge">
+                  serviço: {activeScenario.serviceName}
+                </span>
+              </div>
+
+              <h2 id="incident-active-title" className="card-title">
+                {activeScenario.title}
+              </h2>
+              <p className="incident-workspace__context">{activeScenario.simpleContext}</p>
+            </div>
+
+            {isResolved && (
+              <span className="chip lesson-challenge__mastery-chip celebrate-pop">
+                <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
+                [Incidente Mitigado]
+              </span>
+            )}
+
+            {isWrong && (
+              <span className="chip lesson-challenge__changes-chip celebrate-pop">
+                <ShieldAlert size={15} strokeWidth={2} aria-hidden="true" />
+                [Hipótese Descartada]
+              </span>
+            )}
+          </div>
+
+          <aside className="incident-governance" aria-label="Regra de Governança de APIs Aplicada">
+            <div className="incident-governance__title">
+              <ShieldCheck size={17} aria-hidden="true" />
+              <strong>Regra de Governança de APIs Aplicada</strong>
+            </div>
+            <p>{activeScenario.governanceRule}</p>
+          </aside>
+
+          <section className="incident-learning-card" aria-labelledby="incident-learning-title">
+            <div className="incident-learning-card__heading">
+              <BookOpenCheck size={18} aria-hidden="true" />
+              <h3 id="incident-learning-title">Onde Aprender a Teoria</h3>
+            </div>
+            <div className="incident-learning-card__actions">
+              {activeScenario.recommendedConceptId && (
+                <Link
+                  className="btn btn--primary btn--sm"
+                  to={paths.concept(activeScenario.recommendedConceptId)}
+                >
+                  <PlayCircle size={15} aria-hidden="true" />
+                  Assistir Aula Recomendada
+                  {activeScenario.recommendedConceptTitle
+                    ? `: ${activeScenario.recommendedConceptTitle}`
+                    : ""}
+                </Link>
+              )}
+              <Link className="btn btn--neutral btn--sm" to={paths.playbook}>
+                <BookOpenCheck size={15} aria-hidden="true" />
+                Consultar Regra no Playbook
+              </Link>
+            </div>
+          </section>
+
+          {activeScenario.payloadSnippet && (
+            <details className="incident-payload">
+              <summary className="incident-payload__summary">
+                <span>Inspecionar Chamada HTTP (Payload &amp; Headers)</span>
+                <span className="incident-payload__method">
+                  {activeScenario.payloadSnippet.method}
+                </span>
+                <code>{activeScenario.payloadSnippet.endpoint}</code>
+              </summary>
+              <div className="incident-payload__content">
+                <div className="incident-payload__exchange">
+                  <section className="incident-payload__block">
+                    <h4>Requisição · Headers</h4>
+                    <pre>
+                      <code>
+                        {JSON.stringify(activeScenario.payloadSnippet.headers, null, 2)}
+                      </code>
+                    </pre>
+                  </section>
+
+                  {activeScenario.payloadSnippet.requestBody && (
+                    <section className="incident-payload__block">
+                      <h4>Requisição · Body JSON</h4>
+                      <pre>
+                        <code>{activeScenario.payloadSnippet.requestBody}</code>
+                      </pre>
+                    </section>
+                  )}
+
+                  <section className="incident-payload__block">
+                    <h4>
+                      Resposta · HTTP {activeScenario.payloadSnippet.responseStatus}
+                    </h4>
+                    {activeScenario.payloadSnippet.responseHeaders && (
+                      <div className="incident-payload__response-headers">
+                        <h5>Headers</h5>
+                        <pre>
+                          <code>
+                            {JSON.stringify(
+                              activeScenario.payloadSnippet.responseHeaders,
+                              null,
+                              2,
+                            )}
+                          </code>
+                        </pre>
+                      </div>
+                    )}
+                    <h5>Body JSON</h5>
+                    <pre>
+                      <code>{activeScenario.payloadSnippet.responseBody}</code>
+                    </pre>
+                  </section>
+                </div>
+              </div>
+            </details>
+          )}
+
+          <div
+            className="lesson-challenge__code-window incident-log-window"
+            aria-label={`Stack trace do chamado ${activeScenario.ticketNumber}`}
+          >
+            <div className="lesson-challenge__code-topbar">
+              <div className="lesson-challenge__window-dots" aria-hidden="true">
+                <span className="dot dot--red" />
+                <span className="dot dot--yellow" />
+                <span className="dot dot--green" />
+              </div>
+              <span className="lesson-challenge__file-path">
+                /var/log/devlife/{activeScenario.serviceName}/error.log
+              </span>
+              <span className="lesson-challenge__lang-tag">Stack Trace · JVM</span>
+            </div>
+
+            <div className="incident-log-lines" role="region" aria-label="Linhas do log de erro">
+              {logLines.map((line, idx) => {
+                const isCulprit = line.includes(activeScenario.culpritLineFragment);
+                return (
+                  <div
+                    key={`${activeScenario.id}-log-${idx + 1}`}
+                    className={`incident-log-line${
+                      isCulprit ? " incident-log-line--culprit" : ""
+                    }`}
+                  >
+                    <span className="incident-log-line__num" aria-hidden="true">
+                      {idx + 1}
+                    </span>
+                    <code className="incident-log-line__text">{line}</code>
+                    {isCulprit && (
+                      <span className="incident-log-line__badge">
+                        <AlertTriangle size={11} aria-hidden="true" />
+                        Linha Causadora
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <aside className="incident-ai-card" aria-labelledby="incident-ai-title">
+            <div className="incident-ai-card__content">
+              <div className="incident-ai-card__title">
+                <Sparkles size={18} aria-hidden="true" />
+                <h3 id="incident-ai-title">Como Pedir Ajuda à IA</h3>
+              </div>
+              <p>
+                Copie o contexto e os logs deste chamado e cole no Copilot. Peça para explicar
+                a causa em português simples, sugerir uma correção e indicar como testá-la.
+                Use a resposta como apoio e confira as recomendações com a equipe.
+              </p>
+            </div>
+            <Button
+              type="button"
+              variant={copiedPrompt ? "primary" : "neutral"}
+              size="sm"
+              onClick={handleCopyPrompt}
+            >
+              {copiedPrompt ? (
+                <>
+                  <Check size={14} aria-hidden="true" />
+                  Copiado!
+                </>
+              ) : (
+                <>
+                  <Copy size={14} aria-hidden="true" />
+                  Copiar Prompt para a IA
+                </>
+              )}
+            </Button>
+          </aside>
+          {copyError && (
+            <p className="incident-copy-error" role="status">
+              {copyError}
+            </p>
+          )}
+
+          <form className="lesson-challenge__form" onSubmit={handleValidateDiagnosis}>
+            <p className="lesson-challenge__question">{activeScenario.question}</p>
+
+            <div
+              className="lesson-challenge__options"
+              role="radiogroup"
+              aria-label="Hipóteses de diagnóstico de causa raiz"
+            >
+              {activeScenario.options.map((option, index) => {
+                const isSelected = selectedOptionId === option.id;
+                const optionLetter = String.fromCharCode(65 + index);
+                let stateClass = "";
+                if (validatedOption && isSelected) {
+                  stateClass = option.isRootCause
+                    ? " field__option--correct"
+                    : " field__option--wrong";
+                } else if (isSelected) {
+                  stateClass = " field__option--selected";
+                }
+
+                return (
+                  <label
+                    key={option.id}
+                    className={`field__option lesson-challenge__option${stateClass}`}
+                  >
+                    <input
+                      type="radio"
+                      name={`incident-${activeScenario.id}`}
+                      value={option.id}
+                      checked={isSelected}
+                      disabled={isResolved}
+                      onChange={() => {
+                        setSelectedOptionId(option.id);
+                        if (isWrong) {
+                          setValidatedOption(null);
+                        }
+                      }}
+                    />
+                    <span className="lesson-challenge__option-badge" aria-hidden="true">
+                      {optionLetter}
+                    </span>
+                    <div className="lesson-challenge__option-content">
+                      <span className="lesson-challenge__option-label">
+                        Hipótese Técnica #{index + 1}:
+                      </span>{" "}
+                      <span className="lesson-challenge__option-body">{option.text}</span>
+                    </div>
+                  </label>
+                );
+              })}
+            </div>
+
+            {validatedOption && (
+              <div
+                className={`lesson-challenge__feedback ${
+                  isResolved
+                    ? "lesson-challenge__feedback--correct celebrate-pop"
+                    : "lesson-challenge__feedback--wrong"
+                }`}
+                role="status"
+              >
+                <div className="lesson-challenge__feedback-title">
+                  {isResolved ? (
+                    <>
+                      <CheckCircle2 size={16} aria-hidden="true" />
+                      <strong>Causa Raiz Confirmada! Veja o Post-Mortem e o Hotfix:</strong>
+                    </>
+                  ) : (
+                    <>
+                      <AlertCircle size={16} aria-hidden="true" />
+                      <strong>Esta hipótese não explica a stack trace — analise o parecer:</strong>
+                    </>
+                  )}
+                </div>
+                <p className="lesson-challenge__feedback-text">{validatedOption.explanation}</p>
+              </div>
+            )}
+
+            {isResolved && (
+              <div className="incident-hotfix-box celebrate-pop">
+                <div className="playbook-snippet-head">
+                  <div className="incident-hotfix-box__title">
+                    <Wrench size={15} aria-hidden="true" />
+                    <strong>Hotfix Recomendado para Produção</strong>
+                  </div>
+
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                    <Button
+                      type="button"
+                      variant={copiedFix ? "primary" : "neutral"}
+                      size="sm"
+                      onClick={handleCopyRecommendedFix}
+                    >
+                      {copiedFix ? (
+                        <>
+                          <Check size={14} aria-hidden="true" />
+                          Copiado!
+                        </>
+                      ) : (
+                        <>
+                          <Copy size={14} aria-hidden="true" />
+                          Copiar Hotfix
+                        </>
+                      )}
+                    </Button>
+                    <Link to={paths.playbook} className="btn btn--neutral btn--sm">
+                      <BookOpenCheck size={14} aria-hidden="true" />
+                      Ver capítulo no Playbook
+                    </Link>
+                  </div>
+                </div>
+
+                <pre className="playbook-diff-pane__code incident-hotfix-box__code">
+                  <code>{activeScenario.recommendedFix}</code>
+                </pre>
+              </div>
+            )}
+
+            <div className="lesson-challenge__actions">
+              {!isResolved ? (
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={!selectedOptionId}
+                >
+                  <Siren size={15} strokeWidth={2} aria-hidden="true" />
+                  Confirmar Diagnóstico
+                </Button>
+              ) : (
+                <Button type="button" variant="neutral" size="sm" onClick={handleRetry}>
+                  <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />
+                  Simular chamado novamente
+                </Button>
+              )}
+            </div>
+          </form>
+        </article>
+      </Card>
+    </div>
+  );
+}

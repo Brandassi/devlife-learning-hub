@@ -12,14 +12,25 @@ export type CourseLevel = "Iniciante" | "Intermediário" | "Avançado";
 
 export type VideoIngestionSource = "youtube-playlist" | "local-mp4";
 
+export interface CourseModuleItem {
+  id: string;
+  title: string;
+  order: number;
+  lessonIds: string[];
+}
+
 export interface CourseVideoLesson {
   id: string;
   order: number;
   title: string;
+  moduleId?: string;
+  moduleTitle?: string;
   source: VideoIngestionSource;
   videoUrl: string;
   localFile?: string;
   playlistId?: string;
+  authorName?: string;
+  thumbnailUrl?: string;
 }
 
 export interface Course {
@@ -40,6 +51,9 @@ export interface Course {
   videoSource?: VideoIngestionSource;
   youtubePlaylistUrl?: string;
   youtubePlaylistId?: string;
+  authorName?: string;
+  thumbnailUrl?: string;
+  modules?: CourseModuleItem[];
   lessons?: CourseVideoLesson[];
 }
 
@@ -54,5 +68,8 @@ export interface CreateCourseInput {
   videoSource?: VideoIngestionSource;
   youtubePlaylistUrl?: string;
   youtubePlaylistId?: string;
+  authorName?: string;
+  thumbnailUrl?: string;
+  modules?: CourseModuleItem[];
   lessons?: CourseVideoLesson[];
 }

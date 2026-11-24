@@ -1,4 +1,5 @@
 import ConflictDrawer from "../components/conflicts/ConflictDrawer";
+import CourseCompletedModal from "../components/courses/CourseCompletedModal";
 import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
 import {colors} from "../theme";
@@ -21,6 +22,7 @@ export default function MainLayout({
       </main>
 
       <ConflictDrawer />
+      <CourseCompletedModal />
     </div>
     </CommandBarProvider>
   );

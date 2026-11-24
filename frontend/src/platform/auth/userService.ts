@@ -30,70 +30,12 @@ export interface NewUserInput {
 
 export type UserChanges = Partial<Pick<User, "firstName" | "lastName" | "phone" | "email" | "role" | "courseId">> & {
   password?: string;
+  confirmPassword?: string;
 };
 
-const DELETED_USERS_KEY = "devlife.deleted_users.v1";
-const USER_ROLES_MAP_KEY = "devlife.user_roles.v1";
-
-function readDeletedUserIds(): Set<string> {
-  if (typeof window === "undefined") {
-    return new Set();
-  }
-  try {
-    const raw = window.localStorage.getItem(DELETED_USERS_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    return Array.isArray(parsed) ? new Set(parsed.map(String)) : new Set();
-  } catch {
-    return new Set();
-  }
-}
-
-function recordDeletedUserId(id: string): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    const current = readDeletedUserIds();
-    current.add(id);
-    window.localStorage.setItem(DELETED_USERS_KEY, JSON.stringify([...current]));
-  } catch {
-    // Ignore storage write errors.
-  }
-}
-
-function readUserRolesMap(): Record<string, UserRole> {
-  if (typeof window === "undefined") {
-    return {};
-  }
-  try {
-    const raw = window.localStorage.getItem(USER_ROLES_MAP_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as Record<string, UserRole>)
-      : {};
-  } catch {
-    return {};
-  }
-}
-
-function setUserRoleOverride(userId: string, role: UserRole): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-  try {
-    const current = readUserRolesMap();
-    window.localStorage.setItem(USER_ROLES_MAP_KEY, JSON.stringify({ ...current, [userId]: role }));
-  } catch {
-    // Ignore storage write errors.
-  }
-}
-
 function attachCourse(user: User): User {
-  const rolesMap = readUserRolesMap();
-  const effectiveRole = rolesMap[user.id] ?? user.role;
   return {
     ...user,
-    role: effectiveRole,
     courseId: getUserCourseId(user.id, user.courseId),
   };
 }
@@ -105,7 +47,7 @@ export async function listUsers(filters: UserFilters = {}): Promise<User[]> {
     query.set("search", filters.search.trim());
   }
 
-  if (filters.role && filters.role !== "MANAGER") {
+  if (filters.role) {
     query.set("role", filters.role);
   }
 
@@ -114,58 +56,42 @@ export async function listUsers(filters: UserFilters = {}): Promise<User[]> {
   }
 
   const text = query.toString();
-  const deletedIds = readDeletedUserIds();
-  const users = (await api<{ users: User[] }>(`users${text ? `?${text}` : ""}`)).users
-    .filter((user) => !deletedIds.has(user.id))
-    .map(attachCourse);
-
-  const byRole = filters.role ? users.filter((user) => user.role === filters.role) : users;
+  const users = (await api<{ users: User[] }>(`users${text ? `?${text}` : ""}`)).users.map(attachCourse);
 
   if (filters.courseId) {
-    return byRole.filter((user) => user.courseId === filters.courseId);
+    return users.filter((user) => user.courseId === filters.courseId);
   }
 
-  return byRole;
+  return users;
 }
 
 export async function createUser(input: NewUserInput): Promise<User> {
-  const serverRole: UserRole = input.role === "MANAGER" ? "ADMIN" : input.role;
   const { user } = await api<{ user: User }>("users", {
     method: "POST",
-    body: { ...input, role: serverRole },
+    body: input,
   });
-
-  setUserRoleOverride(user.id, input.role);
 
   if (input.courseId) {
     setUserCourse(user.id, input.courseId);
   }
 
-  const enriched = attachCourse({ ...user, role: input.role });
+  const enriched = attachCourse(user);
   notify.userCreated(fullName(enriched), enriched.role);
 
   return enriched;
 }
 
 export async function updateUser(id: string, changes: UserChanges): Promise<User> {
-  const serverChanges = {
-    ...changes,
-    ...(changes.role === "MANAGER" ? { role: "ADMIN" as const } : {}),
-  };
   const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    body: serverChanges,
+    method: "PUT",
+    body: changes,
   });
-
-  if (changes.role) {
-    setUserRoleOverride(user.id, changes.role);
-  }
 
   if (changes.courseId) {
     setUserCourse(user.id, changes.courseId);
   }
 
-  const enriched = attachCourse(changes.role ? { ...user, role: changes.role } : user);
+  const enriched = attachCourse(user);
   notify.userUpdated(fullName(enriched));
 
   return enriched;
@@ -190,18 +116,20 @@ export async function activateUser(id: string): Promise<User> {
 export async function deleteUser(id: string, fallbackName = "Usuário"): Promise<void> {
   try {
     const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}`, { method: "DELETE" });
-    recordDeletedUserId(id);
     notify.userDeleted(fullName(user));
   } catch {
-    try {
-      const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}/disable`, { method: "POST" });
-      recordDeletedUserId(id);
-      notify.userDeleted(fullName(user));
-    } catch {
-      recordDeletedUserId(id);
-      notify.userDeleted(fallbackName);
-    }
+    const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}/delete`, { method: "POST" });
+    notify.userDeleted(fullName(user) || fallbackName);
   }
+}
+
+export interface RemoteExerciseAttempt {
+  conceptId?: string;
+  correct: boolean;
+  attempts: number;
+  score: number;
+  lastAnswer: string;
+  lastAttemptAt?: string;
 }
 
 export interface RemoteUserProgress {
@@ -216,6 +144,7 @@ export interface RemoteUserProgress {
       status: "NOT_STARTED" | "IN_PROGRESS" | "COMPLETED" | "REVIEW_NEEDED";
     }
   >;
+  exerciseAttempts?: Record<string, RemoteExerciseAttempt>;
 }
 
 export async function getUserProgress(id: string): Promise<RemoteUserProgress | null> {
@@ -224,6 +153,33 @@ export async function getUserProgress(id: string): Promise<RemoteUserProgress | 
   } catch {
     return null;
   }
+}
+
+export {
+  ackFeedback,
+  getManagerFeedback,
+  getManagerFeedbackHistory,
+  replyFeedback,
+  saveManagerFeedback,
+  updateFeedbackStatus,
+} from "../../services/managerService";
+export type {
+  AlignmentStatus,
+  ManagerFeedbackRecord,
+  SaveManagerFeedbackInput,
+} from "../../services/managerService";
+
+export async function updateOwnPassword(
+  userId: string,
+  newPassword: string,
+  confirmPassword: string,
+): Promise<User> {
+  const { user } = await api<{ user: User }>(`users/${encodeURIComponent(userId)}`, {
+    method: "PUT",
+    body: { password: newPassword, confirmPassword },
+  });
+  notify.passwordUpdated();
+  return user;
 }
 
 export function reportUserFailure(error: unknown): string {

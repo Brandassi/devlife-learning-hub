@@ -1,4 +1,6 @@
 import { useVideoProgress } from "../../hooks/useVideoProgress";
+import { notify } from "../../platform/notifications/notify";
+import { triggerLessonConfetti } from "../../services/celebrationService";
 import { colors } from "../../theme";
 import type { ConceptStatus } from "../../types/Concept";
 import { COMPLETION_THRESHOLD, conceptStatusMeta } from "../../utils/status";
@@ -52,7 +54,12 @@ export default function StudyProgressBlock({
 
         <p aria-live="polite" className="study-progress__status">
           <StatusDot status={status} />
-          <span style={{ color }}>{label}</span>
+          <span
+            className={status === "COMPLETED" ? "celebrate-pop" : undefined}
+            style={{ color }}
+          >
+            {label}
+          </span>
         </p>
 
         <p
@@ -74,7 +81,11 @@ export default function StudyProgressBlock({
           <Button
             size="sm"
             variant="neutral"
-            onClick={() => completeLesson(conceptId)}
+            onClick={() => {
+              completeLesson(conceptId);
+              triggerLessonConfetti();
+              notify.lessonCompleted();
+            }}
           >
             {status === "IN_PROGRESS"
               ? "Concluir aula"

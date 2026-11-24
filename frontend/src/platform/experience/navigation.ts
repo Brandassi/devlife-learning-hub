@@ -1,5 +1,6 @@
 import {
   Activity,
+  BookOpenCheck,
   ChartNoAxesColumn,
   DatabaseBackup,
   House,
@@ -8,6 +9,8 @@ import {
   MonitorSmartphone,
   RefreshCw,
   Route,
+  ShieldCheck,
+  Siren,
   UserCheck,
   Users,
 } from "lucide-react";
@@ -34,6 +37,9 @@ const LEARNING: NavigationItem[] = [
   { label: "Início", to: paths.home, icon: House, requires: "learning:use" },
   { label: "Cursos", to: paths.courses, icon: Library, requires: "learning:use" },
   { label: "Jornada", to: paths.journey, icon: Route, requires: "learning:use" },
+  { label: "Playbook Técnico", to: paths.playbook, icon: BookOpenCheck, requires: "learning:use" },
+  { label: "Simulador de Incidentes", to: paths.incidents, icon: Siren, requires: "learning:use" },
+  { label: "Auditoria de APIs", to: paths.apiGovernance, icon: ShieldCheck, requires: "learning:use" },
   { label: "Análises", to: paths.analytics, icon: ChartNoAxesColumn, requires: "learning:use" },
 ];
 
@@ -57,7 +63,7 @@ const MANAGER_GROUPS: NavigationGroup[] = [
     id: "learning",
     label: null,
     items: [
-      { label: "Acompanhamento de Alunos", to: paths.manager, icon: UserCheck, requires: "platform:view" },
+      { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "platform:view" },
     ],
   },
 ];

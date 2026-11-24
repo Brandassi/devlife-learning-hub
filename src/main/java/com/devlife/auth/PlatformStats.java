@@ -102,27 +102,29 @@ final class PlatformStats {
     }
 
     ObjectNode userProgress(String userId) throws StorageException {
-        try (Connection db = store.connect();
-                PreparedStatement q = db.prepareStatement(
-                        "SELECT concept_id, current_seconds, duration_seconds, watched_percent, status, is_last_played"
-                                + " FROM progress WHERE user_id = ?")) {
-            q.setString(1, userId);
+        ObjectNode body = JSON.objectNode();
+        body.put("userId", userId);
+        String lastConceptId = null;
+        ObjectNode concepts = body.putObject("concepts");
+        ObjectNode exerciseAttempts = body.putObject("exerciseAttempts");
 
-            ObjectNode body = JSON.objectNode();
-            body.put("userId", userId);
-            String lastConceptId = null;
-            ObjectNode concepts = body.putObject("concepts");
+        try (Connection db = store.connect()) {
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT concept_id, current_seconds, duration_seconds, watched_percent, status, is_last_played"
+                            + " FROM progress WHERE user_id = ?")) {
+                q.setString(1, userId);
 
-            try (ResultSet rows = q.executeQuery()) {
-                while (rows.next()) {
-                    String conceptId = rows.getString("concept_id");
-                    ObjectNode record = concepts.putObject(conceptId);
-                    record.put("currentTime", rows.getDouble("current_seconds"));
-                    record.put("duration", rows.getDouble("duration_seconds"));
-                    record.put("watchedPercent", rows.getDouble("watched_percent"));
-                    record.put("status", rows.getString("status"));
-                    if (rows.getBoolean("is_last_played")) {
-                        lastConceptId = conceptId;
+                try (ResultSet rows = q.executeQuery()) {
+                    while (rows.next()) {
+                        String conceptId = rows.getString("concept_id");
+                        ObjectNode record = concepts.putObject(conceptId);
+                        record.put("currentTime", rows.getDouble("current_seconds"));
+                        record.put("duration", rows.getDouble("duration_seconds"));
+                        record.put("watchedPercent", rows.getDouble("watched_percent"));
+                        record.put("status", rows.getString("status"));
+                        if (rows.getBoolean("is_last_played")) {
+                            lastConceptId = conceptId;
+                        }
                     }
                 }
             }
@@ -131,6 +133,31 @@ final class PlatformStats {
                 body.putNull("lastConceptId");
             } else {
                 body.put("lastConceptId", lastConceptId);
+            }
+
+            try (PreparedStatement q = db.prepareStatement(
+                    "SELECT exercise_id, concept_id, correct, attempts, score, last_answer, last_attempt_at"
+                            + " FROM exercise_attempts WHERE user_id = ? ORDER BY exercise_id")) {
+                q.setString(1, userId);
+
+                try (ResultSet rows = q.executeQuery()) {
+                    while (rows.next()) {
+                        String exerciseId = rows.getString("exercise_id");
+                        ObjectNode attempt = exerciseAttempts.putObject(exerciseId);
+                        String cId = rows.getString("concept_id");
+                        if (cId != null) {
+                            attempt.put("conceptId", cId);
+                        }
+                        attempt.put("correct", rows.getBoolean("correct"));
+                        attempt.put("attempts", rows.getInt("attempts"));
+                        attempt.put("score", rows.getDouble("score"));
+                        attempt.put("lastAnswer", rows.getString("last_answer"));
+                        LocalDateTime lastAt = rows.getObject("last_attempt_at", LocalDateTime.class);
+                        if (lastAt != null) {
+                            attempt.put("lastAttemptAt", AuthUser.iso(lastAt));
+                        }
+                    }
+                }
             }
 
             return body;

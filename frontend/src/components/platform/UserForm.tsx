@@ -55,15 +55,15 @@ export default function UserForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
 
-    const password = editing === null || values.password !== "" || values.confirmPassword !== "";
+    const changingPassword = editing === null || values.password.trim() !== "" || values.confirmPassword.trim() !== "";
     const problems = collect({
       firstName: checkName(values.firstName, "O nome"),
       lastName: checkName(values.lastName, "O sobrenome"),
       username: editing ? null : checkUsername(values.username),
       phone: checkPhone(values.phone),
       email: checkEmail(values.email),
-      password: password ? checkPassword(values.password) : null,
-      confirmPassword: password ? checkConfirmation(values.password, values.confirmPassword) : null,
+      password: changingPassword ? checkPassword(values.password) : null,
+      confirmPassword: changingPassword ? checkConfirmation(values.password, values.confirmPassword) : null,
     });
 
     setErrors(problems);
@@ -84,7 +84,9 @@ export default function UserForm({
             email: values.email,
             courseId: values.courseId,
             role: values.role,
-            ...(values.password ? { password: values.password } : {}),
+            ...(changingPassword && values.password === values.confirmPassword
+              ? { password: values.password, confirmPassword: values.confirmPassword }
+              : {}),
           })
         : await createUser({ ...values, role: values.role, courseId: values.courseId });
 
@@ -106,14 +108,15 @@ export default function UserForm({
         <Field
           label="Nome de usuário"
           autoCapitalize="none"
+          autoComplete="off"
           value={values.username}
           onChange={change("username")}
           error={errors.username}
           disabled={editing !== null}
           hint={editing ? "O nome de usuário não muda." : undefined}
         />
-        <Field label="Telefone" type="tel" value={values.phone} onChange={change("phone")} error={errors.phone} />
-        <Field label="E-mail" type="email" value={values.email} onChange={change("email")} error={errors.email} />
+        <Field label="Telefone" type="tel" autoComplete="off" value={values.phone} onChange={change("phone")} error={errors.phone} />
+        <Field label="E-mail" type="email" autoComplete="off" value={values.email} onChange={change("email")} error={errors.email} />
 
         <div className="field">
           <label className="field__label" htmlFor="user-role">

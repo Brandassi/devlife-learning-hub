@@ -1,9 +1,11 @@
+import { CheckCircle2 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
 import ConceptResources from "../../components/knowledge/ConceptResources";
 import LearningPath from "../../components/knowledge/LearningPath";
 import LearningResourceCard from "../../components/knowledge/LearningResourceCard";
+import LessonChallengeCard from "../../components/knowledge/LessonChallengeCard";
 import StudyGuide from "../../components/knowledge/StudyGuide";
 import StudyWorkspace from "../../components/knowledge/StudyWorkspace";
 import PracticeSection from "../../components/practice/PracticeSection";
@@ -13,9 +15,12 @@ import Button from "../../components/ui/Button";
 import StatusDot from "../../components/ui/StatusDot";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useScrollToHash } from "../../hooks/useScrollToHash";
+import { notify } from "../../platform/notifications/notify";
 import { paths } from "../../routes";
+import { triggerLessonConfetti } from "../../services/celebrationService";
 import { getConceptContent } from "../../services/contentService";
 import { getConceptDetail } from "../../services/knowledgeService";
+import { completeLesson } from "../../services/progressService";
 import { getResourceByConceptId } from "../../services/resourceService";
 import { getVideoUrl } from "../../services/videoService";
 import { conceptStatusMeta } from "../../utils/status";
@@ -30,6 +35,12 @@ export default function Concept() {
       {(concept) => {
         const status = conceptStatusMeta[concept.status];
         const resource = getResourceByConceptId(concept.id);
+
+        const handleCompleteLesson = () => {
+          completeLesson(concept.id);
+          triggerLessonConfetti();
+          notify.lessonCompleted(concept.title);
+        };
 
         return (
           <>
@@ -47,7 +58,12 @@ export default function Concept() {
 
             <p className="concept-meta">
               <StatusDot status={concept.status} />
-              <span style={{ color: status.color }}>{status.label}</span>
+              <span
+                className={concept.status === "COMPLETED" ? "celebrate-pop" : undefined}
+                style={{ color: status.color }}
+              >
+                {status.label}
+              </span>
               <span aria-hidden="true">·</span>
               <Link to={paths.knowledgeArea(concept.area.id)}>
                 {concept.area.title}
@@ -59,11 +75,13 @@ export default function Concept() {
             </section>
 
             {concept.status === "COMPLETED" && (
-              <MascotSpotlight
-                variant="achievement"
-                title="Lição concluída"
-                text={`Você concluiu “${concept.title}”. Excelente: o conceito foi concluído com sucesso e está consolidado na sua trilha.`}
-              />
+              <div className="celebrate-pop">
+                <MascotSpotlight
+                  variant="achievement"
+                  title="Lição concluída"
+                  text={`Você concluiu “${concept.title}”. Excelente: o conceito foi concluído com sucesso e está consolidado na sua trilha.`}
+                />
+              </div>
             )}
 
             <div className="stack">
@@ -73,6 +91,13 @@ export default function Concept() {
                 title={concept.title}
                 resource={resource}
                 showDetails={false}
+              />
+
+              <LessonChallengeCard
+                key={`challenge:${concept.id}`}
+                conceptId={concept.id}
+                conceptTitle={concept.title}
+                areaId={concept.area.id}
               />
 
               <StudyGuide
@@ -99,6 +124,12 @@ export default function Concept() {
             <ConceptResources key={`resources:${concept.id}`} conceptId={concept.id} />
 
             <div className="concept-actions">
+              {concept.status !== "COMPLETED" && (
+                <Button type="button" variant="primary" onClick={handleCompleteLesson}>
+                  <CheckCircle2 size={16} strokeWidth={2} aria-hidden="true" />
+                  Concluir aula
+                </Button>
+              )}
               <Button to={paths.journey} variant="neutral">
                 Explorar jornada
               </Button>

@@ -1,0 +1,283 @@
+import {
+  AlertCircle,
+  CheckCircle2,
+  GitBranch,
+  GitPullRequest,
+  RotateCcw,
+  ShieldAlert,
+  ShieldCheck,
+} from "lucide-react";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import type { FormEvent } from "react";
+import { notify } from "../../platform/notifications/notify";
+import { triggerLessonConfetti } from "../../services/celebrationService";
+import {
+  getCodeChallengeForConcept,
+  getConceptChallengeResult,
+  recordCodeChallengeAttempt,
+  subscribeToChallengeResults,
+} from "../../services/exerciseService";
+import type { CodeChallengeOption } from "../../services/exerciseService";
+import { completeLesson, flushProgress } from "../../services/progressService";
+import Button from "../ui/Button";
+import Card from "../ui/Card";
+
+interface LessonChallengeCardProps {
+  conceptId: string;
+  conceptTitle?: string;
+  areaId?: string;
+}
+
+function extractJavaFileName(codeSnippet: string, fallbackId: string): string {
+  const match = codeSnippet.match(/\b(?:class|interface|record|enum)\s+([A-Za-z0-9_]+)/);
+  if (match?.[1]) {
+    return `${match[1]}.java`;
+  }
+  const camel = fallbackId
+    .split("-")
+    .map((p) => p.charAt(0).toUpperCase() + p.slice(1))
+    .join("");
+  return `${camel || "ReviewSnippet"}.java`;
+}
+
+export default function LessonChallengeCard({
+  conceptId,
+  conceptTitle,
+  areaId,
+}: LessonChallengeCardProps) {
+  const challenge = useMemo(
+    () => getCodeChallengeForConcept(conceptId, conceptTitle, areaId),
+    [conceptId, conceptTitle, areaId],
+  );
+  const storedResult = useSyncExternalStore(
+    subscribeToChallengeResults,
+    () => getConceptChallengeResult(conceptId),
+    () => null,
+  );
+
+  const [selectedOptionId, setSelectedOptionId] = useState<string>(
+    () => storedResult?.selectedOptionId ?? "",
+  );
+  const [validatedOption, setValidatedOption] = useState<CodeChallengeOption | null>(() => {
+    if (!storedResult?.correct) {
+      return null;
+    }
+    return (
+      challenge.options.find((opt) => opt.id === storedResult.selectedOptionId) ??
+      challenge.options.find((opt) => opt.isCorrect) ??
+      null
+    );
+  });
+
+  const cleanCode = useMemo(
+    () => challenge.codeSnippet.replace(/\r\n/g, "\n").trim(),
+    [challenge.codeSnippet],
+  );
+  const lines = useMemo(() => cleanCode.split("\n"), [cleanCode]);
+  const codeFile = useMemo(
+    () => `src/main/java/com/devlife/review/${extractJavaFileName(cleanCode, conceptId)}`,
+    [cleanCode, conceptId],
+  );
+
+  function handleValidate(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedOptionId) {
+      return;
+    }
+
+    const outcome = recordCodeChallengeAttempt(challenge, selectedOptionId);
+    if (!outcome) {
+      return;
+    }
+
+    setValidatedOption(outcome.option);
+
+    if (outcome.option.isCorrect) {
+      completeLesson(conceptId);
+      flushProgress();
+      triggerLessonConfetti();
+      notify.lessonCompleted(conceptTitle);
+    }
+  }
+
+  function handleRetry() {
+    setValidatedOption(null);
+    setSelectedOptionId("");
+  }
+
+  const isCorrect = validatedOption?.isCorrect === true;
+  const isWrong = validatedOption !== null && !validatedOption.isCorrect;
+
+  return (
+    <section aria-labelledby={`challenge-heading-${conceptId}`} className="lesson-challenge-section">
+      <Card>
+        <div className="lesson-challenge__header">
+          <div className="lesson-challenge__title-group">
+            <div className="lesson-challenge__badges-row">
+              <span className="lesson-challenge__pr-badge">
+                <GitPullRequest size={14} strokeWidth={2} aria-hidden="true" />
+                [Pull Request Review]
+              </span>
+              <div className="lesson-challenge__branches" aria-label="Branches do Pull Request">
+                <span className="lesson-challenge__branch-badge lesson-challenge__branch-badge--target">
+                  <GitBranch size={12} strokeWidth={2} aria-hidden="true" />
+                  main
+                </span>
+                <span className="lesson-challenge__branch-arrow" aria-hidden="true">
+                  ←
+                </span>
+                <span className="lesson-challenge__branch-badge lesson-challenge__branch-badge--source">
+                  <GitBranch size={12} strokeWidth={2} aria-hidden="true" />
+                  feature/{conceptId}
+                </span>
+              </div>
+            </div>
+
+            <h2 id={`challenge-heading-${conceptId}`} className="card-title lesson-challenge__pr-title">
+              {challenge.prTitle}
+            </h2>
+          </div>
+
+          {isCorrect && (
+            <span className="chip lesson-challenge__mastery-chip celebrate-pop">
+              <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
+              [PR Aprovado com Sucesso]
+            </span>
+          )}
+
+          {isWrong && (
+            <span className="chip lesson-challenge__changes-chip celebrate-pop">
+              <ShieldAlert size={15} strokeWidth={2} aria-hidden="true" />
+              [Alterações Solicitadas]
+            </span>
+          )}
+        </div>
+
+        <form className="lesson-challenge__form" onSubmit={handleValidate}>
+          <div className="lesson-challenge__code-window" aria-label={`Arquivo Java: ${codeFile}`}>
+            <div className="lesson-challenge__code-topbar">
+              <div className="lesson-challenge__window-dots" aria-hidden="true">
+                <span className="dot dot--red" />
+                <span className="dot dot--yellow" />
+                <span className="dot dot--green" />
+              </div>
+              <span className="lesson-challenge__file-path">{codeFile}</span>
+              <span className="lesson-challenge__lang-tag">Java 21</span>
+            </div>
+
+            <div className="lesson-challenge__code-body" role="region" aria-label="Snippet de código Java para revisão">
+              <div className="lesson-challenge__gutter" aria-hidden="true">
+                {lines.map((_, i) => (
+                  <span key={`${conceptId}-ln-${i + 1}`} className="lesson-challenge__line-num">
+                    {i + 1}
+                  </span>
+                ))}
+              </div>
+              <pre className="lesson-challenge__code-pre">
+                <code>{cleanCode}</code>
+              </pre>
+            </div>
+          </div>
+
+          <p className="lesson-challenge__question">{challenge.question}</p>
+
+          <div className="lesson-challenge__options" role="radiogroup" aria-label="Pareceres técnicos do Code Review">
+            {challenge.options.map((option, index) => {
+              const isSelected = selectedOptionId === option.id;
+              const optionLetter = String.fromCharCode(65 + index);
+              const cleanText = option.text.replace(/^Parecer Técnico\s*#\d+\s*:?\s*/i, "").trim();
+              let stateClass = "";
+              if (validatedOption && isSelected) {
+                stateClass = option.isCorrect
+                  ? " field__option--correct"
+                  : " field__option--wrong";
+              } else if (isSelected) {
+                stateClass = " field__option--selected";
+              }
+
+              return (
+                <label
+                  key={option.id}
+                  className={`field__option lesson-challenge__option${stateClass}`}
+                >
+                  <input
+                    type="radio"
+                    name={`challenge-${challenge.id}`}
+                    value={option.id}
+                    checked={isSelected}
+                    disabled={isCorrect}
+                    onChange={() => {
+                      setSelectedOptionId(option.id);
+                      if (isWrong) {
+                        setValidatedOption(null);
+                      }
+                    }}
+                  />
+                  <span className="lesson-challenge__option-badge" aria-hidden="true">
+                    {optionLetter}
+                  </span>
+                  <div className="lesson-challenge__option-content">
+                    <span className="lesson-challenge__option-label">
+                      Parecer Técnico #{index + 1}:
+                    </span>{" "}
+                    <span className="lesson-challenge__option-body">{cleanText}</span>
+                  </div>
+                </label>
+              );
+            })}
+          </div>
+
+          {validatedOption && (
+            <div
+              className={`lesson-challenge__feedback ${
+                isCorrect
+                  ? "lesson-challenge__feedback--correct celebrate-pop"
+                  : "lesson-challenge__feedback--wrong"
+              }`}
+              role="status"
+            >
+              <div className="lesson-challenge__feedback-title">
+                {isCorrect ? (
+                  <>
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <strong>[PR Aprovado com Sucesso] · Parecer do Tech Lead:</strong>
+                  </>
+                ) : (
+                  <>
+                    <AlertCircle size={16} aria-hidden="true" />
+                    <strong>[Alterações Solicitadas] · Por que revisar novamente:</strong>
+                  </>
+                )}
+              </div>
+              <p className="lesson-challenge__feedback-text">{validatedOption.explanation}</p>
+            </div>
+          )}
+
+          <div className="lesson-challenge__actions">
+            {!isCorrect ? (
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={!selectedOptionId}
+              >
+                <GitPullRequest size={15} strokeWidth={2} aria-hidden="true" />
+                Validar Resposta
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="neutral"
+                size="sm"
+                onClick={handleRetry}
+              >
+                <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />
+                Reanalisar Pull Request
+              </Button>
+            )}
+          </div>
+        </form>
+      </Card>
+    </section>
+  );
+}

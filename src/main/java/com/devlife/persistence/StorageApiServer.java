@@ -325,6 +325,11 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             return;
         }
 
+        if (name.equals("exercises/attempts")) {
+            routeExerciseAttempts(exchange, method);
+            return;
+        }
+
         Section section = SECTIONS.get(name);
 
         if (section == null) {
@@ -499,6 +504,56 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             }
             default -> throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: " + method + " /api/events/" + name);
         }
+    }
+
+    private void routeExerciseAttempts(HttpExchange exchange, String method) throws IOException, StorageException {
+        Principal principal = authorize(exchange);
+        String userId = principal.user().id();
+
+        if (method.equals("GET")) {
+            reply(exchange, 200, provider.loadExercises(userId));
+            return;
+        }
+
+        if (method.equals("POST") || method.equals("PUT")) {
+            JsonNode body = readBody(exchange);
+            JsonNode current = provider.loadExercises(userId);
+            ObjectNode merged = json.createObjectNode();
+            ObjectNode resultsNode = merged.putObject("results");
+
+            if (current != null && current.path("results").isObject()) {
+                resultsNode.setAll((ObjectNode) current.path("results"));
+            }
+
+            if (body != null && body.path("results").isObject()) {
+                resultsNode.setAll((ObjectNode) body.path("results"));
+            } else if (body != null && body.isObject() && body.path("exerciseId").isTextual()) {
+                String exerciseId = body.path("exerciseId").asText();
+                ObjectNode item = resultsNode.putObject(exerciseId);
+                if (body.path("conceptId").isTextual()) {
+                    item.put("conceptId", body.path("conceptId").asText());
+                }
+                item.put("correct", body.path("correct").asBoolean(false));
+                item.put("attempts", Math.max(1, body.path("attempts").asInt(1)));
+                item.put("score", body.path("score").asDouble(body.path("correct").asBoolean(false) ? 10.0 : 0.0));
+                item.put("lastAnswer", body.path("lastAnswer").asText("0"));
+                item.put("lastAttemptAt", body.path("lastAttemptAt").asText(java.time.Instant.now().toString()));
+                if (body.path("exerciseFingerprint").isTextual()) {
+                    item.put("exerciseFingerprint", body.path("exerciseFingerprint").asText());
+                }
+            }
+
+            if (sync != null) {
+                sync.legacyPut(userId, principal.deviceId(), "practice", merged, false);
+            } else {
+                provider.saveExercises(userId, merged);
+            }
+
+            reply(exchange, 200, json.createObjectNode().put("saved", "exercise_attempts"));
+            return;
+        }
+
+        throw new StorageException(StorageErrorCode.NOT_FOUND, "Method " + method + " is not supported");
     }
 
     private static void requireMethod(String actual, String expected) throws StorageException {
@@ -775,6 +830,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         }
 
         return path.startsWith("/api/auth/") || path.startsWith("/api/users") || path.startsWith("/api/platform/")
+                || path.startsWith("/api/manager/")
                 ? MAX_AUTH_BODY_BYTES
                 : MAX_BODY_BYTES;
     }

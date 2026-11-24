@@ -334,7 +334,20 @@ public final class AuthService {
             }
         }
 
-        String password = body.has("password") ? Fields.password(body, "password", target.username()) : null;
+            String password = null;
+
+        if (body.has("password")) {
+            String rawPassword = Fields.text(body, "password");
+            if (rawPassword != null && !rawPassword.isBlank()) {
+                password = Fields.password(body, "password", target.username());
+                String confirmPassword = Fields.text(body, "confirmPassword");
+                if (confirmPassword == null || !confirmPassword.equals(password)) {
+                    throw Fields.invalid("confirmPassword", "Confirme a nova senha antes de salvar.");
+                }
+            }
+        }
+
+        boolean selfUpdate = id.equals(actor.user().id());
 
         return store.modify(id, new AuthStore.Modification(
                 body.has("firstName") ? Fields.name(body, "firstName", "O nome", 80) : null,
@@ -343,7 +356,8 @@ public final class AuthService {
                 body.has("email") ? Fields.email(body) : null,
                 role,
                 null,
-                password == null ? null : PasswordHasher.hash(password)));
+                password == null ? null : PasswordHasher.hash(password),
+                !selfUpdate));
     }
 
     public AuthUser setStatus(Principal actor, String id, AccountStatus status) throws StorageException {
@@ -376,6 +390,81 @@ public final class AuthService {
     public ObjectNode userProgress(Principal actor, String userId) throws StorageException {
         require(actor, Permission.PLATFORM_VIEW);
         return stats.userProgress(userId);
+    }
+
+    public ObjectNode getManagerFeedback(Principal actor, String studentId) throws StorageException {
+        require(actor, Permission.LEARNING_USE);
+        ObjectNode body = JSON.objectNode();
+        Optional<AuthStore.ManagerFeedback> found = store.findActiveFeedback(studentId);
+        if (found.isPresent()) {
+            body.set("feedback", found.get().toJson());
+        } else {
+            body.putNull("feedback");
+        }
+        return body;
+    }
+
+    public ObjectNode saveManagerFeedback(Principal actor, JsonNode body) throws StorageException {
+        require(actor, Permission.PLATFORM_VIEW);
+
+        String studentId = Fields.text(body, "studentId");
+        if (studentId == null || studentId.isBlank()) {
+            throw Fields.invalid("studentId", "Informe o colaborador para salvar o direcionamento.");
+        }
+
+        String goal = Fields.name(body, "goal", "A meta da sprint", 255);
+        String notes = Optional.ofNullable(Fields.text(body, "notes")).orElse("").trim();
+        String sprintTag = Optional.ofNullable(Fields.text(body, "sprintTag")).orElse("").trim();
+        if (sprintTag.length() > 64) {
+            sprintTag = sprintTag.substring(0, 64);
+        }
+
+        AuthStore.ManagerFeedback saved = store.saveFeedback(
+                studentId.trim(),
+                actor.user().id(),
+                goal,
+                notes,
+                sprintTag);
+
+        ObjectNode result = JSON.objectNode();
+        result.set("feedback", saved.toJson());
+        return result;
+    }
+
+    public ObjectNode getManagerFeedbackHistory(Principal actor, String studentId) throws StorageException {
+        require(actor, Permission.LEARNING_USE);
+        ObjectNode body = JSON.objectNode();
+        ArrayNode history = body.putArray("history");
+        for (AuthStore.ManagerFeedback item : store.listFeedbackHistory(studentId)) {
+            history.add(item.toJson());
+        }
+        return body;
+    }
+
+    public ObjectNode acknowledgeManagerFeedback(Principal actor, String feedbackId) throws StorageException {
+        require(actor, Permission.LEARNING_USE);
+        AuthStore.ManagerFeedback updated = store.acknowledgeFeedback(feedbackId);
+        ObjectNode body = JSON.objectNode();
+        body.set("feedback", updated.toJson());
+        return body;
+    }
+
+    public ObjectNode replyManagerFeedback(Principal actor, String feedbackId, JsonNode body) throws StorageException {
+        require(actor, Permission.LEARNING_USE);
+        String reply = Fields.name(body, "reply", "A resposta ou dúvida", 2000);
+        AuthStore.ManagerFeedback updated = store.replyToFeedback(feedbackId, reply);
+        ObjectNode result = JSON.objectNode();
+        result.set("feedback", updated.toJson());
+        return result;
+    }
+
+    public ObjectNode updateManagerFeedbackStatus(Principal actor, String feedbackId, JsonNode body) throws StorageException {
+        require(actor, Permission.LEARNING_USE);
+        String status = Fields.name(body, "status", "O status", 32);
+        AuthStore.ManagerFeedback updated = store.setFeedbackStatus(feedbackId, status);
+        ObjectNode result = JSON.objectNode();
+        result.set("feedback", updated.toJson());
+        return result;
     }
 
     public ObjectNode analytics(Principal actor) throws StorageException {

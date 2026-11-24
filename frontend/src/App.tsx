@@ -25,6 +25,9 @@ import Users from "./pages/Users/Users";
 import Roles from "./pages/Roles/Roles";
 import Devices from "./pages/Devices/Devices";
 import ManagerView from "./pages/Manager/ManagerView";
+import PlaybookView from "./pages/Playbook/PlaybookView";
+import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
 
 export default function App() {
   const { mode } = useAuth();
@@ -97,6 +100,21 @@ export default function App() {
           <Route
             path={routePatterns.analytics}
             element={<Analytics />}
+          />
+
+          <Route
+            path={routePatterns.playbook}
+            element={<PlaybookView />}
+          />
+
+          <Route
+            path={routePatterns.incidents}
+            element={<IncidentLabView />}
+          />
+
+          <Route
+            path={routePatterns.apiGovernance}
+            element={<ApiGovernanceView />}
           />
 
           <Route

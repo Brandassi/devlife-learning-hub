@@ -1,12 +1,19 @@
 import {
   ArrowRight,
   BookOpenCheck,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Clock3,
+  MessageSquareReply,
   NotebookPen,
   Route,
+  Send,
+  Target,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -15,6 +22,13 @@ import KnowledgeAreaCard from "../../components/knowledge/KnowledgeAreaCard";
 import SearchTrigger from "../../components/search/SearchTrigger";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
+import { reportUserFailure } from "../../platform/auth/userService";
+import {
+  ackFeedback,
+  getManagerFeedback,
+  replyFeedback,
+  type ManagerFeedbackRecord,
+} from "../../services/managerService";
 import { paths } from "../../routes";
 import { fullName } from "../../platform/identity/identity";
 import { getActiveCourse, subscribeActiveCourse } from "../../services/courseService";
@@ -85,12 +99,67 @@ export default function Home() {
     useAsyncData(loadAnalytics);
   const { session } = useAuth();
   const [activeCourseTitle, setActiveCourseTitle] = useState(() => getActiveCourse().title);
+  const [managerFeedback, setManagerFeedback] = useState<ManagerFeedbackRecord | null>(null);
+  const [replyOpen, setReplyOpen] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [busyFeedback, setBusyFeedback] = useState(false);
+  const [cardCollapsed, setCardCollapsed] = useState(false);
 
   useEffect(() => {
     return subscribeActiveCourse(() => {
       setActiveCourseTitle(getActiveCourse().title);
     });
   }, []);
+
+  useEffect(() => {
+    if (!session.userId || session.userId === "anonymous" || session.userId === "local") {
+      return;
+    }
+
+    let active = true;
+    getManagerFeedback(session.userId).then((fb) => {
+      if (active) {
+        setManagerFeedback(fb);
+        setReplyText(fb?.studentReply ?? "");
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [session.userId]);
+
+  async function handleAckFeedback() {
+    if (!managerFeedback || busyFeedback) {
+      return;
+    }
+    setBusyFeedback(true);
+    try {
+      const updated = await ackFeedback(managerFeedback.id);
+      setManagerFeedback(updated);
+    } catch (error) {
+      reportUserFailure(error);
+    } finally {
+      setBusyFeedback(false);
+    }
+  }
+
+  async function handleSendReply(event: FormEvent) {
+    event.preventDefault();
+    if (!managerFeedback || !replyText.trim() || busyFeedback) {
+      return;
+    }
+    setBusyFeedback(true);
+    try {
+      const updated = await replyFeedback(managerFeedback.id, replyText.trim());
+      setManagerFeedback(updated);
+      setReplyOpen(false);
+    } catch (error) {
+      reportUserFailure(error);
+    } finally {
+      setBusyFeedback(false);
+    }
+  }
 
   if (!knowledgeAreas || !path) {
     return null;
@@ -156,6 +225,141 @@ export default function Home() {
           <SearchTrigger label="Buscar aulas, notas e conteúdo" />
         </div>
       </header>
+
+      {managerFeedback && (
+        <section
+          className="home-leadership-card"
+          aria-label="Direcionamento da sua Liderança"
+        >
+          <div className="home-leadership-card__top">
+            <div className="home-leadership-card__badge-row">
+              <span className="home-leadership-card__icon" aria-hidden="true">
+                <Target size={18} strokeWidth={2} />
+              </span>
+              <div>
+                <span className="home-eyebrow">RECADO DA SUA GESTÃO · DIRECIONAMENTO DA SUA LIDERANÇA</span>
+                <h2 className="home-leadership-card__goal">{managerFeedback.goal}</h2>
+              </div>
+            </div>
+
+            <div className="home-leadership-card__meta">
+              <span
+                className={`home-leadership-card__status home-leadership-card__status--${
+                  managerFeedback.studentReply
+                    ? "discussion"
+                    : managerFeedback.studentAckAt
+                      ? "ack"
+                      : "new"
+                }`}
+              >
+                {managerFeedback.studentReply
+                  ? "EM_DISCUSSAO"
+                  : managerFeedback.studentAckAt
+                    ? "CIENTE"
+                    : "NOVO"}
+              </span>
+              {managerFeedback.sprintTag && (
+                <span className="home-leadership-card__sprint">{managerFeedback.sprintTag}</span>
+              )}
+              <span className="home-leadership-card__by">
+                Por {managerFeedback.managerName} ·{" "}
+                {new Date(managerFeedback.createdAt || managerFeedback.updatedAt).toLocaleDateString("pt-BR")}
+              </span>
+              <button
+                type="button"
+                className="home-leadership-card__collapse"
+                aria-expanded={!cardCollapsed}
+                aria-label={cardCollapsed ? "Expandir direcionamento" : "Recolher direcionamento"}
+                onClick={() => setCardCollapsed((prev) => !prev)}
+              >
+                {cardCollapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
+              </button>
+            </div>
+          </div>
+
+          {!cardCollapsed && (
+            <>
+              {managerFeedback.notes && (
+                <p className="home-leadership-card__notes">{managerFeedback.notes}</p>
+              )}
+
+              {managerFeedback.studentReply && !replyOpen && (
+                <div className="home-leadership-card__reply-box">
+                  <span className="home-leadership-card__reply-label">Sua resposta para a gestão:</span>
+                  <p>{managerFeedback.studentReply}</p>
+                </div>
+              )}
+
+              <div className="home-leadership-card__actions">
+                {managerFeedback.studentAckAt ? (
+                  <span className="home-leadership-card__ack-badge">
+                    <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
+                    Lido em {new Date(managerFeedback.studentAckAt).toLocaleDateString("pt-BR")}
+                  </span>
+                ) : (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="primary"
+                    disabled={busyFeedback}
+                    onClick={() => void handleAckFeedback()}
+                  >
+                    <CheckCircle2 size={15} strokeWidth={2} aria-hidden="true" />
+                    Marcar como Ciente
+                  </Button>
+                )}
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="neutral"
+                  onClick={() => setReplyOpen((open) => !open)}
+                >
+                  <MessageSquareReply size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {managerFeedback.studentReply
+                    ? "Editar Resposta / Observação"
+                    : "Responder / Tirar Dúvida"}
+                </Button>
+              </div>
+
+              {replyOpen && (
+                <form className="home-leadership-card__reply-form" onSubmit={handleSendReply}>
+                  <label className="field__label" htmlFor="home-leadership-reply-input">
+                    Envie uma dúvida técnica ou comentário sobre este direcionamento
+                  </label>
+                  <textarea
+                    id="home-leadership-reply-input"
+                    className="field__input course-modal__textarea"
+                    rows={2}
+                    placeholder="Ex.: Estou praticando os exercícios de JDBC e gostaria de alinhar o padrão de DAO na próxima 1:1."
+                    value={replyText}
+                    onChange={(event) => setReplyText(event.target.value)}
+                  />
+                  <div className="home-leadership-card__reply-buttons">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="neutral"
+                      onClick={() => setReplyOpen(false)}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="submit"
+                      size="sm"
+                      variant="primary"
+                      disabled={busyFeedback || !replyText.trim()}
+                    >
+                      <Send size={14} strokeWidth={1.8} aria-hidden="true" />
+                      {busyFeedback ? "Enviando…" : "Enviar Resposta"}
+                    </Button>
+                  </div>
+                </form>
+              )}
+            </>
+          )}
+        </section>
+      )}
 
       <section className="home-hero" aria-label="Resumo da trilha e próxima aula">
         <div className="home-hero__action">

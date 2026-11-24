@@ -1,29 +1,65 @@
 import {
+  Archive,
   Award,
   Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Clock,
+  Eye,
+  EyeOff,
   GraduationCap,
+  History,
+  KeyRound,
+  MessageSquarePlus,
+  MessageSquareReply,
   PlayCircle,
   Printer,
+  RotateCcw,
   ShieldCheck,
   Target,
   Users,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { useAuth } from "../../hooks/useAuth";
-import { getUserProgress, listUsers } from "../../platform/auth/userService";
-import type { RemoteUserProgress } from "../../platform/auth/userService";
+import {
+  getManagerFeedback,
+  getManagerFeedbackHistory,
+  getUserProgress,
+  listUsers,
+  reportUserFailure,
+  saveManagerFeedback,
+  updateFeedbackStatus,
+  updateOwnPassword,
+} from "../../platform/auth/userService";
+import type { ManagerFeedbackRecord, RemoteUserProgress } from "../../platform/auth/userService";
 import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { paths } from "../../routes";
 import { getActiveCourse, getUserCourse } from "../../services/courseService";
 import {
+  getConceptChallengeResult,
+  subscribeToChallengeResults,
+} from "../../services/exerciseService";
+import {
   concepts as generatedConcepts,
   knowledgeAreas as generatedAreas,
 } from "../../services/generatedData";
 import type { ConceptStatus } from "../../types/Concept";
+
+interface StudentLessonItem {
+  id: string;
+  title: string;
+  order: number;
+  status: ConceptStatus;
+  exerciseValidated: boolean;
+  exerciseAccuracy: number | null;
+}
 
 interface StudentModuleMetric {
   id: string;
@@ -33,6 +69,7 @@ interface StudentModuleMetric {
   total: number;
   percent: number;
   status: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED";
+  lessons: StudentLessonItem[];
 }
 
 interface StudentProgressAnalytics {
@@ -43,49 +80,10 @@ interface StudentProgressAnalytics {
   totalModules: number;
   currentLessonTitle: string;
   currentLessonModule: string;
+  exerciseMasteryPercent: number;
+  completedChallengesCount: number;
+  totalAttemptedChallenges: number;
   modules: StudentModuleMetric[];
-}
-
-function readLocalProgressForUser(
-  userId: string,
-  isBootstrapUser: boolean,
-): Record<string, { status?: string; watchedPercent?: number; currentTime?: number }> | null {
-  if (typeof window === "undefined") {
-    return null;
-  }
-
-  try {
-    const owner = window.localStorage.getItem("devlife.owner.v1");
-    const keysToTry = [
-      ...(owner === userId ? ["devlife.progress.v2"] : []),
-      `devlife.stash.${userId}.devlife.progress.v2`,
-      ...(isBootstrapUser ? ["devlife.stash.legacy.devlife.progress.v2", "devlife.progress.v2"] : []),
-    ];
-
-    for (const key of keysToTry) {
-      const raw = window.localStorage.getItem(key);
-      if (!raw) {
-        continue;
-      }
-      const parsed: unknown = JSON.parse(raw);
-      if (
-        parsed &&
-        typeof parsed === "object" &&
-        "concepts" in parsed &&
-        parsed.concepts &&
-        typeof parsed.concepts === "object"
-      ) {
-        return parsed.concepts as Record<
-          string,
-          { status?: string; watchedPercent?: number; currentTime?: number }
-        >;
-      }
-    }
-  } catch {
-    // Ignore storage read errors.
-  }
-
-  return null;
 }
 
 function normalizeStatus(
@@ -103,35 +101,70 @@ function normalizeStatus(
 }
 
 function computeStudentAnalytics(
-  user: User | null,
   remote: RemoteUserProgress | null,
+  isCurrentSessionUser: boolean,
 ): StudentProgressAnalytics {
-  const isBootstrapUser = user !== null && user.username.toLowerCase() === "gustavo";
-  const localConcepts = user ? readLocalProgressForUser(user.id, isBootstrapUser) : null;
   const remoteConcepts = remote?.concepts ?? {};
-  const hasRemoteEntries = Object.keys(remoteConcepts).length > 0;
-  const hasLocalEntries = localConcepts !== null && Object.keys(localConcepts).length > 0;
+  const remoteAttempts = remote?.exerciseAttempts ?? {};
+  const knownConceptIds = new Set(generatedConcepts.map((c) => c.id));
+
+  // Agrega tentativas por conceito e totais globais
+  const attemptsByConcept = new Map<string, { total: number; correct: number }>();
+  let totalCorrectExercises = 0;
+  let totalAttemptedExercises = 0;
+
+  for (const [exerciseId, attempt] of Object.entries(remoteAttempts)) {
+    const strippedId = exerciseId.replace(/^pr-review-/, "").replace(/-\d+$/, "");
+    const cId =
+      attempt.conceptId ??
+      (knownConceptIds.has(strippedId) ? strippedId : undefined);
+    totalAttemptedExercises += 1;
+    if (attempt.correct) {
+      totalCorrectExercises += 1;
+    }
+    if (cId) {
+      const current = attemptsByConcept.get(cId) ?? { total: 0, correct: 0 };
+      current.total += 1;
+      if (attempt.correct) {
+        current.correct += 1;
+      }
+      attemptsByConcept.set(cId, current);
+    }
+  }
+
+  // Se o aluno selecionado for o usuário da sessão atual, incorpora também os desafios salvos localmente
+  if (isCurrentSessionUser) {
+    for (const concept of generatedConcepts) {
+      const localChallenge = getConceptChallengeResult(concept.id);
+      if (localChallenge && !attemptsByConcept.has(concept.id)) {
+        attemptsByConcept.set(concept.id, {
+          total: 1,
+          correct: localChallenge.correct ? 1 : 0,
+        });
+        totalAttemptedExercises += 1;
+        if (localChallenge.correct) {
+          totalCorrectExercises += 1;
+        }
+      } else if (localChallenge?.correct) {
+        const existing = attemptsByConcept.get(concept.id);
+        if (existing && existing.correct === 0) {
+          existing.correct = 1;
+          totalCorrectExercises += 1;
+        }
+      }
+    }
+  }
 
   const statusByConceptId = new Map<string, ConceptStatus>();
 
   for (const concept of generatedConcepts) {
     const remoteEntry = remoteConcepts[concept.id];
-    const localEntry = localConcepts?.[concept.id];
 
     if (remoteEntry) {
       statusByConceptId.set(
         concept.id,
         normalizeStatus(remoteEntry.status, remoteEntry.watchedPercent, remoteEntry.currentTime),
       );
-    } else if (localEntry) {
-      statusByConceptId.set(
-        concept.id,
-        normalizeStatus(localEntry.status, localEntry.watchedPercent, localEntry.currentTime),
-      );
-    } else if (isBootstrapUser && !hasRemoteEntries && !hasLocalEntries) {
-      statusByConceptId.set(concept.id, normalizeStatus(concept.status));
-    } else if (isBootstrapUser && concept.status === "COMPLETED") {
-      statusByConceptId.set(concept.id, "COMPLETED");
     } else {
       statusByConceptId.set(concept.id, "NOT_STARTED");
     }
@@ -171,14 +204,30 @@ function computeStudentAnalytics(
       let completed = 0;
       let inProgress = 0;
 
-      for (const concept of areaConcepts) {
+      const lessons: StudentLessonItem[] = areaConcepts.map((concept, idx) => {
         const st = statusByConceptId.get(concept.id) ?? "NOT_STARTED";
         if (st === "COMPLETED") {
           completed += 1;
         } else if (st === "IN_PROGRESS") {
           inProgress += 1;
         }
-      }
+
+        const cStats = attemptsByConcept.get(concept.id);
+        const exerciseValidated = Boolean(cStats && cStats.correct > 0);
+        const exerciseAccuracy =
+          cStats && cStats.total > 0
+            ? Math.round((cStats.correct / cStats.total) * 100)
+            : null;
+
+        return {
+          id: concept.id,
+          title: concept.title,
+          order: idx + 1,
+          status: st,
+          exerciseValidated,
+          exerciseAccuracy: exerciseAccuracy !== null ? Math.min(100, exerciseAccuracy) : null,
+        };
+      });
 
       const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
       const status: StudentModuleMetric["status"] =
@@ -196,10 +245,16 @@ function computeStudentAnalytics(
         total,
         percent,
         status,
+        lessons,
       };
     });
 
   const completedModules = modules.filter((m) => m.status === "COMPLETED").length;
+
+  const exerciseMasteryPercent =
+    totalAttemptedExercises === 0
+      ? 0
+      : Math.round((totalCorrectExercises / totalAttemptedExercises) * 1000) / 10;
 
   const currentLessonTitle =
     completedLessons >= totalLessons && totalLessons > 0
@@ -223,6 +278,9 @@ function computeStudentAnalytics(
     totalModules: modules.length,
     currentLessonTitle,
     currentLessonModule,
+    exerciseMasteryPercent,
+    completedChallengesCount: totalCorrectExercises,
+    totalAttemptedChallenges: totalAttemptedExercises,
     modules,
   };
 }
@@ -233,6 +291,37 @@ export default function ManagerView() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [remoteProgress, setRemoteProgress] = useState<RemoteUserProgress | null>(null);
   const [loadingUsers, setLoadingUsers] = useState(true);
+  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
+
+  // Sprint Feedback state
+  const [feedbackGoal, setFeedbackGoal] = useState("");
+  const [feedbackNotes, setFeedbackNotes] = useState("");
+  const [feedbackSprintTag, setFeedbackSprintTag] = useState("");
+  const [lastFeedback, setLastFeedback] = useState<ManagerFeedbackRecord | null>(null);
+  const [feedbackHistory, setFeedbackHistory] = useState<ManagerFeedbackRecord[]>([]);
+  const [historyExpanded, setHistoryExpanded] = useState(true);
+  const [savingFeedback, setSavingFeedback] = useState(false);
+  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+
+  // Password Change Modal state
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [challengeRevision, setChallengeRevision] = useState(0);
+
+  useEffect(() => {
+    return subscribeToChallengeResults(() => {
+      setChallengeRevision((rev) => rev + 1);
+    });
+  }, []);
+
+  function toggleModule(moduleId: string) {
+    setExpandedModules((prev) => ({ ...prev, [moduleId]: !prev[moduleId] }));
+  }
 
   useEffect(() => {
     let active = true;
@@ -279,7 +368,21 @@ export default function ManagerView() {
     let active = true;
     getUserProgress(selectedUser.id).then((progress) => {
       if (active) {
-        setRemoteProgress(progress);
+        setRemoteProgress(progress ?? { userId: selectedUser.id, lastConceptId: null, concepts: {} });
+      }
+    });
+
+    Promise.all([
+      getManagerFeedback(selectedUser.id),
+      getManagerFeedbackHistory(selectedUser.id),
+    ]).then(([fb, history]) => {
+      if (active) {
+        setLastFeedback(fb);
+        setFeedbackHistory(history);
+        setFeedbackGoal(fb?.goal ?? "");
+        setFeedbackNotes(fb?.notes ?? "");
+        setFeedbackSprintTag(fb?.sprintTag ?? "");
+        setFeedbackError(null);
       }
     });
 
@@ -288,9 +391,116 @@ export default function ManagerView() {
     };
   }, [selectedUser]);
 
+  async function refreshFeedbackForSelected() {
+    if (!selectedUser) {
+      return;
+    }
+    const [fb, history] = await Promise.all([
+      getManagerFeedback(selectedUser.id),
+      getManagerFeedbackHistory(selectedUser.id),
+    ]);
+    setLastFeedback(fb);
+    setFeedbackHistory(history);
+  }
+
+  async function handleSaveFeedback(event: FormEvent) {
+    event.preventDefault();
+    if (!selectedUser) {
+      return;
+    }
+
+    const trimmedGoal = feedbackGoal.trim();
+    if (!trimmedGoal) {
+      setFeedbackError("Informe a meta principal da sprint para o colaborador.");
+      return;
+    }
+
+    setFeedbackError(null);
+    setSavingFeedback(true);
+
+    try {
+      const saved = await saveManagerFeedback({
+        studentId: selectedUser.id,
+        goal: trimmedGoal,
+        notes: feedbackNotes.trim(),
+        sprintTag: feedbackSprintTag.trim(),
+      });
+      setLastFeedback(saved);
+      await refreshFeedbackForSelected();
+    } catch (error) {
+      setFeedbackError(reportUserFailure(error));
+    } finally {
+      setSavingFeedback(false);
+    }
+  }
+
+  async function handleToggleArchiveFeedback(
+    item: ManagerFeedbackRecord,
+    nextStatus: "ACTIVE" | "ARCHIVED",
+  ) {
+    try {
+      await updateFeedbackStatus(item.id, nextStatus);
+      await refreshFeedbackForSelected();
+    } catch (error) {
+      reportUserFailure(error);
+    }
+  }
+
+  const canSavePassword =
+    newPassword.trim().length >= 8 &&
+    confirmPassword.trim().length >= 8 &&
+    newPassword === confirmPassword;
+
+  function closePasswordModal() {
+    setPasswordModalOpen(false);
+    setNewPassword("");
+    setConfirmPassword("");
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setPasswordError(null);
+  }
+
+  async function handleUpdatePassword(event: FormEvent) {
+    event.preventDefault();
+    setPasswordError(null);
+
+    const trimmedNew = newPassword.trim();
+    const trimmedConfirm = confirmPassword.trim();
+
+    if (!trimmedNew || !trimmedConfirm) {
+      setPasswordError("Preencha a nova senha e a confirmação antes de salvar.");
+      return;
+    }
+
+    if (trimmedNew.length < 8) {
+      setPasswordError("A nova senha deve ter pelo menos 8 caracteres.");
+      return;
+    }
+
+    if (trimmedNew !== trimmedConfirm) {
+      setPasswordError("A confirmação de senha não confere com a nova senha.");
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await updateOwnPassword(session.userId, trimmedNew, trimmedConfirm);
+      closePasswordModal();
+    } catch (error) {
+      setPasswordError(reportUserFailure(error));
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
   const analytics = useMemo(
-    () => computeStudentAnalytics(selectedUser, remoteProgress),
-    [selectedUser, remoteProgress],
+    () =>
+      computeStudentAnalytics(
+        remoteProgress && remoteProgress.userId === selectedUser?.id ? remoteProgress : null,
+        selectedUser?.id === session.userId,
+      ),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedUser?.id, session.userId, remoteProgress, challengeRevision],
   );
 
   const activeCourse = selectedUser
@@ -302,6 +512,11 @@ export default function ManagerView() {
 
   const progressFormatted = analytics.progressPercent.toLocaleString("pt-BR", {
     minimumFractionDigits: analytics.progressPercent % 1 === 0 ? 0 : 1,
+    maximumFractionDigits: 1,
+  });
+
+  const masteryFormatted = analytics.exerciseMasteryPercent.toLocaleString("pt-BR", {
+    minimumFractionDigits: analytics.exerciseMasteryPercent % 1 === 0 ? 0 : 1,
     maximumFractionDigits: 1,
   });
 
@@ -320,9 +535,9 @@ export default function ManagerView() {
       icon: GraduationCap,
     },
     {
-      label: "Percentual Geral de Conclusão",
-      value: `${progressFormatted}%`,
-      detail: `Taxa real de conclusão em ${activeCourse.title}`,
+      label: "Maturidade em Code Review & Boas Práticas",
+      value: `${masteryFormatted}% de assertividade`,
+      detail: `${analytics.completedChallengesCount} de ${analytics.totalAttemptedChallenges} cenários de PR analisados com sucesso`,
       icon: Target,
     },
     {
@@ -422,6 +637,20 @@ export default function ManagerView() {
               </span>
 
               <Button
+                variant="neutral"
+                onClick={() => {
+                  setPasswordError(null);
+                  setNewPassword("");
+                  setConfirmPassword("");
+                  setPasswordModalOpen(true);
+                }}
+                className="manager-password-btn"
+              >
+                <KeyRound size={16} strokeWidth={1.8} aria-hidden="true" />
+                Alterar Minha Senha
+              </Button>
+
+              <Button
                 variant="primary"
                 onClick={() => window.print()}
                 className="manager-print-btn"
@@ -472,50 +701,470 @@ export default function ManagerView() {
             {analytics.modules.map((module) => {
               const isCompleted = module.status === "COMPLETED";
               const isInProgress = module.status === "IN_PROGRESS";
+              const isExpanded = Boolean(expandedModules[module.id]);
 
               return (
-                <article className="analytics-module manager-module" key={module.id}>
-                  <div className="analytics-module__header">
-                    <h3>{module.title}</h3>
-                    <span
-                      className={`analytics-module__status${
-                        isCompleted
-                          ? " analytics-module__status--complete"
-                          : isInProgress
-                            ? " analytics-module__status--active"
-                            : ""
-                      }`}
+                <article
+                  className={`analytics-module manager-module${isExpanded ? " manager-module--expanded" : ""}`}
+                  key={module.id}
+                >
+                  <button
+                    type="button"
+                    className="manager-module__trigger"
+                    aria-expanded={isExpanded}
+                    aria-controls={`manager-module-lessons-${module.id}`}
+                    onClick={() => toggleModule(module.id)}
+                  >
+                    <div className="analytics-module__header manager-module__header">
+                      <h3>{module.title}</h3>
+                      <div className="manager-module__badges">
+                        <span
+                          className={`analytics-module__status${
+                            isCompleted
+                              ? " analytics-module__status--complete"
+                              : isInProgress
+                                ? " analytics-module__status--active"
+                                : ""
+                          }`}
+                        >
+                          {isCompleted ? (
+                            <>
+                              <Check size={14} aria-hidden="true" />
+                              Concluído
+                            </>
+                          ) : isInProgress ? (
+                            "Em andamento"
+                          ) : (
+                            "Não iniciado"
+                          )}
+                        </span>
+
+                        <span className="manager-module__chevron" aria-hidden="true">
+                          {isExpanded ? (
+                            <ChevronUp size={16} strokeWidth={2} />
+                          ) : (
+                            <ChevronDown size={16} strokeWidth={2} />
+                          )}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="analytics-module__metrics">
+                      <span>
+                        {module.completed} / {module.total} aulas
+                      </span>
+                      <strong>{module.percent}%</strong>
+                    </div>
+
+                    <ProgressBar
+                      value={module.percent}
+                      label={`${module.title}: ${module.percent}% concluído`}
+                    />
+                  </button>
+
+                  {isExpanded && (
+                    <div
+                      id={`manager-module-lessons-${module.id}`}
+                      className="manager-module__lessons"
+                      role="region"
+                      aria-label={`Aulas do módulo ${module.title}`}
                     >
-                      {isCompleted ? (
-                        <>
-                          <Check size={14} aria-hidden="true" />
-                          Concluído
-                        </>
-                      ) : isInProgress ? (
-                        "Em andamento"
-                      ) : (
-                        "Não iniciado"
-                      )}
-                    </span>
-                  </div>
-
-                  <div className="analytics-module__metrics">
-                    <span>
-                      {module.completed} / {module.total} aulas
-                    </span>
-                    <strong>{module.percent}%</strong>
-                  </div>
-
-                  <ProgressBar
-                    value={module.percent}
-                    label={`${module.title}: ${module.percent}% concluído`}
-                  />
+                      <ul className="manager-module__lessons-list">
+                        {module.lessons.map((lesson) => {
+                          const done = lesson.status === "COMPLETED";
+                          return (
+                            <li
+                              key={lesson.id}
+                              className={`manager-lesson-item ${
+                                done
+                                  ? "manager-lesson-item--completed"
+                                  : "manager-lesson-item--pending"
+                              }`}
+                            >
+                              <span className="manager-lesson-item__icon" aria-hidden="true">
+                                {done ? (
+                                  <CheckCircle2 size={15} strokeWidth={2} />
+                                ) : (
+                                  <Clock size={15} strokeWidth={1.8} />
+                                )}
+                              </span>
+                              <span className="manager-lesson-item__title">
+                                {String(lesson.order).padStart(2, "0")}. {lesson.title}
+                              </span>
+                              <div className="manager-lesson-item__badges">
+                                <span
+                                  className={`manager-lesson-item__challenge-badge ${
+                                    lesson.exerciseValidated
+                                      ? "manager-lesson-item__challenge-badge--validated"
+                                      : "manager-lesson-item__challenge-badge--pending"
+                                  }`}
+                                >
+                                  {lesson.exerciseValidated
+                                    ? "✓ PR Aprovado"
+                                    : "PR Pendente"}
+                                </span>
+                                <span className="manager-lesson-item__badge">
+                                  {done ? "Concluída" : "Pendente"}
+                                </span>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  )}
                 </article>
               );
             })}
           </div>
         </section>
+
+        <section
+          className="analytics-section manager-feedback-section"
+          aria-labelledby="manager-feedback-title"
+        >
+          <div className="analytics-section__heading">
+            <div>
+              <span className="analytics-section__eyebrow">ALINHAMENTO &amp; DIRECIONAMENTO</span>
+              <h2 id="manager-feedback-title">Direcionamento &amp; Metas da Sprint</h2>
+            </div>
+            {lastFeedback?.updatedAt && (
+              <span className="analytics-section__count">
+                Último alinhamento:{" "}
+                {new Date(lastFeedback.updatedAt).toLocaleDateString("pt-BR")}
+              </span>
+            )}
+          </div>
+
+          <form className="manager-feedback-card" onSubmit={handleSaveFeedback} noValidate>
+            <div className="manager-feedback-card__grid">
+              <div className="field">
+                <label className="field__label" htmlFor="manager-feedback-goal">
+                  Titulo ({collaboratorName})
+                </label>
+                <input
+                  id="manager-feedback-goal"
+                  className="field__input"
+                  type="text"
+                  placeholder="Ex.: revisar Tratamento de Exceções e concluir o módulo de JDBC"
+                  value={feedbackGoal}
+                  onChange={(event) => setFeedbackGoal(event.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="field">
+              <label className="field__label" htmlFor="manager-feedback-notes">
+                Assunto( conteudos a revisar, assuntos necessários etc...)
+              </label>
+              <textarea
+                id="manager-feedback-notes"
+                className="field__input course-modal__textarea"
+                rows={3}
+                placeholder="Revisar JFrame"
+                value={feedbackNotes}
+                onChange={(event) => setFeedbackNotes(event.target.value)}
+              />
+            </div>
+
+            {feedbackError && (
+              <p className="auth-form__error" role="alert">
+                {feedbackError}
+              </p>
+            )}
+
+            <div className="manager-feedback-card__actions">
+              <Button type="submit" variant="primary" disabled={savingFeedback}>
+                <MessageSquarePlus size={16} strokeWidth={1.8} aria-hidden="true" />
+                {savingFeedback ? "Salvando direcionamento…" : "Salvar Direcionamento"}
+              </Button>
+            </div>
+          </form>
+
+          <div className="manager-history">
+            <div className="manager-history__header">
+              <div className="manager-history__title-wrap">
+                <span className="manager-history__icon" aria-hidden="true">
+                  <History size={17} strokeWidth={2} />
+                </span>
+                <div>
+                  <h3 className="manager-history__title">Histórico de Alinhamentos (1:1)</h3>
+                  <span className="manager-history__subtitle">
+                    Registros de mentoria técnica, confirmação de leitura e respostas de {collaboratorName}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className="manager-notes-toggle"
+                aria-expanded={historyExpanded}
+                onClick={() => setHistoryExpanded((prev) => !prev)}
+              >
+                <span>
+                  {feedbackHistory.length}{" "}
+                  {feedbackHistory.length === 1 ? "registro" : "registros"}
+                </span>
+                {historyExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+              </button>
+            </div>
+
+            {historyExpanded && (
+              <div className="manager-history__body">
+                {feedbackHistory.length === 0 ? (
+                  <p className="manager-history__empty">
+                    Nenhum alinhamento registrado ainda para {collaboratorName}.
+                  </p>
+                ) : (
+                  <ul className="manager-history__list" aria-label="Lista de alinhamentos anteriores">
+                    {feedbackHistory.map((item) => {
+                      const isRead = Boolean(item.studentAckAt);
+                      const hasReply = Boolean(item.studentReply && item.studentReply.trim());
+                      const isArchived = item.status === "ARCHIVED";
+
+                      return (
+                        <li
+                          key={item.id}
+                          className={`manager-history-item${isArchived ? " manager-history-item--archived" : ""}`}
+                        >
+                          <div className="manager-history-item__top">
+                            <div className="manager-history-item__heading">
+                              <div className="manager-history-item__badges">
+                                {item.sprintTag && (
+                                  <span className="home-leadership-card__sprint">
+                                    {item.sprintTag}
+                                  </span>
+                                )}
+                                <span
+                                  className={`manager-history-item__status ${
+                                    isRead
+                                      ? "manager-history-item__status--read"
+                                      : "manager-history-item__status--pending"
+                                  }`}
+                                >
+                                  {isRead ? (
+                                    <>
+                                      <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />
+                                      Lido em{" "}
+                                      {new Date(item.studentAckAt!).toLocaleDateString("pt-BR")}
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Clock size={13} strokeWidth={1.8} aria-hidden="true" />
+                                      Pendente de leitura
+                                    </>
+                                  )}
+                                </span>
+                                {isArchived && (
+                                  <span className="manager-history-item__archived-tag">
+                                    Arquivado
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="manager-history-item__goal">{item.goal}</h4>
+                            </div>
+
+                            <div className="manager-history-item__meta">
+                              <span>
+                                {new Date(item.createdAt).toLocaleDateString("pt-BR")} · Por{" "}
+                                {item.managerName}
+                              </span>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="neutral"
+                                onClick={() =>
+                                  void handleToggleArchiveFeedback(
+                                    item,
+                                    isArchived ? "ACTIVE" : "ARCHIVED",
+                                  )
+                                }
+                              >
+                                {isArchived ? (
+                                  <>
+                                    <RotateCcw size={13} strokeWidth={1.8} aria-hidden="true" />
+                                    Reativar
+                                  </>
+                                ) : (
+                                  <>
+                                    <Archive size={13} strokeWidth={1.8} aria-hidden="true" />
+                                    Arquivar
+                                  </>
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+
+                          {item.notes && (
+                            <p className="manager-history-item__notes">{item.notes}</p>
+                          )}
+
+                          {hasReply && (
+                            <div className="manager-history-item__reply">
+                              <span className="manager-history-item__reply-head">
+                                <MessageSquareReply
+                                  size={14}
+                                  strokeWidth={2}
+                                  aria-hidden="true"
+                                />
+                                Resposta / Dúvida de {collaboratorName}:
+                              </span>
+                              <p>{item.studentReply}</p>
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        </section>
       </div>
+
+      {passwordModalOpen && (
+        <div className="course-modal-overlay" role="presentation">
+          <button
+            type="button"
+            className="course-modal-backdrop"
+            aria-label="Fechar modal de senha"
+            onClick={closePasswordModal}
+          />
+          <div
+            className="course-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="manager-password-modal-title"
+          >
+            <header className="course-modal__header">
+              <div>
+                <span className="eyebrow">Segurança da Conta</span>
+                <h2 id="manager-password-modal-title" className="course-modal__title">
+                  Alterar Minha Senha
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                className="course-modal__close"
+                onClick={closePasswordModal}
+                aria-label="Fechar"
+              >
+                <X size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </header>
+
+            <form
+              className="course-modal__form"
+              onSubmit={handleUpdatePassword}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !canSavePassword) {
+                  event.preventDefault();
+                }
+              }}
+              noValidate
+            >
+              <div className="field">
+                <label className="field__label" htmlFor="manager-new-password">
+                  Nova Senha
+                </label>
+                <div className="field__control">
+                  <input
+                    id="manager-new-password"
+                    className="field__input"
+                    type={showNewPassword ? "text" : "password"}
+                    autoComplete="off"
+                    placeholder="Pelo menos 8 caracteres"
+                    value={newPassword}
+                    onChange={(event) => setNewPassword(event.target.value)}
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    className="field__toggle"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setShowNewPassword((v) => !v);
+                    }}
+                    aria-label={showNewPassword ? "Ocultar senha" : "Mostrar senha"}
+                    aria-pressed={showNewPassword}
+                  >
+                    {showNewPassword ? (
+                      <EyeOff size={16} strokeWidth={1.6} />
+                    ) : (
+                      <Eye size={16} strokeWidth={1.6} />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="field">
+                <label className="field__label" htmlFor="manager-confirm-password">
+                  Confirmar Nova Senha
+                </label>
+                <div className="field__control">
+                  <input
+                    id="manager-confirm-password"
+                    className="field__input"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="off"
+                    placeholder="Repita a nova senha para habilitar o salvamento"
+                    value={confirmPassword}
+                    onChange={(event) => setConfirmPassword(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="field__toggle"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setShowConfirmPassword((v) => !v);
+                    }}
+                    aria-label={showConfirmPassword ? "Ocultar confirmação" : "Mostrar confirmação"}
+                    aria-pressed={showConfirmPassword}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff size={16} strokeWidth={1.6} />
+                    ) : (
+                      <Eye size={16} strokeWidth={1.6} />
+                    )}
+                  </button>
+                </div>
+                {newPassword.length > 0 && confirmPassword.length > 0 && newPassword !== confirmPassword && (
+                  <p className="field__error" role="alert">
+                    As senhas digitadas ainda não conferem.
+                  </p>
+                )}
+              </div>
+
+              {passwordError && (
+                <p className="auth-form__error" role="alert">
+                  {passwordError}
+                </p>
+              )}
+
+              <div className="course-modal__actions">
+                <Button
+                  type="button"
+                  variant="neutral"
+                  onClick={closePasswordModal}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={savingPassword || !canSavePassword}
+                >
+                  {savingPassword ? "Atualizando…" : "Salvar e Confirmar Senha"}
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

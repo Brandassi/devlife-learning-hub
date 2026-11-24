@@ -370,4 +370,22 @@ CREATE TABLE IF NOT EXISTS schema_migrations (
     name        VARCHAR(80)  NOT NULL,
     applied_at  DATETIME(3)  NOT NULL,
     PRIMARY KEY (version)
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS manager_feedbacks (
+    id              VARCHAR(64)  PRIMARY KEY,
+    student_id      CHAR(36)     NOT NULL,
+    manager_id      CHAR(36)     NOT NULL,
+    goal            VARCHAR(255) NOT NULL,
+    notes           TEXT,
+    student_reply   TEXT         NULL,
+    student_ack_at  DATETIME(3)  NULL,
+    sprint_tag      VARCHAR(64),
+    feedback_type   VARCHAR(32)  DEFAULT 'MENTORSHIP',
+    status          VARCHAR(32)  DEFAULT 'ACTIVE',
+    created_at      DATETIME(3)  NOT NULL,
+    updated_at      DATETIME(3)  NOT NULL,
+    KEY ix_fb_student_status (student_id, status, updated_at),
+    CONSTRAINT fk_fb_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_fb_manager FOREIGN KEY (manager_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE = InnoDB

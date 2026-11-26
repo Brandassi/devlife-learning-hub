@@ -38,14 +38,21 @@ export async function getManagerFeedback(studentId: string): Promise<ManagerFeed
   }
 }
 
+// Like getManagerFeedbackHistory, but a failure is raised instead of looking like an empty history.
+export async function loadManagerFeedbackHistory(
+  studentId: string,
+): Promise<ManagerFeedbackRecord[]> {
+  const response = await api<{ history: ManagerFeedbackRecord[] }>(
+    `manager/feedback/${encodeURIComponent(studentId)}/history`,
+  );
+  return response.history ?? [];
+}
+
 export async function getManagerFeedbackHistory(
   studentId: string,
 ): Promise<ManagerFeedbackRecord[]> {
   try {
-    const response = await api<{ history: ManagerFeedbackRecord[] }>(
-      `manager/feedback/${encodeURIComponent(studentId)}/history`,
-    );
-    return response.history ?? [];
+    return await loadManagerFeedbackHistory(studentId);
   } catch {
     return [];
   }

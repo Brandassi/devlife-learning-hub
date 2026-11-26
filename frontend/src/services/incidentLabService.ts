@@ -703,7 +703,7 @@ export function getDailyIncidentHistory(): DailyIncidentHistory {
   const parsed: unknown = JSON.parse(raw);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
       Object.entries(parsed).some(([date, id]) => !/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof id !== "string")) {
-    throw new Error("O histórico de plantões salvo está inválido.");
+    throw new Error("O histórico de resoluções diárias salvo está inválido.");
   }
   return parsed as DailyIncidentHistory;
 }

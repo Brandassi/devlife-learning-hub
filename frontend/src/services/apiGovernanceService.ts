@@ -135,3 +135,57 @@ export function evaluateGovernanceAudit(
     correct: missing.length === 0 && incorrect.length === 0 && decision === expectedDecision,
   };
 }
+
+// Contratos OpenAPI auditados com sucesso (persistidos neste navegador) ------------------------------
+
+export const GOVERNANCE_AUDITS_STORAGE_KEY = "devlife.governance_audits.v1";
+
+export interface StoredContractAudit {
+  contractId: string;
+  auditedAt: string;
+  attempts: number;
+}
+
+export function loadAuditedContracts(): Record<string, StoredContractAudit> {
+  if (typeof window === "undefined" || !window.localStorage) {
+    return {};
+  }
+  try {
+    const raw = window.localStorage.getItem(GOVERNANCE_AUDITS_STORAGE_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+      return {};
+    }
+    const audits: Record<string, StoredContractAudit> = {};
+    for (const contract of API_GOVERNANCE_CONTRACTS) {
+      const entry = (parsed as Record<string, Partial<StoredContractAudit> | null>)[contract.id];
+      if (entry && typeof entry.auditedAt === "string" && !Number.isNaN(Date.parse(entry.auditedAt))) {
+        audits[contract.id] = {
+          contractId: contract.id,
+          auditedAt: entry.auditedAt,
+          attempts: typeof entry.attempts === "number" && entry.attempts >= 1 ? Math.floor(entry.attempts) : 1,
+        };
+      }
+    }
+    return audits;
+  } catch (error) {
+    console.error("[devlife] Não foi possível ler o histórico de auditorias OpenAPI:", error);
+    return {};
+  }
+}
+
+export function recordSuccessfulAudit(contractId: string, attempts = 1, date = new Date()): void {
+  if (!API_GOVERNANCE_CONTRACTS.some((contract) => contract.id === contractId)) {
+    throw new Error(`Contrato desconhecido: ${contractId}`);
+  }
+  const audits = loadAuditedContracts();
+  audits[contractId] = { contractId, auditedAt: date.toISOString(), attempts: Math.max(1, Math.floor(attempts)) };
+  window.localStorage.setItem(GOVERNANCE_AUDITS_STORAGE_KEY, JSON.stringify(audits));
+}
+
+export function getAuditedContractsSummary(): { auditedCount: number; totalCount: number } {
+  return {
+    auditedCount: Object.keys(loadAuditedContracts()).length,
+    totalCount: API_GOVERNANCE_CONTRACTS.length,
+  };
+}

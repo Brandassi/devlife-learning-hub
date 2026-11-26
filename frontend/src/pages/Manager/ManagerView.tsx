@@ -8,6 +8,7 @@ import {
   Clock,
   Eye,
   EyeOff,
+  FileCheck2,
   GraduationCap,
   History,
   KeyRound,
@@ -22,10 +23,22 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import type { FormEvent } from "react";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import ProgressBar from "../../components/ui/ProgressBar";
+import { buildExecutiveReportData } from "../../services/reportExportService";
+import type { ExecutiveReportData } from "../../services/reportExportService";
+import ExecutiveReport from "./ExecutiveReport";
+import {
+  GOVERNANCE_INBOX_STORAGE_KEY,
+  getGovernanceInboxSummary,
+} from "../../services/apiApprovalService";
+import {
+  GOVERNANCE_AUDITS_STORAGE_KEY,
+  getAuditedContractsSummary,
+} from "../../services/apiGovernanceService";
 import { useAuth } from "../../hooks/useAuth";
 import {
   getManagerFeedback,
@@ -319,6 +332,23 @@ export default function ManagerView() {
     });
   }, []);
 
+  const [reportData, setReportData] = useState<ExecutiveReportData | null>(null);
+  const [preparingReport, setPreparingReport] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
+
+  // Another tab may resolve a homologation request or audit a contract while this page is open.
+  const [governanceRevision, setGovernanceRevision] = useState(0);
+
+  useEffect(() => {
+    function handleStorage(event: StorageEvent) {
+      if (event.key === null || event.key === GOVERNANCE_INBOX_STORAGE_KEY || event.key === GOVERNANCE_AUDITS_STORAGE_KEY) {
+        setGovernanceRevision((rev) => rev + 1);
+      }
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
   function toggleModule(moduleId: string) {
     setExpandedModules((prev) => ({ ...prev, [moduleId]: !prev[moduleId] }));
   }
@@ -493,6 +523,42 @@ export default function ManagerView() {
     }
   }
 
+  async function handlePrintReport() {
+    setReportError(null);
+    setPreparingReport(true);
+    try {
+      const data = await buildExecutiveReportData(selectedUser?.id ?? session.userId, {
+        currentUserId: session.userId,
+        collaboratorName,
+        collaboratorEmail: collaboratorEmail || undefined,
+        courseTitle: activeCourse.title,
+        trail: {
+          progressPercent: analytics.progressPercent,
+          completedLessons: analytics.completedLessons,
+          totalLessons: analytics.totalLessons,
+          completedModules: analytics.completedModules,
+          totalModules: analytics.totalModules,
+          exerciseMasteryPercent: analytics.exerciseMasteryPercent,
+          modules: analytics.modules.map((module) => ({
+            id: module.id,
+            title: module.title,
+            completed: module.completed,
+            total: module.total,
+            percent: module.percent,
+          })),
+        },
+      });
+      // The report must be in the DOM before the print dialog opens.
+      flushSync(() => setReportData(data));
+      window.print();
+    } catch (error) {
+      console.error("[devlife] Falha ao preparar o relatório executivo:", error);
+      setReportError("Não foi possível preparar o relatório executivo. Tente novamente.");
+    } finally {
+      setPreparingReport(false);
+    }
+  }
+
   const analytics = useMemo(
     () =>
       computeStudentAnalytics(
@@ -501,6 +567,17 @@ export default function ManagerView() {
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedUser?.id, session.userId, remoteProgress, challengeRevision],
+  );
+
+  // Governance practice lives in the browser of whoever did it: it is only known for the signed-in user.
+  const viewingOwnData = !selectedUser || selectedUser.id === session.userId;
+  const governance = useMemo(
+    () =>
+      viewingOwnData
+        ? { inbox: getGovernanceInboxSummary(), audits: getAuditedContractsSummary() }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [viewingOwnData, governanceRevision],
   );
 
   const activeCourse = selectedUser
@@ -652,12 +729,14 @@ export default function ManagerView() {
 
               <Button
                 variant="primary"
-                onClick={() => window.print()}
+                onClick={() => void handlePrintReport()}
+                disabled={preparingReport}
                 className="manager-print-btn"
               >
                 <Printer size={16} strokeWidth={1.8} aria-hidden="true" />
-                Exportar Relatório 1:1
+                {preparingReport ? "Preparando relatório…" : "Imprimir Relatório Executivo (PDF)"}
               </Button>
+              {reportError && <p className="daily-incident__error" role="alert">{reportError}</p>}
             </div>
           </div>
 
@@ -684,6 +763,44 @@ export default function ManagerView() {
               <span className="analytics-kpi__detail">{detail}</span>
             </article>
           ))}
+
+          <article className="analytics-kpi manager-kpi manager-governance" aria-labelledby="manager-governance-title">
+            <span className="analytics-kpi__icon" aria-hidden="true">
+              <FileCheck2 size={21} strokeWidth={2} />
+            </span>
+            <span className="analytics-kpi__label" id="manager-governance-title">Maturidade em Governança de APIs &amp; Contratos</span>
+            {governance ? (
+              <div className="manager-governance__metrics">
+                <div>
+                  <strong className="analytics-kpi__value manager-kpi__value">
+                    {governance.inbox.resolvedCount} de {governance.inbox.totalCount} resolvidas
+                  </strong>
+                  <span className="analytics-kpi__detail">Solicitações de squads homologadas no Inbox</span>
+                </div>
+                <div>
+                  <strong className="analytics-kpi__value manager-kpi__value">
+                    {governance.audits.auditedCount} de {governance.audits.totalCount} contratos
+                  </strong>
+                  <span className="analytics-kpi__detail">Contratos OpenAPI auditados com sucesso</span>
+                </div>
+                <div>
+                  <strong className="analytics-kpi__value manager-kpi__value">
+                    {governance.inbox.resolvedCount > 0 ? `${governance.inbox.accuracyPercent}% de assertividade` : "Sem decisões"}
+                  </strong>
+                  <span className="analytics-kpi__detail">Decisões de governança no Inbox (acertos sobre tentativas)</span>
+                </div>
+              </div>
+            ) : (
+              <span className="analytics-kpi__detail">
+                A prática de governança fica registrada no navegador do próprio colaborador e ainda não é
+                sincronizada: ela aparece aqui apenas quando a pessoa visualiza o próprio painel.
+              </span>
+            )}
+            <p className="manager-governance__summary">
+              Competências desenvolvidas: Auditoria de Kebab-case, Padrões REST, Timeouts de Upstream, Proteção de
+              Credenciais OAuth2/mTLS e Isolamento de Escopos.
+            </p>
+          </article>
         </section>
 
         <section className="analytics-section" aria-labelledby="manager-competencies-title">
@@ -1165,6 +1282,7 @@ export default function ManagerView() {
           </div>
         </div>
       )}
+      {reportData && <ExecutiveReport data={reportData} />}
     </main>
   );
 }

@@ -8,13 +8,21 @@ import {
   API_GOVERNANCE_CONTRACTS,
   evaluateGovernanceAudit,
   GOVERNANCE_RULES,
+  recordSuccessfulAudit,
 } from "../../services/apiGovernanceService";
 import type { GovernanceAnswers, GovernanceDecision } from "../../services/apiGovernanceService";
+import ApiApprovalInbox from "./ApiApprovalInbox";
+import { ApiInterpretationGuide, InternalGovernanceGuide } from "./ApiInterpretationGuide";
+
+type GovernanceSection = "guide" | "audit" | "internal" | "inbox";
 
 export default function ApiGovernanceView() {
+  const [section, setSection] = useState<GovernanceSection>("guide");
   const [selectedId, setSelectedId] = useState(API_GOVERNANCE_CONTRACTS[0].id);
   const [answers, setAnswers] = useState<GovernanceAnswers>({});
   const [decision, setDecision] = useState<GovernanceDecision | null>(null);
+  const [auditAttempts, setAuditAttempts] = useState<Record<string, number>>({});
+  const [auditSaveError, setAuditSaveError] = useState("");
   const contract = API_GOVERNANCE_CONTRACTS.find((item) => item.id === selectedId) ?? API_GOVERNANCE_CONTRACTS[0];
   const evaluation = decision ? evaluateGovernanceAudit(contract, answers, decision) : null;
 
@@ -27,7 +35,20 @@ export default function ApiGovernanceView() {
   function submitAudit(choice: GovernanceDecision) {
     const result = evaluateGovernanceAudit(contract, answers, choice);
     setDecision(choice);
-    if (result.correct) triggerLessonConfetti();
+    // Só um parecer completo conta como tentativa; pareceres com regras sem resposta não entram.
+    if (result.missing.length > 0) return;
+    const attempts = (auditAttempts[contract.id] ?? 0) + 1;
+    setAuditAttempts((current) => ({ ...current, [contract.id]: attempts }));
+    if (result.correct) {
+      try {
+        recordSuccessfulAudit(contract.id, attempts);
+        setAuditSaveError("");
+      } catch (error) {
+        console.error("[devlife] Falha ao salvar a auditoria OpenAPI:", error);
+        setAuditSaveError("O parecer está correto, mas não foi possível salvá-lo neste navegador.");
+      }
+      triggerLessonConfetti();
+    }
   }
 
   return (
@@ -36,9 +57,27 @@ export default function ApiGovernanceView() {
       <header className="playbook-hero">
         <span className="eyebrow"><ShieldCheck size={15} aria-hidden="true" /> Governança de APIs</span>
         <h1 className="page-title">Auditoria de APIs</h1>
-        <p className="page-subtitle">Leia contratos OpenAPI simulados, confira as regras e decida se estão prontos para aprovação.</p>
+        <p className="page-subtitle">Aprenda a interpretar APIs, pratique a auditoria de contratos, explore a plataforma interna e decida solicitações das squads.</p>
       </header>
 
+      <nav className="api-guide__navigation" aria-label="Seções de governança de APIs">
+        {([
+          ["guide", "Como Interpretar uma API (Guia Prático)"],
+          ["audit", "Auditoria de Especificações (OpenAPI)"],
+          ["internal", "Plataforma Interna de Governança"],
+          ["inbox", "Fila de Homologação (Inbox)"],
+        ] as const).map(([id, label]) => (
+          <button key={id} type="button" className={`incident-filter__button${section === id ? " incident-filter__button--active" : ""}`}
+            aria-pressed={section === id} onClick={() => setSection(id)}>
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      {section === "guide" && <ApiInterpretationGuide />}
+      {section === "internal" && <InternalGovernanceGuide />}
+      {section === "inbox" && <ApiApprovalInbox />}
+      <div className="governance-audit" hidden={section !== "audit"}>
       <div className="governance-contracts" role="group" aria-label="Selecionar contrato">
         {API_GOVERNANCE_CONTRACTS.map((item) => (
           <button key={item.id} type="button" className={`incident-filter__button${item.id === selectedId ? " incident-filter__button--active" : ""}`}
@@ -78,6 +117,7 @@ export default function ApiGovernanceView() {
           <Button type="button" variant="success" onClick={() => submitAudit("approve")}>Aprovar Contrato</Button>
           <Button type="button" variant="neutral" onClick={() => submitAudit("reject")}>Solicitar Ajustes (Reprovar)</Button>
         </div>
+        {auditSaveError && <p className="daily-incident__error" role="alert">{auditSaveError}</p>}
         {evaluation && (
           <div className={`governance-feedback${evaluation.correct ? " governance-feedback--correct" : ""}`} role="status">
             {evaluation.missing.length > 0 ? (
@@ -99,6 +139,7 @@ export default function ApiGovernanceView() {
           </div>
         )}
       </section>
+      </div>
     </div>
   );
 }

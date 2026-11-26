@@ -1216,6 +1216,15 @@ html[data-theme-preview="bahia-corporate"] .governance-editor { background: #101
 html[data-theme-preview="bahia-corporate"] .governance-editor__bar { background: #20242e; color: #e7edf7; }
 html[data-theme-preview="bahia-corporate"] .governance-editor__bar span:last-child { color: #a4d8ff; }
 html[data-theme-preview="bahia-corporate"] .governance-editor pre { color: #e2e8f0; }
+html[data-theme-preview="bahia-corporate"] .api-guide__code { background: #101218; border-color: #343943; }
+html[data-theme-preview="bahia-corporate"] .api-guide__code h4 { color: #e7edf7; background: #20242e; }
+html[data-theme-preview="bahia-corporate"] .api-guide__code pre { color: #e2e8f0; }
+html[data-theme-preview="bahia-corporate"] .api-guide__number { color: #fff; background: var(--brand-primary); }
+html[data-theme-preview="bahia-corporate"] .api-method--get { background: #d7f8e3; color: #14532d; }
+html[data-theme-preview="bahia-corporate"] .api-method--post { background: #dbeafe; color: #1e3a8a; }
+html[data-theme-preview="bahia-corporate"] .api-method--put { background: #fef3c7; color: #78350f; }
+html[data-theme-preview="bahia-corporate"] .api-method--patch { background: #ede9fe; color: #4c1d95; }
+html[data-theme-preview="bahia-corporate"] .api-method--delete { background: #fee2e2; color: #7f1d1d; }
 
 html[data-theme-preview="bahia-corporate"] .incident-ticket-btn:hover {
   background: var(--bg-hover);

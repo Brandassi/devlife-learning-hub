@@ -78,8 +78,8 @@ export default function IncidentLabView() {
         setDailyHistory(getDailyIncidentHistory());
         setDailyError("");
       } catch (error) {
-        console.error("[devlife] Falha ao carregar o histórico de plantões:", error);
-        setDailyError("Não foi possível carregar o histórico de plantões neste navegador.");
+        console.error("[devlife] Falha ao carregar o histórico de resoluções diárias:", error);
+        setDailyError("Não foi possível carregar o histórico de resoluções diárias neste navegador.");
       }
     }
     refreshHistory();
@@ -178,8 +178,8 @@ export default function IncidentLabView() {
           setDailyHistory(getDailyIncidentHistory());
           setDailyError("");
         } catch (error) {
-          console.error("[devlife] Falha ao salvar o plantão:", error);
-          setDailyError("Não foi possível salvar o plantão. Verifique o armazenamento do navegador e tente novamente.");
+          console.error("[devlife] Falha ao salvar a resolução diária:", error);
+          setDailyError("Não foi possível salvar a resolução diária. Verifique o armazenamento do navegador e tente novamente.");
         }
       }
       triggerLessonConfetti();
@@ -244,6 +244,26 @@ export default function IncidentLabView() {
     }
   }
 
+  function handleFilterChange(filter: DifficultyFilter) {
+    if (filter === "ALL" || filter === difficultyFilter) {
+      setDifficultyFilter("ALL");
+      return;
+    }
+
+    if (filter === "TODAY") {
+      loadDailyScenario();
+      return;
+    }
+
+    setDifficultyFilter(filter);
+    if (activeScenario.level !== filter) {
+      const firstMatch = INCIDENT_SCENARIOS.find((scenario) => scenario.level === filter);
+      if (firstMatch) {
+        handleSelectScenario(firstMatch);
+      }
+    }
+  }
+
   function levelLabel(level: IncidentLevel): string {
     if (level === "BÁSICO") {
       return "Básico · Iniciante";
@@ -262,17 +282,17 @@ export default function IncidentLabView() {
 
       <section className="daily-incident" aria-labelledby="daily-incident-title">
         <div>
-          <span className="daily-incident__badge"><Siren size={14} aria-hidden="true" /> Plantão do dia · UTC</span>
+          <span className="daily-incident__badge"><Siren size={14} aria-hidden="true" /> Chamado do dia · UTC</span>
           <h2 id="daily-incident-title">
-            Plantão de Sustentação de Hoje — {new Intl.DateTimeFormat("pt-BR", {
+            Chamado Prioritário do Dia — {new Intl.DateTimeFormat("pt-BR", {
               dateStyle: "long", timeZone: "UTC",
             }).format(new Date(`${today}T00:00:00Z`))}
           </h2>
           <p>{dailyScenario.ticketNumber} · {dailyScenario.title}</p>
-          <p><strong>{streak} {streak === 1 ? "dia consecutivo" : "dias consecutivos"}</strong> · {dailyResolved ? "Plantão de hoje mitigado" : "Plantão de hoje pendente"}</p>
+          <p><strong>Sequência de dias resolvidos: {streak}</strong> · {dailyResolved ? "Chamado de hoje mitigado" : "Chamado de hoje pendente"}</p>
         </div>
         <Button type="button" variant="primary" size="sm" onClick={loadDailyScenario}>
-          <Siren size={15} aria-hidden="true" /> Acessar chamados de hoje
+          <Siren size={15} aria-hidden="true" /> Acessar chamado de hoje
         </Button>
       </section>
       {dailyError && <p className="daily-incident__error" role="alert">{dailyError}</p>}
@@ -313,7 +333,7 @@ export default function IncidentLabView() {
         <span className="incident-filter__label">Chamados</span>
         <div className="incident-filter__controls" role="group" aria-label="Dificuldade">
           {([
-            ["TODAY", "Plantão de Hoje"],
+            ["TODAY", "Chamado de Hoje"],
             ["ALL", "Todos os Chamados"],
             ["BÁSICO", "Básicos"],
             ["AVANÇADO", "Avançados"],
@@ -325,31 +345,20 @@ export default function IncidentLabView() {
                 difficultyFilter === filter ? " incident-filter__button--active" : ""
               }`}
               aria-pressed={difficultyFilter === filter}
-              onClick={() => {
-                if (filter === "TODAY") {
-                  loadDailyScenario();
-                  return;
-                }
-                setDifficultyFilter(filter);
-                const matchingScenarios = INCIDENT_SCENARIOS.filter((scenario) => {
-                  if (filter === "ALL") {
-                    return true;
-                  }
-                  return filter === "BÁSICO"
-                    ? scenario.level === "BÁSICO"
-                    : scenario.level !== "BÁSICO";
-                });
-                if (!matchingScenarios.some((scenario) => scenario.id === selectedId)) {
-                  const firstMatch = matchingScenarios[0];
-                  if (firstMatch) {
-                    handleSelectScenario(firstMatch);
-                  }
-                }
-              }}
+              onClick={() => handleFilterChange(filter)}
             >
               {label}
             </button>
           ))}
+          {difficultyFilter !== "ALL" && (
+            <button
+              type="button"
+              className="incident-filter__clear"
+              onClick={() => setDifficultyFilter("ALL")}
+            >
+              Limpar Filtros
+            </button>
+          )}
         </div>
       </section>
 

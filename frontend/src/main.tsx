@@ -118,6 +118,12 @@ async function start() {
 
     startLearningEvents();
 
+    // Governance and War Room records: what this device holds goes up and what the server holds comes down, in the
+    // background (the app starts on the browser's copy and its screens update when the server's arrives).
+    const { startGovernanceSync } = await import("./services/governanceMetrics");
+
+    void startGovernanceSync();
+
     const { getSyncStatus } = await import("./persistence/syncService");
 
     updateDiagnostics(

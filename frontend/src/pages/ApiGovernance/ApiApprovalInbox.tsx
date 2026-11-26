@@ -1,5 +1,5 @@
 import { CheckCircle2, Inbox, RotateCcw, ShieldAlert } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Button from "../../components/ui/Button";
 import { triggerLessonConfetti } from "../../services/celebrationService";
 import {
@@ -10,8 +10,9 @@ import {
   loadStoredApprovalDecisions,
   removeStoredApprovalDecision,
   saveStoredApprovalDecision,
+  subscribeToApprovalDecisions,
 } from "../../services/apiApprovalService";
-import type { ApprovalOutcome, ApprovalStatus, ApprovalVerdict } from "../../services/apiApprovalService";
+import type { ApprovalOutcome, ApprovalStatus, ApprovalVerdict, StoredApprovalDecision } from "../../services/apiApprovalService";
 
 interface RequestState {
   status: ApprovalStatus;
@@ -22,26 +23,43 @@ interface RequestState {
 
 const INITIAL_STATE: RequestState = { status: "PENDING", attempts: 0, outcome: null, decidedAt: null };
 
+function stateFromDecision(
+  request: (typeof API_REGISTRATION_REQUESTS)[number],
+  decision: StoredApprovalDecision,
+): RequestState {
+  return {
+    status: decision.status,
+    attempts: decision.attempts ?? 1,
+    outcome: evaluateApprovalDecision(request, request.expectedVerdict),
+    decidedAt: decision.decidedAt,
+  };
+}
+
 // Restaura o que foi decidido e salvo antes: o status persistido sobrevive ao recarregamento.
 function initialStates(): Record<string, RequestState> {
   const stored = loadStoredApprovalDecisions();
   return Object.fromEntries(
     API_REGISTRATION_REQUESTS.map((request) => {
       const decision = stored[request.id];
-      if (!decision) {
-        return [request.id, INITIAL_STATE];
-      }
-      return [
-        request.id,
-        {
-          status: decision.status,
-          attempts: decision.attempts ?? 1,
-          outcome: evaluateApprovalDecision(request, request.expectedVerdict),
-          decidedAt: decision.decidedAt,
-        },
-      ];
+      return [request.id, decision ? stateFromDecision(request, decision) : INITIAL_STATE];
     }),
   );
+}
+
+// Decisões que chegam do servidor (feitas em outro dispositivo) completam as que ainda estão pendentes aqui.
+function withArrivedDecisions(current: Record<string, RequestState>): Record<string, RequestState> {
+  const stored = loadStoredApprovalDecisions();
+  const next = { ...current };
+
+  for (const request of API_REGISTRATION_REQUESTS) {
+    const decision = stored[request.id];
+
+    if (decision && current[request.id].decidedAt !== decision.decidedAt) {
+      next[request.id] = stateFromDecision(request, decision);
+    }
+  }
+
+  return next;
 }
 
 function formatDecisionDate(iso: string): string {
@@ -52,6 +70,8 @@ export default function ApiApprovalInbox() {
   const [selectedId, setSelectedId] = useState(API_REGISTRATION_REQUESTS[0].id);
   const [states, setStates] = useState<Record<string, RequestState>>(initialStates);
   const [storageError, setStorageError] = useState("");
+
+  useEffect(() => subscribeToApprovalDecisions(() => setStates(withArrivedDecisions)), []);
   const request = API_REGISTRATION_REQUESTS.find((item) => item.id === selectedId) ?? API_REGISTRATION_REQUESTS[0];
   const state = states[request.id];
   const resolved = state.status !== "PENDING";

@@ -1,3 +1,13 @@
+import {
+  dropClearedRecords,
+  getPendingRemovals,
+  newerOf,
+  pullGovernanceRecords,
+  pushGovernanceRecords,
+  scheduleGovernanceSync,
+  settleRemovals,
+} from "./governanceSync";
+
 export type GovernanceRuleId = "rest" | "versioning" | "correlation" | "problemDetails";
 
 export interface GovernanceRule {
@@ -136,7 +146,10 @@ export function evaluateGovernanceAudit(
   };
 }
 
-// Contratos OpenAPI auditados com sucesso (persistidos neste navegador) ------------------------------
+// Contratos OpenAPI auditados com sucesso ------------------------------------------------------------------------
+//
+// O localStorage é o cache imediato; cada auditoria também é enviada, em segundo plano, à ponte Java (MySQL), para a
+// liderança ver as métricas de qualquer dispositivo. Ver governanceSync.ts.
 
 export const GOVERNANCE_AUDITS_STORAGE_KEY = "devlife.governance_audits.v1";
 
@@ -146,28 +159,43 @@ export interface StoredContractAudit {
   attempts: number;
 }
 
+// Só valem auditorias de contratos do catálogo, com data válida.
+function normalizeAudits(parsed: unknown): Record<string, StoredContractAudit> {
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return {};
+  }
+  const audits: Record<string, StoredContractAudit> = {};
+  for (const contract of API_GOVERNANCE_CONTRACTS) {
+    const entry = (parsed as Record<string, Partial<StoredContractAudit> | null>)[contract.id];
+    if (entry && typeof entry.auditedAt === "string" && !Number.isNaN(Date.parse(entry.auditedAt))) {
+      audits[contract.id] = {
+        contractId: contract.id,
+        auditedAt: entry.auditedAt,
+        attempts: typeof entry.attempts === "number" && entry.attempts >= 1 ? Math.floor(entry.attempts) : 1,
+      };
+    }
+  }
+  return audits;
+}
+
+function auditsFromList(list: readonly unknown[]): Record<string, StoredContractAudit> {
+  const byId: Record<string, unknown> = {};
+  for (const item of list) {
+    const id = (item as { contractId?: unknown } | null)?.contractId;
+    if (typeof id === "string") {
+      byId[id] = item;
+    }
+  }
+  return normalizeAudits(byId);
+}
+
 export function loadAuditedContracts(): Record<string, StoredContractAudit> {
   if (typeof window === "undefined" || !window.localStorage) {
     return {};
   }
   try {
     const raw = window.localStorage.getItem(GOVERNANCE_AUDITS_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : {};
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      return {};
-    }
-    const audits: Record<string, StoredContractAudit> = {};
-    for (const contract of API_GOVERNANCE_CONTRACTS) {
-      const entry = (parsed as Record<string, Partial<StoredContractAudit> | null>)[contract.id];
-      if (entry && typeof entry.auditedAt === "string" && !Number.isNaN(Date.parse(entry.auditedAt))) {
-        audits[contract.id] = {
-          contractId: contract.id,
-          auditedAt: entry.auditedAt,
-          attempts: typeof entry.attempts === "number" && entry.attempts >= 1 ? Math.floor(entry.attempts) : 1,
-        };
-      }
-    }
-    return audits;
+    return normalizeAudits(raw ? JSON.parse(raw) : {});
   } catch (error) {
     console.error("[devlife] Não foi possível ler o histórico de auditorias OpenAPI:", error);
     return {};
@@ -181,11 +209,42 @@ export function recordSuccessfulAudit(contractId: string, attempts = 1, date = n
   const audits = loadAuditedContracts();
   audits[contractId] = { contractId, auditedAt: date.toISOString(), attempts: Math.max(1, Math.floor(attempts)) };
   window.localStorage.setItem(GOVERNANCE_AUDITS_STORAGE_KEY, JSON.stringify(audits));
+  void syncAuditedContracts();
+}
+
+export function summarizeAudits(audits: readonly unknown[]): { auditedCount: number; totalCount: number } {
+  return { auditedCount: audits.length, totalCount: API_GOVERNANCE_CONTRACTS.length };
 }
 
 export function getAuditedContractsSummary(): { auditedCount: number; totalCount: number } {
-  return {
-    auditedCount: Object.keys(loadAuditedContracts()).length,
-    totalCount: API_GOVERNANCE_CONTRACTS.length,
-  };
+  return summarizeAudits(Object.values(loadAuditedContracts()));
+}
+
+// Envia o que este dispositivo tem e traz o que a ponte tem (carga inicial e cada auditoria). A auditoria mais nova
+// vence a outra cópia de si mesma, e o que a ponte diz que foi limpo some também daqui.
+export function syncAuditedContracts(): Promise<void> {
+  return scheduleGovernanceSync("audits", async () => {
+    const removed = getPendingRemovals("audits");
+    const local = loadAuditedContracts();
+    const reply = await pushGovernanceRecords("audits", Object.values(local), removed);
+    const remote = auditsFromList(reply.records);
+
+    settleRemovals("audits", removed.map((entry) => entry.id));
+
+    const joined = { ...local };
+    for (const audit of Object.values(remote)) {
+      joined[audit.contractId] = newerOf(local[audit.contractId], audit, (item) => item.auditedAt);
+    }
+
+    const merged = dropClearedRecords(joined, reply.removed, (item) => item.auditedAt).records;
+
+    if (JSON.stringify(merged) !== JSON.stringify(local)) {
+      window.localStorage.setItem(GOVERNANCE_AUDITS_STORAGE_KEY, JSON.stringify(merged));
+    }
+  });
+}
+
+// As auditorias de uma pessoa, como a ponte as guarda: é o que a liderança lê para o colaborador selecionado.
+export async function fetchAuditedContractsFor(userId: string): Promise<StoredContractAudit[]> {
+  return Object.values(auditsFromList((await pullGovernanceRecords("audits", userId)).records));
 }

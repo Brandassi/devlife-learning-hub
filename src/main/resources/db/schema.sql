@@ -388,4 +388,67 @@ CREATE TABLE IF NOT EXISTS manager_feedbacks (
     KEY ix_fb_student_status (student_id, status, updated_at),
     CONSTRAINT fk_fb_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
     CONSTRAINT fk_fb_manager FOREIGN KEY (manager_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE = InnoDB
+) ENGINE = InnoDB;
+
+-- What a learner did in the API governance exercises and in the War Room Lab, kept in MySQL so leadership can
+-- read it from any device (the browser's localStorage stays the immediate cache).
+CREATE TABLE IF NOT EXISTS user_governance_decisions (
+    id             BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id        CHAR(36)     NOT NULL,
+    request_id     VARCHAR(64)  NOT NULL,
+    status         VARCHAR(24)  NOT NULL,
+    attempts       INT          NOT NULL DEFAULT 1,
+    auditor_notes  TEXT         NULL,
+    decided_at     DATETIME(3)  NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_ugd_user_request (user_id, request_id),
+    CONSTRAINT fk_ugd_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_incident_resolutions (
+    id               BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id          CHAR(36)     NOT NULL,
+    incident_id      VARCHAR(64)  NOT NULL,
+    selected_option  VARCHAR(64)  NOT NULL,
+    is_correct       TINYINT(1)   NOT NULL,
+    attempts         INT          NOT NULL DEFAULT 1,
+    resolved_at      DATETIME(3)  NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_uir_user_incident (user_id, incident_id),
+    CONSTRAINT fk_uir_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+CREATE TABLE IF NOT EXISTS user_openapi_audits (
+    id           BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id      CHAR(36)     NOT NULL,
+    contract_id  VARCHAR(64)  NOT NULL,
+    attempts     INT          NOT NULL DEFAULT 1,
+    audited_at   DATETIME(3)  NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_uoa_user_contract (user_id, contract_id),
+    CONSTRAINT fk_uoa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- The daily War Room streak: the run of consecutive UTC days ending at last_date_utc (a reader decides whether the
+-- run is still alive: it is when last_date_utc is today or yesterday).
+CREATE TABLE IF NOT EXISTS user_incident_streaks (
+    user_id         CHAR(36)     NOT NULL,
+    current_streak  INT          NOT NULL DEFAULT 0,
+    last_date_utc   VARCHAR(10)  NOT NULL,
+    updated_at      DATETIME(3)  NOT NULL,
+    PRIMARY KEY (user_id),
+    CONSTRAINT fk_uis_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
+-- Records a learner cleared on purpose. A device that still holds an older copy of one of them cannot send it back
+-- as a new record, and learns from the answer that it was cleared.
+CREATE TABLE IF NOT EXISTS user_governance_tombstones (
+    id          BIGINT       NOT NULL AUTO_INCREMENT,
+    user_id     CHAR(36)     NOT NULL,
+    channel     VARCHAR(16)  NOT NULL,
+    record_id   VARCHAR(64)  NOT NULL,
+    removed_at  DATETIME(3)  NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_ugt_user_record (user_id, channel, record_id),
+    CONSTRAINT fk_ugt_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE = InnoDB;

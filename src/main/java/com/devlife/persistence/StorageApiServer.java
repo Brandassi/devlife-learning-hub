@@ -5,10 +5,12 @@ import com.devlife.auth.AuthService;
 import com.devlife.auth.OwnershipStore;
 import com.devlife.auth.Permission;
 import com.devlife.auth.Principal;
+import com.devlife.auth.Role;
 import com.devlife.runtime.BridgeWatchdog;
 import com.devlife.runtime.RuntimeLog;
 import com.devlife.runtime.RuntimeMonitor;
 import com.devlife.events.LearningEventStore;
+import com.devlife.governance.GovernanceStore;
 import com.devlife.sync.SyncService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -44,6 +46,9 @@ import java.util.regex.Pattern;
 //   PUT  /api/snapshot            replaces every section, in one transaction
 //   GET|PUT /api/{progress|timeline|reviews|practice|mastery|notes}
 //   /api/auth, /api/users, /api/platform   accounts and sessions (com.devlife.auth.AuthApi)
+//   POST /api/governance/inbox|audits/sync, /api/incidents/sync     the learner's own governance and War Room records
+//        (the incident sync also carries the daily streak)
+//   GET  /api/governance/inbox|audits/{userId}, /api/incidents/{userId}   the learner's own, or anybody's for leadership
 //   GET  /api/platform/health     ADMIN: the same health, with the numbers, the pool and the watchdog's counters
 //
 // Only pages served from localhost may call it (CORS), and every learner-data
@@ -57,6 +62,13 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     private static final int MAX_BODY_BYTES = 16 * 1024 * 1024;
     private static final Pattern LOCAL_ORIGIN =
             Pattern.compile("^https?://(localhost|127\\.0\\.0\\.1|\\[::1])(:\\d+)?$");
+
+    // How a session token becomes the person asking: the accounts (AuthService) in production; a test may bring its own,
+    // to exercise the HTTP layer and its permission rules without a database.
+    @FunctionalInterface
+    public interface Authenticator {
+        Principal authenticate(String token) throws StorageException;
+    }
 
     private interface Loader {
         JsonNode load(StorageProvider provider, String userId) throws StorageException;
@@ -83,6 +95,9 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     private static final int MAX_SYNC_BODY_BYTES = 2 * 1024 * 1024;
     // A batch of at most LearningEventStore.MAX_BATCH events of at most 4 KB each.
     private static final int MAX_EVENTS_BODY_BYTES = 1024 * 1024;
+    // A governance sync: at most GovernanceStore.MAX_ITEMS records with a few short notes each.
+    private static final int MAX_GOVERNANCE_BODY_BYTES = 256 * 1024;
+    private static final Pattern USER_ID = Pattern.compile("^[A-Za-z0-9-]{1,36}$");
     // The body each request has already received, by request. NOT exchange.setAttribute: the JDK keeps those on the
     // HttpContext, which every request of "/api/" shares, so concurrent requests would read each other's bodies.
     private final Map<HttpExchange, byte[]> bodies = new java.util.concurrent.ConcurrentHashMap<>();
@@ -105,8 +120,12 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     private final SyncService sync;
     // The learning event store (null without MySQL).
     private final LearningEventStore events;
+    // The governance and War Room records (null without MySQL).
+    private final GovernanceStore governance;
     // Null when MySQL is not used (storage.mode=local): there are no accounts to check.
     private final AuthService auth;
+    // Who is asking, for the endpoints that only need the session (null without accounts).
+    private final Authenticator authenticator;
     private final ObjectMapper json = new ObjectMapper();
     private HttpServer server;
     // Where requests run. One cheap virtual thread per request: a few stalled clients can never take the
@@ -134,12 +153,27 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             StorageErrorCode.SESSION_EXPIRED, StorageErrorCode.FORBIDDEN);
 
     public StorageApiServer(StorageConfig config, StorageProvider provider, AuthService auth, RuntimeMonitor monitor,
-            OwnershipStore ownership, SyncService sync, LearningEventStore events) {
+            OwnershipStore ownership, SyncService sync, LearningEventStore events, GovernanceStore governance) {
+        this(config, provider, auth, auth == null ? null : auth::authenticate, monitor, ownership, sync, events, governance);
+    }
+
+    // Only the governance records and the endpoints that need nothing but a session answer with this one: the accounts,
+    // the sync and the events stay off (there is no AuthService behind it).
+    public StorageApiServer(StorageConfig config, StorageProvider provider, Authenticator authenticator, RuntimeMonitor monitor,
+            OwnershipStore ownership, GovernanceStore governance) {
+        this(config, provider, null, authenticator, monitor, ownership, null, null, governance);
+    }
+
+    private StorageApiServer(StorageConfig config, StorageProvider provider, AuthService auth, Authenticator authenticator,
+            RuntimeMonitor monitor, OwnershipStore ownership, SyncService sync, LearningEventStore events,
+            GovernanceStore governance) {
         this.sync = sync;
         this.events = events;
+        this.governance = governance;
         this.config = config;
         this.provider = provider;
         this.auth = auth;
+        this.authenticator = authenticator;
         this.monitor = monitor;
         this.ownership = ownership;
     }
@@ -325,6 +359,11 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             return;
         }
 
+        if (name.startsWith("governance/") || name.startsWith("incidents/")) {
+            routeGovernance(exchange, name, method);
+            return;
+        }
+
         if (name.equals("exercises/attempts")) {
             routeExerciseAttempts(exchange, method);
             return;
@@ -506,6 +545,77 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         }
     }
 
+    // The governance exercises and the War Room Lab. A sync always writes the signed-in user's own rows (the request
+    // names nobody); reading is for the user themselves or for leadership (MANAGER, ADMIN).
+    //
+    //   POST /api/governance/inbox/sync     {decisions: [{requestId, status, attempts, auditorNotes, decidedAt}], remove: [id]}
+    //   remove: ids, or {id, removedAt}: a cleared record is remembered (a tombstone), and every answer lists them in "removed"
+    //   GET  /api/governance/inbox/{userId}
+    //   POST /api/incidents/sync            {resolutions: [{incidentId, selectedOption, isCorrect, attempts, resolvedAt}], remove: [id],
+    //                                        streak: {currentStreak, lastDateUtc}}
+    //   GET  /api/incidents/{userId}        {resolutions, removed, streak}
+    //   POST /api/governance/audits/sync    {audits: [{contractId, attempts, auditedAt}], remove: [id]}
+    //   GET  /api/governance/audits/{userId}
+    private void routeGovernance(HttpExchange exchange, String name, String method) throws IOException, StorageException {
+        if (governance == null || authenticator == null) {
+            throw new StorageException(StorageErrorCode.STORAGE_DISABLED,
+                    "Governance records need MySQL: set storage.mode=hybrid or mysql in the bridge.");
+        }
+
+        Principal principal = authorize(exchange);
+        String kind;
+        String rest;
+
+        if (name.startsWith("governance/inbox/")) {
+            kind = "inbox";
+            rest = name.substring("governance/inbox/".length());
+        } else if (name.startsWith("governance/audits/")) {
+            kind = "audits";
+            rest = name.substring("governance/audits/".length());
+        } else if (name.startsWith("incidents/")) {
+            kind = "incidents";
+            rest = name.substring("incidents/".length());
+        } else {
+            throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: " + method + " /api/" + name);
+        }
+
+        if (rest.isBlank() || rest.contains("/")) {
+            throw new StorageException(StorageErrorCode.NOT_FOUND, "No such endpoint: " + method + " /api/" + name);
+        }
+
+        if (rest.equals("sync")) {
+            requireMethod(method, "POST");
+
+            JsonNode body = readBody(exchange, MAX_GOVERNANCE_BODY_BYTES);
+            String userId = principal.user().id();
+
+            reply(exchange, 200, switch (kind) {
+                case "inbox" -> governance.syncDecisions(userId, body);
+                case "audits" -> governance.syncAudits(userId, body);
+                default -> governance.syncIncidents(userId, body);
+            });
+            return;
+        }
+
+        requireMethod(method, "GET");
+
+        if (!USER_ID.matcher(rest).matches()) {
+            throw new StorageException(StorageErrorCode.INVALID_DATA, "The user id is not valid.");
+        }
+
+        Role role = principal.user().role();
+
+        if (!rest.equals(principal.user().id()) && role != Role.MANAGER && role != Role.ADMIN) {
+            throw new StorageException(StorageErrorCode.FORBIDDEN, "Somente a liderança pode ver os dados de outra pessoa.");
+        }
+
+        reply(exchange, 200, switch (kind) {
+            case "inbox" -> governance.decisions(rest);
+            case "audits" -> governance.audits(rest);
+            default -> governance.incidents(rest);
+        });
+    }
+
     private void routeExerciseAttempts(HttpExchange exchange, String method) throws IOException, StorageException {
         Principal principal = authorize(exchange);
         String userId = principal.user().id();
@@ -645,11 +755,11 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     // purpose (the manual intent) needs an administrator; the browser keeping
     // itself in step with MySQL is the system's own work and needs only a session.
     private Principal authorize(HttpExchange exchange) throws StorageException {
-        if (auth == null) {
+        if (authenticator == null) {
             return null;
         }
 
-        Principal principal = auth.authenticate(bearerToken(exchange));
+        Principal principal = authenticator.authenticate(bearerToken(exchange));
 
         AuthService.require(principal, Permission.SYSTEM_AUTO_SYNC);
 
@@ -827,6 +937,10 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
 
         if (path.startsWith("/api/events/")) {
             return MAX_EVENTS_BODY_BYTES;
+        }
+
+        if (path.startsWith("/api/governance/") || path.startsWith("/api/incidents/")) {
+            return MAX_GOVERNANCE_BODY_BYTES;
         }
 
         return path.startsWith("/api/auth/") || path.startsWith("/api/users") || path.startsWith("/api/platform/")

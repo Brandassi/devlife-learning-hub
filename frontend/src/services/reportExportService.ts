@@ -1,6 +1,6 @@
-import { getDailyIncidentHistory, getDailyIncidentStreak, getIncidentResolutions, INCIDENT_SCENARIOS } from "./incidentLabService";
-import { getGovernanceInboxSummary } from "./apiApprovalService";
-import { getAuditedContractsSummary } from "./apiGovernanceService";
+import { effectiveStreak } from "./incidentLabService";
+import { loadGovernanceMetrics } from "./governanceMetrics";
+import type { GovernanceMetrics } from "./governanceMetrics";
 import { PLAYBOOK_CHAPTERS } from "./architecturePlaybookService";
 import { fetchLearningFocusTotal } from "../persistence/learningEventDispatcher";
 import type { ManagerFeedbackRecord } from "./managerService";
@@ -42,6 +42,8 @@ export interface ReportContext {
   feedbackHistory?: readonly ManagerFeedbackRecord[];
   now?: Date;
   fetchFocusSeconds?: () => Promise<number>;
+  // Governança e War Room do colaborador: do servidor, igual em qualquer dispositivo.
+  fetchGovernanceMetrics?: (userId: string, isOwn: boolean) => Promise<GovernanceMetrics>;
   fetchFeedbackHistory?: (userId: string) => Promise<ManagerFeedbackRecord[]>;
 }
 
@@ -72,8 +74,10 @@ export interface ExecutiveReportData {
   feedback: { entries: ManagerFeedbackRecord[]; totalCount: number; unavailableReason: string | null };
 }
 
-const NOT_SHARED_NOTE =
-  "Registrado apenas no navegador do próprio colaborador e ainda não sincronizado: não está disponível neste relatório.";
+const STUDY_TIME_OWN_ONLY_NOTE =
+  "O tempo líquido de estudo só pode ser consultado pelo próprio colaborador, a partir da sessão dele.";
+const GOVERNANCE_UNAVAILABLE_NOTE =
+  "As métricas de governança e de chamados não puderam ser carregadas do servidor no momento.";
 
 export function formatStudyDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600);
@@ -116,9 +120,9 @@ export async function buildExecutiveReportData(userId: string, context: ReportCo
   const now = context.now ?? new Date();
   const isOwnData = userId === context.currentUserId;
 
-  let studyTime: ExecutiveReportData["studyTime"] = unavailable(NOT_SHARED_NOTE);
-  let incidents: ExecutiveReportData["incidents"] = unavailable(NOT_SHARED_NOTE);
-  let governance: ExecutiveReportData["governance"] = unavailable(NOT_SHARED_NOTE);
+  let studyTime: ExecutiveReportData["studyTime"] = unavailable(STUDY_TIME_OWN_ONLY_NOTE);
+  let incidents: ExecutiveReportData["incidents"] = unavailable(GOVERNANCE_UNAVAILABLE_NOTE);
+  let governance: ExecutiveReportData["governance"] = unavailable(GOVERNANCE_UNAVAILABLE_NOTE);
 
   if (isOwnData) {
     try {
@@ -128,39 +132,34 @@ export async function buildExecutiveReportData(userId: string, context: ReportCo
       console.warn("[report] Não foi possível carregar o tempo líquido de estudo:", error);
       studyTime = unavailable("O tempo líquido de estudo não pôde ser carregado do servidor no momento.");
     }
+  }
 
-    const resolutions = getIncidentResolutions();
-    let streak = 0;
-    let incidentNote: string | null = null;
-    try {
-      streak = getDailyIncidentStreak(getDailyIncidentHistory(), now);
-    } catch (error) {
-      console.error("[report] Histórico de resoluções diárias inválido:", error);
-      incidentNote = "A sequência de dias resolvidos não pôde ser lida neste navegador.";
-    }
+  try {
+    const metrics = await (context.fetchGovernanceMetrics ?? loadGovernanceMetrics)(userId, isOwnData);
     incidents = {
       available: true,
-      note: incidentNote,
+      note: metrics.incidents.streakUnreadable
+        ? "A sequência de dias resolvidos não pôde ser lida neste navegador."
+        : null,
       data: {
-        resolvedCount: INCIDENT_SCENARIOS.filter((scenario) => resolutions[scenario.id]?.resolved).length,
-        totalCount: INCIDENT_SCENARIOS.length,
-        streak,
+        resolvedCount: metrics.incidents.resolvedCount,
+        totalCount: metrics.incidents.totalCount,
+        streak: effectiveStreak(metrics.incidents.streak, now),
       },
     };
-
-    const inbox = getGovernanceInboxSummary();
-    const audits = getAuditedContractsSummary();
     governance = {
       available: true,
       note: null,
       data: {
-        inboxResolved: inbox.resolvedCount,
-        inboxTotal: inbox.totalCount,
-        auditedContracts: audits.auditedCount,
-        totalContracts: audits.totalCount,
-        accuracyPercent: inbox.resolvedCount > 0 ? inbox.accuracyPercent : null,
+        inboxResolved: metrics.inbox.resolvedCount,
+        inboxTotal: metrics.inbox.totalCount,
+        auditedContracts: metrics.audits.auditedCount,
+        totalContracts: metrics.audits.totalCount,
+        accuracyPercent: metrics.inbox.resolvedCount > 0 ? metrics.inbox.accuracyPercent : null,
       },
     };
+  } catch (error) {
+    console.warn("[report] Não foi possível carregar as métricas de governança:", error);
   }
 
   let history: readonly ManagerFeedbackRecord[] = context.feedbackHistory ?? [];

@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import net from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 
 process.env.VITE_STORAGE_MODE = "local";
@@ -29,6 +35,8 @@ const guide = await vite.ssrLoadModule("/src/services/apiInterpretationGuide.ts"
 const approval = await vite.ssrLoadModule("/src/services/apiApprovalService.ts");
 const report = await vite.ssrLoadModule("/src/services/reportExportService.ts");
 const playbook = await vite.ssrLoadModule("/src/services/architecturePlaybookService.ts");
+const sync = await vite.ssrLoadModule("/src/services/governanceSync.ts");
+const metrics = await vite.ssrLoadModule("/src/services/governanceMetrics.ts");
 const gateway = await vite.ssrLoadModule("/src/services/internalGovernanceGuide.ts");
 const concepts = await vite.ssrLoadModule("/src/generated/concepts.json");
 const videos = await vite.ssrLoadModule("/src/generated/videoManifest.json");
@@ -254,7 +262,7 @@ const decisionFor = (id, overrides = {}) => {
   return {
     requestId: id,
     status: request.expectedVerdict === "APPROVE" ? "APPROVED" : "CHANGES_REQUESTED",
-    decidedAt: "2026-11-26T14:30:00.000Z",
+    decidedAt: "2026-11-20T10:00:00.000Z",
     auditorNotes: ["nota"],
     ...overrides,
   };
@@ -284,7 +292,7 @@ test("inbox decisions persist, restore and clear using the governance inbox key"
   assert.deepEqual(Object.keys(loaded).sort(), ["REQ-CB-301", "REQ-CB-302"]);
   assert.equal(loaded["REQ-CB-302"].status, "APPROVED");
   assert.equal(loaded["REQ-CB-301"].status, "CHANGES_REQUESTED");
-  assert.equal(loaded["REQ-CB-302"].decidedAt, "2026-11-26T14:30:00.000Z");
+  assert.equal(loaded["REQ-CB-302"].decidedAt, "2026-11-20T10:00:00.000Z");
   assert.ok(storage.has("devlife.governance_inbox.v1"));
 
   // 2 resolved requests in 1 + 3 decisions: 2 correct out of 4 decisions.
@@ -416,11 +424,18 @@ test("executive report gathers the signed-in user's trail, study time, War Room,
   storage.clear();
 });
 
-test("executive report never presents another user's browser data and survives failing sources", async () => {
+test("executive report reads another collaborator's governance from the server and survives failing sources", async () => {
   storage.clear();
   approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302"));
   let focusCalls = 0;
   const requested = [];
+  const asked = [];
+  const serverMetrics = {
+    inbox: { resolvedCount: 3, totalCount: 4, accuracyPercent: 75 },
+    audits: { auditedCount: 2, totalCount: 4 },
+    incidents: { resolvedCount: 5, totalCount: 12, streak: { currentStreak: 4, lastDateUtc: "2026-11-25" } },
+    source: "server",
+  };
   const many = Array.from({ length: 9 }, (_, index) => feedbackEntry(`f${index}`, `2026-11-${String(index + 1).padStart(2, "0")}T10:00:00Z`));
   const data = await report.buildExecutiveReportData("collaborator", {
     currentUserId: "manager",
@@ -429,15 +444,19 @@ test("executive report never presents another user's browser data and survives f
     trail: reportTrail(),
     fetchFocusSeconds: async () => { focusCalls += 1; return 1; },
     fetchFeedbackHistory: async (userId) => { requested.push(userId); return many; },
+    fetchGovernanceMetrics: async (userId, isOwn) => { asked.push([userId, isOwn]); return serverMetrics; },
+    now: new Date("2026-11-26T15:00:00Z"),
   });
   assert.equal(data.isOwnData, false);
   assert.equal(focusCalls, 0);
   assert.deepEqual(requested, ["collaborator"]);
-  for (const section of [data.studyTime, data.incidents, data.governance]) {
-    assert.equal(section.available, false);
-    assert.equal(section.data, null);
-    assert.match(section.note, /não está disponível/);
-  }
+  assert.deepEqual(asked, [["collaborator", false]]);
+  assert.equal(data.studyTime.available, false);
+  assert.match(data.studyTime.note, /próprio colaborador/);
+  assert.deepEqual(data.governance.data, { inboxResolved: 3, inboxTotal: 4, auditedContracts: 2, totalContracts: 4, accuracyPercent: 75 });
+  // The streak is the server's (it ends yesterday, so it is still alive): no more "unavailable" for leadership.
+  assert.deepEqual(data.incidents.data, { resolvedCount: 5, totalCount: 12, streak: 4 });
+  assert.equal(data.incidents.note, null);
   assert.equal(data.collaborator.email, null);
   assert.equal(data.playbook.unlockedCount, 2);
   assert.equal(data.feedback.entries.length, report.REPORT_FEEDBACK_LIMIT);
@@ -448,22 +467,568 @@ test("executive report never presents another user's browser data and survives f
   const originalWarn = console.warn;
   console.warn = (...args) => logged.push(args);
   try {
-    const failing = await report.buildExecutiveReportData("u1", {
+    const failing = await report.buildExecutiveReportData("collaborator", {
+      currentUserId: "manager",
+      collaboratorName: "Beto",
+      courseTitle: "Java SE",
+      trail: reportTrail(),
+      fetchFeedbackHistory: async () => { throw new Error("offline"); },
+      fetchGovernanceMetrics: async () => { throw new Error("offline"); },
+    });
+    assert.equal(failing.governance.available, false);
+    assert.equal(failing.incidents.available, false);
+    assert.match(failing.governance.note, /não puderam ser carregadas/);
+    assert.match(failing.feedback.unavailableReason, /mural/);
+
+    const ownFailing = await report.buildExecutiveReportData("u1", {
       currentUserId: "u1",
       collaboratorName: "Ana",
       courseTitle: "Java SE",
       trail: reportTrail(),
       fetchFocusSeconds: async () => { throw new Error("offline"); },
-      fetchFeedbackHistory: async () => { throw new Error("offline"); },
+      fetchFeedbackHistory: async () => [],
+      fetchGovernanceMetrics: async () => serverMetrics,
     });
-    assert.equal(failing.studyTime.available, false);
-    assert.match(failing.studyTime.note, /tempo líquido/);
-    assert.match(failing.feedback.unavailableReason, /mural/);
-    assert.equal(failing.feedback.entries.length, 0);
-    assert.equal(failing.governance.available, true);
+    assert.equal(ownFailing.studyTime.available, false);
+    assert.match(ownFailing.studyTime.note, /tempo líquido/);
+    assert.equal(ownFailing.governance.available, true);
   } finally {
     console.warn = originalWarn;
   }
-  assert.equal(logged.length, 2);
+  assert.equal(logged.length, 3);
+
+  // A run that ended before yesterday is over, and a person who never resolved a daily incident has none.
+  for (const [streak, expected] of [[{ currentStreak: 4, lastDateUtc: "2026-11-24" }, 0], [null, 0], [{ currentStreak: 6, lastDateUtc: "2026-11-26" }, 6]]) {
+    const result = await report.buildExecutiveReportData("collaborator", {
+      currentUserId: "manager",
+      collaboratorName: "Beto",
+      courseTitle: "Java SE",
+      trail: reportTrail(),
+      feedbackHistory: [],
+      now: new Date("2026-11-26T15:00:00Z"),
+      fetchGovernanceMetrics: async () => ({ ...serverMetrics, incidents: { ...serverMetrics.incidents, streak } }),
+    });
+    assert.equal(result.incidents.data.streak, expected);
+  }
   storage.clear();
+});
+
+// The same rule as GovernanceStore.join: runs that overlap or touch are one run; runs that are apart, the later one wins.
+function joinStreaks(stored, incoming) {
+  if (!stored) return { ...incoming };
+  const day = (iso, plus) => new Date(Date.parse(`${iso}T00:00:00Z`) + plus * 86_400_000).toISOString().slice(0, 10);
+  const startOf = (run) => day(run.lastDateUtc, -(run.currentStreak - 1));
+  const together = startOf(incoming) <= day(stored.lastDateUtc, 1) && startOf(stored) <= day(incoming.lastDateUtc, 1);
+  if (together) {
+    const start = startOf(stored) < startOf(incoming) ? startOf(stored) : startOf(incoming);
+    const end = stored.lastDateUtc > incoming.lastDateUtc ? stored.lastDateUtc : incoming.lastDateUtc;
+    return { currentStreak: (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000 + 1, lastDateUtc: end };
+  }
+  return incoming.lastDateUtc > stored.lastDateUtc ? { ...incoming } : { ...stored };
+}
+
+// A stand-in for the bridge with the same rules as GovernanceStore: per user a record is replaced only by a copy that
+// is not older, "remove" deletes the copies that existed at that moment and leaves a tombstone (an older copy sent
+// later is ignored), the streak is replaced only by one that ends later, and every answer is what the bridge holds.
+function fakeBridge() {
+  const keys = { inbox: "requestId", incidents: "incidentId", audits: "contractId" };
+  const moments = { inbox: "decidedAt", incidents: "resolvedAt", audits: "auditedAt" };
+  const fields = { inbox: "decisions", incidents: "resolutions", audits: "audits" };
+  const data = { inbox: new Map(), incidents: new Map(), audits: new Map() };
+  const tombstones = { inbox: new Map(), incidents: new Map(), audits: new Map() };
+  const calls = [];
+  const state = { offline: false, streak: null };
+  const reply = (channel) => ({
+    records: structuredClone([...data[channel].values()]),
+    removed: [...tombstones[channel].entries()].map(([id, removedAt]) => ({ id, removedAt })),
+    payload: channel === "incidents" ? { streak: structuredClone(state.streak) } : {},
+  });
+  return {
+    data,
+    tombstones,
+    calls,
+    state,
+    transport: {
+      async push(channel, records, removed, extra) {
+        calls.push({ channel, records: structuredClone(records), removed: structuredClone(removed), extra: structuredClone(extra) });
+        if (state.offline) throw new Error("offline");
+        for (const { id, removedAt } of removed) {
+          const row = data[channel].get(id);
+          if (row && Date.parse(row[moments[channel]]) <= Date.parse(removedAt)) data[channel].delete(id);
+          const known = tombstones[channel].get(id);
+          if (!known || Date.parse(removedAt) > Date.parse(known)) tombstones[channel].set(id, removedAt);
+        }
+        for (const record of records) {
+          const cleared = tombstones[channel].get(record[keys[channel]]);
+          if (cleared && Date.parse(record[moments[channel]]) <= Date.parse(cleared)) continue;
+          const current = data[channel].get(record[keys[channel]]);
+          if (!current || Date.parse(record[moments[channel]]) >= Date.parse(current[moments[channel]])) {
+            data[channel].set(record[keys[channel]], structuredClone(record));
+          }
+        }
+        const streak = extra?.streak;
+        if (streak) state.streak = joinStreaks(state.streak, streak);
+        return reply(channel);
+      },
+      async pull(channel) {
+        if (state.offline) throw new Error("offline");
+        return reply(channel);
+      },
+    },
+  };
+}
+
+test("governance sync helpers: newest copy wins and removals wait until they are delivered", () => {
+  storage.clear();
+  const at = (iso) => ({ at: iso });
+  assert.equal(sync.newerOf(undefined, at("2026-11-26T10:00:00Z"), (r) => r.at).at, "2026-11-26T10:00:00Z");
+  const local = at("2026-11-26T12:00:00Z");
+  assert.equal(sync.newerOf(local, at("2026-11-26T11:00:00Z"), (r) => r.at), local);
+  assert.equal(sync.newerOf(local, at("2026-11-26T13:00:00Z"), (r) => r.at).at, "2026-11-26T13:00:00Z");
+  assert.equal(sync.newerOf(local, at("2026-11-26T12:00:00Z"), (r) => r.at), local);
+
+  assert.deepEqual(sync.getPendingRemovals("inbox"), []);
+  sync.queueRemovals("inbox", ["REQ-CB-301", "REQ-CB-302"], new Date("2026-11-26T10:00:00Z"));
+  sync.queueRemovals("inbox", ["REQ-CB-302", "REQ-CB-303"], new Date("2026-11-26T11:00:00Z"));
+  sync.queueRemovals("audits", ["checkout"], new Date("2026-11-26T12:00:00Z"));
+  const idsOf = (channel) => sync.getPendingRemovals(channel).map((entry) => entry.id).sort();
+  assert.deepEqual(idsOf("inbox"), ["REQ-CB-301", "REQ-CB-302", "REQ-CB-303"]);
+  // Clearing again keeps the later moment: it is the one that says which copies the removal covers.
+  assert.equal(sync.getPendingRemovals("inbox").find((entry) => entry.id === "REQ-CB-302").removedAt, "2026-11-26T11:00:00.000Z");
+  assert.equal(sync.getPendingRemovals("inbox").find((entry) => entry.id === "REQ-CB-301").removedAt, "2026-11-26T10:00:00.000Z");
+  sync.settleRemovals("inbox", ["REQ-CB-302"]);
+  assert.deepEqual(idsOf("inbox"), ["REQ-CB-301", "REQ-CB-303"]);
+  assert.deepEqual(idsOf("audits"), ["checkout"]);
+  // Written before the moment was kept: still understood.
+  storage.set(sync.GOVERNANCE_PENDING_KEY, JSON.stringify({ inbox: ["REQ-CB-304"], incidents: [], audits: [] }));
+  assert.deepEqual(idsOf("inbox"), ["REQ-CB-304"]);
+  assert.ok(!Number.isNaN(Date.parse(sync.getPendingRemovals("inbox")[0].removedAt)));
+  // What the server says was cleared removes only the copies that are not newer than that.
+  const kept = sync.dropClearedRecords(
+    { a: { at: "2026-11-26T10:00:00Z" }, b: { at: "2026-11-26T12:00:00Z" }, c: { at: "2026-11-26T09:00:00Z" } },
+    [{ id: "a", removedAt: "2026-11-26T11:00:00Z" }, { id: "b", removedAt: "2026-11-26T11:00:00Z" }, { id: "zzz", removedAt: "2026-11-26T11:00:00Z" }],
+    (record) => record.at,
+  );
+  assert.deepEqual(Object.keys(kept.records).sort(), ["b", "c"]);
+  assert.equal(kept.changed, true);
+  assert.equal(sync.dropClearedRecords({ a: { at: "2026-11-26T12:00:00Z" } }, [], (record) => record.at).changed, false);
+  storage.set(sync.GOVERNANCE_PENDING_KEY, "{broken");
+  const logged = silenceConsoleError(() => assert.deepEqual(sync.getPendingRemovals("inbox"), []));
+  assert.equal(logged.length, 1);
+  storage.clear();
+});
+
+test("inbox decisions go to the server after each action and converge with other devices", async () => {
+  storage.clear();
+  const bridge = fakeBridge();
+  sync.setGovernanceTransport(bridge.transport);
+  try {
+    // The decision is saved on this device at once and sent in the background.
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302", { attempts: 2 }));
+    assert.ok(storage.has("devlife.governance_inbox.v1"));
+    await approval.syncApprovalDecisions();
+    assert.deepEqual([...bridge.data.inbox.keys()], ["REQ-CB-302"]);
+    assert.equal(bridge.calls.at(-1).records[0].requestId, "REQ-CB-302");
+
+    // Another device decided another request: it comes down and the screen is told.
+    bridge.data.inbox.set("REQ-CB-301", decisionFor("REQ-CB-301", { decidedAt: "2026-11-20T16:00:00.000Z", attempts: 1 }));
+    let told = 0;
+    const stop = approval.subscribeToApprovalDecisions(() => { told += 1; });
+    await approval.syncApprovalDecisions();
+    stop();
+    assert.equal(told, 1);
+    assert.deepEqual(Object.keys(approval.loadStoredApprovalDecisions()).sort(), ["REQ-CB-301", "REQ-CB-302"]);
+
+    // A newer local decision beats the server's older copy.
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302", { decidedAt: "2026-11-21T18:00:00.000Z", attempts: 4 }));
+    await approval.syncApprovalDecisions();
+    assert.equal(bridge.data.inbox.get("REQ-CB-302").attempts, 4);
+
+    // The summary of what the server holds is what leadership reads.
+    assert.deepEqual(approval.summarizeApprovalDecisions(await approval.fetchApprovalDecisionsFor("someone")), {
+      resolvedCount: 2, totalCount: 4, accuracyPercent: 40, // 2 correct decisions out of 1 + 4 tries
+    });
+
+    // Clearing sends the removals; nothing comes back from the server.
+    approval.clearStoredApprovalDecisions();
+    await approval.syncApprovalDecisions();
+    assert.deepEqual([...bridge.data.inbox.keys()], []);
+    assert.deepEqual(approval.loadStoredApprovalDecisions(), {});
+    assert.deepEqual(sync.getPendingRemovals("inbox"), []);
+  } finally {
+    sync.setGovernanceTransport();
+    storage.clear();
+  }
+});
+
+test("an offline device keeps working, keeps its removals and sends everything when the server is back", async () => {
+  storage.clear();
+  const bridge = fakeBridge();
+  bridge.data.inbox.set("REQ-CB-301", decisionFor("REQ-CB-301", { attempts: 1 }));
+  sync.setGovernanceTransport(bridge.transport);
+  const warned = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => warned.push(args);
+  try {
+    await approval.syncApprovalDecisions();
+    assert.ok(approval.loadStoredApprovalDecisions()["REQ-CB-301"]);
+
+    bridge.state.offline = true;
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302"));
+    approval.clearStoredApprovalDecisions();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    // Decided after clearing: later than the removal, so it is a new record.
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-304", { attempts: 2, decidedAt: new Date().toISOString() }));
+    await approval.syncApprovalDecisions();
+    // Saved on the device, never lost, and the failure did not surface.
+    assert.deepEqual(Object.keys(approval.loadStoredApprovalDecisions()), ["REQ-CB-304"]);
+    assert.ok(sync.getPendingRemovals("inbox").some((entry) => entry.id === "REQ-CB-301"));
+    assert.ok(sync.getPendingRemovals("inbox").every((entry) => !Number.isNaN(Date.parse(entry.removedAt))));
+    assert.ok(warned.length >= 1);
+
+    bridge.state.offline = false;
+    await approval.syncApprovalDecisions();
+    assert.deepEqual([...bridge.data.inbox.keys()], ["REQ-CB-304"]);
+    assert.deepEqual(Object.keys(approval.loadStoredApprovalDecisions()), ["REQ-CB-304"]);
+    assert.deepEqual(sync.getPendingRemovals("inbox"), []);
+  } finally {
+    console.warn = originalWarn;
+    sync.setGovernanceTransport();
+    storage.clear();
+  }
+});
+
+test("War Room diagnoses and OpenAPI audits are sent with the server's field names and come back merged", async () => {
+  storage.clear();
+  incidents.refreshIncidentResolutions();
+  const bridge = fakeBridge();
+  sync.setGovernanceTransport(bridge.transport);
+  try {
+    incidents.recordIncidentDiagnosis("inc-cb-101", "a");
+    incidents.recordIncidentDiagnosis("inc-cb-102", "b");
+    await incidents.syncIncidentResolutions();
+    const sent = bridge.data.incidents.get("inc-cb-101");
+    assert.deepEqual(Object.keys(sent).sort(), ["attempts", "incidentId", "isCorrect", "resolvedAt", "selectedOption"]);
+    assert.equal(sent.isCorrect, true);
+    assert.equal(bridge.data.incidents.get("inc-cb-102").isCorrect, false);
+
+    // Another device resolved another incident, and this one's older copy of 102 does not win over a newer remote one.
+    bridge.data.incidents.set("inc-cb-103", { incidentId: "inc-cb-103", selectedOption: "a", isCorrect: true, attempts: 1, resolvedAt: "2026-11-26T16:00:00.000Z" });
+    bridge.data.incidents.set("inc-cb-102", { incidentId: "inc-cb-102", selectedOption: "a", isCorrect: true, attempts: 3, resolvedAt: "2099-01-01T00:00:00.000Z" });
+    bridge.data.incidents.set("not-in-the-catalog", { incidentId: "not-in-the-catalog", selectedOption: "a", isCorrect: true, attempts: 1, resolvedAt: "2026-11-26T16:00:00.000Z" });
+    await incidents.syncIncidentResolutions();
+    const local = incidents.getIncidentResolutions();
+    assert.equal(local["inc-cb-103"].resolved, true);
+    assert.equal(local["inc-cb-102"].resolved, true);
+    assert.equal(local["inc-cb-102"].attempts, 3);
+    assert.equal(local["not-in-the-catalog"], undefined);
+    assert.deepEqual(
+      incidents.summarizeIncidentResolutions(await incidents.fetchIncidentResolutionsFor("someone")),
+      { resolvedCount: 3, totalCount: 12 }, // 101, 102 and 103: the unknown incident does not count
+    );
+
+    governance.recordSuccessfulAudit("checkout", 2, new Date("2026-11-26T15:00:00Z"));
+    await governance.syncAuditedContracts();
+    assert.deepEqual(bridge.data.audits.get("checkout"), { contractId: "checkout", auditedAt: "2026-11-26T15:00:00.000Z", attempts: 2 });
+    bridge.data.audits.set("lojas", { contractId: "lojas", auditedAt: "2026-11-26T17:00:00.000Z", attempts: 1 });
+    await governance.syncAuditedContracts();
+    assert.deepEqual(Object.keys(governance.loadAuditedContracts()).sort(), ["checkout", "lojas"]);
+    assert.deepEqual(governance.summarizeAudits(await governance.fetchAuditedContractsFor("someone")), { auditedCount: 2, totalCount: 4 });
+  } finally {
+    sync.setGovernanceTransport();
+    storage.clear();
+    incidents.refreshIncidentResolutions();
+  }
+});
+
+test("leadership metrics come from the server; only the person's own numbers may fall back to this browser", async () => {
+  storage.clear();
+  incidents.refreshIncidentResolutions();
+  const bridge = fakeBridge();
+  bridge.data.inbox.set("REQ-CB-301", decisionFor("REQ-CB-301", { attempts: 1 }));
+  bridge.data.inbox.set("REQ-CB-302", decisionFor("REQ-CB-302", { attempts: 3 }));
+  bridge.data.audits.set("checkout", { contractId: "checkout", auditedAt: "2026-11-26T15:00:00.000Z", attempts: 1 });
+  bridge.data.incidents.set("inc-cb-101", { incidentId: "inc-cb-101", selectedOption: "a", isCorrect: true, attempts: 1, resolvedAt: "2026-11-26T15:00:00.000Z" });
+  bridge.data.incidents.set("inc-cb-102", { incidentId: "inc-cb-102", selectedOption: "b", isCorrect: false, attempts: 1, resolvedAt: "2026-11-26T15:00:00.000Z" });
+  sync.setGovernanceTransport(bridge.transport);
+  const logged = [];
+  const originalWarn = console.warn;
+  console.warn = (...args) => logged.push(args);
+  try {
+    const other = await metrics.loadGovernanceMetrics("collaborator", false);
+    assert.deepEqual(other, {
+      inbox: { resolvedCount: 2, totalCount: 4, accuracyPercent: 50 },
+      audits: { auditedCount: 1, totalCount: 4 },
+      incidents: { resolvedCount: 1, totalCount: 12, streak: null },
+      source: "server",
+    });
+
+    // This browser holds one decision of its own; with the server away, only the person's own view may use it.
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-304"));
+    bridge.state.offline = true;
+    const own = await metrics.loadGovernanceMetrics("me", true);
+    assert.equal(own.source, "local");
+    assert.equal(own.inbox.resolvedCount, 1);
+    await assert.rejects(metrics.loadGovernanceMetrics("collaborator", false), /offline/);
+  } finally {
+    console.warn = originalWarn;
+    sync.setGovernanceTransport();
+    storage.clear();
+    incidents.refreshIncidentResolutions();
+  }
+  assert.ok(logged.length >= 1);
+
+  // Without a server at all (storage.mode=local) there are no other people's numbers to show.
+  await assert.rejects(metrics.loadGovernanceMetrics("collaborator", false), /servidor/);
+  assert.equal((await metrics.loadGovernanceMetrics("me", true)).source, "local");
+});
+
+test("a cleared record is not brought back by another device that still holds an older copy", async () => {
+  storage.clear();
+  const bridge = fakeBridge();
+  sync.setGovernanceTransport(bridge.transport);
+  try {
+    // Device A decided REQ-CB-302 and then cleared its history.
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302", { attempts: 2 }));
+    await approval.syncApprovalDecisions();
+    assert.ok(bridge.data.inbox.has("REQ-CB-302"));
+    approval.clearStoredApprovalDecisions();
+    await approval.syncApprovalDecisions();
+    assert.equal(bridge.data.inbox.size, 0);
+    assert.ok(bridge.tombstones.inbox.has("REQ-CB-302"));
+    assert.deepEqual(sync.getPendingRemovals("inbox"), []);
+
+    // Device B never saw the clearing and sends its own older copy at its next start: the bridge ignores it and, in the
+    // answer, tells B that it was cleared, so B drops it instead of keeping (and sending) it forever.
+    storage.clear();
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302", { attempts: 2 }));
+    await approval.syncApprovalDecisions();
+    assert.equal(bridge.data.inbox.size, 0);
+    assert.deepEqual(approval.loadStoredApprovalDecisions(), {});
+
+    // A decision made after the clearing is a new record and is accepted.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302", { attempts: 1, decidedAt: new Date().toISOString() }));
+    await approval.syncApprovalDecisions();
+    assert.ok(bridge.data.inbox.has("REQ-CB-302"));
+    assert.ok(approval.loadStoredApprovalDecisions()["REQ-CB-302"]);
+
+    // The same rule protects the other two channels.
+    governance.recordSuccessfulAudit("checkout", 1, new Date("2026-11-20T10:00:00Z"));
+    await governance.syncAuditedContracts();
+    bridge.tombstones.audits.set("checkout", "2026-11-21T10:00:00.000Z");
+    bridge.data.audits.delete("checkout");
+    await governance.syncAuditedContracts();
+    assert.deepEqual(governance.loadAuditedContracts(), {});
+    assert.equal(bridge.data.audits.size, 0);
+  } finally {
+    sync.setGovernanceTransport();
+    storage.clear();
+  }
+});
+
+test("the daily streak is a run of UTC days that is alive while it ends today or yesterday", () => {
+  const day = (iso) => ({ [iso]: "x" });
+  assert.equal(incidents.getStreakRecord({}), null);
+  assert.deepEqual(incidents.getStreakRecord({ ...day("2026-11-26") }), { currentStreak: 1, lastDateUtc: "2026-11-26" });
+  assert.deepEqual(
+    incidents.getStreakRecord({ ...day("2026-11-20"), ...day("2026-11-24"), ...day("2026-11-25"), ...day("2026-11-26") }),
+    { currentStreak: 3, lastDateUtc: "2026-11-26" },
+  );
+  // Across the end of a month and of a year.
+  assert.deepEqual(incidents.getStreakRecord({ ...day("2026-12-31"), ...day("2027-01-01") }), { currentStreak: 2, lastDateUtc: "2027-01-01" });
+  assert.deepEqual(incidents.getStreakRecord({ ...day("2026-10-31"), ...day("2026-11-01") }), { currentStreak: 2, lastDateUtc: "2026-11-01" });
+
+  const record = { currentStreak: 5, lastDateUtc: "2026-11-25" };
+  assert.equal(incidents.effectiveStreak(record, new Date("2026-11-25T23:59:00Z")), 5);
+  assert.equal(incidents.effectiveStreak(record, new Date("2026-11-26T00:00:00Z")), 5);
+  assert.equal(incidents.effectiveStreak(record, new Date("2026-11-27T00:00:00Z")), 0);
+  assert.equal(incidents.effectiveStreak(null, new Date("2026-11-26T00:00:00Z")), 0);
+
+  // Days of a run reported by the server join this device's history, each with that day's own incident.
+  const joined = incidents.addStreakDaysToHistory({ "2026-11-26": "kept" }, { currentStreak: 3, lastDateUtc: "2026-11-26" });
+  assert.equal(joined.changed, true);
+  assert.deepEqual(Object.keys(joined.history).sort(), ["2026-11-24", "2026-11-25", "2026-11-26"]);
+  assert.equal(joined.history["2026-11-26"], "kept");
+  assert.equal(joined.history["2026-11-25"], incidents.getDailyIncidentScenario(new Date("2026-11-25T00:00:00Z")).id);
+  assert.equal(incidents.addStreakDaysToHistory(joined.history, { currentStreak: 3, lastDateUtc: "2026-11-26" }).changed, false);
+});
+
+test("the streak is sent with the diagnoses and two devices add their days instead of shortening each other", async () => {
+  storage.clear();
+  incidents.refreshIncidentResolutions();
+  const bridge = fakeBridge();
+  sync.setGovernanceTransport(bridge.transport);
+  try {
+    // Device A resolved the daily incident on the 24th and 25th (history only: the days came from the past).
+    const dayOf = (iso) => incidents.getDailyIncidentScenario(new Date(`${iso}T12:00:00Z`)).id;
+    storage.set(incidents.DAILY_INCIDENT_STREAK_KEY, JSON.stringify({ "2026-11-24": dayOf("2026-11-24"), "2026-11-25": dayOf("2026-11-25") }));
+    await incidents.syncIncidentResolutions();
+    assert.deepEqual(bridge.calls.at(-1).extra, { streak: { currentStreak: 2, lastDateUtc: "2026-11-25" } });
+    assert.deepEqual(bridge.state.streak, { currentStreak: 2, lastDateUtc: "2026-11-25" });
+
+    // Device B only has the 26th. Its own run is 1 day long, but it touches A's run (ends the day before): the server
+    // joins them and B learns about the 24th and the 25th from the answer.
+    storage.clear();
+    storage.set(incidents.DAILY_INCIDENT_STREAK_KEY, JSON.stringify({ "2026-11-26": dayOf("2026-11-26") }));
+    let told = 0;
+    const stop = incidents.subscribeToIncidentLab(() => { told += 1; });
+    bridge.state.streak = { currentStreak: 2, lastDateUtc: "2026-11-25" };
+    await incidents.syncIncidentResolutions();
+    stop();
+    assert.ok(told >= 1);
+    assert.deepEqual(incidents.getStreakRecord(incidents.getDailyIncidentHistory()), { currentStreak: 3, lastDateUtc: "2026-11-26" });
+
+    assert.deepEqual(bridge.state.streak, { currentStreak: 3, lastDateUtc: "2026-11-26" });
+
+    // A device that knows fewer days never shortens it, and a run that is apart (older) never replaces it.
+    await bridge.transport.push("incidents", [], [], { streak: { currentStreak: 1, lastDateUtc: "2026-11-26" } });
+    await bridge.transport.push("incidents", [], [], { streak: { currentStreak: 2, lastDateUtc: "2026-11-25" } });
+    await bridge.transport.push("incidents", [], [], { streak: { currentStreak: 9, lastDateUtc: "2026-11-20" } });
+    assert.deepEqual(bridge.state.streak, { currentStreak: 3, lastDateUtc: "2026-11-26" });
+
+    // A run that is apart and later starts over (the person missed days): that is the streak now.
+    await bridge.transport.push("incidents", [], [], { streak: { currentStreak: 2, lastDateUtc: "2026-12-05" } });
+    assert.deepEqual(bridge.state.streak, { currentStreak: 2, lastDateUtc: "2026-12-05" });
+    bridge.state.streak = { currentStreak: 3, lastDateUtc: "2026-11-26" };
+
+    // Leadership reads it from the server, as a run that may have ended.
+    const state = await incidents.fetchIncidentStateFor("someone");
+    assert.deepEqual(state.streak, { currentStreak: 3, lastDateUtc: "2026-11-26" });
+    const loaded = await metrics.loadGovernanceMetrics("collaborator", false);
+    assert.deepEqual(loaded.incidents.streak, { currentStreak: 3, lastDateUtc: "2026-11-26" });
+    assert.equal(incidents.effectiveStreak(loaded.incidents.streak, new Date("2026-11-27T10:00:00Z")), 3);
+    assert.equal(incidents.effectiveStreak(loaded.incidents.streak, new Date("2026-11-28T10:00:00Z")), 0);
+
+    // A history that cannot be read keeps the streak out of the sync and never blocks the diagnoses.
+    storage.set(incidents.DAILY_INCIDENT_STREAK_KEY, "{broken");
+    const logged = silenceConsoleError(() => {});
+    void logged;
+    const before = bridge.calls.length;
+    const originalError = console.error;
+    const errors = [];
+    console.error = (...args) => errors.push(args);
+    try {
+      await incidents.syncIncidentResolutions();
+    } finally {
+      console.error = originalError;
+    }
+    assert.equal(bridge.calls.length, before + 1);
+    assert.equal(bridge.calls.at(-1).extra, undefined);
+    assert.ok(errors.length >= 1);
+  } finally {
+    sync.setGovernanceTransport();
+    storage.clear();
+    incidents.refreshIncidentResolutions();
+  }
+});
+
+// The real server, over real HTTP -------------------------------------------------------------------------------
+
+const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer();
+    probe.on("error", reject);
+    probe.listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+}
+
+test("a student asking for another person's governance records gets HTTP 403 from the real server", async (context) => {
+  const compiled = join(repoRoot, "target", "classes", "com", "devlife", "persistence", "StorageApiServer.class");
+
+  if (!existsSync(compiled)) {
+    context.skip("target/classes is missing: run `mvn compile` first");
+    return;
+  }
+
+  const workdir = mkdtempSync(join(tmpdir(), "devlife-probe-"));
+  let classpath;
+
+  try {
+    const output = join(workdir, "classpath.txt");
+
+    execFileSync("mvn", ["-q", "-o", "dependency:build-classpath", `-Dmdep.outputFile=${output}`], { cwd: repoRoot, stdio: "pipe" });
+    classpath = readFileSync(output, "utf8").trim();
+  } catch (error) {
+    context.skip(`Maven could not resolve the dependencies (${String(error.message).split("\n")[0]})`);
+    return;
+  }
+
+  const port = await freePort();
+  const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, "bin", "java") : "java";
+  // The database is unreachable on purpose (port 1): "allowed" ends in "unavailable", "forbidden" never gets that far.
+  const server = spawn(java, [
+    "-Dstorage.mode=mysql", "-Dmysql.host=127.0.0.1", "-Dmysql.port=1", "-Dmysql.user=probe", "-Dmysql.password=probe",
+    `-Dapi.port=${port}`, `-Druntime.log=${join(workdir, "runtime.log")}`,
+    "-cp", `${join(repoRoot, "target", "classes")}:${classpath}`,
+    join(repoRoot, "frontend", "scripts", "fixtures", "GovernanceAccessProbe.java"),
+  ], { cwd: workdir, stdio: ["ignore", "pipe", "pipe"] });
+  let stderr = "";
+  server.stderr.on("data", (chunk) => { stderr += chunk; });
+
+  try {
+    await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(`the probe server did not start in time:\n${stderr}`)), 90_000);
+      let seen = "";
+      server.stdout.on("data", (chunk) => {
+        seen += chunk;
+        if (seen.includes("READY")) {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+      server.on("exit", (code) => {
+        clearTimeout(timer);
+        reject(new Error(`the probe server exited (${code}):\n${stderr}`));
+      });
+    });
+
+    const studentA = "aaaaaaaa-0000-4000-8000-000000000001";
+    const studentB = "bbbbbbbb-0000-4000-8000-000000000002";
+    const call = async (method, path, token, body) => {
+      const response = await fetch(`http://127.0.0.1:${port}/api/${path}`, {
+        method,
+        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { "Content-Type": "application/json" } : {}) },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      return { status: response.status, body: await response.json().catch(() => null) };
+    };
+
+    // A student reading somebody else's records: forbidden, on each of the three endpoints.
+    for (const path of [`governance/inbox/${studentB}`, `incidents/${studentB}`, `governance/audits/${studentB}`]) {
+      const refused = await call("GET", path, "student-a");
+      assert.equal(refused.status, 403, path);
+      assert.equal(refused.body.error.code, "FORBIDDEN", path);
+    }
+
+    // ... while asking for their own, or being leadership, passes the permission check (the database is away on
+    // purpose, so it ends in "unavailable": anything but 401 and 403 means it was allowed).
+    for (const [token, path] of [["student-a", `governance/inbox/${studentA}`], ["student-a", `incidents/${studentA}`],
+      ["manager", `governance/inbox/${studentB}`], ["manager", `incidents/${studentB}`], ["manager", `governance/audits/${studentB}`]]) {
+      const allowed = await call("GET", path, token);
+      assert.ok(allowed.status !== 403 && allowed.status !== 401, `${token} ${path} was refused with ${allowed.status}`);
+      assert.equal(allowed.status, 503, `${token} ${path}`);
+    }
+
+    // No session, an unknown session and a malformed user id are refused before anything else.
+    assert.equal((await call("GET", `governance/inbox/${studentB}`)).status, 401);
+    assert.equal((await call("GET", `incidents/${studentB}`, "nobody")).status, 401);
+    assert.equal((await call("GET", "incidents/not%20a%20user", "student-a")).status, 400);
+
+    // A sync names nobody: it writes the signed-in user's own records, so there is no other person to write for.
+    assert.equal((await call("POST", "incidents/sync", "student-a", { resolutions: [{ incidentId: "x!" }] })).status, 400);
+    assert.equal((await call("POST", "governance/inbox/sync", "student-a", { decisions: [], streak: { currentStreak: 0, lastDateUtc: "2026-11-26" } })).status, 503);
+    assert.equal((await call("POST", "incidents/sync", "student-a", { streak: { currentStreak: 0, lastDateUtc: "2026-11-26" } })).status, 400);
+    assert.equal((await call("POST", "incidents/sync", "student-a", { streak: { currentStreak: 2, lastDateUtc: "2999-01-01" } })).status, 400);
+    assert.equal((await call("POST", "incidents/sync", "student-a", { streak: { currentStreak: 2, lastDateUtc: "26/11/2026" } })).status, 400);
+    assert.equal((await call("POST", "incidents/sync", "student-a", { remove: [{ id: "REQ-1", removedAt: "tomorrow" }] })).status, 400);
+    assert.equal((await call("POST", "incidents/sync", "student-a", { remove: [7] })).status, 400);
+  } finally {
+    server.kill();
+  }
 });

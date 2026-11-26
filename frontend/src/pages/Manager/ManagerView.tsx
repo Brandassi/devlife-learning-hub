@@ -31,14 +31,10 @@ import ProgressBar from "../../components/ui/ProgressBar";
 import { buildExecutiveReportData } from "../../services/reportExportService";
 import type { ExecutiveReportData } from "../../services/reportExportService";
 import ExecutiveReport from "./ExecutiveReport";
-import {
-  GOVERNANCE_INBOX_STORAGE_KEY,
-  getGovernanceInboxSummary,
-} from "../../services/apiApprovalService";
-import {
-  GOVERNANCE_AUDITS_STORAGE_KEY,
-  getAuditedContractsSummary,
-} from "../../services/apiGovernanceService";
+import { GOVERNANCE_INBOX_STORAGE_KEY } from "../../services/apiApprovalService";
+import { GOVERNANCE_AUDITS_STORAGE_KEY } from "../../services/apiGovernanceService";
+import { loadGovernanceMetrics } from "../../services/governanceMetrics";
+import type { GovernanceMetrics } from "../../services/governanceMetrics";
 import { useAuth } from "../../hooks/useAuth";
 import {
   getManagerFeedback,
@@ -336,19 +332,6 @@ export default function ManagerView() {
   const [preparingReport, setPreparingReport] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
 
-  // Another tab may resolve a homologation request or audit a contract while this page is open.
-  const [governanceRevision, setGovernanceRevision] = useState(0);
-
-  useEffect(() => {
-    function handleStorage(event: StorageEvent) {
-      if (event.key === null || event.key === GOVERNANCE_INBOX_STORAGE_KEY || event.key === GOVERNANCE_AUDITS_STORAGE_KEY) {
-        setGovernanceRevision((rev) => rev + 1);
-      }
-    }
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
-
   function toggleModule(moduleId: string) {
     setExpandedModules((prev) => ({ ...prev, [moduleId]: !prev[moduleId] }));
   }
@@ -389,6 +372,52 @@ export default function ManagerView() {
     () => users.find((u) => u.id === selectedUserId) ?? session.user ?? null,
     [users, selectedUserId, session.user],
   );
+
+  // Governance and War Room numbers of whoever is selected, read from the server (MySQL): the same from any
+  // device. The result carries the key it was loaded for, so a stale answer is never shown for another person.
+  const governanceUserId = selectedUser?.id ?? session.userId;
+  const governanceKey = `${governanceUserId}:${session.userId}`;
+  const [governanceRevision, setGovernanceRevision] = useState(0);
+  const [governanceState, setGovernanceState] = useState<{
+    key: string;
+    revision: number;
+    metrics: GovernanceMetrics | null;
+  } | null>(null);
+
+  // Another tab may resolve a homologation request or audit a contract while this page is open.
+  useEffect(() => {
+    function handleStorage(event: StorageEvent) {
+      if (event.key === null || event.key === GOVERNANCE_INBOX_STORAGE_KEY || event.key === GOVERNANCE_AUDITS_STORAGE_KEY) {
+        setGovernanceRevision((rev) => rev + 1);
+      }
+    }
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    loadGovernanceMetrics(governanceUserId, governanceUserId === session.userId)
+      .then((metrics) => {
+        if (active) {
+          setGovernanceState({ key: governanceKey, revision: governanceRevision, metrics });
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("[devlife] Não foi possível carregar as métricas de governança:", error);
+        if (active) {
+          setGovernanceState({ key: governanceKey, revision: governanceRevision, metrics: null });
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [governanceUserId, governanceKey, governanceRevision, session.userId]);
+
+  const governanceReady = governanceState !== null && governanceState.key === governanceKey;
+  const governance = governanceReady ? governanceState.metrics : null;
 
   useEffect(() => {
     if (!selectedUser) {
@@ -567,17 +596,6 @@ export default function ManagerView() {
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [selectedUser?.id, session.userId, remoteProgress, challengeRevision],
-  );
-
-  // Governance practice lives in the browser of whoever did it: it is only known for the signed-in user.
-  const viewingOwnData = !selectedUser || selectedUser.id === session.userId;
-  const governance = useMemo(
-    () =>
-      viewingOwnData
-        ? { inbox: getGovernanceInboxSummary(), audits: getAuditedContractsSummary() }
-        : null,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [viewingOwnData, governanceRevision],
   );
 
   const activeCourse = selectedUser
@@ -769,31 +787,39 @@ export default function ManagerView() {
               <FileCheck2 size={21} strokeWidth={2} />
             </span>
             <span className="analytics-kpi__label" id="manager-governance-title">Maturidade em Governança de APIs &amp; Contratos</span>
-            {governance ? (
-              <div className="manager-governance__metrics">
-                <div>
-                  <strong className="analytics-kpi__value manager-kpi__value">
-                    {governance.inbox.resolvedCount} de {governance.inbox.totalCount} resolvidas
-                  </strong>
-                  <span className="analytics-kpi__detail">Solicitações de squads homologadas no Inbox</span>
+            {!governanceReady ? (
+              <span className="analytics-kpi__detail" role="status">Carregando as métricas de governança…</span>
+            ) : governance ? (
+              <>
+                <div className="manager-governance__metrics">
+                  <div>
+                    <strong className="analytics-kpi__value manager-kpi__value">
+                      {governance.inbox.resolvedCount} de {governance.inbox.totalCount} resolvidas
+                    </strong>
+                    <span className="analytics-kpi__detail">Solicitações de squads homologadas no Inbox</span>
+                  </div>
+                  <div>
+                    <strong className="analytics-kpi__value manager-kpi__value">
+                      {governance.audits.auditedCount} de {governance.audits.totalCount} contratos
+                    </strong>
+                    <span className="analytics-kpi__detail">Contratos OpenAPI auditados com sucesso</span>
+                  </div>
+                  <div>
+                    <strong className="analytics-kpi__value manager-kpi__value">
+                      {governance.inbox.resolvedCount > 0 ? `${governance.inbox.accuracyPercent}% de assertividade` : "Sem decisões"}
+                    </strong>
+                    <span className="analytics-kpi__detail">Decisões de governança no Inbox (acertos sobre tentativas)</span>
+                  </div>
                 </div>
-                <div>
-                  <strong className="analytics-kpi__value manager-kpi__value">
-                    {governance.audits.auditedCount} de {governance.audits.totalCount} contratos
-                  </strong>
-                  <span className="analytics-kpi__detail">Contratos OpenAPI auditados com sucesso</span>
-                </div>
-                <div>
-                  <strong className="analytics-kpi__value manager-kpi__value">
-                    {governance.inbox.resolvedCount > 0 ? `${governance.inbox.accuracyPercent}% de assertividade` : "Sem decisões"}
-                  </strong>
-                  <span className="analytics-kpi__detail">Decisões de governança no Inbox (acertos sobre tentativas)</span>
-                </div>
-              </div>
+                {governance.source === "local" && (
+                  <span className="analytics-kpi__detail">
+                    Servidor indisponível: exibindo o registro guardado neste navegador.
+                  </span>
+                )}
+              </>
             ) : (
-              <span className="analytics-kpi__detail">
-                A prática de governança fica registrada no navegador do próprio colaborador e ainda não é
-                sincronizada: ela aparece aqui apenas quando a pessoa visualiza o próprio painel.
+              <span className="analytics-kpi__detail" role="alert">
+                Não foi possível carregar as métricas de governança deste colaborador agora. Tente novamente em instantes.
               </span>
             )}
             <p className="manager-governance__summary">

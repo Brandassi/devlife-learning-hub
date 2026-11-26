@@ -23,6 +23,8 @@ config/storage.properties    storage.mode=hybrid        (or DEVLIFE_STORAGE_MODE
 
 > The stores of the app (progress, practice, review, notes) are synchronous and keep their working copy in the browser. That is why `mysql` and `hybrid` share the same working copy and differ in what they promise: in `hybrid` the browser holds a complete durable copy and a MySQL failure is just "pending"; in `mysql` MySQL is the store of record and a failure is reported as an error.
 
+The governance exercises and the War Room Lab follow the same offline-first rule, with their own tables and endpoints: see [governance.md](governance.md).
+
 ## 2. Architecture
 
 ```

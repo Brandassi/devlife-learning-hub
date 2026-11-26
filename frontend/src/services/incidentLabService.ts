@@ -1,3 +1,13 @@
+import {
+  dropClearedRecords,
+  getPendingRemovals,
+  newerOf,
+  pullGovernanceRecords,
+  pushGovernanceRecords,
+  scheduleGovernanceSync,
+  settleRemovals,
+} from "./governanceSync";
+
 export type IncidentLevel = "BÁSICO" | "INTERMEDIÁRIO" | "AVANÇADO";
 export type IncidentSeverity = "P1 - CRÍTICO" | "P2 - ALTO" | "P3 - MÉDIO";
 
@@ -715,6 +725,7 @@ export function recordDailyIncident(scenarioId: string, date = new Date()): void
   const history = getDailyIncidentHistory();
   history[getIncidentDate(date)] = scenarioId;
   window.localStorage.setItem(DAILY_INCIDENT_STREAK_KEY, JSON.stringify(history));
+  void syncIncidentResolutions();
 }
 
 export function getDailyIncidentStreak(history: DailyIncidentHistory, date = new Date()): number {
@@ -804,5 +815,245 @@ export function recordIncidentDiagnosis(
   }
 
   notifyIncidentListeners();
+  void syncIncidentResolutions();
   return { option: selectedOption, resolution };
+}
+
+// Sincronização com a ponte Java (MySQL) -----------------------------------------------------------------------
+//
+// O localStorage é o cache imediato; cada diagnóstico (e a sequência diária) também é enviado em segundo plano para a
+// liderança ver as métricas de qualquer dispositivo.
+
+// A resolução como a ponte a guarda.
+export interface IncidentResolutionRecord {
+  incidentId: string;
+  selectedOption: string;
+  isCorrect: boolean;
+  attempts: number;
+  resolvedAt: string;
+}
+
+export function toIncidentRecord(resolution: StoredIncidentResolution): IncidentResolutionRecord {
+  return {
+    incidentId: resolution.scenarioId,
+    selectedOption: resolution.selectedOptionId,
+    isCorrect: resolution.resolved,
+    attempts: resolution.attempts,
+    resolvedAt: resolution.resolvedAt,
+  };
+}
+
+// Só entram os registros que o catálogo conhece e que estão completos: o resto nunca vai ao servidor.
+function isUsableResolution(scenarioId: string, value: Partial<StoredIncidentResolution> | null | undefined): value is StoredIncidentResolution {
+  return (
+    INCIDENT_SCENARIOS.some((scenario) => scenario.id === scenarioId) &&
+    typeof value?.selectedOptionId === "string" &&
+    typeof value.resolved === "boolean" &&
+    typeof value.resolvedAt === "string" &&
+    !Number.isNaN(Date.parse(value.resolvedAt))
+  );
+}
+
+export function incidentResolutionsFromList(list: readonly unknown[]): Record<string, StoredIncidentResolution> {
+  const resolutions: Record<string, StoredIncidentResolution> = {};
+
+  for (const item of list) {
+    const record = item as Partial<IncidentResolutionRecord> | null;
+    const candidate: Partial<StoredIncidentResolution> = {
+      scenarioId: record?.incidentId,
+      selectedOptionId: record?.selectedOption,
+      resolved: record?.isCorrect,
+      attempts: typeof record?.attempts === "number" && record.attempts >= 1 ? Math.floor(record.attempts) : 1,
+      resolvedAt: record?.resolvedAt,
+    };
+
+    if (typeof record?.incidentId === "string" && isUsableResolution(record.incidentId, candidate)) {
+      resolutions[record.incidentId] = candidate;
+    }
+  }
+
+  return resolutions;
+}
+
+export function summarizeIncidentResolutions(
+  resolutions: readonly Pick<IncidentResolutionRecord, "incidentId" | "isCorrect">[],
+): { resolvedCount: number; totalCount: number } {
+  return {
+    resolvedCount: INCIDENT_SCENARIOS.filter((scenario) =>
+      resolutions.some((item) => item.incidentId === scenario.id && item.isCorrect),
+    ).length,
+    totalCount: INCIDENT_SCENARIOS.length,
+  };
+}
+
+// Lê de novo o que está guardado no navegador (por exemplo, depois de ele ter sido alterado por fora).
+export function refreshIncidentResolutions(): void {
+  notifyIncidentListeners();
+}
+
+function writeIncidentResolutions(resolutions: Record<string, StoredIncidentResolution>): void {
+  if (typeof window !== "undefined" && window.localStorage) {
+    window.localStorage.setItem(INCIDENT_LAB_STORAGE_KEY, JSON.stringify(resolutions));
+  }
+  notifyIncidentListeners();
+}
+
+// A sequência diária: quantos dias seguidos (UTC) terminam em lastDateUtc. Quem lê decide se ela ainda está viva.
+export interface IncidentStreakRecord {
+  currentStreak: number;
+  lastDateUtc: string;
+}
+
+function dayBefore(date: string): string {
+  const day = new Date(`${date}T00:00:00.000Z`);
+
+  day.setUTCDate(day.getUTCDate() - 1);
+  return getIncidentDate(day);
+}
+
+// A sequência que termina no último dia resolvido do histórico.
+export function getStreakRecord(history: DailyIncidentHistory): IncidentStreakRecord | null {
+  const dates = Object.keys(history).sort();
+  const lastDateUtc = dates[dates.length - 1];
+
+  if (lastDateUtc === undefined) {
+    return null;
+  }
+
+  let currentStreak = 1;
+  for (let day = dayBefore(lastDateUtc); history[day]; day = dayBefore(day)) {
+    currentStreak += 1;
+  }
+
+  return { currentStreak, lastDateUtc };
+}
+
+// A sequência só vale enquanto o último dia resolvido é hoje ou ontem; depois disso ela terminou.
+export function effectiveStreak(record: IncidentStreakRecord | null, now: Date = new Date()): number {
+  if (!record) {
+    return 0;
+  }
+
+  return record.lastDateUtc >= dayBefore(getIncidentDate(now)) ? record.currentStreak : 0;
+}
+
+function parseStreakRecord(value: unknown): IncidentStreakRecord | null {
+  const record = value as Partial<IncidentStreakRecord> | null;
+
+  if (
+    typeof record?.currentStreak === "number" &&
+    Number.isInteger(record.currentStreak) &&
+    record.currentStreak >= 1 &&
+    typeof record.lastDateUtc === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(record.lastDateUtc) &&
+    !Number.isNaN(Date.parse(`${record.lastDateUtc}T00:00:00Z`))
+  ) {
+    return { currentStreak: record.currentStreak, lastDateUtc: record.lastDateUtc };
+  }
+
+  return null;
+}
+
+// Os dias que o servidor diz que formam a sequência entram no histórico deste dispositivo: assim dois dispositivos
+// somam os dias, em vez de um encurtar o do outro. O chamado de cada dia é o que a data determina.
+export function addStreakDaysToHistory(
+  history: DailyIncidentHistory,
+  record: IncidentStreakRecord,
+): { history: DailyIncidentHistory; changed: boolean } {
+  const joined = { ...history };
+  let changed = false;
+  let day = record.lastDateUtc;
+
+  for (let i = 0; i < record.currentStreak; i += 1) {
+    if (!joined[day]) {
+      joined[day] = getDailyIncidentScenario(new Date(`${day}T00:00:00.000Z`)).id;
+      changed = true;
+    }
+
+    day = dayBefore(day);
+  }
+
+  return { history: joined, changed };
+}
+
+// Envia o que este dispositivo tem e traz o que a ponte tem (carga inicial e cada ação). O diagnóstico mais novo
+// vence a outra cópia de si mesmo, o que a ponte diz que foi limpo some também daqui e a sequência diária é somada.
+export function syncIncidentResolutions(): Promise<void> {
+  return scheduleGovernanceSync("incidents", async () => {
+    const removed = getPendingRemovals("incidents");
+    const loaded = getIncidentResolutions();
+    const local: Record<string, StoredIncidentResolution> = {};
+
+    for (const [id, value] of Object.entries(loaded)) {
+      if (isUsableResolution(id, value)) {
+        local[id] = { ...value, attempts: typeof value.attempts === "number" && value.attempts >= 1 ? Math.floor(value.attempts) : 1 };
+      }
+    }
+
+    // A history that cannot be read keeps the streak out of the sync; it never blocks the diagnoses.
+    let history: DailyIncidentHistory | null = null;
+    try {
+      history = getDailyIncidentHistory();
+    } catch (error) {
+      console.error("[devlife] Histórico de resoluções diárias ilegível; a sequência não será sincronizada:", error);
+    }
+
+    const streak = history ? getStreakRecord(history) : null;
+    const reply = await pushGovernanceRecords(
+      "incidents",
+      Object.values(local).map(toIncidentRecord),
+      removed,
+      streak ? { streak } : undefined,
+    );
+    const remote = incidentResolutionsFromList(reply.records);
+
+    settleRemovals("incidents", removed.map((entry) => entry.id));
+
+    const joined = { ...local };
+    for (const resolution of Object.values(remote)) {
+      joined[resolution.scenarioId] = newerOf(local[resolution.scenarioId], resolution, (item) => item.resolvedAt);
+    }
+
+    const merged = dropClearedRecords(joined, reply.removed, (item) => item.resolvedAt).records;
+
+    if (JSON.stringify(merged) !== JSON.stringify(local)) {
+      // What the server says was cleared leaves the stored map; entries this module does not manage are kept as they are.
+      const next = { ...loaded };
+
+      for (const id of Object.keys(local)) {
+        if (!(id in merged)) {
+          delete next[id];
+        }
+      }
+
+      writeIncidentResolutions({ ...next, ...merged });
+    }
+
+    const remoteStreak = parseStreakRecord(reply.payload.streak);
+
+    if (history && remoteStreak) {
+      const joinedHistory = addStreakDaysToHistory(history, remoteStreak);
+
+      if (joinedHistory.changed) {
+        window.localStorage.setItem(DAILY_INCIDENT_STREAK_KEY, JSON.stringify(joinedHistory.history));
+        notifyIncidentListeners();
+      }
+    }
+  });
+}
+
+// O que a ponte guarda de uma pessoa: é o que a liderança lê para o colaborador selecionado.
+export async function fetchIncidentStateFor(
+  userId: string,
+): Promise<{ resolutions: IncidentResolutionRecord[]; streak: IncidentStreakRecord | null }> {
+  const reply = await pullGovernanceRecords("incidents", userId);
+
+  return {
+    resolutions: Object.values(incidentResolutionsFromList(reply.records)).map(toIncidentRecord),
+    streak: parseStreakRecord(reply.payload.streak),
+  };
+}
+
+export async function fetchIncidentResolutionsFor(userId: string): Promise<IncidentResolutionRecord[]> {
+  return (await fetchIncidentStateFor(userId)).resolutions;
 }

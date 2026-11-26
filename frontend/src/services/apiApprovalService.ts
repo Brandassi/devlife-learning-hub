@@ -1,5 +1,16 @@
 import { evaluateGatewayDraft } from "./internalGovernanceGuide";
 import type { GatewayDraft } from "./internalGovernanceGuide";
+import {
+  dropClearedRecords,
+  getPendingRemovals,
+  isGovernanceSyncEnabled,
+  newerOf,
+  pullGovernanceRecords,
+  pushGovernanceRecords,
+  queueRemovals,
+  scheduleGovernanceSync,
+  settleRemovals,
+} from "./governanceSync";
 
 // Solicitações fictícias de cadastro de API para treinar a decisão de um auditor de governança.
 // Nomes, e-mails e valores são exemplos didáticos e devem ser confrontados com as políticas vigentes.
@@ -212,7 +223,10 @@ export const APPROVAL_STATUS_LABELS: Record<ApprovalStatus, string> = {
   CHANGES_REQUESTED: "Ajustes Solicitados",
 };
 
-// Persistência das decisões corretas da Fila de Homologação (neste navegador) -------------------------
+// Persistência das decisões corretas da Fila de Homologação ---------------------------------------------------
+//
+// O localStorage é o cache imediato (offline first); cada ação também é enviada, em segundo plano, à ponte Java
+// (MySQL), para a liderança ver as métricas de qualquer dispositivo. Ver governanceSync.ts.
 
 export const GOVERNANCE_INBOX_STORAGE_KEY = "devlife.governance_inbox.v1";
 
@@ -229,6 +243,47 @@ function storage(): Storage | null {
   return typeof window !== "undefined" && window.localStorage ? window.localStorage : null;
 }
 
+// Só valem decisões corretas e datadas: dados alterados ou de um catálogo antigo são ignorados.
+function normalizeDecisions(parsed: unknown): Record<string, StoredApprovalDecision> {
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    return {};
+  }
+
+  const decisions: Record<string, StoredApprovalDecision> = {};
+
+  for (const request of API_REGISTRATION_REQUESTS) {
+    const entry = (parsed as Record<string, Partial<StoredApprovalDecision> | null>)[request.id];
+    const expectedStatus = request.expectedVerdict === "APPROVE" ? "APPROVED" : "CHANGES_REQUESTED";
+
+    if (entry && entry.status === expectedStatus && typeof entry.decidedAt === "string" && !Number.isNaN(Date.parse(entry.decidedAt))) {
+      decisions[request.id] = {
+        requestId: request.id,
+        status: expectedStatus,
+        decidedAt: entry.decidedAt,
+        auditorNotes: Array.isArray(entry.auditorNotes) ? entry.auditorNotes.filter((note): note is string => typeof note === "string") : [],
+        attempts: typeof entry.attempts === "number" && entry.attempts >= 1 ? Math.floor(entry.attempts) : 1,
+      };
+    }
+  }
+
+  return decisions;
+}
+
+// A lista que a ponte devolve, no mesmo formato do cache local.
+function decisionsFromList(list: readonly unknown[]): Record<string, StoredApprovalDecision> {
+  const byId: Record<string, unknown> = {};
+
+  for (const item of list) {
+    const id = (item as { requestId?: unknown } | null)?.requestId;
+
+    if (typeof id === "string") {
+      byId[id] = item;
+    }
+  }
+
+  return normalizeDecisions(byId);
+}
+
 export function loadStoredApprovalDecisions(): Record<string, StoredApprovalDecision> {
   const store = storage();
   if (!store) {
@@ -236,26 +291,7 @@ export function loadStoredApprovalDecisions(): Record<string, StoredApprovalDeci
   }
   try {
     const raw = store.getItem(GOVERNANCE_INBOX_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : {};
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      return {};
-    }
-    const decisions: Record<string, StoredApprovalDecision> = {};
-    for (const request of API_REGISTRATION_REQUESTS) {
-      const entry = (parsed as Record<string, Partial<StoredApprovalDecision> | null>)[request.id];
-      const expectedStatus = request.expectedVerdict === "APPROVE" ? "APPROVED" : "CHANGES_REQUESTED";
-      // Só valem decisões corretas e datadas: dados alterados ou de um catálogo antigo são ignorados.
-      if (entry && entry.status === expectedStatus && typeof entry.decidedAt === "string" && !Number.isNaN(Date.parse(entry.decidedAt))) {
-        decisions[request.id] = {
-          requestId: request.id,
-          status: expectedStatus,
-          decidedAt: entry.decidedAt,
-          auditorNotes: Array.isArray(entry.auditorNotes) ? entry.auditorNotes.filter((note): note is string => typeof note === "string") : [],
-          attempts: typeof entry.attempts === "number" && entry.attempts >= 1 ? Math.floor(entry.attempts) : 1,
-        };
-      }
-    }
-    return decisions;
+    return normalizeDecisions(raw ? JSON.parse(raw) : {});
   } catch (error) {
     console.error("[devlife] Não foi possível ler o histórico da Fila de Homologação:", error);
     return {};
@@ -270,29 +306,92 @@ function writeStoredDecisions(decisions: Record<string, StoredApprovalDecision>)
   store.setItem(GOVERNANCE_INBOX_STORAGE_KEY, JSON.stringify(decisions));
 }
 
+const listeners = new Set<() => void>();
+
+// A tela se atualiza quando uma decisão chega de outro dispositivo (ou o histórico é limpo).
+export function subscribeToApprovalDecisions(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function notifyApprovalListeners(): void {
+  listeners.forEach((listener) => listener());
+}
+
+function queueRemoval(ids: readonly string[]): void {
+  if (isGovernanceSyncEnabled()) {
+    queueRemovals("inbox", ids);
+  }
+}
+
 export function saveStoredApprovalDecision(decision: StoredApprovalDecision): void {
   if (!API_REGISTRATION_REQUESTS.some((request) => request.id === decision.requestId)) {
     throw new Error(`Solicitação desconhecida: ${decision.requestId}`);
   }
   writeStoredDecisions({ ...loadStoredApprovalDecisions(), [decision.requestId]: decision });
+  void syncApprovalDecisions();
 }
 
 export function removeStoredApprovalDecision(requestId: string): void {
   const decisions = loadStoredApprovalDecisions();
   delete decisions[requestId];
   writeStoredDecisions(decisions);
+  queueRemoval([requestId]);
+  void syncApprovalDecisions();
 }
 
 export function clearStoredApprovalDecisions(): void {
   storage()?.removeItem(GOVERNANCE_INBOX_STORAGE_KEY);
+  queueRemoval(API_REGISTRATION_REQUESTS.map((request) => request.id));
+  void syncApprovalDecisions();
 }
 
-export function getGovernanceInboxSummary(): { resolvedCount: number; totalCount: number; accuracyPercent: number } {
-  const decisions = Object.values(loadStoredApprovalDecisions());
+export function summarizeApprovalDecisions(
+  decisions: readonly Pick<StoredApprovalDecision, "attempts">[],
+): { resolvedCount: number; totalCount: number; accuracyPercent: number } {
   const attempts = decisions.reduce((sum, decision) => sum + (decision.attempts ?? 1), 0);
   return {
     resolvedCount: decisions.length,
     totalCount: API_REGISTRATION_REQUESTS.length,
     accuracyPercent: attempts === 0 ? 0 : Math.round((decisions.length / attempts) * 100),
   };
+}
+
+export function getGovernanceInboxSummary(): { resolvedCount: number; totalCount: number; accuracyPercent: number } {
+  return summarizeApprovalDecisions(Object.values(loadStoredApprovalDecisions()));
+}
+
+// Sincronização com a ponte Java ------------------------------------------------------------------------------
+
+// Envia o que este dispositivo tem (e o que foi limpo, e quando) e traz o que a ponte tem: serve tanto para cada ação
+// quanto para a carga inicial. Uma decisão mais nova vence a outra cópia de si mesma, e o que a ponte diz que foi
+// limpo some também daqui, em vez de ser reenviado como novo.
+export function syncApprovalDecisions(): Promise<void> {
+  return scheduleGovernanceSync("inbox", async () => {
+    const removed = getPendingRemovals("inbox");
+    const local = loadStoredApprovalDecisions();
+    const reply = await pushGovernanceRecords("inbox", Object.values(local), removed);
+    const remote = decisionsFromList(reply.records);
+
+    settleRemovals("inbox", removed.map((entry) => entry.id));
+
+    const joined = { ...local };
+    for (const decision of Object.values(remote)) {
+      joined[decision.requestId] = newerOf(local[decision.requestId], decision, (item) => item.decidedAt);
+    }
+
+    const merged = dropClearedRecords(joined, reply.removed, (item) => item.decidedAt).records;
+
+    if (JSON.stringify(merged) !== JSON.stringify(local)) {
+      writeStoredDecisions(merged);
+      notifyApprovalListeners();
+    }
+  });
+}
+
+// As decisões de uma pessoa, como a ponte as guarda: é o que a liderança lê para o colaborador selecionado.
+export async function fetchApprovalDecisionsFor(userId: string): Promise<StoredApprovalDecision[]> {
+  return Object.values(decisionsFromList((await pullGovernanceRecords("inbox", userId)).records));
 }

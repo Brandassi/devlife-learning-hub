@@ -94,9 +94,12 @@ export default function IncidentLabView() {
       if (event.key === DAILY_INCIDENT_STREAK_KEY || event.key === null) refreshHistory();
     }
     window.addEventListener("storage", handleStorage);
+    // Days that arrive from the server (a streak built on another device) show up without reloading.
+    const stopListening = subscribeToIncidentLab(refreshHistory);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener("storage", handleStorage);
+      stopListening();
     };
   }, [today]);
 

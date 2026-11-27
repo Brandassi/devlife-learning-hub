@@ -241,10 +241,37 @@ public final class AuthService {
             throw Fields.invalid("username", "Este nome de usuário é reservado.");
         }
 
-        Role role = body != null && body.has("role") ? Fields.role(body) : Role.ADMIN;
-        AuthUser user = store.insert(newUser(body, username, role, actor == null ? null : actor.user().id()));
+        AuthUser user = store.insert(newUser(body, username, publicRegistrationRole(body), actor == null ? null : actor.user().id()));
 
         return openSession(user, false, deviceId, deviceName, userAgent);
+    }
+
+    // The open sign-up has one outcome: a student. Whatever role the client sends is ignored; MANAGER and ADMIN are only
+    // given by an administrator, through the administrative endpoints (createUser / updateUser).
+    public static Role publicRegistrationRole(JsonNode body) {
+        return Role.STUDENT;
+    }
+
+    // Roles that carry authority over other people. Only an administrator may hand them out, take them away, or act on
+    // the accounts that hold them (otherwise resetting an administrator's password would be a way around the rule).
+    public static boolean isPrivileged(Role role) {
+        return role == Role.ADMIN || role == Role.MANAGER;
+    }
+
+    public static void checkRoleAssignment(Principal actor, Role requested) throws StorageException {
+        if (isPrivileged(requested) && (actor == null || actor.user().role() != Role.ADMIN)) {
+            throw new StorageException(StorageErrorCode.FORBIDDEN,
+                    "Somente um administrador pode atribuir os papéis MANAGER ou ADMIN.");
+        }
+    }
+
+    public static void checkCanActOn(Principal actor, AuthUser target) throws StorageException {
+        boolean self = actor != null && actor.user().id().equals(target.id());
+
+        if (!self && isPrivileged(target.role()) && (actor == null || actor.user().role() != Role.ADMIN)) {
+            throw new StorageException(StorageErrorCode.FORBIDDEN,
+                    "Somente um administrador pode alterar contas de administradores ou gestores.");
+        }
     }
 
     public ObjectNode register(JsonNode body, String deviceId, String deviceName, String userAgent) throws StorageException {
@@ -314,7 +341,9 @@ public final class AuthService {
     public AuthUser createUser(Principal actor, JsonNode body) throws StorageException {
         require(actor, Permission.USER_MANAGE);
 
-        Role role = body != null && body.has("role") ? Fields.role(body) : Role.ADMIN;
+        Role role = body != null && body.has("role") ? Fields.role(body) : Role.STUDENT;
+
+        checkRoleAssignment(actor, role);
 
         return store.insert(newUser(body, Fields.username(body), role, actor.user().id()));
     }
@@ -326,10 +355,14 @@ public final class AuthService {
                 .orElseThrow(() -> new StorageException(StorageErrorCode.NOT_FOUND, "Usuário não encontrado."));
         Role role = null;
 
+        checkCanActOn(actor, target);
+
         if (body.has("role")) {
             Role requested = Fields.role(body);
 
             if (requested != target.role()) {
+                checkRoleAssignment(actor, requested);
+                checkRoleAssignment(actor, target.role());
                 role = requested;
             }
         }
@@ -367,6 +400,8 @@ public final class AuthService {
             throw new StorageException(StorageErrorCode.CONFLICT, "Você não pode desativar a sua própria conta.");
         }
 
+        guardTarget(actor, id);
+
         return store.modify(id, new AuthStore.Modification(null, null, null, null, null, status, null));
     }
 
@@ -377,7 +412,17 @@ public final class AuthService {
             throw new StorageException(StorageErrorCode.CONFLICT, "Você não pode excluir a sua própria conta.");
         }
 
+        guardTarget(actor, id);
+
         return store.delete(id);
+    }
+
+    private void guardTarget(Principal actor, String id) throws StorageException {
+        Optional<AuthUser> target = store.findById(id);
+
+        if (target.isPresent()) {
+            checkCanActOn(actor, target.get());
+        }
     }
 
     // The platform ----------------------------------------------------------------------------

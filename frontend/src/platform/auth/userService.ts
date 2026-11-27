@@ -40,6 +40,12 @@ function attachCourse(user: User): User {
   };
 }
 
+// The people the leadership follows (the executive panel): a read-only list the manager may ask for. Managing accounts
+// is listUsers, which is for administrators.
+export async function listCollaborators(): Promise<User[]> {
+  return (await api<{ users: User[] }>("manager/students")).users.map(attachCourse);
+}
+
 export async function listUsers(filters: UserFilters = {}): Promise<User[]> {
   const query = new URLSearchParams();
 

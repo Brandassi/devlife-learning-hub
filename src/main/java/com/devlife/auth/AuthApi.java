@@ -195,6 +195,16 @@ public final class AuthApi {
     private Reply managerRoute(Request request, String[] parts, String method) throws StorageException {
         Principal actor = principal(request);
 
+        if (parts.length == 2 && parts[1].equals("students") && method.equals("GET")) {
+            ArrayNode users = JSON.arrayNode();
+
+            for (AuthUser user : auth.listCollaborators(actor)) {
+                users.add(user.toJson());
+            }
+
+            return ok(wrap("users", users));
+        }
+
         if (parts.length == 3 && parts[1].equals("feedback") && method.equals("GET")) {
             return ok(auth.getManagerFeedback(actor, parts[2]));
         }

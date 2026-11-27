@@ -40,7 +40,7 @@ import {
   getManagerFeedback,
   getManagerFeedbackHistory,
   getUserProgress,
-  listUsers,
+  listCollaborators,
   reportUserFailure,
   saveManagerFeedback,
   updateFeedbackStatus,
@@ -339,7 +339,7 @@ export default function ManagerView() {
   useEffect(() => {
     let active = true;
 
-    listUsers()
+    listCollaborators()
       .then((list) => {
         if (!active) {
           return;

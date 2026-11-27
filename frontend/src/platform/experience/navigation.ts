@@ -46,7 +46,7 @@ const LEARNING: NavigationItem[] = [
 
 const PLATFORM: NavigationItem[] = [
   { label: "Plataforma", to: paths.platform, icon: LayoutDashboard, requires: "platform:view" },
-  { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "platform:view" },
+  { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "leadership:view" },
   { label: "Sincronização", to: paths.sync, icon: RefreshCw, requires: "sync:view" },
   { label: "Dispositivos", to: paths.devices, icon: MonitorSmartphone, requires: "device:view-all" },
   { label: "Recuperação", to: paths.recovery, icon: DatabaseBackup, requires: "recovery:use" },
@@ -64,7 +64,7 @@ const MANAGER_GROUPS: NavigationGroup[] = [
     id: "learning",
     label: null,
     items: [
-      { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "platform:view" },
+      { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "leadership:view" },
     ],
   },
 ];

@@ -18,6 +18,7 @@ export const permissionLabels: Record<string, { title: string; detail: string }>
   "audit:view-own": { title: "Ver o próprio histórico", detail: "O histórico de sincronização deste navegador." },
   "audit:view-all": { title: "Ver todo o histórico", detail: "A auditoria de sincronização de todos." },
   "platform:view": { title: "Ver a plataforma", detail: "O painel da plataforma e a matriz de papéis." },
+  "leadership:view": { title: "Visão de gestão", detail: "O progresso, a governança e os direcionamentos dos colaboradores." },
   "analytics:view-all": { title: "Análises do sistema", detail: "Linha do tempo e métricas globais." },
   "recovery:use": { title: "Recuperação", detail: "Backup, restauração e armazenamento." },
   "user:manage": { title: "Gerenciar usuários", detail: "Criar estudantes, atualizar, desativar e reativar." },

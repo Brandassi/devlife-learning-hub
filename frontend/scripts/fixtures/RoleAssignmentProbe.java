@@ -1,6 +1,7 @@
 import com.devlife.auth.AccountStatus;
 import com.devlife.auth.AuthService;
 import com.devlife.auth.AuthUser;
+import com.devlife.auth.Permission;
 import com.devlife.auth.Principal;
 import com.devlife.auth.Role;
 import com.devlife.persistence.StorageErrorCode;
@@ -90,6 +91,36 @@ public final class RoleAssignmentProbe {
         check("a student may edit their own account", allowed(() -> AuthService.checkCanActOn(student, user("student", Role.STUDENT))));
         check("a manager may edit their own account", allowed(() -> AuthService.checkCanActOn(manager, user("manager", Role.MANAGER))));
         check("a manager may act on a student", allowed(() -> AuthService.checkCanActOn(manager, user("someone", Role.STUDENT))));
+
+        Permission[] administrative = { Permission.USER_MANAGE, Permission.USER_CREATE_ADMINISTRATOR, Permission.PLATFORM_VIEW,
+                Permission.DEVICE_VIEW_ALL, Permission.AUDIT_VIEW_ALL, Permission.ANALYTICS_VIEW_ALL, Permission.SYNC_VIEW,
+                Permission.RECOVERY_USE, Permission.ADMIN_MANUAL_SYNC };
+
+        for (Role role : new Role[] { Role.STUDENT, Role.MODERATOR, Role.MANAGER }) {
+            boolean none = true;
+
+            for (Permission permission : administrative) {
+                none &= !role.allows(permission);
+            }
+
+            check(role + " holds no administrative permission", none);
+        }
+
+        for (Role role : new Role[] { Role.STUDENT, Role.MODERATOR }) {
+            check(role + " holds the learning permissions only", role.permissions().equals(
+                    java.util.EnumSet.of(Permission.LEARNING_USE, Permission.SYSTEM_AUTO_SYNC, Permission.DEVICE_VIEW_OWN,
+                            Permission.DEVICE_RENAME_OWN, Permission.AUDIT_VIEW_OWN)));
+        }
+
+        check("MANAGER holds the executive panel", Role.MANAGER.allows(Permission.LEADERSHIP_VIEW)
+                && !Role.MANAGER.allows(Permission.USER_MANAGE));
+        check("STUDENT does not hold the executive panel", !Role.STUDENT.allows(Permission.LEADERSHIP_VIEW));
+        check("ADMIN holds every permission", Role.ADMIN.permissions().size() == Permission.values().length);
+        check("Principal.can follows the role", !principal("s", Role.STUDENT).can(Permission.USER_MANAGE)
+                && principal("a", Role.ADMIN).can(Permission.USER_MANAGE));
+        check("Principal.require refuses a student with FORBIDDEN and the administrators message",
+                forbidden(() -> principal("s", Role.STUDENT).require(Permission.USER_MANAGE)));
+        check("Principal.require lets an administrator through", allowed(() -> principal("a", Role.ADMIN).require(Permission.USER_MANAGE)));
 
         if (!failures.isEmpty()) {
             System.exit(1);

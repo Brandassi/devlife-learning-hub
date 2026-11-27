@@ -39,13 +39,19 @@ The server is the source of truth for who someone is and what they may do. The b
 
 Defined once, server-side (`com.devlife.auth.Role`, `Permission`); the browser receives the list with its session and the **Roles** page reads it from `GET /api/platform/roles`.
 
-| Permission | STUDENT | ADMIN |
-|---|:-:|:-:|
-| `learning:use`, `device:view-own`, `device:rename-own`, `audit:view-own` | ✓ | ✓ |
-| `system:auto-sync` (the platform keeping browser and MySQL in step) | ✓ | ✓ |
-| `admin:manual-sync` (Push / Pull / Sync Now, on purpose) | | ✓ |
-| `sync:view`, `device:view-all`, `audit:view-all`, `platform:view`, `analytics:view-all`, `recovery:use` | | ✓ |
-| `user:manage`, `user:create-administrator` | | ✓ |
+| Permission | STUDENT, MODERATOR | MANAGER | ADMIN |
+|---|:-:|:-:|:-:|
+| `learning:use`, `device:view-own`, `device:rename-own`, `audit:view-own` | ✓ | ✓ | ✓ |
+| `system:auto-sync` (the platform keeping browser and MySQL in step) | ✓ | ✓ | ✓ |
+| `leadership:view` (the executive panel: progress, governance numbers and feedback of collaborators) | | ✓ | ✓ |
+| `admin:manual-sync` (Push / Pull / Sync Now, on purpose) | | | ✓ |
+| `sync:view`, `device:view-all`, `audit:view-all`, `platform:view`, `analytics:view-all`, `recovery:use` | | | ✓ |
+| `user:manage`, `user:create-administrator` | | | ✓ |
+
+The server enforces this on every request (`Principal.require`): a role that does not hold the permission gets `403 FORBIDDEN`
+("Somente administradores podem acessar este recurso."). The browser's copy of the table (`platform/identity/permissions.ts`) only
+decides what to show. Besides the permission, a person's own data stays theirs: progress and feedback of somebody else need
+`leadership:view`, and a feedback can only be acknowledged or answered by the person it was written for.
 
 ## Bootstrap administrator
 
@@ -62,7 +68,8 @@ Guards the database enforces: usernames and e-mails are unique; the bootstrap is
 | `POST /api/auth/register` | anyone: always creates a **student**; a requested role is ignored |
 | `GET /api/auth/session`, `POST /api/auth/logout` | signed in |
 | `GET /api/users?search=&role=&status=`, `POST /api/users`, `PATCH /api/users/{id}`, `POST /api/users/{id}/disable`, `.../activate` | `user:manage` (`user:create-administrator` to make an administrator) |
-| `GET /api/platform/summary`, `analytics`, `devices`, `roles` | administrators |
+| `GET /api/platform/summary`, `analytics`, `devices`, `roles`, `ownership`, `health` | administrators |
+| `GET /api/manager/students`, `GET /api/users/{id}/progress`, `GET\|POST /api/manager/feedback/...` | `leadership:view` (a person's own progress and feedback: themselves) |
 | `GET\|PUT /api/{progress,timeline,reviews,practice,mastery,notes,snapshot}` | `system:auto-sync`; with `X-DevLife-Sync-Intent: manual`, `admin:manual-sync` |
 | `GET /api/health` | open; database and error detail only for administrators |
 

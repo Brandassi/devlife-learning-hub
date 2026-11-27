@@ -30,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 //   authorization   the role of the user the token belongs to, read on every request
 //   bootstrap       the first administrator, once; after that only an administrator
 //                   creates administrators
-public final class AuthService {
+public class AuthService {
 
     // The administrator the platform starts with. Their password is chosen by
     // them when they create the account; it is not in the code or in any file.
@@ -151,6 +151,8 @@ public final class AuthService {
         if (principal == null) {
             throw new StorageException(StorageErrorCode.UNAUTHENTICATED, "É preciso entrar para continuar.");
         }
+
+        principal.require(permission);
     }
 
     public ObjectNode describe(Principal principal) {
@@ -338,6 +340,14 @@ public final class AuthService {
         return store.search(text, wantedRole, wantedStatus);
     }
 
+    // The people whose progress the leadership follows: a read-only list for the executive panel, not account
+    // management (that is listUsers, for administrators).
+    public List<AuthUser> listCollaborators(Principal actor) throws StorageException {
+        require(actor, Permission.LEADERSHIP_VIEW);
+
+        return store.search(null, null, null);
+    }
+
     public AuthUser createUser(Principal actor, JsonNode body) throws StorageException {
         require(actor, Permission.USER_MANAGE);
 
@@ -433,12 +443,33 @@ public final class AuthService {
     }
 
     public ObjectNode userProgress(Principal actor, String userId) throws StorageException {
-        require(actor, Permission.PLATFORM_VIEW);
+        requireSelfOrLeadership(actor, userId);
         return stats.userProgress(userId);
     }
 
-    public ObjectNode getManagerFeedback(Principal actor, String studentId) throws StorageException {
+    // A person's own direcionamento is theirs to read; anybody else's is for the leadership (LEADERSHIP_VIEW).
+    private static void requireSelfOrLeadership(Principal actor, String studentId) throws StorageException {
         require(actor, Permission.LEARNING_USE);
+
+        if (!actor.user().id().equals(studentId)) {
+            require(actor, Permission.LEADERSHIP_VIEW);
+        }
+    }
+
+    // Only the person the feedback was written for answers it.
+    private void requireFeedbackOwner(Principal actor, String feedbackId) throws StorageException {
+        require(actor, Permission.LEARNING_USE);
+
+        AuthStore.ManagerFeedback feedback = store.findFeedbackById(feedbackId)
+                .orElseThrow(() -> new StorageException(StorageErrorCode.NOT_FOUND, "Direcionamento não encontrado."));
+
+        if (!actor.user().id().equals(feedback.studentId())) {
+            throw new StorageException(StorageErrorCode.FORBIDDEN, "Este direcionamento é de outra pessoa.");
+        }
+    }
+
+    public ObjectNode getManagerFeedback(Principal actor, String studentId) throws StorageException {
+        requireSelfOrLeadership(actor, studentId);
         ObjectNode body = JSON.objectNode();
         Optional<AuthStore.ManagerFeedback> found = store.findActiveFeedback(studentId);
         if (found.isPresent()) {
@@ -450,7 +481,7 @@ public final class AuthService {
     }
 
     public ObjectNode saveManagerFeedback(Principal actor, JsonNode body) throws StorageException {
-        require(actor, Permission.PLATFORM_VIEW);
+        require(actor, Permission.LEADERSHIP_VIEW);
 
         String studentId = Fields.text(body, "studentId");
         if (studentId == null || studentId.isBlank()) {
@@ -477,7 +508,7 @@ public final class AuthService {
     }
 
     public ObjectNode getManagerFeedbackHistory(Principal actor, String studentId) throws StorageException {
-        require(actor, Permission.LEARNING_USE);
+        requireSelfOrLeadership(actor, studentId);
         ObjectNode body = JSON.objectNode();
         ArrayNode history = body.putArray("history");
         for (AuthStore.ManagerFeedback item : store.listFeedbackHistory(studentId)) {
@@ -487,7 +518,7 @@ public final class AuthService {
     }
 
     public ObjectNode acknowledgeManagerFeedback(Principal actor, String feedbackId) throws StorageException {
-        require(actor, Permission.LEARNING_USE);
+        requireFeedbackOwner(actor, feedbackId);
         AuthStore.ManagerFeedback updated = store.acknowledgeFeedback(feedbackId);
         ObjectNode body = JSON.objectNode();
         body.set("feedback", updated.toJson());
@@ -495,7 +526,7 @@ public final class AuthService {
     }
 
     public ObjectNode replyManagerFeedback(Principal actor, String feedbackId, JsonNode body) throws StorageException {
-        require(actor, Permission.LEARNING_USE);
+        requireFeedbackOwner(actor, feedbackId);
         String reply = Fields.name(body, "reply", "A resposta ou dúvida", 2000);
         AuthStore.ManagerFeedback updated = store.replyToFeedback(feedbackId, reply);
         ObjectNode result = JSON.objectNode();
@@ -504,7 +535,7 @@ public final class AuthService {
     }
 
     public ObjectNode updateManagerFeedbackStatus(Principal actor, String feedbackId, JsonNode body) throws StorageException {
-        require(actor, Permission.LEARNING_USE);
+        require(actor, Permission.LEADERSHIP_VIEW);
         String status = Fields.name(body, "status", "O status", 32);
         AuthStore.ManagerFeedback updated = store.setFeedbackStatus(feedbackId, status);
         ObjectNode result = JSON.objectNode();

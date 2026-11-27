@@ -5,7 +5,6 @@ import com.devlife.auth.AuthService;
 import com.devlife.auth.OwnershipStore;
 import com.devlife.auth.Permission;
 import com.devlife.auth.Principal;
-import com.devlife.auth.Role;
 import com.devlife.runtime.BridgeWatchdog;
 import com.devlife.runtime.RuntimeLog;
 import com.devlife.runtime.RuntimeMonitor;
@@ -603,9 +602,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             throw new StorageException(StorageErrorCode.INVALID_DATA, "The user id is not valid.");
         }
 
-        Role role = principal.user().role();
-
-        if (!rest.equals(principal.user().id()) && role != Role.MANAGER && role != Role.ADMIN) {
+        if (!rest.equals(principal.user().id()) && !principal.can(Permission.LEADERSHIP_VIEW)) {
             throw new StorageException(StorageErrorCode.FORBIDDEN, "Somente a liderança pode ver os dados de outra pessoa.");
         }
 

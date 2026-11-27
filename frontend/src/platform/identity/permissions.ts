@@ -27,6 +27,8 @@ export const PERMISSIONS = [
   "audit:view-all",
   // The platform.
   "platform:view",
+  // The executive panel: collaborators, their progress and feedback.
+  "leadership:view",
   "analytics:view-all",
   "recovery:use",
   // Accounts.
@@ -57,7 +59,7 @@ const LEARNER_PERMISSIONS: readonly Permission[] = [
 // what both the server and this table allow, so a role never ends up with more than its row.
 const ROLE_CEILING: Record<UserRole, readonly Permission[]> = {
   ADMIN: PERMISSIONS,
-  MANAGER: [...LEARNER_PERMISSIONS, "platform:view"],
+  MANAGER: [...LEARNER_PERMISSIONS, "leadership:view"],
   MODERATOR: LEARNER_PERMISSIONS,
   STUDENT: LEARNER_PERMISSIONS,
 };

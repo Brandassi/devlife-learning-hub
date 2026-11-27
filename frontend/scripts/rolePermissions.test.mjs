@@ -75,7 +75,7 @@ test("each role has its own explicit check and no role is taken for another", ()
 test("a student is never granted an administrator permission, even when the server lists them", () => {
   const student = sessionOf("STUDENT");
 
-  for (const permission of ADMIN_ONLY) {
+  for (const permission of [...ADMIN_ONLY, "leadership:view"]) {
     assert.equal(permissions.can(student, permission), false, permission);
   }
 
@@ -93,9 +93,9 @@ test("an administrator holds every permission, a manager only the learning ones 
 
   const manager = sessionOf("MANAGER");
 
-  assert.equal(permissions.can(manager, "platform:view"), true);
+  assert.equal(permissions.can(manager, "leadership:view"), true);
 
-  for (const permission of ADMIN_ONLY.filter((item) => item !== "platform:view")) {
+  for (const permission of ADMIN_ONLY) {
     assert.equal(permissions.can(manager, permission), false, permission);
   }
 });

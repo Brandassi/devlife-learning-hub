@@ -17,6 +17,8 @@ public enum Permission {
     AUDIT_VIEW_OWN("audit:view-own"),
     AUDIT_VIEW_ALL("audit:view-all"),
     PLATFORM_VIEW("platform:view"),
+    // The executive panel: the progress, the governance numbers and the feedback of collaborators. Not accounts.
+    LEADERSHIP_VIEW("leadership:view"),
     ANALYTICS_VIEW_ALL("analytics:view-all"),
     RECOVERY_USE("recovery:use"),
     USER_MANAGE("user:manage"),

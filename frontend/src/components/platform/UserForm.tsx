@@ -28,7 +28,7 @@ export default function UserForm({
   onDone: (user: User) => void;
   onCancel: () => void;
 }) {
-  const initialRole: UserRole = editing?.role === "MANAGER" ? "MANAGER" : "ADMIN";
+  const initialRole: UserRole = editing?.role ?? "STUDENT";
   const availableCourses = getCourses();
   const initialCourseId = editing
     ? getUserCourseId(editing.id, editing.courseId)
@@ -128,8 +128,10 @@ export default function UserForm({
             value={values.role}
             onChange={change("role")}
           >
-            <option value="ADMIN">{roleLabels.ADMIN}</option>
+            <option value="STUDENT">{roleLabels.STUDENT}</option>
+            <option value="MODERATOR">{roleLabels.MODERATOR}</option>
             <option value="MANAGER">{roleLabels.MANAGER}</option>
+            <option value="ADMIN">{roleLabels.ADMIN}</option>
           </select>
         </div>
 

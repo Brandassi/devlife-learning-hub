@@ -38,7 +38,7 @@ export default function AccountMenu() {
             {fullName(user)}
           </span>
           <span className="account__role" title={activeCourseTitle}>
-            {session.role === "MANAGER" ? roleLabels.MANAGER : roleLabels.ADMIN} · {activeCourseTitle}
+            {roleLabels[session.role]} · {activeCourseTitle}
           </span>
         </div>
 

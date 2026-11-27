@@ -50,7 +50,7 @@ export default function UsersTable({
             {users.map((user) => {
               const self = user.id === currentUserId;
               const disabled = user.status === "DISABLED";
-              const displayRole = user.role === "MANAGER" ? "MANAGER" : "ADMIN";
+              const displayRole = user.role;
 
               return (
                 <tr key={user.id} data-disabled={disabled ? "true" : undefined}>

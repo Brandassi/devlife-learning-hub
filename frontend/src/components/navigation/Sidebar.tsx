@@ -6,6 +6,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { navigationFor } from "../../platform/experience/navigation";
 import type { NavigationItem } from "../../platform/experience/navigation";
+import { isManager as isManagerRole } from "../../platform/identity/permissions";
 import { paths } from "../../routes";
 import { getProgressSnapshot } from "../../services/progressService";
 import SearchTrigger from "../search/SearchTrigger";
@@ -22,7 +23,7 @@ export default function Sidebar() {
 
   useProgressRevision();
   const progress = getProgressSnapshot();
-  const isManager = session.role === "MANAGER" || mode === "MANAGER";
+  const isManager = isManagerRole(session);
   const hasLessonInProgress = [...progress.statusById.values()].includes("IN_PROGRESS");
   const shortcut: Item | null =
     !isManager && hasLessonInProgress && progress.recommendedConceptId
@@ -33,7 +34,7 @@ export default function Sidebar() {
         }
       : null;
 
-  const groups = !signedIn ? [] : navigationFor(mode ?? "ADMIN", session);
+  const groups = !signedIn ? [] : navigationFor(mode ?? undefined, session);
 
   useEffect(() => {
     if (!isMobileOpen) {

@@ -1,4 +1,5 @@
-import type { PlatformSession } from "./identity";
+import { routePatterns } from "../../routes";
+import type { PlatformSession, UserRole } from "./identity";
 
 // What a session may do, as the server granted it. The server is the only place
 // permissions are decided (com.devlife.auth.Role and Permission) and the only one
@@ -35,19 +36,62 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
-export function can(session: Pick<PlatformSession, "permissions">, permission: Permission): boolean {
-  void session;
-  void permission;
-  return true;
+// One explicit check per role. There is no "everybody who is not a manager is an administrator": a role is what the
+// server says it is, and a role the browser does not recognise is nobody's administrator.
+type RoleHolder = Pick<PlatformSession, "role">;
+
+export const isStudent = (holder: RoleHolder): boolean => holder.role === "STUDENT";
+export const isManager = (holder: RoleHolder): boolean => holder.role === "MANAGER";
+export const isAdmin = (holder: RoleHolder): boolean => holder.role === "ADMIN";
+
+// What every signed-in person has: the learning experience and their own devices and audit.
+const LEARNER_PERMISSIONS: readonly Permission[] = [
+  "learning:use",
+  "system:auto-sync",
+  "device:view-own",
+  "device:rename-own",
+  "audit:view-own",
+];
+
+// The most a role may hold in the browser. The server grants what it grants (today every role); the session keeps only
+// what both the server and this table allow, so a role never ends up with more than its row.
+const ROLE_CEILING: Record<UserRole, readonly Permission[]> = {
+  ADMIN: PERMISSIONS,
+  MANAGER: [...LEARNER_PERMISSIONS, "platform:view"],
+  MODERATOR: LEARNER_PERMISSIONS,
+  STUDENT: LEARNER_PERMISSIONS,
+};
+
+export function permissionsFor(role: UserRole, grantedByServer: readonly string[]): ReadonlySet<string> {
+  const granted = new Set(grantedByServer);
+
+  return new Set(ROLE_CEILING[role].filter((permission) => granted.has(permission)));
 }
 
-export function canAccessRoute(
-  session: Pick<PlatformSession, "permissions"> & Partial<Pick<PlatformSession, "role">>,
-  path: string,
-): boolean {
-  if (session.role === "MANAGER") {
-    return path === "/manager" || path.startsWith("/manager/");
+export function can(session: Pick<PlatformSession, "permissions">, permission: Permission): boolean {
+  return session.permissions.has(permission);
+}
+
+// Pages that belong to the Platform Control Center: administrators only (the manager has their own page, below).
+const ADMIN_ROUTES: readonly string[] = [
+  routePatterns.platform,
+  routePatterns.users,
+  routePatterns.roles,
+  routePatterns.devices,
+  routePatterns.sync,
+  routePatterns.recovery,
+];
+
+const isUnder = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`);
+
+export function canAccessRoute(session: RoleHolder, path: string): boolean {
+  if (isManager(session)) {
+    return isUnder(path, routePatterns.manager);
   }
-  void path;
-  return true;
+
+  if (isAdmin(session)) {
+    return true;
+  }
+
+  return !ADMIN_ROUTES.some((root) => isUnder(path, root)) && !isUnder(path, routePatterns.manager);
 }

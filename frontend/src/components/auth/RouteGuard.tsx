@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
-import { canAccessRoute } from "../../platform/identity/permissions";
+import { canAccessRoute, isManager } from "../../platform/identity/permissions";
 import { paths } from "../../routes";
 import Forbidden from "./Forbidden";
 
@@ -20,7 +20,7 @@ export default function RouteGuard() {
     return <Navigate to={`${paths.login}?next=${next}`} replace />;
   }
 
-  if (session.role === "MANAGER" && location.pathname !== paths.manager && !location.pathname.startsWith(`${paths.manager}/`)) {
+  if (isManager(session) && location.pathname !== paths.manager && !location.pathname.startsWith(`${paths.manager}/`)) {
     return <Navigate to={paths.manager} replace />;
   }
 

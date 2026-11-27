@@ -17,6 +17,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import type { PlatformSession } from "../identity/identity";
 import type { Permission } from "../identity/permissions";
+import { can, isAdmin, isManager } from "../identity/permissions";
 import { paths } from "../../routes";
 import type { ExperienceMode } from "./experienceMode";
 
@@ -68,12 +69,22 @@ const MANAGER_GROUPS: NavigationGroup[] = [
   },
 ];
 
+// What the sidebar shows. Administrators get the learning group and the Platform group; the manager only the executive
+// view; everybody else (students, moderators) only the learning group, so no link leads to a page they may not open.
+// When a session is given, an item also needs its permission.
 export function navigationFor(
   mode?: ExperienceMode,
   session?: Pick<PlatformSession, "permissions" | "role">,
 ): NavigationGroup[] {
-  if (mode === "MANAGER" || session?.role === "MANAGER") {
-    return MANAGER_GROUPS;
+  const role = session?.role ?? mode;
+  const holder = { role: role ?? "STUDENT" };
+  const groups = isManager(holder) ? MANAGER_GROUPS : isAdmin(holder) ? GROUPS : [GROUPS[0]];
+
+  if (!session) {
+    return groups;
   }
-  return GROUPS;
+
+  return groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => can(session, item.requires)) }))
+    .filter((group) => group.items.length > 0);
 }

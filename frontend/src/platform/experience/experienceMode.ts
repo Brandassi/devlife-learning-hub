@@ -5,8 +5,10 @@ import { canAccessRoute } from "../identity/permissions";
 // The experience a person gets once they are in. There is one app and one login;
 // the role decides what the app shows:
 //
-//   ADMIN    the Learning OS + the Platform Control Center
-//   STUDENT  the Learning OS only
+//   ADMIN      the Learning OS + the Platform Control Center
+//   MANAGER    the executive view (/manager) only
+//   STUDENT    the Learning OS only
+//   MODERATOR  the Learning OS only (it has no administrative power in the browser)
 //
 // The role is one per user, and an administrator already has every student
 // feature, so a mode is the role itself and not a combination of anything.
@@ -15,14 +17,23 @@ export const EXPERIENCE_MODES = ["ADMIN", "MANAGER", "MODERATOR", "STUDENT"] as 
 export type ExperienceMode = (typeof EXPERIENCE_MODES)[number];
 
 export function experienceModeFor(role?: UserRole): ExperienceMode {
-  return role === "MANAGER" ? "MANAGER" : "ADMIN";
+  switch (role) {
+    case "ADMIN":
+      return "ADMIN";
+    case "MANAGER":
+      return "MANAGER";
+    case "MODERATOR":
+      return "MODERATOR";
+    default:
+      return "STUDENT";
+  }
 }
 
 const STARTING_POINTS: Record<ExperienceMode, string> = {
   ADMIN: "/platform",
   MANAGER: "/manager",
-  MODERATOR: "/platform",
-  STUDENT: "/platform",
+  MODERATOR: "/",
+  STUDENT: "/",
 };
 
 export function startingPointFor(mode: ExperienceMode): string {

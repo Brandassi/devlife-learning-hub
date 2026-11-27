@@ -1,6 +1,6 @@
 import { flushLearningEvents } from "../../persistence/learningEventDispatcher";
 import { setRequestAuth } from "../../persistence/requestAuth";
-import { PERMISSIONS } from "../identity/permissions";
+import { permissionsFor } from "../identity/permissions";
 import { getCurrentDeviceId } from "../device/deviceStore";
 import { asSessionId, asUserId } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
@@ -49,11 +49,9 @@ function toSession(body: SessionBody, remember: boolean): AuthSession {
   } catch {
     // Ignore
   }
-  const effectiveRole: AuthSession["user"]["role"] =
-    body.user.role === "MANAGER" ? "MANAGER" : "ADMIN";
   return {
     sessionId: body.sessionId,
-    user: { ...body.user, role: effectiveRole },
+    user: body.user,
     permissions: body.permissions,
     expiresAt: body.expiresAt,
     remember,
@@ -190,13 +188,10 @@ function platformSession(): PlatformSession {
     state.status === "authenticated"
       ? {
           id: asSessionId(state.session.sessionId),
-          user: {
-            ...state.session.user,
-            role: state.session.user.role === "MANAGER" ? "MANAGER" : "ADMIN",
-          },
+          user: state.session.user,
           userId: asUserId(state.session.user.id),
-          role: state.session.user.role === "MANAGER" ? "MANAGER" : "ADMIN",
-          permissions: new Set([...PERMISSIONS, ...state.session.permissions]),
+          role: state.session.user.role,
+          permissions: permissionsFor(state.session.user.role, state.session.permissions),
           deviceId,
           authentication: "credentials",
           startedAt: new Date().toISOString(),
@@ -206,7 +201,8 @@ function platformSession(): PlatformSession {
           id: asSessionId(`signed-out:${deviceId}`),
           user: null,
           userId: asUserId("anonymous"),
-          role: "ADMIN",
+          // Nobody is signed in: the least privileged role, with no permissions at all.
+          role: "STUDENT",
           permissions: new Set(),
           deviceId,
           authentication: "none",

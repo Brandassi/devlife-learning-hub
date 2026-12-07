@@ -1,0 +1,306 @@
+[
+  {
+    "id": "checkout",
+    "title": "Checkout",
+    "squad": "Squad Checkout",
+    "version": "3.0.3",
+    "summary": "Consulta de pedidos para o aplicativo.",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Checkout\n  version: 1.0.0\npaths:\n  /v1/pedidos:\n    get:\n      summary: Consultar checkout\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n        - in: header\n          name: X-Correlation-Id\n          required: true\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/problem+json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "APPROVE",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta o recurso pedidos."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "O caminho começa por /v1/."
+      },
+      "correlation": {
+        "compliant": true,
+        "line": null,
+        "notes": "X-Correlation-Id está documentado como header."
+      },
+      "problemDetails": {
+        "compliant": true,
+        "line": null,
+        "notes": "O erro 400 usa application/problem+json e campos de Problem Details."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Contrato conforme: mantenha as regras ao evoluir a especificação."
+  },
+  {
+    "id": "catalogo",
+    "title": "Catálogo",
+    "squad": "Squad Catálogo",
+    "version": "3.0.3",
+    "summary": "Busca de produtos do catálogo omnichannel.",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Catálogo\n  version: 1.0.0\npaths:\n  /buscarProdutos:\n    get:\n      summary: Consultar catálogo\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n        - in: header\n          name: X-Correlation-Id\n          required: true\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/problem+json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "REJECT",
+    "rules": {
+      "rest": {
+        "compliant": false,
+        "line": 6,
+        "notes": "O caminho usa o verbo buscar; prefira GET /v1/produtos."
+      },
+      "versioning": {
+        "compliant": false,
+        "line": 6,
+        "notes": "Falta uma versão no caminho, por exemplo /v1/."
+      },
+      "correlation": {
+        "compliant": true,
+        "line": null,
+        "notes": "O header X-Correlation-Id está documentado."
+      },
+      "problemDetails": {
+        "compliant": true,
+        "line": null,
+        "notes": "O erro 400 usa application/problem+json com campos de problema."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Substitua o caminho para representar o recurso versionado:\npaths:\n  /v1/produtos:"
+  },
+  {
+    "id": "frete",
+    "title": "Frete",
+    "squad": "Squad Frete",
+    "version": "3.0.3",
+    "summary": "Consulta de opções de entrega ao carrinho.",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Frete\n  version: 1.0.0\npaths:\n  /v1/cotacoes-frete:\n    get:\n      summary: Consultar frete\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/problem+json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "REJECT",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta o recurso de cotações."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "O caminho começa por /v1/."
+      },
+      "correlation": {
+        "compliant": false,
+        "line": 9,
+        "notes": "A operação não documenta o header X-Correlation-Id."
+      },
+      "problemDetails": {
+        "compliant": true,
+        "line": null,
+        "notes": "O erro 400 usa application/problem+json com campos de problema."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Inclua nos parâmetros da operação:\n- in: header\n  name: X-Correlation-Id\n  required: true\n  schema:\n    type: string"
+  },
+  {
+    "id": "lojas",
+    "title": "Lojas",
+    "squad": "Squad Lojas",
+    "version": "3.0.3",
+    "summary": "Consulta de lojas disponíveis para retirada.",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Lojas\n  version: 1.0.0\npaths:\n  /v1/lojas:\n    get:\n      summary: Consultar lojas\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n        - in: header\n          name: X-Correlation-Id\n          required: true\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  mensagem:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "REJECT",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta o recurso lojas."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "O caminho começa por /v1/."
+      },
+      "correlation": {
+        "compliant": true,
+        "line": null,
+        "notes": "O header X-Correlation-Id está documentado."
+      },
+      "problemDetails": {
+        "compliant": false,
+        "line": 33,
+        "notes": "O erro 400 usa application/json com apenas mensagem, não Problem Details."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Na resposta 400, use Problem Details:\ncontent:\n  application/problem+json:\n    schema:\n      type: object\n      properties:\n        type: { type: string }\n        title: { type: string }\n        status: { type: integer }\n        detail: { type: string }"
+  },
+  {
+    "id": "pix",
+    "title": "Pagamentos Pix",
+    "squad": "Squad Pagamentos",
+    "path": "/v1/pagamentos-pix",
+    "summary": "Consulta de pagamentos Pix.",
+    "violation": "security",
+    "version": "3.0.3",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Pagamentos Pix\n  version: 1.0.0\npaths:\n  /v1/pagamentos-pix:\n    get:\n      summary: Consultar pagamentos pix\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n        - in: header\n          name: X-Correlation-Id\n          required: true\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/problem+json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\n",
+    "expectedVerdict": "REJECT",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta um recurso no plural e em kebab-case."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "Caminho com prefixo /v1/."
+      },
+      "correlation": {
+        "compliant": true,
+        "line": null,
+        "notes": "O header X-Correlation-Id está documentado."
+      },
+      "problemDetails": {
+        "compliant": true,
+        "line": null,
+        "notes": "O erro 400 usa application/problem+json."
+      },
+      "security": {
+        "compliant": false,
+        "line": 5,
+        "notes": "O contrato não declara autenticação Bearer."
+      }
+    },
+    "suggestedFix": "# Adicione autenticação global:\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []"
+  },
+  {
+    "id": "rastreamento",
+    "title": "Rastreamento Logístico",
+    "squad": "Squad Entrega",
+    "path": "/v1/rastreamentos",
+    "summary": "Consulta do rastreamento de entregas.",
+    "violation": null,
+    "version": "3.0.3",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Rastreamento Logístico\n  version: 1.0.0\npaths:\n  /v1/rastreamentos:\n    get:\n      summary: Consultar rastreamento logístico\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n        - in: header\n          name: X-Correlation-Id\n          required: true\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/problem+json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "APPROVE",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta um recurso no plural e em kebab-case."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "Caminho com prefixo /v1/."
+      },
+      "correlation": {
+        "compliant": true,
+        "line": null,
+        "notes": "O header X-Correlation-Id está documentado."
+      },
+      "problemDetails": {
+        "compliant": true,
+        "line": null,
+        "notes": "O erro 400 usa application/problem+json."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Contrato conforme: mantenha as regras ao evoluir a especificação."
+  },
+  {
+    "id": "carne",
+    "title": "Carnê Digital",
+    "squad": "Squad Carnê",
+    "path": "/v1/carnes",
+    "summary": "Consulta de parcelas do carnê digital.",
+    "violation": "problemDetails",
+    "version": "3.0.3",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Carnê Digital\n  version: 1.0.0\npaths:\n  /v1/carnes:\n    get:\n      summary: Consultar carnê digital\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n        - in: header\n          name: X-Correlation-Id\n          required: true\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "REJECT",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta um recurso no plural e em kebab-case."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "Caminho com prefixo /v1/."
+      },
+      "correlation": {
+        "compliant": true,
+        "line": null,
+        "notes": "O header X-Correlation-Id está documentado."
+      },
+      "problemDetails": {
+        "compliant": false,
+        "line": 33,
+        "notes": "O erro 400 deve usar application/problem+json."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Na resposta 400, use Problem Details:\ncontent:\n  application/problem+json:\n    schema:\n      type: object\n      properties:\n        type: { type: string }\n        title: { type: string }\n        status: { type: integer }\n        detail: { type: string }"
+  },
+  {
+    "id": "marketplace",
+    "title": "Marketplace",
+    "squad": "Squad Marketplace",
+    "path": "/v1/vendedores",
+    "summary": "Consulta de vendedores parceiros.",
+    "violation": "correlation",
+    "version": "3.0.3",
+    "yaml": "openapi: 3.0.3\ninfo:\n  title: API de Marketplace\n  version: 1.0.0\npaths:\n  /v1/vendedores:\n    get:\n      summary: Consultar marketplace\n      parameters:\n        - in: query\n          name: filtro\n          required: false\n          schema:\n            type: string\n      responses:\n        '200':\n          description: Consulta realizada\n          content:\n            application/json:\n              schema:\n                type: object\n                properties:\n                  resultado:\n                    type: string\n        '400':\n          description: Parâmetros inválidos\n          content:\n            application/problem+json:\n              schema:\n                type: object\n                properties:\n                  type:\n                    type: string\n                  title:\n                    type: string\n                  status:\n                    type: integer\n                  detail:\n                    type: string\ncomponents:\n  securitySchemes:\n    bearerAuth:\n      type: http\n      scheme: bearer\n      bearerFormat: JWT\nsecurity:\n  - bearerAuth: []\n",
+    "expectedVerdict": "REJECT",
+    "rules": {
+      "rest": {
+        "compliant": true,
+        "line": null,
+        "notes": "GET consulta um recurso no plural e em kebab-case."
+      },
+      "versioning": {
+        "compliant": true,
+        "line": null,
+        "notes": "Caminho com prefixo /v1/."
+      },
+      "correlation": {
+        "compliant": false,
+        "line": 9,
+        "notes": "A operação não documenta X-Correlation-Id."
+      },
+      "problemDetails": {
+        "compliant": true,
+        "line": null,
+        "notes": "O erro 400 usa application/problem+json."
+      },
+      "security": {
+        "compliant": true,
+        "line": null,
+        "notes": "Autenticação Bearer documentada globalmente."
+      }
+    },
+    "suggestedFix": "# Inclua nos parâmetros da operação:\n- in: header\n  name: X-Correlation-Id\n  required: true\n  schema:\n    type: string"
+  }
+]

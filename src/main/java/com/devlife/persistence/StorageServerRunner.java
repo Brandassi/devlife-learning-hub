@@ -64,6 +64,14 @@ public final class StorageServerRunner {
             return;
         }
 
+        // Waits for MySQL (it may still be starting in the cluster) and creates the tables if needed.
+        // It never aborts the startup: the bridge reports a database outage on /api/health.
+        boolean checkOnly = args.length > 0 && args[0].equals("--check");
+
+        if (config.mode().usesMySql() && !checkOnly) {
+            DatabaseBootstrap.awaitAndInstall(config);
+        }
+
         // Null when MySQL is not used (storage.mode=local).
         ConnectionPool pool = config.mode().usesMySql() ? new ConnectionPool(config) : null;
         StorageProvider provider = pool != null ? new MySqlStorageProvider(config, pool) : new DisabledStorageProvider();

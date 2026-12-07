@@ -6,6 +6,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { createServer } from "vite";
 
 process.env.VITE_STORAGE_MODE = "local";
@@ -38,13 +40,57 @@ const playbook = await vite.ssrLoadModule("/src/services/architecturePlaybookSer
 const sync = await vite.ssrLoadModule("/src/services/governanceSync.ts");
 const metrics = await vite.ssrLoadModule("/src/services/governanceMetrics.ts");
 const gateway = await vite.ssrLoadModule("/src/services/internalGovernanceGuide.ts");
+const traffic = await vite.ssrLoadModule("/src/services/gatewayTrafficService.ts");
+const activities = await vite.ssrLoadModule("/src/services/engineeringActivityService.ts");
+const glossary = await vite.ssrLoadModule("/src/services/apprenticeGlossaryService.ts");
+const permissions = await vite.ssrLoadModule("/src/platform/identity/permissions.ts");
+const navigation = await vite.ssrLoadModule("/src/platform/experience/navigation.ts");
+const trafficLab = await vite.ssrLoadModule("/src/pages/ApiGovernance/GatewayTrafficLab.tsx");
+const guideTopics = await vite.ssrLoadModule("/src/pages/ApiGovernance/ApiGuideTopics.tsx");
+const interpretationGuide = await vite.ssrLoadModule("/src/pages/ApiGovernance/ApiInterpretationGuide.tsx");
+const approvalInbox = await vite.ssrLoadModule("/src/pages/ApiGovernance/ApiApprovalInbox.tsx");
 const concepts = await vite.ssrLoadModule("/src/generated/concepts.json");
 const videos = await vite.ssrLoadModule("/src/generated/videoManifest.json");
 test.after(() => vite.close());
 
-test("incident catalog has twelve distinct tickets and valid lesson, log and payload links", () => {
+test("apprentice glossary catalog is complete, unique and has no empty explanations", () => {
+  const terms = glossary.getAllGlossaryTerms();
+  assert.ok(terms.length >= 30);
+  assert.deepEqual(glossary.getGlossaryCategories(), [
+    "Redes & APIs", "Arquitetura & Nuvem", "Rotina de Engenharia", "Java & Fundamentos",
+  ]);
+  assert.equal(new Set(terms.map((item) => item.id)).size, terms.length);
+  assert.equal(new Set(terms.map((item) => item.term.toLocaleLowerCase("pt-BR"))).size, terms.length);
+  for (const item of terms) {
+    for (const field of ["id", "term", "category", "simpleMeaning", "realLifeAnalogy", "devlifeContext"]) {
+      assert.equal(typeof item[field], "string");
+      assert.ok(item[field].trim(), `${item.id} has an empty ${field}`);
+    }
+    assert.match(item.id, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+    assert.ok(Array.isArray(item.tags) && item.tags.length > 0 && item.tags.every((tag) => tag.trim()));
+  }
+});
+
+test("apprentice glossary filters by category, accented text and tags", () => {
+  assert.ok(glossary.filterGlossaryTerms("", "Redes & APIs").every((item) => item.category === "Redes & APIs"));
+  assert.equal(glossary.filterGlossaryTerms("idempotencia", null)[0].id, "idempotencia");
+  assert.equal(glossary.filterGlossaryTerms("pool", "Arquitetura & Nuvem")[0].id, "pool-conexoes");
+  assert.equal(glossary.filterGlossaryTerms("PreparedStatement", null)[0].id, "jdbc");
+  assert.equal(glossary.filterGlossaryTerms("texto que não existe", null).length, 0);
+});
+
+test("glossary route is learning-accessible for students and managers", () => {
+  for (const role of ["STUDENT", "MODERATOR", "MANAGER", "ADMIN"]) {
+    assert.equal(permissions.canAccessRoute({ role }, "/glossary"), true, role);
+    const groups = navigation.navigationFor(role, { role, permissions: new Set(["learning:use"]) });
+    assert.ok(groups.flatMap((group) => group.items).some((item) => item.to === "/glossary"), role);
+  }
+});
+
+test("incident catalog preserves legacy tickets and includes twenty complete synthetic scenarios", () => {
   const pool = incidents.getIncidentScenarios();
-  assert.equal(pool.length, 12);
+  assert.equal(pool.length, 20);
+  assert.equal(new Set(pool.map((item) => item.id)).size, pool.length);
   for (const prefix of ["1", "2"]) {
     for (let number = 1; number <= 6; number++) {
       const ticket = `INC-CB-${prefix}0${number}`;
@@ -58,6 +104,32 @@ test("incident catalog has twelve distinct tickets and valid lesson, log and pay
       assert.doesNotThrow(() => JSON.parse(item.payloadSnippet.responseBody));
       if (item.payloadSnippet.requestBody) assert.doesNotThrow(() => JSON.parse(item.payloadSnippet.requestBody));
     }
+  }
+  for (const item of pool) {
+    assert.equal(item.options.filter((option) => option.isRootCause).length, 1, item.id);
+    assert.ok(item.rawLogSnippet.includes(item.culpritLineFragment), item.id);
+    assert.ok(item.simpleContext && item.governanceRule && item.recommendedFix, item.id);
+    assert.ok(concepts.default.some((concept) => concept.id === item.recommendedConceptId), item.id);
+    assert.doesNotThrow(() => JSON.parse(item.payloadSnippet.responseBody), item.id);
+  }
+  const json = JSON.parse(readFileSync(new URL("../src/data/incidentScenarios.json", import.meta.url), "utf8"));
+  assert.deepEqual(new Set(json.map((item) => item.severity)), new Set(["CRITICAL", "HIGH", "MEDIUM"]));
+  assert.ok(json.every((item) => item.contextDescription && item.governanceRuleViolated && item.httpInspection?.url && item.culpritLine && item.relatedConceptId));
+});
+
+test("all twenty incident hints are complete, progressive, and never reveal the exact correct option", () => {
+  const json = JSON.parse(readFileSync(new URL("../src/data/incidentScenarios.json", import.meta.url), "utf8"));
+  const scenarios = incidents.getIncidentScenarios();
+  assert.equal(json.length, 20);
+  assert.equal(scenarios.length, 20);
+
+  for (const [index, item] of json.entries()) {
+    const rootCause = item.options.find((option) => option.isRootCause);
+    assert.ok(rootCause, item.id);
+    assert.equal(item.hints.length, 3, item.id);
+    assert.ok(item.hints.every((hint) => typeof hint === "string" && hint.trim().length > 0), item.id);
+    assert.ok(item.hints.every((hint) => !hint.includes(rootCause.text)), item.id);
+    assert.deepEqual(scenarios[index].hints, item.hints, `pistas ordenadas em ${item.id}`);
   }
 });
 
@@ -96,8 +168,24 @@ test("daily history is idempotent and streak resets after a missed UTC day", () 
   assert.throws(() => incidents.getDailyIncidentHistory());
 });
 
+test("previously resolved daily incidents remain visible after catalog expansion", () => {
+  storage.clear();
+  const date = new Date("2026-11-24T12:00:00Z");
+  const selected = incidents.getDailyIncidentScenario(date);
+  const legacy = incidents.getIncidentScenarios().slice(0, 12).find((item) => item.id !== selected.id);
+  storage.set(incidents.DAILY_INCIDENT_STREAK_KEY, JSON.stringify({ "2026-11-24": legacy.id }));
+  const history = incidents.getDailyIncidentHistory();
+  assert.equal(incidents.getDailyIncidentScenario(date, history).id, legacy.id);
+  assert.equal(incidents.getDailyIncidentStreak(history, date), 1);
+  assert.throws(() => incidents.recordDailyIncident(selected.id, date));
+  incidents.recordDailyIncident(legacy.id, date);
+  assert.equal(incidents.getDailyIncidentHistory()["2026-11-24"], legacy.id);
+  assert.equal(incidents.getDailyIncidentScenario(date, { "2026-11-24": "unknown" }).id, selected.id);
+  storage.clear();
+});
+
 test("audits require all answers and the right decision for each contract", () => {
-  assert.equal(governance.API_GOVERNANCE_CONTRACTS.length, 4);
+  assert.equal(governance.API_GOVERNANCE_CONTRACTS.length, 8);
   for (const contract of governance.API_GOVERNANCE_CONTRACTS) {
     assert.match(contract.yaml, /^openapi: 3\.0\.3/m);
     const answers = Object.fromEntries(governance.GOVERNANCE_RULES.map((rule) => [rule.id, contract.rules[rule.id].compliant]));
@@ -110,19 +198,147 @@ test("audits require all answers and the right decision for each contract", () =
   }
 });
 
+test("OpenAPI catalog preserves legacy IDs and provides coherent linter annotations and reports", () => {
+  const contracts = governance.getGovernanceContracts();
+  assert.deepEqual(contracts.slice(0, 4).map((item) => item.id), ["checkout", "catalogo", "frete", "lojas"]);
+  assert.equal(new Set(contracts.map((item) => item.id)).size, 8);
+  assert.equal(governance.GOVERNANCE_RULES.length, 5);
+  assert.equal(governance.getGovernanceContract("missing"), undefined);
+  for (const contract of contracts) {
+    assert.equal(governance.getGovernanceContract(contract.id), contract);
+    const result = governance.lintGovernanceContract(contract);
+    assert.equal(result.errors + result.warnings + result.successes, 5);
+    assert.equal(result.score, governance.getGovernanceComplianceScore(contract));
+    assert.equal(result.errors === 0, contract.expectedVerdict === "APPROVE");
+    const lines = contract.yaml.trimEnd().split("\n");
+    for (const finding of result.findings) {
+      assert.ok(finding.notes);
+      if (finding.compliant) assert.equal(finding.line, null);
+      else assert.ok(Number.isInteger(finding.line) && finding.line > 0 && finding.line <= lines.length, `${contract.id}: ${finding.id}`);
+    }
+    const reportText = governance.buildContractAuditReport(contract);
+    assert.ok(reportText.includes(contract.suggestedFix));
+    assert.ok(reportText.includes(contract.squad));
+    assert.match(reportText, /Simulação didática/);
+  }
+  assert.match(governance.getGovernanceContract("catalogo").yaml.split("\n")[governance.getGovernanceContract("catalogo").rules.rest.line - 1], /buscarProdutos/);
+  assert.match(governance.getGovernanceContract("lojas").yaml.split("\n")[governance.getGovernanceContract("lojas").rules.problemDetails.line - 1], /application\/json/);
+});
+
 test("API interpretation guide covers the required methods, statuses and progressive examples", () => {
-  assert.deepEqual(guide.HTTP_METHODS.map((item) => item.method), ["GET", "POST", "PUT", "PATCH", "DELETE"]);
-  assert.deepEqual(guide.HTTP_STATUSES.map((item) => item.code), [200, 201, 400, 401, 403, 404, 422, 429, 500, 503]);
-  assert.deepEqual(guide.HTTP_HEADERS.map((item) => item.name), ["X-Correlation-Id", "Authorization", "Content-Type"]);
+  assert.deepEqual(guide.HTTP_METHODS.map((item) => item.method), ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]);
+  assert.deepEqual(guide.HTTP_STATUSES.map((item) => item.code), [200, 201, 204, 301, 304, 400, 401, 403, 404, 422, 429, 500, 503]);
+  assert.deepEqual(guide.HTTP_HEADERS.map((item) => item.name), ["Content-Type", "Authorization", "X-Correlation-Id", "Idempotency-Key", "Accept"]);
   assert.equal(guide.API_STUDY_CASES.length, 3);
   assert.match(guide.API_STUDY_CASES[0].response, /201 Created/);
   assert.match(guide.API_STUDY_CASES[1].response, /application\/problem\+json/);
   assert.match(guide.API_STUDY_CASES[2].request, /Idempotency-Key/);
 });
 
-test("internal gateway guide maps the five steps and six General Info fields with complete legends", () => {
-  assert.deepEqual(gateway.GATEWAY_BREADCRUMBS, ["Dashboard", "Apis", "Criar"]);
-  assert.deepEqual(gateway.GATEWAY_STEPS.map((step) => step.label), ["General Info", "Upstream", "App", "Credential", "Result"]);
+test("the guide has the four topics, in order, and the first one is the default", () => {
+  assert.deepEqual(guide.API_GUIDE_TOPICS.map((topic) => [topic.number, topic.id]), [
+    [1, "http-methods"], [2, "http-status-codes"], [3, "http-headers"], [4, "rfc-7807"],
+  ]);
+  for (const topic of guide.API_GUIDE_TOPICS) {
+    assert.ok(topic.title && topic.summary && !topic.summary.includes("\n"), topic.id);
+  }
+  assert.equal(guide.DEFAULT_API_GUIDE_TOPIC, "http-methods");
+  assert.equal(guide.selectApiGuideTopic("rfc-7807").number, 4);
+  assert.equal(guide.selectApiGuideTopic("nope").id, "http-methods", "an unknown card leaves the first one selected");
+  assert.equal(guide.selectApiGuideTopic(undefined).id, "http-methods");
+  assert.equal(guide.isApiGuideTopicId("http-headers"), true);
+  assert.equal(guide.isApiGuideTopicId("verbs"), false);
+});
+
+test("HTTP methods carry the action, the service-desk analogy, idempotency and a Casas Bahia example", () => {
+  for (const item of guide.HTTP_METHODS) {
+    assert.ok(item.action && item.analogy && item.idempotencyNote && item.example.startsWith(item.method), item.method);
+    assert.equal(typeof item.idempotent, "boolean", item.method);
+  }
+  const byMethod = Object.fromEntries(guide.HTTP_METHODS.map((item) => [item.method, item]));
+  for (const method of ["GET", "PUT", "DELETE", "OPTIONS"]) assert.equal(byMethod[method].idempotent, true, method);
+  assert.equal(byMethod.POST.idempotent, false);
+  assert.match(byMethod.POST.idempotencyNote, /Idempotency-Key/);
+  assert.match(byMethod.GET.analogy, /ficha/);
+});
+
+test("status codes come in the four families and explain 401 x 403 and 500 x 503", () => {
+  assert.deepEqual(guide.HTTP_STATUS_FAMILIES.map((family) => family.id), ["2xx", "3xx", "4xx", "5xx"]);
+  assert.deepEqual(guide.HTTP_STATUS_FAMILIES.map((family) => family.title), ["Sucesso", "Redirecionamento", "Erro do Cliente", "Erro do Servidor"]);
+  for (const family of guide.HTTP_STATUS_FAMILIES) {
+    assert.ok(family.codes.length > 0 && family.codes.every((item) => String(item.code).startsWith(family.id[0])), family.id);
+  }
+  const contrasts = Object.fromEntries(guide.HTTP_STATUS_CONTRASTS.map((item) => [item.id, item]));
+  assert.match(contrasts["401-vs-403"].left.text + contrasts["401-vs-403"].left.label, /token|Quem/);
+  assert.match(contrasts["401-vs-403"].right.text, /permit/);
+  assert.match(contrasts["500-vs-503"].left.label, /Java/);
+  assert.match(contrasts["500-vs-503"].right.label, /fora|sobrecarregado/);
+});
+
+test("headers are the five vital ones, each with its role in the API Gateway, and no real token", () => {
+  for (const header of guide.HTTP_HEADERS) {
+    assert.ok(header.description && header.gateway && header.example.startsWith(`${header.name}:`), header.name);
+  }
+  const authorization = guide.HTTP_HEADERS.find((item) => item.name === "Authorization");
+  assert.match(authorization.example, /^Authorization: Bearer <[^>]+>$/);
+  assert.ok(!guide.HTTP_HEADERS.some((item) => /eyJ[A-Za-z0-9_-]{10,}/.test(item.example)), "a JWT-looking value");
+});
+
+test("RFC 7807 lists its six members, a commented JSON that parses and the golden rule", () => {
+  const problem = guide.RFC_7807_PROBLEM_DETAILS;
+  assert.equal(problem.contentType, "application/problem+json");
+  assert.deepEqual(problem.fields.map((field) => field.name), ["type", "title", "status", "detail", "instance", "invalid_params"]);
+  assert.deepEqual(problem.fields.filter((field) => field.extension).map((field) => field.name), ["invalid_params"]);
+  const json = JSON.parse(problem.snippet.map((line) => line.code).join("\n"));
+  assert.deepEqual(Object.keys(json), ["type", "title", "status", "detail", "instance", "invalid_params"]);
+  assert.equal(json.status, 422);
+  assert.ok(problem.snippet.filter((line) => line.comment).length >= 6, "every member is commented");
+  assert.match(problem.goldenRule, /HTML/);
+  assert.match(problem.goldenRule, /stack trace/i);
+  assert.ok(problem.neverExpose.some((item) => /stack trace/i.test(item)));
+});
+
+test("the cards start on Verbos HTTP and each card shows its own detail and nothing else", () => {
+  const render = (initialTopic) => renderToStaticMarkup(createElement(guideTopics.ApiGuideTopics, initialTopic ? { initialTopic } : {}));
+  const marker = {
+    "http-methods": "Ficha de atendimento",
+    "http-status-codes": "Pares que mais confundem",
+    "http-headers": "No API Gateway:",
+    "rfc-7807": "Resposta 422 comentada",
+  };
+  const titles = ["Verbos HTTP", "Status Codes", "Headers de Produção", "Padrão RFC 7807"];
+
+  const first = render();
+  assert.match(first, /id="api-guide-tab-http-methods"[^>]*aria-selected="true"/, "the first card is selected by default");
+  assert.equal((first.match(/aria-selected="true"/g) ?? []).length, 1);
+  assert.equal((first.match(/role="tab"/g) ?? []).length, 4);
+  for (const title of titles) assert.ok(first.includes(title), title);
+
+  guide.API_GUIDE_TOPICS.forEach((topic, index) => {
+    const html = render(topic.id);
+    assert.match(html, new RegExp(`id="api-guide-tab-${topic.id}"[^>]*aria-selected="true"`), `${topic.id} selected`);
+    assert.equal((html.match(/aria-selected="true"/g) ?? []).length, 1, `${topic.id} is the only selected card`);
+    assert.equal((html.match(/role="tabpanel"/g) ?? []).length, 1, "one detail pane");
+    assert.match(html, new RegExp(`role="tabpanel"[^>]*aria-labelledby="api-guide-tab-title-${topic.id}"`));
+    assert.ok(html.includes(`data-topic="${topic.id}"`));
+    for (const [other, text] of Object.entries(marker)) {
+      assert.equal(html.includes(text), other === topic.id, `${topic.id}: ${other} content`);
+    }
+    assert.ok(html.indexOf('role="tabpanel"') > html.lastIndexOf('role="tab"'), "the detail comes after the four cards");
+    assert.equal(topic.number, index + 1);
+  });
+
+  assert.match(render("nope"), /id="api-guide-tab-http-methods"[^>]*aria-selected="true"/, "an unknown card falls back to the first");
+});
+
+test("gateway studio maps five named modules and six identity fields with complete explanations", () => {
+  assert.deepEqual(gateway.GATEWAY_MODULES.map((module) => module.id), ["identity", "upstream", "traffic", "security", "review"]);
+  assert.deepEqual(gateway.GATEWAY_MODULES.map((module) => module.number), [1, 2, 3, 4, 5]);
+  assert.deepEqual(gateway.GATEWAY_MODULES.map((module) => module.label), [
+    "Identidade & Nomenclatura da API", "Roteamento de Cluster & Resiliência",
+    "Consumidores & Limites de Tráfego (Rate Limiting)", "Autenticação & Escopos de Acesso",
+    "Ficha Técnica & Laudo de Homologação",
+  ]);
   assert.deepEqual(gateway.GATEWAY_FIELDS.map((field) => field.label), ["Nome", "Descrição", "Escopo", "Fluxo", "Responsáveis", "Visibilidade"]);
   assert.equal(gateway.GATEWAY_FIELDS[0].badge, "Obrigatório");
   assert.match(gateway.GATEWAY_FIELDS[0].placeholder, /^[a-z0-9]+(-[a-z0-9]+)+$/);
@@ -175,45 +391,230 @@ test("sandbox scope and visibility warn about external or public exposure", () =
   assert.match(gateway.validateGatewayVisibility("Pública", "Interno").messages.join(" "), /incompatíveis/);
 });
 
-test("sandbox compliance percentage reflects the fields filled correctly", () => {
+const completeInfo = {
+  name: "cb-checkout-pedidos",
+  description: "Consulta de pedidos mantida pela Squad Checkout.",
+  scope: "Interno",
+  flow: "Proxy",
+  group: "Pagamentos",
+  squad: "squad-checkout",
+  visibility: "Catálogo interno",
+};
+const completeDraft = {
+  ...completeInfo,
+  upstreamUrl: "http://ms-checkout-pedidos.checkout.svc.cluster.local:8080",
+  timeoutMs: 3000,
+  retryAttempts: 2,
+  healthcheckPath: "/actuator/health",
+  consumerApps: ["app-casas-bahia", "pdv-lojas", "checkout-web"],
+  rateLimitRpm: 300,
+  credentialType: "OAuth2 Bearer",
+  scopes: ["read:pedidos", "write:pedidos"],
+};
+
+test("general info compliance reflects the six fields filled correctly", () => {
+  assert.equal(gateway.evaluateGatewayInfo(gateway.EMPTY_GATEWAY_DRAFT).compliantCount, 0);
+  assert.equal(gateway.evaluateGatewayInfo(completeInfo).compliantCount, 6);
+  assert.equal(gateway.evaluateGatewayInfo({ ...completeInfo, group: "" }).compliantCount, 5);
+  assert.equal(gateway.evaluateGatewayInfo({ ...completeInfo, scope: "Externo" }).compliantCount, 5);
+  assert.equal(gateway.evaluateGatewayInfo({ ...completeInfo, visibility: "Pública" }).compliantCount, 4);
+  assert.equal(gateway.evaluateGatewayInfo({ ...completeInfo, name: "Pedidos" }).compliantCount, 5);
+});
+
+test("upstream rule requires an internal cluster URL and blocks timeout above 5000 ms or more than 2 retries", () => {
+  const base = completeDraft;
+  assert.equal(gateway.validateGatewayUpstream({ ...base, upstreamUrl: "" }).status, "empty");
+  assert.equal(gateway.validateGatewayUpstream(base).status, "ok");
+  const external = gateway.validateGatewayUpstream({ ...base, upstreamUrl: "https://api.exemplo.com.br/pedidos" });
+  assert.equal(external.status, "error");
+  assert.match(external.messages.join(" "), /svc\.cluster\.local/);
+  assert.equal(gateway.validateGatewayUpstream({ ...base, upstreamUrl: "http://10.0.0.5:8080" }).status, "error");
+  const slow = gateway.validateGatewayUpstream({ ...base, timeoutMs: 4000 });
+  assert.equal(slow.status, "warning");
+  assert.match(slow.messages.join(" "), /3000/);
+  assert.equal(gateway.validateGatewayUpstream({ ...base, timeoutMs: 5000 }).status, "warning");
+  const blocked = gateway.validateGatewayUpstream({ ...base, timeoutMs: 5001 });
+  assert.equal(blocked.status, "error");
+  assert.match(blocked.messages.join(" "), /bloqueado.*5000/);
+  assert.equal(gateway.validateGatewayUpstream({ ...base, timeoutMs: 30000 }).status, "error");
+  assert.equal(gateway.validateGatewayUpstream({ ...base, timeoutMs: 0 }).status, "error");
+  assert.equal(gateway.validateGatewayUpstream({ ...base, retryAttempts: 2 }).status, "ok");
+  const retries = gateway.validateGatewayUpstream({ ...base, retryAttempts: 3 });
+  assert.equal(retries.status, "error");
+  assert.match(retries.messages.join(" "), /no máximo 2/);
+  assert.equal(gateway.validateGatewayUpstream({ ...base, healthcheckPath: "" }).status, "warning");
+  assert.equal(gateway.validateGatewayUpstream({ ...base, healthcheckPath: "actuator" }).status, "error");
+});
+
+test("app rule requires at least one consumer and a rate limit above zero", () => {
+  assert.equal(gateway.validateGatewayApp([], 0).status, "empty");
+  assert.equal(gateway.validateGatewayApp(["pdv-lojas"], 300).status, "ok");
+  const noApp = gateway.validateGatewayApp([], 300);
+  assert.equal(noApp.status, "error");
+  assert.match(noApp.messages.join(" "), /pelo menos uma aplicação/);
+  const noQuota = gateway.validateGatewayApp(["pdv-lojas"], 0);
+  assert.equal(noQuota.status, "error");
+  assert.match(noQuota.messages.join(" "), /maior que 0/);
+  assert.equal(gateway.validateGatewayApp(["pdv-lojas"], -5).status, "error");
+  assert.equal(gateway.validateGatewayApp(["pdv-lojas"], 20000).status, "warning");
+});
+
+test("credential rule rejects empty or insecure credentials and validates acao:recurso scopes", () => {
+  assert.equal(gateway.validateGatewayCredential("", []).status, "empty");
+  assert.match(gateway.validateGatewayCredential("", []).messages.join(" "), /Reprovada/);
+  assert.equal(gateway.validateGatewayCredential("", ["read:pedidos"]).status, "error");
+  const apiKey = gateway.validateGatewayCredential("API Key", ["read:pedidos"]);
+  assert.equal(apiKey.status, "error");
+  assert.match(apiKey.messages.join(" "), /insegura/);
+  assert.equal(gateway.validateGatewayCredential("OAuth2 Bearer", ["read:pedidos", "write:pedidos"]).status, "ok");
+  assert.equal(gateway.validateGatewayCredential("mTLS", ["read:frete-cotacoes"]).status, "ok");
+  assert.equal(gateway.validateGatewayCredential("mTLS", []).status, "error");
+  for (const invalid of ["pedidos", "*", "read:", ":pedidos", "Read:Pedidos", "read:pedidos:all", "read pedidos"]) {
+    const result = gateway.validateGatewayCredential("OAuth2 Bearer", ["read:pedidos", invalid]);
+    assert.equal(result.status, "error", invalid);
+    assert.match(result.messages.join(" "), /acao:recurso/, invalid);
+  }
+});
+
+test("global compliance is the weighted average of the four data steps", () => {
   const empty = gateway.evaluateGatewayDraft(gateway.EMPTY_GATEWAY_DRAFT);
   assert.equal(empty.percent, 0);
   assert.equal(empty.compliantCount, 0);
-  const complete = {
-    name: "cb-checkout-pedidos",
-    description: "Consulta de pedidos mantida pela Squad Checkout.",
-    scope: "Interno",
-    flow: "Proxy",
-    group: "Pagamentos",
-    squad: "squad-checkout",
-    visibility: "Catálogo interno",
-  };
-  assert.equal(gateway.evaluateGatewayDraft(complete).percent, 100);
-  assert.equal(gateway.evaluateGatewayDraft({ ...complete, group: "" }).percent, 83);
-  assert.equal(gateway.evaluateGatewayDraft({ ...complete, scope: "Externo" }).percent, 83);
-  assert.equal(gateway.evaluateGatewayDraft({ ...complete, visibility: "Pública" }).percent, 67);
-  assert.equal(gateway.evaluateGatewayDraft({ ...complete, name: "Pedidos" }).percent, 83);
-  assert.equal(gateway.evaluateGatewayDraft({ ...gateway.EMPTY_GATEWAY_DRAFT, name: complete.name }).percent, 17);
+  assert.deepEqual(Object.values(empty.steps).map((step) => step.status), ["empty", "empty", "empty", "empty"]);
+  assert.equal(Object.values(gateway.GATEWAY_STEP_WEIGHTS).reduce((total, weight) => total + weight, 0), 100);
+
+  const full = gateway.evaluateGatewayDraft(completeDraft);
+  assert.equal(full.percent, 100);
+  assert.deepEqual(Object.values(full.steps).map((step) => step.status), ["ok", "ok", "ok", "ok"]);
+  assert.equal(gateway.gatewayReviewStatus(full), "ok");
+
+  const percent = (patch) => gateway.evaluateGatewayDraft({ ...completeDraft, ...patch }).percent;
+  assert.equal(percent({ upstreamUrl: "" }), 75);
+  assert.equal(percent({ timeoutMs: 4000 }), 88);
+  assert.equal(percent({ timeoutMs: 9000 }), 75);
+  assert.equal(percent({ consumerApps: [] }), 80);
+  assert.equal(percent({ credentialType: "API Key" }), 80);
+  assert.equal(percent({ group: "" }), 94);
+  assert.equal(gateway.evaluateGatewayDraft({ ...gateway.EMPTY_GATEWAY_DRAFT, ...completeInfo }).percent, 35);
+  assert.equal(gateway.evaluateGatewayDraft({ ...gateway.EMPTY_GATEWAY_DRAFT, name: completeInfo.name }).percent, 6);
+  assert.equal(gateway.gatewayReviewStatus(gateway.evaluateGatewayDraft({ ...completeDraft, timeoutMs: 9000 })), "warning");
+  assert.equal(gateway.gatewayReviewStatus(empty), "empty");
 });
 
-test("wizard previews explain steps 2 (Upstream) and 4 (Credential)", () => {
-  assert.deepEqual(gateway.GATEWAY_STEP_GUIDES.map((guide) => guide.stepId), [2, 4]);
-  const [upstream, credential] = gateway.GATEWAY_STEP_GUIDES;
-  assert.match(JSON.stringify(upstream), /svc\.cluster\.local/);
-  assert.match(JSON.stringify(upstream), /3000/);
-  assert.match(JSON.stringify(upstream), /retry/i);
-  assert.match(JSON.stringify(credential), /Client ID/);
-  assert.match(JSON.stringify(credential), /Bearer/);
-  assert.match(JSON.stringify(credential), /mTLS/);
-  for (const guide of gateway.GATEWAY_STEP_GUIDES) {
-    assert.ok(guide.topics.length >= 3 && guide.commonMistake && guide.goldenRule && guide.example);
+test("technical sheet lists every step with its seal and never invents missing data", () => {
+  const sheet = gateway.buildGatewayTechSheet(completeDraft);
+  for (const expected of [
+    "Conformidade global: 100%", ...gateway.GATEWAY_MODULES.slice(0, 4).map((module) => `[${module.number}. ${module.label}] Conforme`),
+    "Nome: cb-checkout-pedidos", "ms-checkout-pedidos.checkout.svc.cluster.local:8080", "Timeout: 3000 ms",
+    "app-casas-bahia, pdv-lojas, checkout-web", "Cota: 300 RPM", "Tipo: OAuth2 Bearer", "read:pedidos, write:pedidos",
+  ]) {
+    assert.ok(sheet.includes(expected), expected);
   }
+  const blank = gateway.buildGatewayTechSheet(gateway.EMPTY_GATEWAY_DRAFT);
+  assert.match(blank, /Conformidade global: 0%/);
+  assert.match(blank, /Nome: \(não informado\)/);
+  assert.ok(blank.includes(`[4. ${gateway.GATEWAY_MODULES[3].label}] Pendente`));
+});
+
+test("wizard guides explain all five steps", () => {
+  assert.deepEqual(gateway.GATEWAY_STEP_GUIDES.map((guide) => guide.stepId), [1, 2, 3, 4, 5]);
+  const byStep = Object.fromEntries(gateway.GATEWAY_STEP_GUIDES.map((guide) => [guide.stepId, JSON.stringify(guide)]));
+  assert.match(byStep[2], /svc\.cluster\.local/);
+  assert.match(byStep[2], /3000/);
+  assert.match(byStep[2], /retry/i);
+  assert.match(byStep[3], /RPM/);
+  assert.match(byStep[4], /Client ID/);
+  assert.match(byStep[4], /Bearer/);
+  assert.match(byStep[4], /mTLS/);
+  assert.match(byStep[5], /Ficha técnica/);
+  for (const guide of gateway.GATEWAY_STEP_GUIDES) {
+    assert.ok(guide.topics.length >= 3 && guide.commonMistake && guide.goldenRule && guide.example, String(guide.stepId));
+  }
+});
+
+test("gateway studio renders five navigable module cards and study content", () => {
+  const html = renderToStaticMarkup(createElement(interpretationGuide.InternalGovernanceGuide));
+  assert.equal((html.match(/aria-current="step"/g) ?? []).length, 1);
+  assert.equal((html.match(/class="gateway-module-card(?: gateway-module-card--active)?"/g) ?? []).length, 5);
+  for (const module of gateway.GATEWAY_MODULES) assert.ok(html.includes(module.label.replaceAll("&", "&amp;")), module.id);
+  assert.match(html, /Estúdio de Configuração de Gateway/);
+  assert.match(html, /Por que essa regra existe\?/);
+  assert.match(html, /Risco em produção se ignorar/);
+  assert.match(html, /Padrão recomendado pela engenharia/);
+  assert.match(html, /Próximo módulo →/);
+  assert.match(html, /<button[^>]*disabled=""[^>]*>← Módulo anterior/);
+  assert.doesNotMatch(html, /gateway-mock|Breadcrumbs/);
+});
+
+test("traffic burst enforces the per-second token bucket and accounts for every request", () => {
+  const config = { rateLimitRpm: 300, timeoutMs: 3000, retryAttempts: 1, burstSize: 200, upstreamFailureRate: 0 };
+  const result = traffic.simulateTrafficBurst(config);
+  assert.equal(result.totalRequests, 200);
+  assert.equal(result.successfulRequests, 5);
+  assert.equal(result.throttledRequests, 195);
+  assert.equal(result.circuitBrokenRequests, 0);
+  assert.deepEqual(result.timeline, [{ second: 1, success: 5, throttled: 195, error: 0 }]);
+  assert.equal(traffic.TRAFFIC_RETRY_AFTER_SECONDS, 1);
+  assert.ok(result.avgLatencyMs > 0 && result.p95LatencyMs >= 1 && result.durationMs >= result.p95LatencyMs);
+  assert.deepEqual(result, traffic.simulateTrafficBurst(config));
+});
+
+test("traffic over a simulated minute refills quota, including fractional tokens", () => {
+  const base = { rateLimitRpm: 60, timeoutMs: 3000, retryAttempts: 0, burstSize: 300, upstreamFailureRate: 0, durationSeconds: 60 };
+  const result = traffic.simulateTrafficBurst(base);
+  assert.equal(result.successfulRequests, 60);
+  assert.equal(result.throttledRequests, 240);
+  assert.equal(result.timeline.length, 60);
+  assert.ok(result.timeline.every((point, index) => point.second === index + 1 && point.success === 1 && point.throttled === 4));
+  const low = traffic.simulateTrafficBurst({ ...base, rateLimitRpm: 30, burstSize: 60 });
+  assert.equal(low.successfulRequests, 30);
+  assert.equal(low.throttledRequests, 30);
+  assert.equal(low.successfulRequests + low.throttledRequests + low.circuitBrokenRequests, low.totalRequests);
+  const fractional = traffic.simulateTrafficBurst({ ...base, rateLimitRpm: 90 });
+  assert.equal(fractional.successfulRequests, 90);
+  assert.equal(fractional.throttledRequests, 210);
+});
+
+test("traffic circuit opens after six consecutive timeouts and retry attempts change latency", () => {
+  const base = { rateLimitRpm: 600, timeoutMs: 1000, retryAttempts: 0, burstSize: 10, upstreamFailureRate: 1 };
+  const withoutRetry = traffic.simulateTrafficBurst(base);
+  assert.equal(withoutRetry.circuitBrokenRequests, 10);
+  assert.equal(withoutRetry.upstreamTimeoutRequests, 6);
+  assert.equal(withoutRetry.circuitOpenRequests, 4);
+  assert.equal(withoutRetry.avgLatencyMs, 600);
+  assert.equal(withoutRetry.p95LatencyMs, 1000);
+  assert.equal(withoutRetry.durationMs, 1000);
+  const withRetry = traffic.simulateTrafficBurst({ ...base, retryAttempts: 2 });
+  assert.equal(withRetry.circuitBrokenRequests, 10);
+  assert.equal(withRetry.upstreamTimeoutRequests, 2);
+  assert.equal(withRetry.circuitOpenRequests, 8);
+  assert.equal(withRetry.avgLatencyMs, 601);
+  assert.equal(withRetry.p95LatencyMs, 3000);
+  assert.equal(withRetry.durationMs, 3000);
+  const fastTimeout = traffic.simulateTrafficBurst({ ...base, timeoutMs: 1, upstreamFailureRate: 0 });
+  assert.equal(fastTimeout.successfulRequests, 0);
+  assert.equal(fastTimeout.circuitBrokenRequests, 10);
+});
+
+test("traffic simulation validates inputs and renders accessible lab controls", () => {
+  const base = { rateLimitRpm: 300, timeoutMs: 3000, retryAttempts: 1, burstSize: 60, upstreamFailureRate: 0 };
+  for (const patch of [{ rateLimitRpm: 0 }, { rateLimitRpm: 1.5 }, { timeoutMs: NaN }, { retryAttempts: 3 }, { burstSize: 0 }, { upstreamFailureRate: -1 }, { upstreamFailureRate: 2 }, { durationSeconds: 61 }]) {
+    assert.throws(() => traffic.simulateTrafficBurst({ ...base, ...patch }), RangeError);
+  }
+  const html = renderToStaticMarkup(createElement(trafficLab.default, { draft: gateway.EMPTY_GATEWAY_DRAFT }));
+  assert.match(html, /Laboratório de Teste de Carga/);
+  assert.match(html, /Rajada Moderada \(60 req\/min\)/);
+  assert.match(html, /Black Friday Extrema \(1200 req\/min\)/);
+  assert.match(html, /Upstream Instável/);
+  assert.match(html, /disabled=""[^>]*>Disparar Teste de Carga/);
 });
 
 test("approval inbox requests are consistent with the governance rules", () => {
   const requests = approval.API_REGISTRATION_REQUESTS;
-  assert.deepEqual(requests.map((request) => request.id), ["REQ-CB-301", "REQ-CB-302", "REQ-CB-303", "REQ-CB-304"]);
-  assert.deepEqual(requests.map((request) => request.expectedVerdict), ["REJECT", "APPROVE", "REJECT", "REJECT"]);
+  assert.equal(requests.length, 12);
+  assert.equal(new Set(requests.map((request) => request.id)).size, requests.length);
+  assert.deepEqual(requests.slice(0, 4).map((request) => request.id), ["REQ-CB-301", "REQ-CB-302", "REQ-CB-303", "REQ-CB-304"]);
+  assert.deepEqual(requests.slice(0, 4).map((request) => request.expectedVerdict), ["REJECT", "APPROVE", "REJECT", "REJECT"]);
   for (const request of requests) {
     assert.equal(approval.expectedVerdictFor(request), request.expectedVerdict, request.id);
     const violations = approval.findRequestViolations(request);
@@ -236,6 +637,31 @@ test("approval inbox requests are consistent with the governance rules", () => {
   assert.deepEqual(approval.findRequestViolations(cards), ["credential: toda API exige autenticação do consumidor."]);
 });
 
+test("daily approval priorities are deterministic, UTC-based, unique and cover the catalog", () => {
+  const seen = new Set();
+  const counts = new Set();
+  for (let day = 0; day < 120; day++) {
+    const date = new Date(Date.UTC(2026, 10, 1 + day));
+    const result = approval.getDailyApprovalRequests(date);
+    counts.add(result.length);
+    assert.ok(result.length >= 1 && result.length <= 3);
+    assert.equal(new Set(result.map((item) => item.id)).size, result.length);
+    assert.deepEqual(result.map((item) => item.id), approval.getDailyApprovalRequests(new Date(date.getTime() + 86399000)).map((item) => item.id));
+    result.forEach((item) => seen.add(item.id));
+  }
+  assert.deepEqual(counts, new Set([1, 2, 3]));
+  assert.equal(seen.size, approval.API_REGISTRATION_REQUESTS.length);
+});
+
+test("approval checks calculate upstream, consumer and credential violations", () => {
+  const request = approval.API_REGISTRATION_REQUESTS.find((item) => item.id === "REQ-CB-302");
+  assert.ok(request.draft.healthcheckPath && request.draft.scopes.length && request.draft.consumerApps.length);
+  assert.match(approval.findRequestViolations({ ...request, upstreamConfig: { ...request.upstreamConfig, url: "https://example.test" } }).join(" "), /cluster\.local/);
+  assert.match(approval.findRequestViolations({ ...request, upstreamConfig: { ...request.upstreamConfig, retryAttempts: 3 } }).join(" "), /retry/);
+  assert.match(approval.findRequestViolations({ ...request, draft: { ...request.draft, consumerApps: [] } }).join(" "), /aplicação/);
+  assert.match(approval.findRequestViolations({ ...request, draft: { ...request.draft, scopes: ["pedidos"] } }).join(" "), /acao:recurso/);
+});
+
 test("approval decisions are judged against the expected verdict", () => {
   const [marketplace, checkout] = approval.API_REGISTRATION_REQUESTS;
   const rightReject = approval.evaluateApprovalDecision(marketplace, "REJECT");
@@ -255,6 +681,57 @@ test("approval decisions are judged against the expected verdict", () => {
   assert.equal(wrongReject.status, "PENDING");
   assert.match(wrongReject.message, /Reprovar sem uma infração/);
   assert.equal(approval.APPROVAL_STATUS_LABELS.CHANGES_REQUESTED, "Ajustes Solicitados");
+});
+
+test("formal approval drafts include the approved gateway details and a usable playbook link", () => {
+  for (const request of approval.API_REGISTRATION_REQUESTS.filter((item) => item.expectedVerdict === "APPROVE")) {
+    const text = approval.buildGovernanceFeedbackDraft(request, "APPROVE", [], "https://devlife.example.test");
+    for (const field of [request.id, request.squadName, request.submissionDate, request.draft.name, request.upstreamConfig.url, `${request.draft.rateLimitRpm} RPM`, request.credentialType]) {
+      assert.ok(text.includes(field), `${request.id}: ${field}`);
+    }
+    assert.match(text, /API Homologada para o Gateway/);
+    assert.match(text, /https:\/\/devlife\.example\.test\/playbook#gateway-governanca/);
+    assert.match(text, /exercício/);
+  }
+});
+
+test("rejection drafts preserve auditor notes, include calculated violations and actionable corrections", () => {
+  for (const request of approval.API_REGISTRATION_REQUESTS.filter((item) => item.expectedVerdict === "REJECT")) {
+    const text = approval.buildGovernanceFeedbackDraft(request, "REJECT", ["Observação do auditor"]);
+    for (const field of [request.id, request.squadName, request.submissionDate, "Observação do auditor", request.reviewGuidance]) {
+      assert.ok(text.includes(field), `${request.id}: ${field}`);
+    }
+    for (const violation of approval.findRequestViolations(request)) assert.ok(text.includes(violation), violation);
+    assert.match(text, /1\. Resumo do chamado[\s\S]*2\. Apontamentos críticos[\s\S]*3\. Passo a passo para correção[\s\S]*4\. Referência técnica/);
+    assert.match(text, /\/playbook#gateway-governanca/);
+    assert.match(text, /submeta a solicitação novamente/);
+  }
+  const freight = approval.API_REGISTRATION_REQUESTS.find((item) => item.id === "REQ-CB-303");
+  const text = approval.buildGovernanceFeedbackDraft(freight, "REJECT", []);
+  assert.match(text, /30000 ms; máximo 5000 ms/);
+  assert.match(text, /OAuth2 Bearer ou mTLS/);
+  assert.match(text, /revisão de segurança/);
+  const marketplace = approval.API_REGISTRATION_REQUESTS[0];
+  assert.match(approval.buildGovernanceFeedbackDraft(marketplace, "REJECT", []), /kebab-case/);
+});
+
+test("formal feedback appears only for resolved decisions and restores stored auditor notes", () => {
+  storage.clear();
+  let html = renderToStaticMarkup(createElement(approvalInbox.default));
+  assert.doesNotMatch(html, /Visualizar Devolutiva Formal da Governança/);
+  approval.saveStoredApprovalDecision({
+    requestId: "REQ-CB-301",
+    status: "CHANGES_REQUESTED",
+    decidedAt: "2026-11-20T10:00:00.000Z",
+    auditorNotes: ["Nota persistida da auditoria"],
+  });
+  html = renderToStaticMarkup(createElement(approvalInbox.default));
+  assert.match(html, /Copiar Minuta de Resposta para a Squad/);
+  assert.match(html, /Exportar minuta/);
+  assert.match(html, /Visualizar Devolutiva Formal da Governança/);
+  assert.match(html, /Ajustes necessários/);
+  assert.match(html, /Nota persistida da auditoria/);
+  storage.clear();
 });
 
 const decisionFor = (id, overrides = {}) => {
@@ -284,7 +761,7 @@ test("inbox decisions persist, restore and clear using the governance inbox key"
   storage.clear();
   assert.equal(approval.GOVERNANCE_INBOX_STORAGE_KEY, "devlife.governance_inbox.v1");
   assert.deepEqual(approval.loadStoredApprovalDecisions(), {});
-  assert.deepEqual(approval.getGovernanceInboxSummary(), { resolvedCount: 0, totalCount: 4, accuracyPercent: 0 });
+  assert.deepEqual(approval.getGovernanceInboxSummary(), { resolvedCount: 0, totalCount: 12, accuracyPercent: 0 });
 
   approval.saveStoredApprovalDecision(decisionFor("REQ-CB-302"));
   approval.saveStoredApprovalDecision(decisionFor("REQ-CB-301", { attempts: 3 }));
@@ -296,7 +773,7 @@ test("inbox decisions persist, restore and clear using the governance inbox key"
   assert.ok(storage.has("devlife.governance_inbox.v1"));
 
   // 2 resolved requests in 1 + 3 decisions: 2 correct out of 4 decisions.
-  assert.deepEqual(approval.getGovernanceInboxSummary(), { resolvedCount: 2, totalCount: 4, accuracyPercent: 50 });
+  assert.deepEqual(approval.getGovernanceInboxSummary(), { resolvedCount: 2, totalCount: 12, accuracyPercent: 50 });
 
   approval.removeStoredApprovalDecision("REQ-CB-301");
   assert.deepEqual(Object.keys(approval.loadStoredApprovalDecisions()), ["REQ-CB-302"]);
@@ -338,11 +815,11 @@ test("stored inbox decisions are validated: unknown, inconsistent or damaged dat
 test("successful OpenAPI audits persist per contract for the manager metrics", () => {
   storage.clear();
   assert.equal(governance.GOVERNANCE_AUDITS_STORAGE_KEY, "devlife.governance_audits.v1");
-  assert.deepEqual(governance.getAuditedContractsSummary(), { auditedCount: 0, totalCount: 4 });
+  assert.deepEqual(governance.getAuditedContractsSummary(), { auditedCount: 0, totalCount: 8 });
   governance.recordSuccessfulAudit("checkout", 2, new Date("2026-11-26T15:00:00Z"));
   governance.recordSuccessfulAudit("checkout", 1, new Date("2026-11-26T16:00:00Z"));
   governance.recordSuccessfulAudit("lojas");
-  assert.deepEqual(governance.getAuditedContractsSummary(), { auditedCount: 2, totalCount: 4 });
+  assert.deepEqual(governance.getAuditedContractsSummary(), { auditedCount: 2, totalCount: 8 });
   assert.equal(governance.loadAuditedContracts().checkout.auditedAt, "2026-11-26T16:00:00.000Z");
   assert.throws(() => governance.recordSuccessfulAudit("inexistente"));
   storage.set("devlife.governance_audits.v1", JSON.stringify({ checkout: { auditedAt: "x" }, frete: { auditedAt: "2026-11-26T10:00:00Z" } }));
@@ -383,9 +860,9 @@ test("report helpers format study time and summarize unlocked Playbook chapters"
   assert.equal(report.formatStudyDuration(3600), "1 h");
   assert.equal(report.formatStudyDuration(5400), "1 h 30 min");
   const summary = report.summarizePlaybook(reportModules());
-  assert.deepEqual(summary, { unlockedCount: 2, completedCount: 1, totalChapters: playbook.PLAYBOOK_CHAPTERS.length });
-  assert.deepEqual(report.summarizePlaybook([]), { unlockedCount: 0, completedCount: 0, totalChapters: playbook.PLAYBOOK_CHAPTERS.length });
-  assert.equal(report.summarizePlaybook([{ id: "unknown-module", title: "x", completed: 3, total: 3, percent: 100 }]).unlockedCount, 0);
+  assert.deepEqual(summary, { unlockedCount: 3, completedCount: 1, totalChapters: playbook.PLAYBOOK_CHAPTERS.length + 1 });
+  assert.deepEqual(report.summarizePlaybook([]), { unlockedCount: 1, completedCount: 0, totalChapters: playbook.PLAYBOOK_CHAPTERS.length + 1 });
+  assert.equal(report.summarizePlaybook([{ id: "unknown-module", title: "x", completed: 3, total: 3, percent: 100 }]).unlockedCount, 1);
 });
 
 test("executive report gathers the signed-in user's trail, study time, War Room, governance and 1:1 history", async () => {
@@ -415,9 +892,9 @@ test("executive report gathers the signed-in user's trail, study time, War Room,
   assert.deepEqual(data.collaborator, { name: "Ana Souza", email: "ana@example.com", jobTitle: "Aprendiz Assist Administrativo", department: "Plataforma Core / Tecnologia" });
   assert.equal(data.trail.completedLessons, 5);
   assert.deepEqual(data.studyTime.data, { seconds: 5400, label: "1 h 30 min" });
-  assert.equal(data.playbook.unlockedCount, 2);
-  assert.deepEqual(data.incidents.data, { resolvedCount: 1, totalCount: 12, streak: 2 });
-  assert.deepEqual(data.governance.data, { inboxResolved: 1, inboxTotal: 4, auditedContracts: 1, totalContracts: 4, accuracyPercent: 50 });
+  assert.equal(data.playbook.unlockedCount, 3);
+  assert.deepEqual(data.incidents.data, { resolvedCount: 1, totalCount: 20, streak: 2, firstAttemptAccuracyPercent: 50 });
+  assert.deepEqual(data.governance.data, { inboxResolved: 1, inboxTotal: 12, auditedContracts: 1, totalContracts: 8, accuracyPercent: 50, auditAccuracyPercent: 100, activities: { lintedCount: 0, reportsCount: 0, modulesCompleted: 0, sheet: false, stress: false, circuit: false } });
   assert.deepEqual(data.feedback.entries.map((entry) => entry.id), ["new", "old"]);
   assert.equal(data.feedback.totalCount, 2);
   assert.equal(data.feedback.unavailableReason, null);
@@ -453,12 +930,12 @@ test("executive report reads another collaborator's governance from the server a
   assert.deepEqual(asked, [["collaborator", false]]);
   assert.equal(data.studyTime.available, false);
   assert.match(data.studyTime.note, /próprio colaborador/);
-  assert.deepEqual(data.governance.data, { inboxResolved: 3, inboxTotal: 4, auditedContracts: 2, totalContracts: 4, accuracyPercent: 75 });
+  assert.deepEqual(data.governance.data, { inboxResolved: 3, inboxTotal: 4, auditedContracts: 2, totalContracts: 4, accuracyPercent: 75, auditAccuracyPercent: null, activities: null });
   // The streak is the server's (it ends yesterday, so it is still alive): no more "unavailable" for leadership.
-  assert.deepEqual(data.incidents.data, { resolvedCount: 5, totalCount: 12, streak: 4 });
+  assert.deepEqual(data.incidents.data, { resolvedCount: 5, totalCount: 12, streak: 4, firstAttemptAccuracyPercent: null });
   assert.equal(data.incidents.note, null);
   assert.equal(data.collaborator.email, null);
-  assert.equal(data.playbook.unlockedCount, 2);
+  assert.equal(data.playbook.unlockedCount, 3);
   assert.equal(data.feedback.entries.length, report.REPORT_FEEDBACK_LIMIT);
   assert.equal(data.feedback.totalCount, 9);
   assert.equal(data.feedback.entries[0].id, "f8");
@@ -531,11 +1008,11 @@ function joinStreaks(stored, incoming) {
 // is not older, "remove" deletes the copies that existed at that moment and leaves a tombstone (an older copy sent
 // later is ignored), the streak is replaced only by one that ends later, and every answer is what the bridge holds.
 function fakeBridge() {
-  const keys = { inbox: "requestId", incidents: "incidentId", audits: "contractId" };
-  const moments = { inbox: "decidedAt", incidents: "resolvedAt", audits: "auditedAt" };
-  const fields = { inbox: "decisions", incidents: "resolutions", audits: "audits" };
-  const data = { inbox: new Map(), incidents: new Map(), audits: new Map() };
-  const tombstones = { inbox: new Map(), incidents: new Map(), audits: new Map() };
+  const keys = { inbox: "requestId", incidents: "incidentId", audits: "contractId", activities: "id" };
+  const moments = { inbox: "decidedAt", incidents: "resolvedAt", audits: "auditedAt", activities: "observedAt" };
+  const fields = { inbox: "decisions", incidents: "resolutions", audits: "audits", activities: "activities" };
+  const data = { inbox: new Map(), incidents: new Map(), audits: new Map(), activities: new Map() };
+  const tombstones = { inbox: new Map(), incidents: new Map(), audits: new Map(), activities: new Map() };
   const calls = [];
   const state = { offline: false, streak: null };
   const reply = (channel) => ({
@@ -577,6 +1054,73 @@ function fakeBridge() {
     },
   };
 }
+
+test("engineering activities count only observed milestones and survive synchronization", async () => {
+  storage.clear();
+  const bridge = fakeBridge();
+  sync.setGovernanceTransport(bridge.transport);
+  try {
+    const contract = governance.API_GOVERNANCE_CONTRACTS[0].id;
+    const request = approval.API_REGISTRATION_REQUESTS[0].id;
+    activities.recordEngineeringActivities([`lint.${contract}`, `report.${request}`, "module.1", "module.2", "module.3", "module.4", "studio.sheet"]);
+    await activities.syncEngineeringActivities();
+    assert.deepEqual(activities.summarizeEngineeringActivities(await activities.fetchEngineeringActivitiesFor("me")), {
+      lintedCount: 1, reportsCount: 1, modulesCompleted: 4, sheet: true, stress: false, circuit: false,
+    });
+    activities.recordEngineeringActivities(["studio.stress", "studio.circuit", "studio.review"]);
+    await activities.syncEngineeringActivities();
+    storage.clear();
+    await activities.syncEngineeringActivities();
+    const summary = activities.summarizeEngineeringActivities(activities.readEngineeringActivities());
+    assert.equal(summary.modulesCompleted, 5);
+    assert.equal(summary.circuit, true);
+    assert.throws(() => activities.recordEngineeringActivities(["invalid"]));
+    storage.set(activities.ENGINEERING_ACTIVITY_KEY, "{bad");
+    assert.throws(() => activities.readEngineeringActivities());
+  } finally {
+    sync.setGovernanceTransport();
+    storage.clear();
+  }
+});
+
+test("first-attempt incident accuracy keeps the first result after subsequent retries", () => {
+  storage.clear();
+  incidents.refreshIncidentResolutions();
+  const [first, second] = incidents.getIncidentScenarios();
+  const option = (scenario, correct) => scenario.options.find((item) => item.isRootCause === correct).id;
+  incidents.recordIncidentDiagnosis(first.id, option(first, false));
+  incidents.recordIncidentDiagnosis(first.id, option(first, true));
+  incidents.recordIncidentDiagnosis(second.id, option(second, true));
+  incidents.recordIncidentDiagnosis(second.id, option(second, false));
+  assert.equal(metrics.readLocalGovernanceMetrics().incidents.firstAttemptAccuracyPercent, 50);
+  storage.clear();
+  incidents.refreshIncidentResolutions();
+});
+
+test("legacy incident records without an attempts count are not presented as first-attempt evidence", () => {
+  const [scenario] = incidents.getIncidentScenarios();
+  const records = incidents.incidentResolutionsFromList([{
+    incidentId: scenario.id, selectedOption: scenario.options[0].id, isCorrect: true,
+    resolvedAt: "2026-11-26T10:00:00Z",
+  }]);
+  assert.equal(records[scenario.id].attemptsKnown, false);
+  assert.equal(records[scenario.id].attempts, 1);
+});
+
+test("leadership never reads the current browser's engineering activity for another user", async () => {
+  storage.clear();
+  const bridge = fakeBridge();
+  sync.setGovernanceTransport(bridge.transport);
+  try {
+    const id = `lint.${governance.API_GOVERNANCE_CONTRACTS[0].id}`;
+    storage.set(activities.ENGINEERING_ACTIVITY_KEY, JSON.stringify([{ id, observedAt: new Date().toISOString() }]));
+    assert.equal((await metrics.loadGovernanceMetrics("another-user", false)).activities.lintedCount, 0);
+    assert.equal((await metrics.loadGovernanceMetrics("self", true)).activities.lintedCount, 1);
+  } finally {
+    sync.setGovernanceTransport();
+    storage.clear();
+  }
+});
 
 test("governance sync helpers: newest copy wins and removals wait until they are delivered", () => {
   storage.clear();
@@ -646,7 +1190,7 @@ test("inbox decisions go to the server after each action and converge with other
 
     // The summary of what the server holds is what leadership reads.
     assert.deepEqual(approval.summarizeApprovalDecisions(await approval.fetchApprovalDecisionsFor("someone")), {
-      resolvedCount: 2, totalCount: 4, accuracyPercent: 40, // 2 correct decisions out of 1 + 4 tries
+      resolvedCount: 2, totalCount: 12, accuracyPercent: 40, // 2 correct decisions out of 1 + 4 tries
     });
 
     // Clearing sends the removals; nothing comes back from the server.
@@ -724,7 +1268,7 @@ test("War Room diagnoses and OpenAPI audits are sent with the server's field nam
     assert.equal(local["not-in-the-catalog"], undefined);
     assert.deepEqual(
       incidents.summarizeIncidentResolutions(await incidents.fetchIncidentResolutionsFor("someone")),
-      { resolvedCount: 3, totalCount: 12 }, // 101, 102 and 103: the unknown incident does not count
+      { resolvedCount: 3, totalCount: 20 }, // 101, 102 and 103: the unknown incident does not count
     );
 
     governance.recordSuccessfulAudit("checkout", 2, new Date("2026-11-26T15:00:00Z"));
@@ -733,7 +1277,7 @@ test("War Room diagnoses and OpenAPI audits are sent with the server's field nam
     bridge.data.audits.set("lojas", { contractId: "lojas", auditedAt: "2026-11-26T17:00:00.000Z", attempts: 1 });
     await governance.syncAuditedContracts();
     assert.deepEqual(Object.keys(governance.loadAuditedContracts()).sort(), ["checkout", "lojas"]);
-    assert.deepEqual(governance.summarizeAudits(await governance.fetchAuditedContractsFor("someone")), { auditedCount: 2, totalCount: 4 });
+    assert.deepEqual(governance.summarizeAudits(await governance.fetchAuditedContractsFor("someone")), { auditedCount: 2, totalCount: 8 });
   } finally {
     sync.setGovernanceTransport();
     storage.clear();
@@ -757,9 +1301,10 @@ test("leadership metrics come from the server; only the person's own numbers may
   try {
     const other = await metrics.loadGovernanceMetrics("collaborator", false);
     assert.deepEqual(other, {
-      inbox: { resolvedCount: 2, totalCount: 4, accuracyPercent: 50 },
-      audits: { auditedCount: 1, totalCount: 4 },
-      incidents: { resolvedCount: 1, totalCount: 12, streak: null },
+      inbox: { resolvedCount: 2, totalCount: 12, accuracyPercent: 50 },
+      audits: { auditedCount: 1, totalCount: 8, accuracyPercent: 100 },
+      activities: { lintedCount: 0, reportsCount: 0, modulesCompleted: 0, sheet: false, stress: false, circuit: false },
+      incidents: { resolvedCount: 1, totalCount: 20, firstAttemptAccuracyPercent: 50, streak: null },
       source: "server",
     });
 
@@ -961,11 +1506,14 @@ test("a student asking for another person's governance records gets HTTP 403 fro
 
   const port = await freePort();
   const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, "bin", "java") : "java";
+  const classes = process.env.DEVLIFE_TEST_CLASSES ? `${process.env.DEVLIFE_TEST_CLASSES}:` : "";
+  const serverClass = join(process.env.DEVLIFE_TEST_CLASSES || join(repoRoot, "target", "classes"), "com", "devlife", "persistence", "StorageApiServer.class");
+  const hasActivitiesRoute = readFileSync(serverClass).includes(Buffer.from("governance/activities/"));
   // The database is unreachable on purpose (port 1): "allowed" ends in "unavailable", "forbidden" never gets that far.
   const server = spawn(java, [
     "-Dstorage.mode=mysql", "-Dmysql.host=127.0.0.1", "-Dmysql.port=1", "-Dmysql.user=probe", "-Dmysql.password=probe",
     `-Dapi.port=${port}`, `-Druntime.log=${join(workdir, "runtime.log")}`,
-    "-cp", `${join(repoRoot, "target", "classes")}:${classpath}`,
+    "-cp", `${classes}${join(repoRoot, "target", "classes")}:${classpath}`,
     join(repoRoot, "frontend", "scripts", "fixtures", "GovernanceAccessProbe.java"),
   ], { cwd: workdir, stdio: ["ignore", "pipe", "pipe"] });
   let stderr = "";
@@ -1000,7 +1548,7 @@ test("a student asking for another person's governance records gets HTTP 403 fro
     };
 
     // A student reading somebody else's records: forbidden, on each of the three endpoints.
-    for (const path of [`governance/inbox/${studentB}`, `incidents/${studentB}`, `governance/audits/${studentB}`]) {
+    for (const path of [`governance/inbox/${studentB}`, `incidents/${studentB}`, `governance/audits/${studentB}`, ...(hasActivitiesRoute ? [`governance/activities/${studentB}`] : [])]) {
       const refused = await call("GET", path, "student-a");
       assert.equal(refused.status, 403, path);
       assert.equal(refused.body.error.code, "FORBIDDEN", path);
@@ -1009,7 +1557,7 @@ test("a student asking for another person's governance records gets HTTP 403 fro
     // ... while asking for their own, or being leadership, passes the permission check (the database is away on
     // purpose, so it ends in "unavailable": anything but 401 and 403 means it was allowed).
     for (const [token, path] of [["student-a", `governance/inbox/${studentA}`], ["student-a", `incidents/${studentA}`],
-      ["manager", `governance/inbox/${studentB}`], ["manager", `incidents/${studentB}`], ["manager", `governance/audits/${studentB}`]]) {
+      ["manager", `governance/inbox/${studentB}`], ["manager", `incidents/${studentB}`], ["manager", `governance/audits/${studentB}`], ...(hasActivitiesRoute ? [["manager", `governance/activities/${studentB}`]] : [])]) {
       const allowed = await call("GET", path, token);
       assert.ok(allowed.status !== 403 && allowed.status !== 401, `${token} ${path} was refused with ${allowed.status}`);
       assert.equal(allowed.status, 503, `${token} ${path}`);

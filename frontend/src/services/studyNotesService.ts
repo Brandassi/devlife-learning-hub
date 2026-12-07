@@ -1,0 +1,118 @@
+export const STUDY_NOTES_STORAGE_KEY = "devlife.study_notes.v1";
+
+export interface MeetingQuestion {
+  id: string;
+  title: string;
+  context: string;
+  status: "PENDING" | "RESOLVED";
+  createdAt: string;
+}
+
+export interface StudyNote {
+  content: string;
+  lastUpdated: string;
+}
+
+interface StudyNotesState {
+  questions: MeetingQuestion[];
+  note: StudyNote;
+}
+
+const emptyState = (): StudyNotesState => ({ questions: [], note: { content: "", lastUpdated: "" } });
+
+function read(): StudyNotesState {
+  try {
+    const raw = window.localStorage.getItem(STUDY_NOTES_STORAGE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as Partial<StudyNotesState>) : null;
+
+    return {
+      questions: Array.isArray(parsed?.questions) ? parsed.questions : [],
+      note: {
+        content: typeof parsed?.note?.content === "string" ? parsed.note.content : "",
+        lastUpdated: typeof parsed?.note?.lastUpdated === "string" ? parsed.note.lastUpdated : "",
+      },
+    };
+  } catch {
+    return emptyState();
+  }
+}
+
+function write(state: StudyNotesState): void {
+  try {
+    window.localStorage.setItem(STUDY_NOTES_STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked: the in-memory flow of the page keeps working.
+  }
+}
+
+let sequence = 0;
+
+function newId(): string {
+  sequence += 1;
+  const random = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Math.random().toString(36).slice(2);
+
+  return `q-${Date.now().toString(36)}-${sequence}-${random.slice(0, 8)}`;
+}
+
+// The functions are async so the page does not change when this moves to the Java backend.
+export async function getQuestions(): Promise<MeetingQuestion[]> {
+  return read().questions;
+}
+
+export async function addQuestion(title: string, context: string): Promise<MeetingQuestion> {
+  const cleanTitle = title.trim();
+
+  if (!cleanTitle) {
+    throw new Error("O título da dúvida é obrigatório.");
+  }
+
+  const state = read();
+  const question: MeetingQuestion = {
+    id: newId(),
+    title: cleanTitle,
+    context: context.trim(),
+    status: "PENDING",
+    createdAt: new Date().toISOString(),
+  };
+
+  write({ ...state, questions: [question, ...state.questions] });
+
+  return question;
+}
+
+export async function toggleQuestionStatus(id: string): Promise<MeetingQuestion | null> {
+  const state = read();
+  let updated: MeetingQuestion | null = null;
+  const questions = state.questions.map((question) => {
+    if (question.id !== id) {
+      return question;
+    }
+
+    updated = { ...question, status: question.status === "PENDING" ? "RESOLVED" : "PENDING" } as MeetingQuestion;
+
+    return updated;
+  });
+
+  write({ ...state, questions });
+
+  return updated;
+}
+
+export async function deleteQuestion(id: string): Promise<void> {
+  const state = read();
+
+  write({ ...state, questions: state.questions.filter((question) => question.id !== id) });
+}
+
+export async function getNote(): Promise<StudyNote> {
+  return read().note;
+}
+
+export async function saveNote(content: string): Promise<StudyNote> {
+  const state = read();
+  const note: StudyNote = { content, lastUpdated: new Date().toISOString() };
+
+  write({ ...state, note });
+
+  return note;
+}

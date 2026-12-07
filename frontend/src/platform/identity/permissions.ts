@@ -88,7 +88,7 @@ const isUnder = (path: string, root: string): boolean => path === root || path.s
 
 export function canAccessRoute(session: RoleHolder, path: string): boolean {
   if (isManager(session)) {
-    return isUnder(path, routePatterns.manager);
+    return isUnder(path, routePatterns.manager) || path === routePatterns.glossary;
   }
 
   if (isAdmin(session)) {

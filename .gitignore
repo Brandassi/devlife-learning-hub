@@ -1,0 +1,10 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Generated artifacts
+target/
+logs/
+node_modules/
+.vercel/

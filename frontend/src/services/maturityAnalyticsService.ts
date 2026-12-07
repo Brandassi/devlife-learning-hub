@@ -28,14 +28,17 @@ export interface MaturityBadge {
 export interface MaturityOverview {
   lessons: Ratio;
   exercises: Ratio;
+  trailPercent: number;
   focusSeconds: number;
   playbook: Ratio;
   incidents: Ratio;
   inbox: Ratio;
   audits: Ratio;
+  activities: GovernanceMetrics["activities"];
+  incidentAccuracyPercent: number | null;
   inboxAccuracyPercent: number;
   streakDays: number;
-  // Mean of the five dimensions that have a goal: trail, playbook, War Room, Inbox and OpenAPI audits.
+  // Four dimensions have equal weight; exercises are included in the trail when available.
   globalPercent: number;
   governanceAvailable: boolean;
   governanceSource: GovernanceMetrics["source"] | null;
@@ -76,7 +79,12 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
   const inbox = toRatio(governance?.inbox.resolvedCount ?? 0, governance?.inbox.totalCount ?? 0);
   const audits = toRatio(governance?.audits.auditedCount ?? 0, governance?.audits.totalCount ?? 0);
   const streakDays = Math.max(0, Math.floor(input.streakDays));
-  const percents = [lessons.percent, playbook.percent, incidents.percent, inbox.percent, audits.percent];
+  const trailPercent = exercises.total > 0 ? (lessons.percent + exercises.percent) / 2 : lessons.percent;
+  const activityPercent = governance?.activities ? toRatio(governance.activities.modulesCompleted, 5).percent : null;
+  const governancePercent = activityPercent === null
+    ? (inbox.percent + audits.percent) / 2
+    : (inbox.percent + audits.percent + activityPercent) / 3;
+  const percents = [trailPercent, playbook.percent, incidents.percent, governancePercent];
   const globalPercent = Math.round(percents.reduce((sum, value) => sum + value, 0) / percents.length);
   const badges: MaturityBadge[] = [];
 
@@ -113,11 +121,14 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
   return {
     lessons,
     exercises,
+    trailPercent: Math.round(trailPercent),
     focusSeconds: input.focusSeconds,
     playbook,
     incidents,
     inbox,
     audits,
+    activities: governance?.activities ?? null,
+    incidentAccuracyPercent: governance?.incidents.firstAttemptAccuracyPercent ?? null,
     inboxAccuracyPercent: governance?.inbox.accuracyPercent ?? 0,
     streakDays,
     globalPercent,

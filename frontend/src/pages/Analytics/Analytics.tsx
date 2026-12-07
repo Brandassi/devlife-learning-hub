@@ -167,10 +167,6 @@ function DimensionCard({
 
 function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
   const { analytics: data, overview } = page;
-  const progressPercent =
-    data.totalLessons === 0
-      ? 0
-      : Math.round((data.completedLessons / data.totalLessons) * 100);
   const unavailable = !overview.governanceAvailable;
   const kpis = [
     {
@@ -234,7 +230,7 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
               <Gauge size={20} />
             </span>
             <strong>{overview.globalPercent}%</strong>
-            <span>Índice global de conclusão</span>
+            <span>Índice parcial (trilha, Playbook, incidentes, Inbox e auditorias)</span>
           </div>
           <div className="analytics-hero__stat">
             <span className="analytics-hero__icon" aria-hidden="true">
@@ -262,7 +258,7 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             icon={Code2}
             eyebrow="TRILHA CORE JAVA"
             title="Aulas e exercícios"
-            percent={progressPercent}
+            percent={overview.trailPercent}
             headline={`${data.completedLessons} de ${data.totalLessons} aulas`}
             rows={[
               {
@@ -304,6 +300,7 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             headline={`${overview.incidents.done} de ${overview.incidents.total} mitigados`}
             rows={[
               { label: "Mitigados", value: String(overview.incidents.done) },
+              { label: "Assertividade nas primeiras tentativas conhecidas", value: overview.incidentAccuracyPercent === null ? "Sem dados" : `${overview.incidentAccuracyPercent}%` },
               {
                 label: "Pendentes",
                 value: String(overview.incidents.total - overview.incidents.done),
@@ -319,7 +316,7 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             icon={ShieldCheck}
             eyebrow="GOVERNANÇA DE APIS"
             title="Homologação e contratos"
-            percent={Math.round((overview.inbox.percent + overview.audits.percent) / 2)}
+            percent={Math.round((overview.inbox.percent + overview.audits.percent + (overview.activities ? overview.activities.modulesCompleted * 20 : 0)) / (overview.activities ? 3 : 2))}
             headline={`${overview.inbox.done} de ${overview.inbox.total} solicitações`}
             rows={[
               {
@@ -330,6 +327,10 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
                 label: "Contratos OpenAPI auditados",
                 value: `${overview.audits.done} de ${overview.audits.total}`,
               },
+              { label: "Linter OpenAPI executado", value: overview.activities ? `${overview.activities.lintedCount} de ${overview.audits.total}` : "Indisponível" },
+              { label: "Pareceres emitidos", value: overview.activities ? `${overview.activities.reportsCount} de ${overview.inbox.total}` : "Indisponível" },
+              { label: "Módulos do Gateway", value: overview.activities ? `${overview.activities.modulesCompleted} de 5` : "Indisponível" },
+              { label: "Cenário de stress test validado", value: overview.activities ? (overview.activities.stress ? "Executado" : "Pendente") : "Indisponível" },
               { label: "Assertividade", value: `${overview.inboxAccuracyPercent}%` },
             ]}
             to={paths.apiGovernance}

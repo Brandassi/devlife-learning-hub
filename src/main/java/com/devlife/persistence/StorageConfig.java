@@ -135,10 +135,39 @@ public record StorageConfig(
                 .append("&characterEncoding=UTF-8");
 
         if (!extraParams.isBlank()) {
-            url.append('&').append(extraParams);
+            // Accepts "autoReconnect=true&useSSL=false" as well as "?autoReconnect=true&useSSL=false".
+            String params = extraParams.strip();
+
+            while (params.startsWith("?") || params.startsWith("&")) {
+                params = params.substring(1);
+            }
+
+            if (!params.isEmpty()) {
+                url.append('&').append(params);
+            }
         }
 
         return url.toString();
+    }
+
+    // Where the HTTP bridge listens. Loopback by default (local development); in a container set
+    // DEVLIFE_API_HOST=0.0.0.0 so the Service and the probes can reach it.
+    public static String bindHost() {
+        String property = System.getProperty("api.host");
+
+        if (property != null && !property.isBlank()) {
+            return property.strip();
+        }
+
+        String variable = System.getenv("DEVLIFE_API_HOST");
+
+        if (variable != null && !variable.isBlank()) {
+            return variable.strip();
+        }
+
+        String fromFile = ENV_FILE.get("DEVLIFE_API_HOST");
+
+        return fromFile != null && !fromFile.isBlank() ? fromFile.strip() : "127.0.0.1";
     }
 
     @Override

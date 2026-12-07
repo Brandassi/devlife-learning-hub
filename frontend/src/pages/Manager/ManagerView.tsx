@@ -798,6 +798,19 @@ export default function ManagerView() {
                     </strong>
                     <span className="analytics-kpi__detail">Solicitações de squads homologadas no Inbox</span>
                   </div>
+                  <div className="manager-governance__metrics">
+                    <div><strong>Auditor de Contratos OpenAPI</strong><span className="analytics-kpi__detail">
+                      {governance.audits.auditedCount}/{governance.audits.totalCount} auditados · assertividade {governance.audits.accuracyPercent == null ? "sem dados" : `${governance.audits.accuracyPercent}%`}
+                      {governance.activities ? ` · linter ${governance.activities.lintedCount}/${governance.audits.totalCount}` : " · linter indisponível"}
+                    </span></div>
+                    <div><strong>Homologador de Gateway</strong><span className="analytics-kpi__detail">
+                      {governance.inbox.resolvedCount}/{governance.inbox.totalCount} resolvidas · {governance.activities ? `${governance.activities.reportsCount} pareceres emitidos` : "pareceres indisponíveis"}
+                    </span></div>
+                    <div><strong>Engenheiro de Resiliência</strong><span className="analytics-kpi__detail">
+                      {governance.activities ? (governance.activities.circuit ? "Conquistado: Circuit Breaker ativado" : "Pendente: Circuit Breaker não registrado") : "Indisponível"}
+                      {governance.activities && ` · módulos ${governance.activities.modulesCompleted}/5`}
+                    </span></div>
+                  </div>
                   <div>
                     <strong className="analytics-kpi__value manager-kpi__value">
                       {governance.audits.auditedCount} de {governance.audits.totalCount} contratos

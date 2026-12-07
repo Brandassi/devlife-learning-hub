@@ -139,6 +139,7 @@ test("the manager is kept on /manager and the administrator reaches everything",
   assert.equal(permissions.canAccessRoute(manager, "/manager"), true);
   assert.equal(permissions.canAccessRoute(manager, "/users"), false);
   assert.equal(permissions.canAccessRoute(manager, "/playbook"), false);
+  assert.equal(permissions.canAccessRoute(manager, "/glossary"), true);
 
   for (const path of ["/platform", "/users", "/manager", "/playbook", "/sync"]) {
     assert.equal(permissions.canAccessRoute(admin, path), true, path);
@@ -151,7 +152,7 @@ test("the sidebar shows a student only the learning pages and no Platform group"
   assert.deepEqual(groups.map((group) => group.id), ["learning"]);
   assert.deepEqual(
     groups[0].items.map((item) => item.to),
-    ["/", "/courses", "/journey", "/playbook", "/incidents", "/api-governance", "/analytics"],
+    ["/", "/courses", "/journey", "/playbook", "/glossary", "/incidents", "/api-governance", "/analytics", "/study-notes"],
   );
 
   for (const group of [navigation.navigationFor("MODERATOR", sessionOf("MODERATOR")), navigation.navigationFor(undefined, sessionOf("STUDENT"))]) {
@@ -162,14 +163,14 @@ test("the sidebar shows a student only the learning pages and no Platform group"
 test("the sidebar of the manager is the executive view and the administrator's has the Platform group", () => {
   const manager = navigation.navigationFor("MANAGER", sessionOf("MANAGER"));
 
-  assert.deepEqual(manager.flatMap((group) => group.items.map((item) => item.to)), ["/manager"]);
+  assert.deepEqual(manager.flatMap((group) => group.items.map((item) => item.to)), ["/manager", "/glossary"]);
 
   const admin = navigation.navigationFor("ADMIN", sessionOf("ADMIN"));
   const links = admin.flatMap((group) => group.items.map((item) => item.to));
 
   assert.deepEqual(admin.map((group) => group.id), ["learning", "platform"]);
 
-  for (const path of ["/platform", "/users", "/devices", "/sync", "/recovery", "/manager", "/playbook"]) {
+  for (const path of ["/platform", "/users", "/devices", "/sync", "/recovery", "/manager", "/playbook", "/glossary"]) {
     assert.ok(links.includes(path), path);
   }
 });

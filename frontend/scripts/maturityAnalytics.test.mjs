@@ -28,7 +28,7 @@ function input(overrides = {}) {
     lessons: { completed: 10, total: 40 },
     exercises: { correct: 3, total: 40 },
     focusSeconds: 3600,
-    playbook: { unlocked: 5, total: 9 },
+    playbook: { unlocked: 5, total: 10 },
     governance: governance({
       inbox: { resolvedCount: 2, totalCount: 4, accuracyPercent: 50 },
       audits: { auditedCount: 1, totalCount: 4 },
@@ -51,7 +51,7 @@ test("the overview carries the numbers of every dimension and the global index i
   const overview = maturity.buildMaturityOverview(input());
 
   assert.equal(overview.playbook.done, 5);
-  assert.equal(overview.playbook.total, 9);
+  assert.equal(overview.playbook.total, 10);
   assert.equal(overview.incidents.done, 6);
   assert.equal(overview.incidents.total, 12);
   assert.equal(overview.audits.done, 1);
@@ -61,8 +61,9 @@ test("the overview carries the numbers of every dimension and the global index i
   assert.equal(overview.streakDays, 3);
   assert.equal(overview.exercises.done, 3);
   assert.equal(overview.focusSeconds, 3600);
-  // trail 25, playbook 56, incidents 50, inbox 50, audits 25
-  assert.equal(overview.globalPercent, Math.round((25 + 56 + 50 + 50 + 25) / 5));
+  // Four dimensions, with lessons and exercises weighted equally in the trail.
+  assert.equal(overview.trailPercent, 17);
+  assert.equal(overview.globalPercent, Math.round(((25 + 8) / 2 + 50 + 50 + (50 + 25) / 2) / 4));
   assert.equal(overview.governanceAvailable, true);
   assert.equal(overview.governanceSource, "server");
 });
@@ -79,7 +80,8 @@ test("without governance numbers the overview says so instead of showing zeros a
 test("badges follow what was reached", () => {
   const complete = maturity.buildMaturityOverview(input({
     lessons: { completed: 40, total: 40 },
-    playbook: { unlocked: 9, total: 9 },
+    exercises: { correct: 40, total: 40 },
+    playbook: { unlocked: 10, total: 10 },
     governance: governance(),
     streakDays: 1,
   }));

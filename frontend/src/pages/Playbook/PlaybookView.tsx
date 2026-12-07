@@ -13,17 +13,21 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { paths } from "../../routes";
-import { getPlaybookChaptersWithStatus } from "../../services/architecturePlaybookService";
+import { GATEWAY_PLAYBOOK_CHAPTER, getPlaybookChaptersWithStatus } from "../../services/architecturePlaybookService";
 
 export default function PlaybookView() {
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (hash === `#${GATEWAY_PLAYBOOK_CHAPTER.id}`) document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id)?.scrollIntoView();
+  }, [hash]);
   const revision = useProgressRevision();
   const { chapters, unlockedCount, totalChapters } = useMemo(
     () => {
@@ -83,7 +87,7 @@ export default function PlaybookView() {
             </h1>
             <p className="page-subtitle" style={{ marginBottom: 0 }}>
               Padrões de produção, regras de ouro, anti-patterns de Code Review e templates prontos
-              desbloqueados conforme você avança pelos módulos da trilha.
+              desbloqueados conforme você avança pelos módulos da trilha, além da referência de Gateway sempre disponível.
             </p>
           </div>
 
@@ -100,6 +104,29 @@ export default function PlaybookView() {
               label={`Capítulos desbloqueados: ${unlockedCount} de ${totalChapters}`}
             />
           </div>
+          <Card>
+            <article className="playbook-chapter playbook-chapter--unlocked" id={GATEWAY_PLAYBOOK_CHAPTER.id}>
+              <div className="playbook-chapter__header">
+                <div className="playbook-chapter__meta">
+                  <span className="playbook-chapter__module-tag">Referência · Governança de APIs</span>
+                  <h2 className="card-title playbook-chapter__title">{GATEWAY_PLAYBOOK_CHAPTER.title}</h2>
+                  <p className="playbook-chapter__subtitle">Checklist didático para corrigir solicitações antes de reenviar à homologação.</p>
+                </div>
+              </div>
+              <div className="playbook-chapter__body">
+                <section className="playbook-section">
+                  <h3 className="playbook-section__title">Regras de configuração e segurança</h3>
+                  <ul className="playbook-rules">
+                    <li>Use nome em kebab-case com prefixo de domínio e documente propósito e squad responsável.</li>
+                    <li>Configure upstream interno .svc.cluster.local, timeout de até 5000 ms (recomendado até 3000 ms) e no máximo dois retries.</li>
+                    <li>Cadastre consumidores e cota positiva; valide autenticação segura e escopos mínimos no formato acao:recurso.</li>
+                    <li>Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar.</li>
+                  </ul>
+                  <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir o Estúdio e a Fila de Governança →</Link>
+                </section>
+              </div>
+            </article>
+          </Card>
         </div>
       </header>
 

@@ -39,6 +39,12 @@ export interface ResolvedPlaybookChapter extends ArchitecturePlaybookChapter {
   progressPercent: number;
 }
 
+// Este capítulo é independente da trilha e está sempre disponível para consulta.
+export const GATEWAY_PLAYBOOK_CHAPTER = {
+  id: "gateway-governanca",
+  title: "Governança de APIs & Gateway",
+} as const;
+
 export const PLAYBOOK_CHAPTERS: readonly ArchitecturePlaybookChapter[] = [
   {
     moduleId: "fundamentals",
@@ -854,8 +860,8 @@ export function getPlaybookChaptersWithStatus(): {
 
   return {
     chapters,
-    unlockedCount: chapters.filter((c) => c.unlocked).length,
+    unlockedCount: chapters.filter((c) => c.unlocked).length + 1,
     fullyCompletedCount: strictlyUnlocked.length,
-    totalChapters: chapters.length,
+    totalChapters: chapters.length + 1,
   };
 }

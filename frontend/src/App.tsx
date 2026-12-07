@@ -28,6 +28,8 @@ import ManagerView from "./pages/Manager/ManagerView";
 import PlaybookView from "./pages/Playbook/PlaybookView";
 import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
 import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+import GlossaryView from "./pages/Glossary/GlossaryView";
+import StudyNotesView from "./pages/StudyNotes/StudyNotesView";
 
 export default function App() {
   const { mode } = useAuth();
@@ -115,6 +117,16 @@ export default function App() {
           <Route
             path={routePatterns.apiGovernance}
             element={<ApiGovernanceView />}
+          />
+
+          <Route
+            path={routePatterns.glossary}
+            element={<GlossaryView />}
+          />
+
+          <Route
+            path={routePatterns.studyNotes}
+            element={<StudyNotesView />}
           />
 
           <Route

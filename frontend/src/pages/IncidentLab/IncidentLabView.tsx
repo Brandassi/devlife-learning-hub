@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   Flame,
+  Lightbulb,
   PlayCircle,
   RotateCcw,
   ShieldAlert,
@@ -60,6 +61,10 @@ const SEVERITY_META: Record<IncidentScenario["severity"], { badgeClass: string }
 
 type DifficultyFilter = "TODAY" | "ALL" | "BÁSICO" | "AVANÇADO";
 
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}
+
 export default function IncidentLabView() {
   const resolutions = useSyncExternalStore(
     subscribeToIncidentLab,
@@ -69,8 +74,11 @@ export default function IncidentLabView() {
 
   const [today, setToday] = useState(() => getIncidentDate());
   const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("ALL");
-  const dailyScenario = getDailyIncidentScenario(new Date(`${today}T00:00:00Z`));
+  const [query, setQuery] = useState("");
+  const [severityFilter, setSeverityFilter] = useState("ALL");
+  const [moduleFilter, setModuleFilter] = useState("ALL");
   const [dailyHistory, setDailyHistory] = useState<Record<string, string>>({});
+  const dailyScenario = getDailyIncidentScenario(new Date(`${today}T00:00:00Z`), dailyHistory);
   const [dailyError, setDailyError] = useState("");
   useEffect(() => {
     function refreshHistory() {
@@ -104,6 +112,7 @@ export default function IncidentLabView() {
   }, [today]);
 
   const [selectedId, setSelectedId] = useState<string>(() => getDailyIncidentScenario().id);
+  const [revealedHintCount, setRevealedHintCount] = useState(0);
   const activeScenario = useMemo(
     () => INCIDENT_SCENARIOS.find((s) => s.id === selectedId) ?? INCIDENT_SCENARIOS[0],
     [selectedId],
@@ -129,6 +138,11 @@ export default function IncidentLabView() {
   const filteredScenarios = useMemo(
     () =>
       INCIDENT_SCENARIOS.filter((scenario) => {
+        const search = normalizeSearch(query.trim());
+        if (search && ![scenario.ticketNumber, scenario.title, scenario.serviceName, scenario.simpleContext, scenario.relatedPlaybookModule]
+          .some((value) => normalizeSearch(value).includes(search))) return false;
+        if (severityFilter !== "ALL" && scenario.severity !== severityFilter) return false;
+        if (moduleFilter !== "ALL" && scenario.relatedPlaybookModule !== moduleFilter) return false;
         if (difficultyFilter === "TODAY") {
           return scenario.id === dailyScenario.id;
         }
@@ -140,11 +154,12 @@ export default function IncidentLabView() {
         }
         return scenario.level !== "BÁSICO";
       }),
-    [difficultyFilter, dailyScenario.id],
+    [difficultyFilter, dailyScenario.id, query, severityFilter, moduleFilter],
   );
 
   function handleSelectScenario(scenario: IncidentScenario) {
     setSelectedId(scenario.id);
+    setRevealedHintCount(0);
     const saved = resolutions[scenario.id];
     setSelectedOptionId(saved?.selectedOptionId ?? "");
     if (saved?.resolved) {
@@ -174,8 +189,9 @@ export default function IncidentLabView() {
 
     setValidatedOption(outcome.option);
     if (outcome.option.isRootCause) {
+      setRevealedHintCount(0);
       const currentDate = new Date();
-      if (activeScenario.id === getDailyIncidentScenario(currentDate).id) {
+      if (activeScenario.id === getDailyIncidentScenario(currentDate, dailyHistory).id) {
         try {
           recordDailyIncident(activeScenario.id, currentDate);
           setDailyHistory(getDailyIncidentHistory());
@@ -239,6 +255,9 @@ export default function IncidentLabView() {
   const streak = getDailyIncidentStreak(dailyHistory, new Date(`${today}T00:00:00Z`));
 
   function loadDailyScenario() {
+    setQuery("");
+    setSeverityFilter("ALL");
+    setModuleFilter("ALL");
     setDifficultyFilter("TODAY");
     handleSelectScenario(dailyScenario);
     if (!dailyResolved) {
@@ -332,7 +351,21 @@ export default function IncidentLabView() {
         </div>
       </header>
 
-      <section className="incident-filter" aria-label="Filtrar chamados por dificuldade">
+      <div className="incident-master-detail">
+      <aside className="incident-sidebar" aria-label="Catálogo de incidentes">
+      <section className="incident-filter incident-filter--sidebar" aria-label="Filtrar chamados">
+        <label htmlFor="incident-search">Buscar por palavra-chave</label>
+        <input id="incident-search" className="incident-sidebar__input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Título, serviço ou chamado" />
+        <label htmlFor="incident-severity-filter">Severidade</label>
+        <select id="incident-severity-filter" className="incident-sidebar__input" value={severityFilter} onChange={(event) => setSeverityFilter(event.target.value)}>
+          <option value="ALL">Todas as severidades</option>
+          {Object.keys(SEVERITY_META).map((severity) => <option key={severity} value={severity}>{severity}</option>)}
+        </select>
+        <label htmlFor="incident-module-filter">Módulo</label>
+        <select id="incident-module-filter" className="incident-sidebar__input" value={moduleFilter} onChange={(event) => setModuleFilter(event.target.value)}>
+          <option value="ALL">Todos os módulos</option>
+          {[...new Set(INCIDENT_SCENARIOS.map((scenario) => scenario.relatedPlaybookModule))].sort().map((module) => <option key={module} value={module}>{module}</option>)}
+        </select>
         <span className="incident-filter__label">Chamados</span>
         <div className="incident-filter__controls" role="group" aria-label="Dificuldade">
           {([
@@ -353,11 +386,11 @@ export default function IncidentLabView() {
               {label}
             </button>
           ))}
-          {difficultyFilter !== "ALL" && (
+          {(difficultyFilter !== "ALL" || query || severityFilter !== "ALL" || moduleFilter !== "ALL") && (
             <button
               type="button"
               className="incident-filter__clear"
-              onClick={() => setDifficultyFilter("ALL")}
+              onClick={() => { setDifficultyFilter("ALL"); setQuery(""); setSeverityFilter("ALL"); setModuleFilter("ALL"); }}
             >
               Limpar Filtros
             </button>
@@ -366,6 +399,7 @@ export default function IncidentLabView() {
       </section>
 
       <section aria-label="Fila de Chamados de Produção" className="incident-tickets-grid">
+        {filteredScenarios.length === 0 && <p>Nenhum chamado corresponde aos filtros.</p>}
         {filteredScenarios.map((scenario) => {
           const isCurrent = scenario.id === activeScenario.id;
           const isTicketSolved = Boolean(resolutions[scenario.id]?.resolved);
@@ -390,6 +424,7 @@ export default function IncidentLabView() {
 
               <strong className="incident-ticket-btn__title">{scenario.title}</strong>
               <span className="incident-level">{levelLabel(scenario.level)}</span>
+              <span className="incident-level">Módulo: {scenario.relatedPlaybookModule}</span>
 
               <div className="incident-ticket-btn__footer">
                 <span className="incident-ticket-btn__service">{scenario.serviceName}</span>
@@ -417,6 +452,7 @@ export default function IncidentLabView() {
           );
         })}
       </section>
+      </aside>
 
       <Card>
         <article className="incident-workspace" aria-labelledby="incident-active-title">
@@ -629,6 +665,28 @@ export default function IncidentLabView() {
           <form className="lesson-challenge__form" onSubmit={handleValidateDiagnosis}>
             <p className="lesson-challenge__question">{activeScenario.question}</p>
 
+            <div className="incident-hints">
+              <Button
+                type="button"
+                variant="neutral"
+                size="sm"
+                disabled={isResolved || revealedHintCount >= activeScenario.hints.length}
+                onClick={() => setRevealedHintCount((count) => Math.min(count + 1, activeScenario.hints.length))}
+              >
+                <Lightbulb size={15} aria-hidden="true" />
+                Precisa de uma pista? (Pista {Math.min(revealedHintCount + 1, activeScenario.hints.length)} de {activeScenario.hints.length})
+              </Button>
+              {revealedHintCount > 0 && (
+                <div className="incident-hint-box" aria-live="polite" aria-relevant="additions text">
+                  {activeScenario.hints.slice(0, revealedHintCount).map((hint, index) => (
+                    <p className="incident-hint-box__item" key={`${activeScenario.id}-hint-${index + 1}`}>
+                      <strong>Pista {index + 1}:</strong> {hint}
+                    </p>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <div
               className="lesson-challenge__options"
               role="radiogroup"
@@ -765,6 +823,7 @@ export default function IncidentLabView() {
           </form>
         </article>
       </Card>
+      </div>
     </div>
   );
 }

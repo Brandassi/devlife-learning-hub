@@ -429,6 +429,17 @@ CREATE TABLE IF NOT EXISTS user_openapi_audits (
     CONSTRAINT fk_uoa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
+CREATE TABLE IF NOT EXISTS user_engineering_activities (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    user_id CHAR(36) NOT NULL,
+    activity_id VARCHAR(64) NOT NULL,
+    recorded TINYINT(1) NOT NULL,
+    observed_at DATETIME(3) NOT NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_uea_user_activity (user_id, activity_id),
+    CONSTRAINT fk_uea_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE = InnoDB;
+
 -- The daily War Room streak: the run of consecutive UTC days ending at last_date_utc (a reader decides whether the
 -- run is still alive: it is when last_date_utc is today or yesterday).
 CREATE TABLE IF NOT EXISTS user_incident_streaks (

@@ -67,8 +67,8 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
         <section className="executive-report__block" aria-labelledby="report-playbook">
           <h2 id="report-playbook">2. Playbook Técnico</h2>
           <p>
-            <strong>{playbook.unlockedCount} de {playbook.totalChapters}</strong> capítulos desbloqueados pelo avanço na
-            trilha, dos quais <strong>{playbook.completedCount}</strong> com o módulo concluído.
+            <strong>{playbook.unlockedCount} de {playbook.totalChapters}</strong> capítulos disponíveis. O capítulo de
+            Gateway é aberto a todos; <strong>{playbook.completedCount}</strong> dos demais têm o módulo da trilha concluído.
           </p>
         </section>
 
@@ -80,6 +80,7 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
                 <strong>{incidents.data.resolvedCount} de {incidents.data.totalCount}</strong> incidentes mitigados.
                 Sequência de dias resolvidos: <strong>{incidents.data.streak}</strong>.
               </p>
+              <p>Assertividade nas primeiras tentativas conhecidas: <strong>{incidents.data.firstAttemptAccuracyPercent === null ? "Sem dados" : `${incidents.data.firstAttemptAccuracyPercent}%`}</strong>.</p>
               {incidents.note && <p className="executive-report__note">{incidents.note}</p>}
             </>
           ) : (
@@ -101,6 +102,11 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
           ) : (
             <Unavailable section={governance} />
           )}
+          {governance.data && <ul className="executive-report__kpis">
+            <li><strong>Auditor de Contratos OpenAPI</strong><span>{governance.data.auditedContracts}/{governance.data.totalContracts} auditados · assertividade {governance.data.auditAccuracyPercent === null ? "sem dados" : `${governance.data.auditAccuracyPercent}%`} · linter {governance.data.activities ? `${governance.data.activities.lintedCount}/${governance.data.totalContracts}` : "indisponível"}</span></li>
+            <li><strong>Homologador de Gateway</strong><span>{governance.data.inboxResolved}/{governance.data.inboxTotal} resolvidas · {governance.data.activities ? `${governance.data.activities.reportsCount} pareceres emitidos` : "pareceres indisponíveis"}</span></li>
+            <li><strong>Engenheiro de Resiliência</strong><span>{governance.data.activities ? (governance.data.activities.circuit ? "Conquistado: Circuit Breaker ativado" : "Pendente") : "Indisponível"} · módulos {governance.data.activities ? `${governance.data.activities.modulesCompleted}/5` : "indisponíveis"}</span></li>
+          </ul>}
         </section>
 
         <section className="executive-report__block" aria-labelledby="report-feedback">

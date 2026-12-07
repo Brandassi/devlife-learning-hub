@@ -1,3 +1,4 @@
+import contracts from "../data/openapiContracts.json";
 import {
   dropClearedRecords,
   getPendingRemovals,
@@ -8,7 +9,7 @@ import {
   settleRemovals,
 } from "./governanceSync";
 
-export type GovernanceRuleId = "rest" | "versioning" | "correlation" | "problemDetails";
+export type GovernanceRuleId = "rest" | "versioning" | "correlation" | "problemDetails" | "security";
 
 export interface GovernanceRule {
   id: GovernanceRuleId;
@@ -16,12 +17,24 @@ export interface GovernanceRule {
   question: string;
 }
 
+export interface GovernanceRuleResult {
+  compliant: boolean;
+  line: number | null;
+  notes: string;
+  explanation: string;
+}
+
 export interface ApiGovernanceContract {
   id: string;
   title: string;
+  squad: string;
+  version: string;
+  summary: string;
   description: string;
   yaml: string;
-  rules: Record<GovernanceRuleId, { compliant: boolean; explanation: string }>;
+  expectedVerdict: "APPROVE" | "REJECT";
+  rules: Record<GovernanceRuleId, GovernanceRuleResult>;
+  suggestedFix: string;
 }
 
 export const GOVERNANCE_RULES: readonly GovernanceRule[] = [
@@ -29,99 +42,59 @@ export const GOVERNANCE_RULES: readonly GovernanceRule[] = [
   { id: "versioning", label: "Versionamento", question: "O caminho da API identifica sua versão?" },
   { id: "correlation", label: "Rastreabilidade", question: "A operação documenta o header X-Correlation-Id?" },
   { id: "problemDetails", label: "Erros", question: "A resposta de erro 400 usa application/problem+json com campos de problema?" },
+  { id: "security", label: "Segurança", question: "O contrato exige autenticação segura documentada?" },
 ];
 
-function contractYaml(title: string, path: string, correlation: boolean, problem: boolean): string {
-  return `openapi: 3.0.3
-info:
-  title: API de ${title}
-  version: 1.0.0
-paths:
-  ${path}:
-    get:
-      summary: Consultar ${title.toLowerCase()}
-      parameters:
-        - in: query
-          name: filtro
-          required: false
-          schema:
-            type: string
-${correlation ? `        - in: header
-          name: X-Correlation-Id
-          required: true
-          schema:
-            type: string
-` : ""}      responses:
-        '200':
-          description: Consulta realizada
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  resultado:
-                    type: string
-        '400':
-          description: Parâmetros inválidos
-          content:
-            ${problem ? "application/problem+json" : "application/json"}:
-              schema:
-                type: object
-                properties:
-                  ${problem ? `type:
-                    type: string
-                  title:
-                    type: string
-                  status:
-                    type: integer
-                  detail:
-                    type: string` : `mensagem:
-                    type: string`}
-`;
+export const API_GOVERNANCE_CONTRACTS: readonly ApiGovernanceContract[] = contracts.map((item): ApiGovernanceContract => {
+  if (item.expectedVerdict !== "APPROVE" && item.expectedVerdict !== "REJECT") throw new Error(`Veredito inválido no contrato ${item.id}`);
+  const enrich = (rule: { compliant: boolean; line: number | null; notes: string }): GovernanceRuleResult => ({ ...rule, explanation: rule.notes });
+  return {
+    ...item, description: item.summary, expectedVerdict: item.expectedVerdict,
+    rules: {
+      rest: enrich(item.rules.rest), versioning: enrich(item.rules.versioning),
+      correlation: enrich(item.rules.correlation), problemDetails: enrich(item.rules.problemDetails),
+      security: enrich(item.rules.security),
+    },
+  };
+});
+
+export function getGovernanceContracts(): readonly ApiGovernanceContract[] {
+  return API_GOVERNANCE_CONTRACTS;
 }
 
-export const API_GOVERNANCE_CONTRACTS: readonly ApiGovernanceContract[] = [
-  {
-    id: "checkout", title: "Checkout", description: "Consulta de pedidos para o aplicativo.",
-    yaml: contractYaml("Checkout", "/v1/pedidos", true, true),
-    rules: {
-      rest: { compliant: true, explanation: "GET consulta o recurso pedidos." },
-      versioning: { compliant: true, explanation: "O caminho começa por /v1/." },
-      correlation: { compliant: true, explanation: "X-Correlation-Id está documentado como header." },
-      problemDetails: { compliant: true, explanation: "O erro 400 usa application/problem+json e campos de Problem Details." },
-    },
-  },
-  {
-    id: "catalogo", title: "Catálogo", description: "Busca de produtos do catálogo omnichannel.",
-    yaml: contractYaml("Catálogo", "/buscarProdutos", true, true),
-    rules: {
-      rest: { compliant: false, explanation: "O caminho usa o verbo buscar; prefira GET /v1/produtos." },
-      versioning: { compliant: false, explanation: "Falta uma versão no caminho, por exemplo /v1/." },
-      correlation: { compliant: true, explanation: "O header X-Correlation-Id está documentado." },
-      problemDetails: { compliant: true, explanation: "O erro 400 usa application/problem+json com campos de problema." },
-    },
-  },
-  {
-    id: "frete", title: "Frete", description: "Consulta de opções de entrega ao carrinho.",
-    yaml: contractYaml("Frete", "/v1/cotacoes-frete", false, true),
-    rules: {
-      rest: { compliant: true, explanation: "GET consulta o recurso de cotações." },
-      versioning: { compliant: true, explanation: "O caminho começa por /v1/." },
-      correlation: { compliant: false, explanation: "A operação não documenta o header X-Correlation-Id." },
-      problemDetails: { compliant: true, explanation: "O erro 400 usa application/problem+json com campos de problema." },
-    },
-  },
-  {
-    id: "lojas", title: "Lojas", description: "Consulta de lojas disponíveis para retirada.",
-    yaml: contractYaml("Lojas", "/v1/lojas", true, false),
-    rules: {
-      rest: { compliant: true, explanation: "GET consulta o recurso lojas." },
-      versioning: { compliant: true, explanation: "O caminho começa por /v1/." },
-      correlation: { compliant: true, explanation: "O header X-Correlation-Id está documentado." },
-      problemDetails: { compliant: false, explanation: "O erro 400 usa application/json com apenas mensagem, não Problem Details." },
-    },
-  },
-];
+export function getGovernanceContract(id: string): ApiGovernanceContract | undefined {
+  return API_GOVERNANCE_CONTRACTS.find((contract) => contract.id === id);
+}
+
+export function lintGovernanceContract(contract: ApiGovernanceContract) {
+  const findings = GOVERNANCE_RULES.map((rule) => ({ ...rule, ...contract.rules[rule.id] }));
+  const errors = findings.filter((rule) => !rule.compliant).length;
+  return { findings, errors, warnings: 0, successes: findings.length - errors, score: Math.round((findings.length - errors) / findings.length * 100) };
+}
+
+export function getGovernanceComplianceScore(contract: ApiGovernanceContract): number {
+  return lintGovernanceContract(contract).score;
+}
+
+export function buildContractAuditReport(contract: ApiGovernanceContract): string {
+  const result = lintGovernanceContract(contract);
+  return [
+    "Laudo de Auditoria de Contrato OpenAPI",
+    `Contrato: ${contract.title} (${contract.id})`,
+    `Squad: ${contract.squad}`,
+    `OpenAPI: ${contract.version}`,
+    `Parecer: ${contract.expectedVerdict === "APPROVE" ? "Aprovar" : "Solicitar ajustes"}`,
+    `Conformidade: ${result.score}%`,
+    "",
+    "Resultados por regra:",
+    ...result.findings.map((item) => `- ${item.label}: ${item.compliant ? "Conforme" : `Infração (linha ${item.line})`} — ${item.notes}`),
+    "",
+    "Sugestão de correção em YAML:",
+    contract.suggestedFix,
+    "",
+    "Simulação didática baseada no catálogo; valide o contrato e as políticas em sua esteira real.",
+  ].join("\n");
+}
 
 export type GovernanceAnswers = Partial<Record<GovernanceRuleId, boolean>>;
 export type GovernanceDecision = "approve" | "reject";
@@ -152,6 +125,16 @@ export function evaluateGovernanceAudit(
 // liderança ver as métricas de qualquer dispositivo. Ver governanceSync.ts.
 
 export const GOVERNANCE_AUDITS_STORAGE_KEY = "devlife.governance_audits.v1";
+const auditListeners = new Set<() => void>();
+
+export function subscribeToAuditedContracts(listener: () => void): () => void {
+  auditListeners.add(listener);
+  return () => { auditListeners.delete(listener); };
+}
+
+function notifyAuditedContracts(): void {
+  auditListeners.forEach((listener) => listener());
+}
 
 export interface StoredContractAudit {
   contractId: string;
@@ -209,6 +192,7 @@ export function recordSuccessfulAudit(contractId: string, attempts = 1, date = n
   const audits = loadAuditedContracts();
   audits[contractId] = { contractId, auditedAt: date.toISOString(), attempts: Math.max(1, Math.floor(attempts)) };
   window.localStorage.setItem(GOVERNANCE_AUDITS_STORAGE_KEY, JSON.stringify(audits));
+  notifyAuditedContracts();
   void syncAuditedContracts();
 }
 
@@ -240,6 +224,7 @@ export function syncAuditedContracts(): Promise<void> {
 
     if (JSON.stringify(merged) !== JSON.stringify(local)) {
       window.localStorage.setItem(GOVERNANCE_AUDITS_STORAGE_KEY, JSON.stringify(merged));
+      notifyAuditedContracts();
     }
   });
 }

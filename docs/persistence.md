@@ -2,6 +2,8 @@
 
 How the learner's data is stored, backed up and (optionally) kept in MySQL.
 
+For the current frontend publication approach and API limitations, see [publicacao-vercel.md](publicacao-vercel.md). The former Kubernetes setup is retained only as [historical context](hospedagem-kubernetes.md).
+
 The app works with nothing but the browser. Backup files and MySQL are additive.
 
 ## 1. Storage modes

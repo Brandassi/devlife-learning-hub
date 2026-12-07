@@ -1,4 +1,6 @@
-import { evaluateGatewayDraft } from "./internalGovernanceGuide";
+import approvalRequests from "../data/apiApprovalRequests.json";
+import { paths } from "../routes";
+import { evaluateGatewayInfo, UPSTREAM_URL_PATTERN, validateGatewayApp, validateGatewayCredential } from "./internalGovernanceGuide";
 import type { GatewayDraft } from "./internalGovernanceGuide";
 import {
   dropClearedRecords,
@@ -15,7 +17,7 @@ import {
 // Solicitações fictícias de cadastro de API para treinar a decisão de um auditor de governança.
 // Nomes, e-mails e valores são exemplos didáticos e devem ser confrontados com as políticas vigentes.
 
-export type CredentialType = "OAuth2 Bearer" | "mTLS" | "Nenhuma (Inseguro)";
+export type CredentialType = "OAuth2 Bearer" | "mTLS" | "API Key" | "Nenhuma (Inseguro)";
 export type ApprovalVerdict = "APPROVE" | "REJECT";
 
 export interface UpstreamConfig {
@@ -38,109 +40,40 @@ export interface ApiRegistrationRequest {
 }
 
 export const MAX_UPSTREAM_TIMEOUT_MS = 5000;
-export const MAX_RETRY_ATTEMPTS = 3;
+export const MAX_RETRY_ATTEMPTS = 2;
 
-export const API_REGISTRATION_REQUESTS: readonly ApiRegistrationRequest[] = [
-  {
-    id: "REQ-CB-301",
-    squadName: "Squad Marketplace",
-    requester: "dev.backend@casasbahia.com.br",
-    submissionDate: "Há 2 horas",
-    draft: {
-      name: "mktplace_sellers",
-      description: "Cadastro e consulta de vendedores do marketplace.",
-      scope: "Interno",
-      flow: "Proxy",
-      group: "Vendas",
-      squad: "squad-marketplace",
-      visibility: "Catálogo interno",
-    },
-    upstreamConfig: { url: "http://ms-marketplace-sellers.marketplace.svc.cluster.local:8080", timeoutMs: 3000, retryAttempts: 2 },
-    credentialType: "OAuth2 Bearer",
-    expectedVerdict: "REJECT",
-    violationNotes: [
-      "O nome mktplace_sellers usa snake_case; o padrão é kebab-case.",
-      "O nome não tem prefixo de domínio (cb-, core-, logistica- ou vendas-).",
-      "A descrição não cita a Squad ou a Tribo mantenedora.",
-    ],
-    reviewGuidance:
-      "O desenho técnico está correto (upstream, timeout e credencial), mas nome e descrição dificultam encontrar e sustentar a API. Solicite ajustes para algo como vendas-marketplace-vendedores e cite a Squad mantenedora.",
-  },
-  {
-    id: "REQ-CB-302",
-    squadName: "Squad Checkout",
-    requester: "checkout.dev@casasbahia.com.br",
-    submissionDate: "Há 5 horas",
-    draft: {
-      name: "cb-checkout-autorizacao",
-      description: "Autorização de pagamentos do Checkout, mantida pela Squad Checkout.",
-      scope: "Interno",
-      flow: "Proxy",
-      group: "Pagamentos",
-      squad: "squad-checkout",
-      visibility: "Catálogo interno",
-    },
-    upstreamConfig: { url: "http://ms-checkout-autorizacao.checkout.svc.cluster.local:8080", timeoutMs: 3000, retryAttempts: 2 },
-    credentialType: "OAuth2 Bearer",
-    expectedVerdict: "APPROVE",
-    violationNotes: [],
-    reviewGuidance:
-      "A solicitação cumpre as regras: nome em kebab-case com prefixo de domínio, descrição com a Squad mantenedora, escopo interno, timeout de 3000 ms, retry limitado e autenticação OAuth2 Bearer. Pode ser aprovada.",
-  },
-  {
-    id: "REQ-CB-303",
-    squadName: "Squad Frete",
-    requester: "frete.parceiros@casasbahia.com.br",
-    submissionDate: "Ontem",
-    draft: {
-      name: "logistica-frete-cotacoes",
-      description: "Cotação de frete para parceiros, mantida pela Squad Frete.",
-      scope: "Externo",
-      flow: "Proxy",
-      group: "Logística",
-      squad: "squad-frete",
-      visibility: "Pública",
-    },
-    upstreamConfig: { url: "http://ms-frete-cotacoes.frete.svc.cluster.local:8080", timeoutMs: 30000, retryAttempts: 2 },
-    credentialType: "Nenhuma (Inseguro)",
-    expectedVerdict: "REJECT",
-    violationNotes: [
-      "Escopo Externo e visibilidade Pública sem nenhuma autenticação expõem a API a qualquer pessoa.",
-      "O timeout de 30.000 ms mantém threads presas se o upstream ficar lento e pode derrubar o serviço em cascata.",
-    ],
-    reviewGuidance:
-      "Uma API exposta fora da empresa precisa de autenticação forte, limites de uso e revisão de segurança. Peça credencial (OAuth2 ou mTLS) e um timeout curto, como 3000 ms, antes de reavaliar.",
-  },
-  {
-    id: "REQ-CB-304",
-    squadName: "Squad Cartões",
-    requester: "cartoes.api@casasbahia.com.br",
-    submissionDate: "Há 3 dias",
-    draft: {
-      name: "core-cartoes-pagamentos",
-      description: "Consulta de dados de cartão e pagamento, mantida pela Squad Cartões.",
-      scope: "Interno",
-      flow: "Proxy",
-      group: "Pagamentos",
-      squad: "squad-cartoes",
-      visibility: "Restrita aos responsáveis",
-    },
-    upstreamConfig: { url: "http://ms-cartoes-pagamentos.cartoes.svc.cluster.local:8443", timeoutMs: 3000, retryAttempts: 1 },
-    credentialType: "Nenhuma (Inseguro)",
-    expectedVerdict: "REJECT",
-    violationNotes: [
-      "O endpoint expõe dados sensíveis de pagamento sem exigir nenhuma credencial.",
-      "Ser interno não dispensa autenticação: qualquer sistema da rede poderia ler esses dados.",
-    ],
-    reviewGuidance:
-      "Dados de cartão e pagamento exigem autenticação forte e controle de acesso, como mTLS ou OAuth2 com escopos mínimos. O restante do cadastro está adequado; reprove até que a credencial seja definida.",
-  },
-];
+export const API_REGISTRATION_REQUESTS: readonly ApiRegistrationRequest[] = approvalRequests.map((item): ApiRegistrationRequest => {
+  const draft = item.draft;
+  if (draft.credentialType !== "" && draft.credentialType !== "OAuth2 Bearer" && draft.credentialType !== "mTLS" && draft.credentialType !== "API Key") {
+    throw new Error(`Credencial inválida na solicitação ${item.id}`);
+  }
+  if (item.expectedVerdict !== "APPROVE" && item.expectedVerdict !== "REJECT") throw new Error(`Veredito inválido na solicitação ${item.id}`);
+  return {
+    ...item, draft: { ...draft, credentialType: draft.credentialType },
+    upstreamConfig: { url: draft.upstreamUrl, timeoutMs: draft.timeoutMs, retryAttempts: draft.retryAttempts },
+    credentialType: draft.credentialType || "Nenhuma (Inseguro)", expectedVerdict: item.expectedVerdict,
+  };
+});
+
+// A seleção é estável para qualquer dispositivo na mesma data UTC.
+export function getDailyApprovalRequests(date = new Date()): readonly ApiRegistrationRequest[] {
+  const day = date.toISOString().slice(0, 10);
+  let seed = 2166136261;
+  for (const character of day) seed = Math.imul(seed ^ character.charCodeAt(0), 16777619) >>> 0;
+  const count = 1 + seed % 3;
+  const shuffled = [...API_REGISTRATION_REQUESTS];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    const j = seed % (i + 1);
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled.slice(0, count);
+}
 
 // Regras objetivas aplicadas ao pedido: usadas para conferir se o veredito esperado é coerente.
 export function findRequestViolations(request: ApiRegistrationRequest): string[] {
   const { draft, upstreamConfig, credentialType } = request;
-  const evaluation = evaluateGatewayDraft(draft);
+  const evaluation = evaluateGatewayInfo(draft);
   const violations: string[] = [];
 
   for (const [field, result] of Object.entries(evaluation.fields)) {
@@ -159,11 +92,19 @@ export function findRequestViolations(request: ApiRegistrationRequest): string[]
   }
   if (credentialType === "Nenhuma (Inseguro)") {
     violations.push("credential: toda API exige autenticação do consumidor.");
+  } else {
+    const credential = validateGatewayCredential(draft.credentialType, draft.scopes);
+    if (credential.status !== "ok") violations.push(...credential.messages.map((message) => `credential: ${message}`));
+  }
+  const app = validateGatewayApp(draft.consumerApps, draft.rateLimitRpm);
+  if (app.status === "error" || app.status === "empty") violations.push(...app.messages.map((message) => `app: ${message}`));
+  if (!UPSTREAM_URL_PATTERN.test(upstreamConfig.url)) {
+    violations.push("upstream: use uma URL interna .svc.cluster.local válida.");
   }
   if (upstreamConfig.timeoutMs <= 0 || upstreamConfig.timeoutMs > MAX_UPSTREAM_TIMEOUT_MS) {
     violations.push(`upstream: o timeout deve estar entre 1 e ${MAX_UPSTREAM_TIMEOUT_MS} ms.`);
   }
-  if (upstreamConfig.retryAttempts < 0 || upstreamConfig.retryAttempts > MAX_RETRY_ATTEMPTS) {
+  if (!Number.isInteger(upstreamConfig.retryAttempts) || upstreamConfig.retryAttempts < 0 || upstreamConfig.retryAttempts > MAX_RETRY_ATTEMPTS) {
     violations.push(`upstream: use no máximo ${MAX_RETRY_ATTEMPTS} tentativas de retry.`);
   }
 
@@ -172,6 +113,80 @@ export function findRequestViolations(request: ApiRegistrationRequest): string[]
 
 export function expectedVerdictFor(request: ApiRegistrationRequest): ApprovalVerdict {
   return findRequestViolations(request).length === 0 ? "APPROVE" : "REJECT";
+}
+
+export const GATEWAY_PLAYBOOK_PATH = `${paths.playbook}#gateway-governanca`;
+
+export function buildGovernanceFeedbackDraft(
+  request: ApiRegistrationRequest,
+  decision: ApprovalVerdict,
+  notes: string[],
+  baseUrl?: string,
+): string {
+  const summary = [
+    `Chamado: ${request.id}`,
+    `Squad: ${request.squadName}`,
+    `Data de envio: ${request.submissionDate}`,
+  ];
+  const playbook = baseUrl ? new URL(GATEWAY_PLAYBOOK_PATH, baseUrl).href : GATEWAY_PLAYBOOK_PATH;
+
+  if (decision === "APPROVE") {
+    return [
+      "API Homologada para o Gateway",
+      "",
+      ...summary,
+      "",
+      `API: ${request.draft.name}`,
+      `Upstream interno: ${request.upstreamConfig.url}`,
+      `Cota liberada: ${request.draft.rateLimitRpm} RPM`,
+      `Credencial aprovada: ${request.credentialType}`,
+      "",
+      "A configuração foi homologada neste exercício. Prossiga com a publicação conforme o processo e as políticas vigentes.",
+      `Playbook Técnico — Governança de APIs e Gateway: ${playbook}`,
+    ].join("\n");
+  }
+
+  const violations = findRequestViolations(request);
+  const steps: string[] = [];
+  const has = (prefix: string) => violations.some((item) => item.startsWith(prefix));
+  if (has("name:") || has("description:") || has("owners:") || has("flow:")) {
+    steps.push("Revise o nome em kebab-case com prefixo de domínio, a descrição, os responsáveis e o fluxo no cadastro e na especificação.");
+  }
+  if (has("scope") || has("visibility:")) {
+    steps.push("Ajuste o escopo e a visibilidade ao público previsto; solicite revisão de segurança para exposição pública.");
+  }
+  if (has("upstream:")) {
+    steps.push(`Corrija a URL interna, o timeout (${request.upstreamConfig.timeoutMs} ms; máximo ${MAX_UPSTREAM_TIMEOUT_MS} ms) e os retries (máximo ${MAX_RETRY_ATTEMPTS}), conforme os apontamentos.`);
+  }
+  if (has("app:")) {
+    steps.push("Cadastre ao menos uma aplicação consumidora e uma cota de tráfego positiva no Gateway.");
+  }
+  if (has("credential:")) {
+    steps.push("Configure autenticação segura com OAuth2 Bearer ou mTLS e escopos mínimos no formato acao:recurso; atualize também a spec.");
+  }
+  const suppliedNotes = notes.map((note) => note.trim()).filter(Boolean);
+  const findings = [...new Set([...suppliedNotes, ...violations])];
+  steps.push(request.reviewGuidance);
+  steps.push("Teste o contrato e os controles ajustados, atualize a documentação e submeta a solicitação novamente para homologação.");
+
+  return [
+    "Devolutiva de Homologação — Ajustes Solicitados",
+    "",
+    "1. Resumo do chamado",
+    ...summary,
+    `API: ${request.draft.name}`,
+    "",
+    "2. Apontamentos críticos",
+    ...(findings.length ? findings.map((item) => `- ${item}`) : ["- Revise os pontos registrados na avaliação antes de reenviar."]),
+    "",
+    "3. Passo a passo para correção",
+    ...steps.map((step, index) => `${index + 1}. ${step}`),
+    "",
+    "4. Referência técnica",
+    `Playbook Técnico — Governança de APIs e Gateway: ${playbook}`,
+    "",
+    "Minuta didática: confirme as políticas vigentes antes de aplicar em produção.",
+  ].join("\n");
 }
 
 export type ApprovalStatus = "PENDING" | "APPROVED" | "CHANGES_REQUESTED";

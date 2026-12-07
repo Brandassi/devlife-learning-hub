@@ -20,7 +20,7 @@ export default function RouteGuard() {
     return <Navigate to={`${paths.login}?next=${next}`} replace />;
   }
 
-  if (isManager(session) && location.pathname !== paths.manager && !location.pathname.startsWith(`${paths.manager}/`)) {
+  if (isManager(session) && location.pathname !== paths.manager && !location.pathname.startsWith(`${paths.manager}/`) && location.pathname !== paths.glossary) {
     return <Navigate to={paths.manager} replace />;
   }
 

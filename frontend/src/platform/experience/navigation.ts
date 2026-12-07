@@ -1,9 +1,11 @@
 import {
   Activity,
+  BookOpen,
   BookOpenCheck,
   ChartNoAxesColumn,
   DatabaseBackup,
   House,
+  BookMarked,
   LayoutDashboard,
   Library,
   MonitorSmartphone,
@@ -39,9 +41,11 @@ const LEARNING: NavigationItem[] = [
   { label: "Cursos", to: paths.courses, icon: Library, requires: "learning:use" },
   { label: "Jornada", to: paths.journey, icon: Route, requires: "learning:use" },
   { label: "Playbook Técnico", to: paths.playbook, icon: BookOpenCheck, requires: "learning:use" },
+  { label: "Glossário do Aprendiz", to: paths.glossary, icon: BookMarked, requires: "learning:use" },
   { label: "Simulador de Incidentes", to: paths.incidents, icon: Siren, requires: "learning:use" },
   { label: "Auditoria de APIs", to: paths.apiGovernance, icon: ShieldCheck, requires: "learning:use" },
   { label: "Análises", to: paths.analytics, icon: ChartNoAxesColumn, requires: "learning:use" },
+  { label: "Diário de Bordo", to: paths.studyNotes, icon: BookOpen, requires: "learning:use" },
 ];
 
 const PLATFORM: NavigationItem[] = [
@@ -65,6 +69,7 @@ const MANAGER_GROUPS: NavigationGroup[] = [
     label: null,
     items: [
       { label: "Visão de Gestão", to: paths.manager, icon: UserCheck, requires: "leadership:view" },
+      { label: "Glossário do Aprendiz", to: paths.glossary, icon: BookMarked, requires: "learning:use" },
     ],
   },
 ];

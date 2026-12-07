@@ -6,12 +6,13 @@ import { persistenceConfig } from "../persistence/config";
 // healed by the next one, and the bridge answers with what it holds so the device converges on it. What was cleared
 // comes back as tombstones: a device that still holds an older copy of it drops that copy instead of sending it again.
 
-export type GovernanceChannel = "inbox" | "incidents" | "audits";
+export type GovernanceChannel = "inbox" | "incidents" | "audits" | "activities";
 
 const ROUTES: Record<GovernanceChannel, { sync: string; read: string; field: string }> = {
   inbox: { sync: "governance/inbox/sync", read: "governance/inbox", field: "decisions" },
   incidents: { sync: "incidents/sync", read: "incidents", field: "resolutions" },
   audits: { sync: "governance/audits/sync", read: "governance/audits", field: "audits" },
+  activities: { sync: "governance/activities/sync", read: "governance/activities", field: "activities" },
 };
 
 export const GOVERNANCE_PENDING_KEY = "devlife.governance_sync_pending.v1";
@@ -111,7 +112,7 @@ export function pullGovernanceRecords(channel: GovernanceChannel, userId: string
 // Removals made while the bridge could not be reached ------------------------------------------------------------
 
 function readPending(): Record<GovernanceChannel, PendingRemoval[]> {
-  const empty: Record<GovernanceChannel, PendingRemoval[]> = { inbox: [], incidents: [], audits: [] };
+  const empty: Record<GovernanceChannel, PendingRemoval[]> = { inbox: [], incidents: [], audits: [], activities: [] };
 
   try {
     const raw = window.localStorage.getItem(GOVERNANCE_PENDING_KEY);
@@ -214,6 +215,7 @@ const chains: Record<GovernanceChannel, Promise<void>> = {
   inbox: Promise.resolve(),
   incidents: Promise.resolve(),
   audits: Promise.resolve(),
+  activities: Promise.resolve(),
 };
 
 export function scheduleGovernanceSync(channel: GovernanceChannel, run: () => Promise<void>): Promise<void> {

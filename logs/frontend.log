@@ -1489,3 +1489,1281 @@ Error: connect ECONNREFUSED 127.0.0.1:8787
 2:50:24 PM [vite] http proxy error: /api/platform/health
 Error: connect ECONNREFUSED 127.0.0.1:8787
     at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+3:00:18 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+3:00:18 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+3:00:19 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+
+--- 2026-11-19T12:14:51.605Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 4228 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.29.24.82:5173/  eth0
+  ➜  Network: http://100.65.0.2:5173/    sta0
+9:37:10 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+9:37:10 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+9:37:44 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+9:37:44 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:39:26 AM [vite] (client) hmr update /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/pages/Home/Home.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/courses/CourseCreateModal.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/components/navigation/AccountMenu.tsx
+9:40:39 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/ExportBackupCard.tsx, /src/components/backup/RestoreBackupCard.tsx
+9:40:39 AM [vite] (client) hmr update /src/components/courses/CourseCreateModal.tsx
+9:40:39 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+9:40:39 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:40:40 AM [vite] (client) hmr update /src/components/courses/CourseCreateModal.tsx
+9:58:58 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+9:58:58 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:42:45 AM [vite] vite.config.ts changed, restarting server...
+10:42:46 AM [vite] server restarted.
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.29.24.82:5173/  eth0
+  ➜  Network: http://100.65.0.2:5173/    sta0
+11:28:15 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+11:28:15 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/Courses/Courses.tsx, /src/components/platform/UserForm.tsx, /src/components/platform/UsersTable.tsx, /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/ExportBackupCard.tsx, /src/components/backup/RestoreBackupCard.tsx and 13 more
+11:28:15 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+11:29:11 AM [vite] (client) page reload src/platform/auth/authClient.ts
+11:29:11 AM [vite] (client) page reload src/platform/auth/sessionService.ts
+11:29:11 AM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx
+11:29:11 AM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx
+11:29:42 AM [vite] (client) page reload src/persistence/config.ts
+11:29:42 AM [vite] (client) page reload src/platform/runtime/apiUrl.ts
+11:30:45 AM [vite] (client) page reload src/persistence/config.ts
+11:31:48 AM [vite] http proxy error: /api/auth/session
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+11:31:48 AM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+11:31:49 AM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+11:31:49 AM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+11:31:50 AM [vite] http proxy error: /api/auth/session
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+11:31:53 AM [vite] http proxy error: /api/auth/session
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:41:19 PM [vite] (client) page reload src/platform/notifications/notify.ts
+1:41:19 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx
+1:42:22 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+1:42:22 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+1:43:30 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+1:43:30 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:43:30 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:43:30 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+1:45:14 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:45:14 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:45:14 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:45:14 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:45:14 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:51:23 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+1:51:23 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+1:51:23 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/pages/Home/Home.tsx
+2:08:09 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/pages/Home/Home.tsx
+2:08:09 PM [vite] (client) page reload src/platform/notifications/notify.ts
+2:09:29 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+2:10:21 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:10:21 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:10:21 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:11:23 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:11:23 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:12:56 PM [vite] http proxy error: /api/auth/session
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:13:02 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:13:02 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:13:03 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:13:03 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:13:03 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:16:38 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:16:38 PM [vite] (client) hmr update /src/pages/Home/Home.tsx
+2:16:38 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/pages/Home/Home.tsx
+2:20:47 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:20:47 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:26:14 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:26:14 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/pages/Home/Home.tsx
+2:26:14 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+2:26:14 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:26:14 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+2:26:14 PM [vite] (client) hmr update /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/pages/Home/Home.tsx
+2:26:14 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:26:14 PM [vite] Internal server error: Transform failed with 1 error:
+
+[31m[PARSE_ERROR] [0mUnexpected token. Did you mean `{'}'}` or `&rbrace;`?
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1081:8 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m1081 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m)[0m[38;5;249m}[0m
+ [38;5;240m     │[0m        │ 
+ [38;5;240m     │[0m        ╰─ 
+[38;5;246m──────╯[0m
+
+  Plugin: vite:oxc
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Manager/ManagerView.tsx
+      at transformWithOxc (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7581:19)
+      at TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7653:26)
+      at EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:51)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+2:26:14 PM [vite] Internal server error: Transform failed with 1 error:
+
+[31m[PARSE_ERROR] [0mUnexpected token. Did you mean `{'}'}` or `&rbrace;`?
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1081:8 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m1081 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m)[0m[38;5;249m}[0m
+ [38;5;240m     │[0m        │ 
+ [38;5;240m     │[0m        ╰─ 
+[38;5;246m──────╯[0m
+
+  Plugin: vite:oxc
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Manager/ManagerView.tsx
+      at transformWithOxc (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7581:19)
+      at TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7653:26)
+      at EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:51)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+2:26:14 PM [vite] Internal server error: Transform failed with 1 error:
+
+[31m[PARSE_ERROR] [0mUnexpected token. Did you mean `{'}'}` or `&rbrace;`?
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1081:8 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m1081 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m)[0m[38;5;249m}[0m
+ [38;5;240m     │[0m        │ 
+ [38;5;240m     │[0m        ╰─ 
+[38;5;246m──────╯[0m
+
+  Plugin: vite:oxc
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Manager/ManagerView.tsx
+      at transformWithOxc (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7581:19)
+      at TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7653:26)
+      at EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:51)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+2:27:00 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:27:05 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:27:40 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:27:40 PM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+2:29:01 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:29:04 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:29:04 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:29:14 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:11 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:11 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:12 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:13 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:14 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:15 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:16 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:20 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:20 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:20 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:34:25 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+
+--- 2026-11-19T17:46:41.827Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 708 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.29.24.82:5173/  eth0
+  ➜  Network: http://100.65.0.2:5173/    sta0
+2:47:46 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:47:46 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:47:46 PM [vite] Internal server error: Transform failed with 5 errors:
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'div'.
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:774:13 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m731 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0mdiv[38;5;249m [0m[38;5;249mc[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mN[0m[38;5;249ma[0m[38;5;249mm[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m"[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m-[0m[38;5;249mf[0m[38;5;249me[0m[38;5;249me[0m[38;5;249md[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249m-[0m[38;5;249mc[0m[38;5;249ma[0m[38;5;249mr[0m[38;5;249md[0m[38;5;249m_[0m[38;5;249m_[0m[38;5;249mg[0m[38;5;249mr[0m[38;5;249mi[0m[38;5;249md[0m[38;5;249m"[0m[38;5;249m>[0m
+ [38;5;240m    │[0m              ─┬─  
+ [38;5;240m    │[0m               ╰─── Opened here
+ [38;5;240m    │[0m 
+ [38;5;246m774 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0mform[38;5;249m>[0m
+ [38;5;240m    │[0m             ──┬─  
+ [38;5;240m    │[0m               ╰─── Expected `</div>`
+[38;5;246m─────╯[0m
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'form'.
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:915:11 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m730 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0mform[38;5;249m [0m[38;5;249mc[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mN[0m[38;5;249ma[0m[38;5;249mm[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m"[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m-[0m[38;5;249mf[0m[38;5;249me[0m[38;5;249me[0m[38;5;249md[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249m-[0m[38;5;249mc[0m[38;5;249ma[0m[38;5;249mr[0m[38;5;249md[0m[38;5;249m"[0m[38;5;249m [0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mS[0m[38;5;249mu[0m[38;5;249mb[0m[38;5;249mm[0m[38;5;249mi[0m[38;5;249mt[0m[38;5;249m=[0m[38;5;249m{[0m[38;5;249mh[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249md[0m[38;5;249ml[0m[38;5;249me[0m[38;5;249mS[0m[38;5;249ma[0m[38;5;249mv[0m[38;5;249me[0m[38;5;249mF[0m[38;5;249me[0m[38;5;249me[0m[38;5;249md[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mn[0m[38;5;249mo[0m[38;5;249mV[0m[38;5;249ma[0m[38;5;249ml[0m[38;5;249mi[0m[38;5;249md[0m[38;5;249ma[0m[38;5;249mt[0m[38;5;249me[0m[38;5;249m>[0m
+ [38;5;240m    │[0m            ──┬─  
+ [38;5;240m    │[0m              ╰─── Opened here
+ [38;5;240m    │[0m 
+ [38;5;246m915 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0msection[38;5;249m>[0m
+ [38;5;240m    │[0m           ───┬───  
+ [38;5;240m    │[0m              ╰───── Expected `</form>`
+[38;5;246m─────╯[0m
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'section'.
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:916:9 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m713 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0msection
+ [38;5;240m    │[0m          ───┬───  
+ [38;5;240m    │[0m             ╰───── Opened here
+ [38;5;240m    │[0m 
+ [38;5;246m916 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0mdiv[38;5;249m>[0m
+ [38;5;240m    │[0m         ─┬─  
+ [38;5;240m    │[0m          ╰─── Expected `</section>`
+[38;5;246m─────╯[0m
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'div'.
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1068:7 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m 472 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0mdiv[38;5;249m [0m[38;5;249mc[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mN[0m[38;5;249ma[0m[38;5;249mm[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m"[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m-[0m[38;5;249mv[0m[38;5;249mi[0m[38;5;249me[0m[38;5;249mw[0m[38;5;249m"[0m[38;5;249m>[0m
+ [38;5;240m     │[0m        ─┬─  
+ [38;5;240m     │[0m         ╰─── Opened here
+ [38;5;240m     │[0m 
+ [38;5;246m1068 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0mmain[38;5;249m>[0m
+ [38;5;240m     │[0m       ──┬─  
+ [38;5;240m     │[0m         ╰─── Expected `</div>`
+[38;5;246m──────╯[0m
+
+[31m[PARSE_ERROR] [0mUnexpected token. Did you mean `{'}'}` or `&rbrace;`?
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1070:1 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m1070 │[0m [38;5;249m}[0m
+ [38;5;240m     │[0m │ 
+ [38;5;240m     │[0m ╰─ 
+[38;5;246m──────╯[0m
+
+  Plugin: vite:oxc
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Manager/ManagerView.tsx
+      at transformWithOxc (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7581:19)
+      at TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7653:26)
+      at EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:51)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+2:47:46 PM [vite] Internal server error: Transform failed with 5 errors:
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'div'.
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:774:13 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m731 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0mdiv[38;5;249m [0m[38;5;249mc[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mN[0m[38;5;249ma[0m[38;5;249mm[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m"[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m-[0m[38;5;249mf[0m[38;5;249me[0m[38;5;249me[0m[38;5;249md[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249m-[0m[38;5;249mc[0m[38;5;249ma[0m[38;5;249mr[0m[38;5;249md[0m[38;5;249m_[0m[38;5;249m_[0m[38;5;249mg[0m[38;5;249mr[0m[38;5;249mi[0m[38;5;249md[0m[38;5;249m"[0m[38;5;249m>[0m
+ [38;5;240m    │[0m              ─┬─  
+ [38;5;240m    │[0m               ╰─── Opened here
+ [38;5;240m    │[0m 
+ [38;5;246m774 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0mform[38;5;249m>[0m
+ [38;5;240m    │[0m             ──┬─  
+ [38;5;240m    │[0m               ╰─── Expected `</div>`
+[38;5;246m─────╯[0m
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'form'.
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:915:11 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m730 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0mform[38;5;249m [0m[38;5;249mc[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mN[0m[38;5;249ma[0m[38;5;249mm[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m"[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m-[0m[38;5;249mf[0m[38;5;249me[0m[38;5;249me[0m[38;5;249md[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249m-[0m[38;5;249mc[0m[38;5;249ma[0m[38;5;249mr[0m[38;5;249md[0m[38;5;249m"[0m[38;5;249m [0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mS[0m[38;5;249mu[0m[38;5;249mb[0m[38;5;249mm[0m[38;5;249mi[0m[38;5;249mt[0m[38;5;249m=[0m[38;5;249m{[0m[38;5;249mh[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249md[0m[38;5;249ml[0m[38;5;249me[0m[38;5;249mS[0m[38;5;249ma[0m[38;5;249mv[0m[38;5;249me[0m[38;5;249mF[0m[38;5;249me[0m[38;5;249me[0m[38;5;249md[0m[38;5;249mb[0m[38;5;249ma[0m[38;5;249mc[0m[38;5;249mk[0m[38;5;249m}[0m[38;5;249m [0m[38;5;249mn[0m[38;5;249mo[0m[38;5;249mV[0m[38;5;249ma[0m[38;5;249ml[0m[38;5;249mi[0m[38;5;249md[0m[38;5;249ma[0m[38;5;249mt[0m[38;5;249me[0m[38;5;249m>[0m
+ [38;5;240m    │[0m            ──┬─  
+ [38;5;240m    │[0m              ╰─── Opened here
+ [38;5;240m    │[0m 
+ [38;5;246m915 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0msection[38;5;249m>[0m
+ [38;5;240m    │[0m           ───┬───  
+ [38;5;240m    │[0m              ╰───── Expected `</form>`
+[38;5;246m─────╯[0m
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'section'.
+     [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:916:9 [38;5;246m][0m
+     [38;5;246m│[0m
+ [38;5;246m713 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0msection
+ [38;5;240m    │[0m          ───┬───  
+ [38;5;240m    │[0m             ╰───── Opened here
+ [38;5;240m    │[0m 
+ [38;5;246m916 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0mdiv[38;5;249m>[0m
+ [38;5;240m    │[0m         ─┬─  
+ [38;5;240m    │[0m          ╰─── Expected `</section>`
+[38;5;246m─────╯[0m
+
+[31m[PARSE_ERROR] [0mExpected corresponding JSX closing tag for 'div'.
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1068:7 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m 472 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0mdiv[38;5;249m [0m[38;5;249mc[0m[38;5;249ml[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mN[0m[38;5;249ma[0m[38;5;249mm[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m"[0m[38;5;249mm[0m[38;5;249ma[0m[38;5;249mn[0m[38;5;249ma[0m[38;5;249mg[0m[38;5;249me[0m[38;5;249mr[0m[38;5;249m-[0m[38;5;249mv[0m[38;5;249mi[0m[38;5;249me[0m[38;5;249mw[0m[38;5;249m"[0m[38;5;249m>[0m
+ [38;5;240m     │[0m        ─┬─  
+ [38;5;240m     │[0m         ╰─── Opened here
+ [38;5;240m     │[0m 
+ [38;5;246m1068 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m<[0m[38;5;249m/[0mmain[38;5;249m>[0m
+ [38;5;240m     │[0m       ──┬─  
+ [38;5;240m     │[0m         ╰─── Expected `</div>`
+[38;5;246m──────╯[0m
+
+[31m[PARSE_ERROR] [0mUnexpected token. Did you mean `{'}'}` or `&rbrace;`?
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1070:1 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m1070 │[0m [38;5;249m}[0m
+ [38;5;240m     │[0m │ 
+ [38;5;240m     │[0m ╰─ 
+[38;5;246m──────╯[0m
+
+  Plugin: vite:oxc
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Manager/ManagerView.tsx
+      at transformWithOxc (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7581:19)
+      at TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7653:26)
+      at EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:51)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+2:47:52 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:00 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:11 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:29 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:35 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:36 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:43 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:49 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:48:49 PM [vite] Internal server error: Transform failed with 1 error:
+
+[31m[PARSE_ERROR] [0mUnexpected token
+      [38;5;246m╭[0m[38;5;246m─[0m[38;5;246m[[0m src/pages/Manager/ManagerView.tsx:1009:58 [38;5;246m][0m
+      [38;5;246m│[0m
+ [38;5;246m1009 │[0m [38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249m [0m[38;5;249mt[0m[38;5;249my[0m[38;5;249mp[0m[38;5;249me[0m[38;5;249m=[0m[38;5;249m{[0m[38;5;249ms[0m[38;5;249mh[0m[38;5;249mo[0m[38;5;249mw[0m[38;5;249mC[0m[38;5;249mo[0m[38;5;249mn[0m[38;5;249mf[0m[38;5;249mi[0m[38;5;249mr[0m[38;5;249mm[0m[38;5;249mP[0m[38;5;249ma[0m[38;5;249ms[0m[38;5;249ms[0m[38;5;249mw[0m[38;5;249mo[0m[38;5;249mr[0m[38;5;249md[0m[38;5;249m [0m[38;5;249m?[0m[38;5;249m [0m[38;5;249m"[0m[38;5;249mt[0m[38;5;249me[0m[38;5;249mx[0m[38;5;249mt[0m[38;5;249m"[0m[38;5;249m [0m[38;5;249m:[0m
+ [38;5;240m     │[0m                                                          │ 
+ [38;5;240m     │[0m                                                          ╰─ 
+[38;5;246m──────╯[0m
+
+  Plugin: vite:oxc
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/Manager/ManagerView.tsx
+      at transformWithOxc (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7581:19)
+      at TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:7653:26)
+      at EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:51)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+2:51:08 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:54:31 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:55:18 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:55:38 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:55:44 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:55:47 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:55:56 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:55:59 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:56:02 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:56:11 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:56:19 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:56:43 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:57:02 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+2:57:10 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx, /src/pages/Manager/ManagerView.tsx?t=1795110668
+
+--- 2026-11-23T12:21:01.095Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 758 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://172.29.24.82:5173/  eth0
+  ➜  Network: http://100.65.0.2:5173/    sta0
+9:35:41 AM [vite] (client) page reload src/persistence/config.ts
+9:35:42 AM [vite] vite.config.ts changed, restarting server...
+9:35:44 AM [vite] (client) page reload src/platform/runtime/apiUrl.ts
+9:35:48 AM [vite] server restarted.
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+11:49:13 AM [vite] (client) page reload src/platform/notifications/notify.ts
+11:49:13 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/components/courses/CourseCreateModal.tsx, /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/RestoreBackupCard.tsx, /src/components/backup/ExportBackupCard.tsx and 13 more
+11:49:13 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/components/courses/CourseCreateModal.tsx, /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/RestoreBackupCard.tsx, /src/components/backup/ExportBackupCard.tsx and 13 more
+11:49:13 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/components/courses/CourseCreateModal.tsx, /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/RestoreBackupCard.tsx, /src/components/backup/ExportBackupCard.tsx and 13 more
+11:49:13 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/components/courses/CourseCreateModal.tsx, /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/RestoreBackupCard.tsx, /src/components/backup/ExportBackupCard.tsx and 13 more
+11:49:13 AM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx, /src/components/courses/CourseCreateModal.tsx, /src/pages/Concept/Concept.tsx, /src/components/knowledge/LearningResourceCard.tsx, /src/pages/Session/Session.tsx, /src/pages/Concept/ConceptIndex.tsx, /src/components/backup/RestoreBackupCard.tsx, /src/components/backup/ExportBackupCard.tsx and 13 more
+11:49:14 AM [vite] (client) [optimizer] bundling dependencies...
+11:49:16 AM [vite] (client) dependency optimized: canvas-confetti
+11:49:16 AM [vite] (client) optimized dependencies changed. reloading
+11:50:07 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+11:50:07 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+11:50:07 AM [vite] (client) hmr update /src/components/knowledge/StudyProgressBlock.tsx
+11:50:07 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+11:50:08 AM [vite] (client) hmr update /src/components/knowledge/StudyProgressBlock.tsx
+11:50:08 AM [vite] (client) hmr update /src/components/knowledge/StudyProgressBlock.tsx
+11:50:08 AM [vite] (client) hmr update /src/components/knowledge/LearningResourceCard.tsx
+11:50:26 AM [vite] (client) hmr update /src/layouts/MainLayout.tsx
+11:50:26 AM [vite] (client) hmr update /src/components/ui/StatusDot.tsx
+11:50:26 AM [vite] (client) hmr update /src/components/ui/ProgressBar.tsx
+11:51:13 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:51:13 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+
+--- 2026-11-23T16:11:47.467Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 1079 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+1:23:24 PM [vite] (client) page reload src/platform/runtime/apiUrl.ts
+1:23:24 PM [vite] (client) page reload src/persistence/config.ts
+1:23:50 PM [vite] (client) page reload src/platform/runtime/apiUrl.ts
+
+--- 2026-11-23T16:31:52.455Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 808 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+2:01:27 PM [vite] (client) page reload src/services/exerciseService.ts
+2:02:07 PM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+2:02:07 PM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+2:02:57 PM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx
+2:02:57 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:02:57 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:03:24 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:03:24 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:03:25 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:04:06 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:04:06 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:04:43 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:04:43 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:04:43 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:04:45 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:13:42 PM [vite] (client) page reload src/services/exerciseService.ts
+
+--- 2026-11-24T12:11:35.097Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 887 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:44:13 AM [vite] (client) page reload src/services/exerciseService.ts
+9:44:14 AM [vite] (client) page reload src/services/exerciseService.ts
+9:45:10 AM [vite] (client) hmr update /src/components/knowledge/LessonChallengeCard.tsx
+9:45:10 AM [vite] (client) hmr update /src/pages/Concept/Concept.tsx
+9:45:40 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+9:45:40 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+9:45:41 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+9:45:41 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+9:45:41 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+9:46:35 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+9:46:35 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:14:51 AM [vite] (client) hmr update /src/components/knowledge/LessonChallengeCard.tsx
+10:18:35 AM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/navigation/Sidebar.tsx and 19 more
+10:18:35 AM [vite] (client) hmr update /src/App.tsx
+10:18:35 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+10:18:35 AM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/navigation/Sidebar.tsx and 19 more
+10:18:36 AM [vite] (client) hmr update /src/App.tsx
+10:18:36 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+10:20:49 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+10:20:50 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:34:07 AM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+10:34:40 AM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+10:34:40 AM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+10:35:12 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+10:35:13 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:25:51 PM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/navigation/Sidebar.tsx and 20 more
+1:25:51 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+1:25:52 PM [vite] (client) hmr update /src/App.tsx
+1:25:52 PM [vite] (client) hmr update /src/App.tsx
+1:25:53 PM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/navigation/Sidebar.tsx and 20 more
+1:25:53 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+1:26:56 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:26:57 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:29:03 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:29:03 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:40:12 PM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+1:40:31 PM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+1:44:41 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:44:41 PM [vite] (client) Pre-transform error: Failed to load url /src/services/incidentLabService.ts (resolved id: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/services/incidentLabService.ts) in /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/pages/IncidentLab/IncidentLabView.tsx. Does the file exist?
+1:47:32 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:48:46 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:49:23 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:49:46 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:51:52 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:54:21 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:02:33 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:04:29 PM [vite] (client) hmr update /src/components/auth/AuthShell.tsx
+2:04:45 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:11:11 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:11:46 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:12:18 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:12:27 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:12:40 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:27:25 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:28:11 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:30:07 PM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Courses/Courses.tsx, /src/pages/Journey/Journey.tsx, /src/pages/Concept/Concept.tsx, /src/pages/Analytics/Analytics.tsx, /src/pages/Timeline/Timeline.tsx, /src/pages/Backup/Backup.tsx, /src/pages/Session/Session.tsx, /src/pages/Sync/Sync.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/KnowledgeArea/KnowledgeArea.tsx, /src/components/navigation/Sidebar.tsx and 22 more
+2:30:07 PM [vite] (client) hmr update /src/App.tsx
+2:30:07 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+2:30:53 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:30:53 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:32:05 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:32:23 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:34:19 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:36:21 PM [vite] vite.config.ts changed, restarting server...
+2:36:22 PM [vite] server restarted.
+2:37:23 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:37:52 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:47:06 PM [vite] (client) page reload src/services/exerciseService.ts
+2:49:28 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:49:28 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:49:29 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:57:02 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx
+2:57:48 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:57:48 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+
+--- 2026-11-26T12:07:59.123Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 713 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:08:01 AM [vite] (client) [optimizer] scanning dependencies...
+9:08:02 AM [vite] (client) [optimizer] bundling dependencies...
+9:13:35 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+9:14:32 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+9:14:55 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+9:14:55 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:15:05 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:34:20 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+9:34:26 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+9:35:40 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+9:35:40 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:47:14 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx
+9:47:14 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:49:43 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:38:42 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx
+11:38:42 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+11:39:08 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+11:39:21 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+11:39:21 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx
+11:39:28 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx
+11:39:28 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:40:45 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+11:40:45 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:47:39 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:59:27 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:59:45 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+11:59:56 AM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+12:04:42 PM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Users/Users.tsx, /src/pages/Manager/ManagerView.tsx, /src/components/platform/UserForm.tsx
+12:04:42 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+12:04:42 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+12:09:41 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+1:07:48 PM [vite] http proxy error: /api/auth/session
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:48 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:49 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:49 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:53 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:53 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:54 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:07:59 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:08:03 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:08:04 PM [vite] http proxy error: /api/health
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+1:12:10 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx, /src/pages/Manager/ManagerView.tsx
+1:13:12 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx, /src/pages/Manager/ManagerView.tsx
+1:13:12 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx, /src/pages/Manager/ManagerView.tsx
+1:13:52 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx, /src/pages/Manager/ManagerView.tsx
+1:15:35 PM [vite] (client) page reload src/main.tsx
+1:16:47 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+1:18:28 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+1:18:28 PM [vite] (client) hmr update /src/pages/Manager/ExecutiveReport.tsx
+1:19:45 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+1:22:59 PM [vite] (client) page reload src/services/incidentLabService.ts
+1:59:54 PM [vite] (client) page reload src/services/governanceSync.ts
+2:01:02 PM [vite] (client) page reload src/services/apiApprovalService.ts
+2:01:02 PM [vite] (client) page reload src/services/apiGovernanceService.ts
+2:01:40 PM [vite] (client) page reload src/services/incidentLabService.ts
+2:02:10 PM [vite] (client) page reload src/services/incidentLabService.ts
+2:02:10 PM [vite] (client) page reload src/services/governanceMetrics.ts
+2:02:10 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:02:10 PM [vite] (client) hmr update /src/pages/Manager/ExecutiveReport.tsx
+2:03:06 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+
+--- 2026-11-27T12:21:29.311Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 1818 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:41:12 AM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+9:43:02 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+9:43:02 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+9:45:44 AM [vite] http proxy error: /api/auth/session
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+9:45:45 AM [vite] http proxy error: /api/events/batch
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+9:45:45 AM [vite] http proxy error: /api/sync/push
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+10:19:34 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:41:03 AM [vite] (client) page reload src/platform/identity/permissions.ts
+11:41:34 AM [vite] (client) page reload src/platform/auth/sessionService.ts
+11:41:34 AM [vite] (client) hmr update /src/App.tsx, /src/components/auth/RouteGuard.tsx, /src/pages/Home/Home.tsx, /src/pages/Platform/Platform.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/Devices/Devices.tsx, /src/pages/Users/Users.tsx, /src/components/auth/Forbidden.tsx, /src/components/navigation/Sidebar.tsx, /src/pages/Sync/Sync.tsx, /src/components/navigation/AccountMenu.tsx, /src/pages/Analytics/Analytics.tsx, /src/components/auth/SignInForm.tsx
+11:41:34 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+11:41:55 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+11:41:55 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+11:41:55 AM [vite] (client) hmr update /src/components/auth/RouteGuard.tsx
+11:41:55 AM [vite] (client) hmr update /src/components/navigation/AccountMenu.tsx
+11:41:55 AM [vite] (client) hmr update /src/components/platform/UsersTable.tsx
+11:41:55 AM [vite] (client) hmr update /src/components/platform/UserForm.tsx
+11:42:04 AM [vite] (client) hmr update /src/components/navigation/Sidebar.tsx
+2:10:49 PM [vite] (client) hmr update /src/pages/Home/Home.tsx, /src/pages/Manager/ManagerView.tsx, /src/pages/Users/Users.tsx, /src/components/platform/UserForm.tsx
+2:10:49 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:17:10 PM [vite] (client) page reload src/platform/identity/permissions.ts
+2:17:10 PM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+2:17:10 PM [vite] (client) hmr update /src/pages/Roles/Roles.tsx, /src/pages/Devices/Devices.tsx, /src/components/platform/UsersTable.tsx, /src/components/platform/UserForm.tsx, /src/components/navigation/AccountMenu.tsx
+2:24:26 PM [vite] http proxy error: /api/sync/heartbeat
+Error: connect ECONNREFUSED 127.0.0.1:8787
+    at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1631:16)
+2:36:40 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+2:38:53 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+2:41:12 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:41:12 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+2:47:24 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGuideTopics.tsx
+2:51:54 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx, /src/pages/ApiGovernance/ApiGuideTopics.tsx
+2:51:54 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+
+--- 2026-11-30T12:15:58.372Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 691 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+11:07:02 AM [vite] (client) page reload src/services/internalGovernanceGuide.ts
+11:07:24 AM [vite] (client) page reload src/services/internalGovernanceGuide.ts
+11:07:42 AM [vite] (client) page reload src/services/internalGovernanceGuide.ts
+11:08:05 AM [vite] (client) page reload src/services/internalGovernanceGuide.ts
+11:08:10 AM [vite] (client) page reload src/services/apiApprovalService.ts
+11:09:12 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+11:09:17 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+11:09:45 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+11:10:57 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:11:26 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:11:34 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:11:46 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:16:51 AM [vite] (client) page reload gateway-preview.html
+11:17:25 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+11:18:01 AM [vite] (client) page reload gateway-preview.html
+11:18:01 AM [vite] (client) page reload src/gatewayPreviewTmp.tsx
+11:34:55 AM [vite] (client) page reload src/services/internalGovernanceGuide.ts
+11:35:17 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+11:35:17 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:35:17 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:35:45 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+11:35:53 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+11:36:31 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+11:36:55 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:36:55 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:37:45 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+11:38:00 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+11:42:36 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+11:46:00 AM [vite] (client) page reload src/services/internalGovernanceGuide.ts
+11:46:08 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+11:48:16 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+11:52:13 AM [vite] (client) hmr update /src/pages/ApiGovernance/ApiInterpretationGuide.tsx
+11:52:41 AM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+1:31:08 PM [vite] (client) page reload src/services/incidentLabService.ts
+1:31:49 PM [vite] (client) page reload src/services/apiApprovalService.ts
+1:32:13 PM [vite] (client) page reload src/services/apiApprovalService.ts
+1:33:08 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:33:19 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:34:17 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+1:35:03 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:35:52 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:37:50 PM [vite] (client) page reload src/services/incidentLabService.ts
+1:41:38 PM [vite] (client) page reload src/services/incidentLabService.ts
+1:42:04 PM [vite] (client) page reload src/data/incidentScenarios.json
+1:48:39 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:49:00 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:49:34 PM [vite] (client) page reload src/data/incidentScenarios.json
+1:50:22 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:51:24 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+1:56:23 PM [vite] (client) page reload src/services/incidentLabService.ts
+1:56:23 PM [vite] (client) hmr update /src/pages/IncidentLab/IncidentLabView.tsx
+2:01:29 PM [vite] http proxy error: /api/manager/feedback/aa4aef6a-6e78-435d-a036-df98718b0bf9
+Error: socket hang up
+    at Socket.socketOnEnd (node:_http_client:599:25)
+    at Socket.emit (node:events:531:35)
+    at endReadableNT (node:internal/streams/readable:1698:12)
+    at process.processTicksAndRejections (node:internal/process/task_queues:89:21)
+2:05:52 PM [vite] (client) page reload inbox-isolated-check.html
+2:07:19 PM [vite] (client) page reload inbox-isolated-check.html
+2:37:48 PM [vite] (client) page reload src/services/apiApprovalService.ts
+2:37:48 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+2:37:49 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:37:49 PM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+2:40:44 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+2:42:23 PM [vite] (client) page reload inbox-feedback-check.html
+2:43:53 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+2:47:35 PM [vite] (client) page reload inbox-feedback-check.html
+3:01:19 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+3:01:19 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+3:02:54 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayTrafficLab.tsx
+3:10:13 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayTrafficLab.tsx
+3:10:13 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayTrafficLab.tsx
+3:10:13 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+3:11:11 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayTrafficLab.tsx
+
+--- 2026-12-01T12:16:01.390Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+9:16:05 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.4  ready in 1842 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:16:06 AM [vite] (client) [optimizer] scanning dependencies...
+9:16:09 AM [vite] (client) [optimizer] bundling dependencies...
+
+--- 2026-12-01T12:53:35.405Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 813 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+
+--- 2026-12-01T16:39:03.770Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 672 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+1:47:02 PM [vite] (client) page reload src/services/apiGovernanceService.ts
+1:50:48 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiGovernanceView.tsx
+1:52:39 PM [vite] (client) page reload src/services/apiGovernanceService.ts
+1:52:39 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:52:40 PM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+1:59:57 PM [vite] (client) page reload openapi-audit-check.html
+2:08:19 PM [vite] (client) page reload src/data/openapiContracts.json
+2:08:37 PM [vite] (client) page reload openapi-audit-check.html
+2:31:10 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:31:11 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx, /src/pages/Playbook/PlaybookView.tsx, /src/pages/Manager/ManagerView.tsx
+2:33:09 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:33:09 PM [vite] (client) hmr update /src/pages/Manager/ExecutiveReport.tsx
+2:34:26 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx, /src/pages/Playbook/PlaybookView.tsx, /src/pages/Manager/ManagerView.tsx
+2:34:26 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:34:26 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:35:15 PM [vite] (client) hmr update /src/pages/Playbook/PlaybookView.tsx
+2:35:15 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:35:16 PM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+2:41:51 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:41:51 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:41:51 PM [vite] (client) hmr update /src/pages/Manager/ExecutiveReport.tsx
+2:48:21 PM [vite] (client) page reload src/services/governanceSync.ts
+2:48:21 PM [vite] (client) page reload src/services/governanceSync.ts
+2:50:24 PM [vite] (client) hmr update /src/pages/ApiGovernance/OpenApiAuditLab.tsx
+2:51:14 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+2:51:15 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+2:51:15 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayTrafficLab.tsx
+2:52:31 PM [vite] (client) page reload src/services/governanceMetrics.ts
+2:53:44 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:53:44 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+2:53:44 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:55:03 PM [vite] (client) hmr update /src/pages/Manager/ManagerView.tsx
+2:55:03 PM [vite] (client) hmr update /src/pages/Manager/ExecutiveReport.tsx
+2:59:16 PM [vite] (client) page reload src/services/engineeringActivityService.ts
+2:59:16 PM [vite] (client) hmr update /src/pages/ApiGovernance/ApiApprovalInbox.tsx
+3:03:46 PM [vite] (client) page reload src/services/engineeringActivityService.ts
+3:03:46 PM [vite] (client) page reload src/services/governanceMetrics.ts
+3:03:46 PM [vite] (client) page reload src/services/incidentLabService.ts
+3:04:30 PM [vite] (client) page reload src/services/governanceMetrics.ts
+3:06:03 PM [vite] (client) page reload src/services/engineeringActivityService.ts
+3:06:03 PM [vite] (client) hmr update /src/pages/ApiGovernance/GatewayStudio.tsx
+3:06:03 PM [vite] (client) hmr update /src/pages/Analytics/Analytics.tsx
+3:06:03 PM [vite] (client) hmr update /src/pages/Manager/ExecutiveReport.tsx
+
+--- 2026-12-03T12:14:32.329Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+9:14:37 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.4  ready in 2822 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+9:14:39 AM [vite] (client) [optimizer] scanning dependencies...
+9:14:43 AM [vite] (client) [optimizer] bundling dependencies...
+9:53:00 AM [vite] (client) hmr update /src/pages/ApiGovernance/OpenApiAuditLab.tsx
+9:53:58 AM [vite] (client) page reload src/services/incidentLabService.ts
+9:53:58 AM [vite] (client) page reload src/services/governanceMetrics.ts
+9:54:22 AM [vite] (client) page reload src/services/incidentLabService.ts
+10:41:39 AM [vite] (client) page reload src/routes.ts
+10:41:39 AM [vite] (client) hmr update /src/App.tsx
+10:41:39 AM [vite] (client) hmr update /src/components/auth/RouteGuard.tsx
+10:41:39 AM [vite] (client) hmr update /src/pages/Platform/Platform.tsx, /src/components/navigation/Sidebar.tsx
+10:41:41 AM [vite] Internal server error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 28)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+10:41:41 AM [vite] Internal server error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 28)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+10:41:42 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:42 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:43 AM [vite] Internal server error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 28)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+10:41:43 AM [vite] Internal server error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 28)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+10:41:43 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:43 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:43 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:45 AM [vite] Internal server error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 28)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+      at async viteTransformMiddleware (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20404:20)
+10:41:45 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:45 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:41:45 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:42:55 AM [vite] (client) Pre-transform error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+10:42:55 AM [vite] Internal server error: Failed to resolve import "./pages/Glossary/GlossaryView" from "src/App.tsx". Does the file exist?
+  Plugin: vite:import-analysis
+  File: /home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx:31:25
+  27 |  import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
+  28 |  import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
+  29 |  import GlossaryView from "./pages/Glossary/GlossaryView";
+     |                            ^
+  30 |  var _jsxFileName = "/home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/src/App.tsx";
+  31 |  import { jsxDEV as _jsxDEV } from "react/jsx-dev-runtime";
+      at TransformPluginContext._formatLog (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8766:39)
+      at TransformPluginContext.error (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8763:14)
+      at normalizeUrl (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26632:18)
+      at async file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26702:30
+      at async Promise.all (index 28)
+      at async TransformPluginContext.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:26668:4)
+      at async EnvironmentPluginContainer.transform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:8545:14)
+      at async loadAndTransform (file:///home/brandassi/DevLifeLearningHub/devlife-learning-hub/frontend/node_modules/vite/dist/node/chunks/node.js:20184:26)
+10:46:53 AM [vite] (client) page reload src/data/apprenticeGlossary.json
+10:48:33 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+10:49:28 AM [vite] (client) hmr update /src/theme/bahiaCorporate.css
+10:50:10 AM [vite] (client) page reload src/platform/identity/permissions.ts
+10:58:58 AM [vite] (client) hmr update /src/pages/Glossary/GlossaryView.tsx
+11:03:48 AM [vite] (client) hmr update  virtual:bahia-corporate-generated.css
+1:11:51 PM [vite] (client) page reload src/data/incidentScenarios.json
+
+--- 2026-12-03T17:51:06.877Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+2:51:16 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+
+  VITE v8.3.4  ready in 5496 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+2:51:17 PM [vite] (client) [optimizer] scanning dependencies...
+2:51:21 PM [vite] (client) [optimizer] bundling dependencies...
+
+--- 2026-12-07T12:43:48.907Z npm run dev
+
+> frontend@0.0.0 dev
+> vite
+
+
+  VITE v8.3.4  ready in 5703 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose

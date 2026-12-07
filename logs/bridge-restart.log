@@ -1,0 +1,120 @@
+
+> devlife-runtime@21.5.0 devlife:backend
+> node runtime/devlife.mjs backend
+
+
+DevLife Runtime  (backend)
+
+[1/7] Validando ambiente
+
+------------------------------------------------
+
+Verificando ambiente...
+
+✓ DEVLIFE_MYSQL_HOST
+✓ DEVLIFE_MYSQL_PORT
+✓ DEVLIFE_MYSQL_DATABASE
+✓ DEVLIFE_MYSQL_USER
+✓ DEVLIFE_MYSQL_PASSWORD
+
+------------------------------------------------
+
+  Verificando o build da ponte...
+  ✓ Build da ponte em dia (87 classes em target/classes)
+
+  Resolved Classpath
+    ✓ /home/brandassi/DevLifeLearningHub/devlife-learning-hub/target/classes
+    ✓ /home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar
+    ✓ /home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar
+    ✓ /home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.jar
+    ✓ /home/brandassi/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar
+    ✓ /home/brandassi/.m2/repository/com/google/protobuf/protobuf-java/4.31.1/protobuf-java-4.31.1.jar
+    ✓ /home/brandassi/.m2/repository/com/zaxxer/HikariCP/6.3.0/HikariCP-6.3.0.jar
+    ✓ /home/brandassi/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar
+    ✓ /home/brandassi/.m2/repository/org/slf4j/slf4j-simple/2.0.17/slf4j-simple-2.0.17.jar
+    ✓ /home/brandassi/.m2/repository/at/favre/lib/bcrypt/0.10.2/bcrypt-0.10.2.jar
+    ✓ /home/brandassi/.m2/repository/at/favre/lib/bytes/1.5.0/bytes-1.5.0.jar
+  ✓ Classes da ponte carregam  PreflightRunner, StorageServerRunner, RuntimeMonitor, OwnershipMigration
+  ✓ Ambiente validado  node 22.22.1, java 25, ~/.config/devlife/.env
+
+[2/7] Validando MySQL
+  ✓ Modo de armazenamento validado  storage.mode=hybrid
+  ✓ Acesso ao MySQL validado  devlife@127.0.0.1:3306/devlife
+
+[3/7] Validando schema
+  ✓ Tabelas obrigatórias validadas  19 tabelas presentes
+  ✓ Schema de autenticação validado  users, auth_sessions e devices conferem com o schema esperado
+  ✓ Propriedade dos dados validada  todos os dados de aprendizado pertencem a um usuário
+
+[4/7] Iniciando Java Bridge
+
+  Aguardando ponte Java...
+  ✓ Pool MySQL inicializado
+  ✓ Watchdog inicializado
+
+------------------------------------------------
+
+DevLife Runtime
+
+------------------------------------------------
+
+MySQL .............. OK
+Auth Tables ........ OK
+Ownership .......... OK
+Authentication ..... PULADO
+Java Bridge ........ FALHOU
+Sync Engine ........ PULADO
+Device Registry .... PULADO
+Platform Services .. PULADO
+
+------------------------------------------------
+
+Erro:
+
+A ponte Java parou
+
+Por quê:
+  O processo terminou (1).
+  StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3306/devlife, password=***, apiPort=8787]
+  Ponte de armazenamento em http://127.0.0.1:8787 (modo hybrid). Ctrl+C para parar.
+  
+  --- 2026-11-19T17:12:57.848Z java -cp /home/brandassi/DevLifeLearningHub/devlife-learning-hub/target/classes:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/14:30:21  A ponte não está respondendo.
+14:34:03  A ponte voltou a responder.
+14:34:04  Sync fora do ar (DATABASE_UNAVAILABLE); a ponte está tentando reconectar.
+14:34:09  A ponte não está respondendo.
+14:34:30  A ponte voltou a responder.
+14:34:30  Sync recuperado(s).
+14:40:26  A ponte não está respondendo.
+
+Encerrando o DevLife…
+cuperado(s).
+14:40:27  A ponte não está respondendo.
+
+Encerrando o DevLife…
+ce Registry fora do ar (DATABASE_UNAVAILABLE); a ponte está tentando reconectar.
+14:34:09  A ponte não está respondendo.
+14:34:30  A ponte voltou a responder.
+14:34:30  Banco de dados, Autenticação, Sync, Device Registry recuperado(s).
+14:40:26  A ponte não está respondendo.
+
+Encerrando o DevLife…
+istence.StorageServerRunner
+  StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3306/devlife, password=***, apiPort=8787]
+  Ponte de armazenamento em http://127.0.0.1:8787 (modo hybrid). Ctrl+C para parar.
+  
+  --- 2026-11-19T17:27:02.052Z java -cp /home/brandassi/DevLifeLearningHub/devlife-learning-hub/target/classes:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.jar:/home/brandassi/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar:/home/brandassi/.m2/repository/com/google/protobuf/protobuf-java/4.31.1/protobuf-java-4.31.1.jar:/home/brandassi/.m2/repository/com/zaxxer/HikariCP/6.3.0/HikariCP-6.3.0.jar:/home/brandassi/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/brandassi/.m2/repository/org/slf4j/slf4j-simple/2.0.17/slf4j-simple-2.0.17.jar:/home/brandassi/.m2/repository/at/favre/lib/bcrypt/0.10.2/bcrypt-0.10.2.jar:/home/brandassi/.m2/repository/at/favre/lib/bytes/1.5.0/bytes-1.5.0.jar com.devlife.persistence.StorageServerRunner
+  StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3306/devlife, password=***, apiPort=8787]
+  Ponte de armazenamento em http://127.0.0.1:8787 (modo hybrid). Ctrl+C para parar.
+  
+  --- 2026-11-19T17:27:12.896Z java -cp /home/brandassi/DevLifeLearningHub/devlife-learning-hub/target/classes:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-databind/2.22.4/jackson-databind-2.22.4.jar:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-annotations/2.22/jackson-annotations-2.22.jar:/home/brandassi/.m2/repository/com/fasterxml/jackson/core/jackson-core/2.22.4/jackson-core-2.22.4.jar:/home/brandassi/.m2/repository/com/mysql/mysql-connector-j/9.7.0/mysql-connector-j-9.7.0.jar:/home/brandassi/.m2/repository/com/google/protobuf/protobuf-java/4.31.1/protobuf-java-4.31.1.jar:/home/brandassi/.m2/repository/com/zaxxer/HikariCP/6.3.0/HikariCP-6.3.0.jar:/home/brandassi/.m2/repository/org/slf4j/slf4j-api/2.0.17/slf4j-api-2.0.17.jar:/home/brandassi/.m2/repository/org/slf4j/slf4j-simple/2.0.17/slf4j-simple-2.0.17.jar:/home/brandassi/.m2/repository/at/favre/lib/bcrypt/0.10.2/bcrypt-0.10.2.jar:/home/brandassi/.m2/repository/at/favre/lib/bytes/1.5.0/bytes-1.5.0.jar com.devlife.persistence.StorageServerRunner
+  StorageConfig[mode=hybrid, mysql=devlife@127.0.0.1:3306/devlife, password=***, apiPort=8787]
+  Não foi possível escutar em 127.0.0.1:8787: Address already in use
+
+Como corrigir:
+
+  Verifique logs/runtime.log e logs/bridge.log.
+
+Detalhes: logs/runtime.log
+
+------------------------------------------------
+

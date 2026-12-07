@@ -45,7 +45,7 @@ import java.util.regex.Pattern;
 //   * Checked. Every field is validated; a batch with an invalid record is refused as a whole.
 public final class GovernanceStore {
 
-    public static final int MAX_ITEMS = 50;
+    public static final int MAX_ITEMS = 100;
     public static final int MAX_NOTES = 10;
     public static final int MAX_NOTE_LENGTH = 500;
     public static final int MAX_ATTEMPTS = 1000;
@@ -91,6 +91,12 @@ public final class GovernanceStore {
                         + " attempts INT NOT NULL DEFAULT 1, audited_at DATETIME(3) NOT NULL, PRIMARY KEY (id),"
                         + " UNIQUE KEY uq_uoa_user_contract (user_id, contract_id),"
                         + " CONSTRAINT fk_uoa_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+                        + ") ENGINE = InnoDB",
+                "CREATE TABLE IF NOT EXISTS user_engineering_activities ("
+                        + " id BIGINT NOT NULL AUTO_INCREMENT, user_id CHAR(36) NOT NULL, activity_id VARCHAR(64) NOT NULL,"
+                        + " recorded TINYINT(1) NOT NULL, observed_at DATETIME(3) NOT NULL, PRIMARY KEY (id),"
+                        + " UNIQUE KEY uq_uea_user_activity (user_id, activity_id),"
+                        + " CONSTRAINT fk_uea_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
                         + ") ENGINE = InnoDB",
                 "CREATE TABLE IF NOT EXISTS user_incident_streaks ("
                         + " user_id CHAR(36) NOT NULL, current_streak INT NOT NULL DEFAULT 0, last_date_utc VARCHAR(10) NOT NULL,"
@@ -319,6 +325,7 @@ public final class GovernanceStore {
     private static final Table INCIDENTS = new Table("incidents", "user_incident_resolutions", "incident_id", "resolved_at",
             List.of("selected_option", "is_correct", "attempts"));
     private static final Table AUDITS = new Table("audits", "user_openapi_audits", "contract_id", "audited_at", List.of("attempts"));
+    private static final Table ACTIVITIES = new Table("activities", "user_engineering_activities", "activity_id", "observed_at", List.of("recorded"));
 
     private void apply(Connection db, Table table, String userId, List<Removal> removed, List<Row> rows) throws SQLException {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(java.time.temporal.ChronoUnit.MILLIS);
@@ -784,6 +791,43 @@ public final class GovernanceStore {
         }
 
         result.set("removed", tombstonesOf(db, userId, AUDITS));
+        return result;
+    }
+
+    public ObjectNode syncActivities(String userId, JsonNode body) throws StorageException {
+        JsonNode items = list(body, "activities");
+        List<Removal> removed = removals(body);
+        List<Row> rows = new ArrayList<>();
+        for (JsonNode item : items) {
+            if (!item.isObject()) throw invalid("an activity must be an object");
+            rows.add(new Row(identifier(item, "id"), moment(item, "observedAt"), new Object[] { true }));
+        }
+        rejectDuplicates(rows.stream().map(Row::key).toList());
+        return transaction(db -> {
+            apply(db, ACTIVITIES, userId, removed, rows);
+            return activitiesOf(db, userId);
+        });
+    }
+
+    public ObjectNode activities(String userId) throws StorageException {
+        return transaction(db -> activitiesOf(db, userId));
+    }
+
+    private ObjectNode activitiesOf(Connection db, String userId) throws SQLException {
+        ObjectNode result = JSON.objectNode();
+        ArrayNode activities = result.put("userId", userId).putArray("activities");
+        try (PreparedStatement select = db.prepareStatement("SELECT activity_id, observed_at FROM user_engineering_activities"
+                + " WHERE user_id = ? ORDER BY observed_at, id")) {
+            select.setString(1, userId);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    ObjectNode item = activities.addObject();
+                    item.put("id", rows.getString("activity_id"));
+                    item.put("observedAt", iso(rows.getObject("observed_at", LocalDateTime.class)));
+                }
+            }
+        }
+        result.set("removed", tombstonesOf(db, userId, ACTIVITIES));
         return result;
     }
 }

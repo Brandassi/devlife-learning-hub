@@ -1,0 +1,1153 @@
+[
+  {
+    "id": "inc-cb-101",
+    "ticketNumber": "INC-CB-101",
+    "title": "Busca de produtos quebrou após mudança no nome de um campo",
+    "level": "BÁSICO",
+    "serviceName": "api-busca-catalogo",
+    "rawLogSnippet": "2026-11-24T13:04:12.418Z ERROR [mobile-api-worker-14] c.b.search.ProductSearchClient - Falha ao montar resultados da busca\ncom.fasterxml.jackson.databind.exc.UnrecognizedPropertyException: Unrecognized field \"titulo\" (class com.casasbahia.app.ProductResult), not marked as ignorable\n    at com.fasterxml.jackson.databind.ObjectMapper._convert(ObjectMapper.java:4632)\n    at com.casasbahia.app.ProductSearchClient.mapResponse(ProductSearchClient.java:42)\n    at com.casasbahia.app.SearchController.search(SearchController.java:81)\n    at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:898)",
+    "question": "O app ainda espera o campo antigo `nomeProduto`, mas a resposta agora traz `titulo`. Qual foi a falha no contrato da API?",
+    "hints": [
+      "Observe a mensagem UnrecognizedPropertyException: qual campo da resposta o aplicativo não reconheceu?",
+      "Quando consumidores já usam um contrato, mudanças nos nomes dos campos precisam considerar compatibilidade.",
+      "A resposta chegou com HTTP 200; descarte falha de conexão e procure a diferença entre o JSON recebido e o modelo Java."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "A equipe mudou o formato da resposta sem criar uma nova versão da API nem manter o campo antigo durante a migração.",
+        "isRootCause": true,
+        "explanation": "Certo. O aplicativo foi construído para receber `nomeProduto`, mas recebeu `titulo`. Como a mudança foi feita no mesmo contrato, clientes existentes quebraram."
+      },
+      {
+        "id": "b",
+        "text": "O celular perdeu conexão com a internet antes de chamar a API.",
+        "isRootCause": false,
+        "explanation": "A conexão chegou à API: o erro mostra que o aplicativo recebeu uma resposta e falhou ao converter seus campos."
+      },
+      {
+        "id": "c",
+        "text": "A busca retornou HTTP 404 porque não existe nenhum produto no catálogo.",
+        "isRootCause": false,
+        "explanation": "A falha registrada é de conversão do JSON, não de produto inexistente. Um 404 também não explicaria o campo `titulo` desconhecido."
+      },
+      {
+        "id": "d",
+        "text": "O aplicativo precisa aceitar qualquer nome de campo sem conferir o contrato.",
+        "isRootCause": false,
+        "explanation": "Ignorar qualquer campo pode esconder mudanças incompatíveis e exibir dados incorretos. O contrato precisa ser versionado e combinado entre as equipes."
+      }
+    ],
+    "recommendedFix": "// Manter a resposta antiga e publicar a nova versão\nGET /api/v2/busca/produtos\n\n// Durante a migração, a v1 continua retornando \"nomeProduto\".\n// Documentar os campos, avisar os consumidores e combinar uma data\n// para encerrar a v1 somente após a migração dos aplicativos.",
+    "relatedPlaybookModule": "fundamentals",
+    "recommendedConceptTitle": "Polimorfismo, Interfaces",
+    "severity": "HIGH",
+    "contextDescription": "A equipe de Busca mudou o campo `nomeProduto` para `titulo` na API que o aplicativo já usa. Como o endereço continuou igual e a mudança não criou uma versão `/v2/`, o app Casas Bahia não consegue mais mostrar os nomes dos produtos.",
+    "governanceRuleViolated": "Mudanças que alteram o formato dos dados precisam preservar a versão antiga ou criar uma nova versão, como `/v2/`. Avise as equipes consumidoras e planeje a migração antes de desligar a versão anterior.",
+    "culpritLine": "ProductSearchClient.mapResponse(ProductSearchClient.java:42)",
+    "relatedConceptId": "polimorfismo-interfaces",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/catalogo/produtos/CB-7742",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "cb-101-7742",
+        "X-Channel": "APP"
+      },
+      "payload": "",
+      "responseError": "{\n  \"productSku\": \"CB-7742\",\n  \"titulo\": \"Fone Bluetooth\",\n  \"price\": 199.9\n}",
+      "responseStatus": 200,
+      "responseHeaders": {
+        "Content-Type": "application/json",
+        "API-Version": "v1 (contrato alterado sem versionamento)"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-102",
+    "ticketNumber": "INC-CB-102",
+    "title": "Pagamento sem identificadores para acompanhar a compra",
+    "level": "BÁSICO",
+    "serviceName": "api-pagamentos-checkout",
+    "rawLogSnippet": "2026-11-24T13:09:45.902Z WARN  [payment-api-worker-31] c.b.payment.PaymentController - Requisição recebida sem contexto de rastreio\nrequestId: <ausente>\nX-Correlation-Id: <ausente>\nX-Channel: <ausente>\n    at com.casasbahia.payment.RequestContextFilter.doFilter(RequestContextFilter.java:37)\n    at com.casasbahia.payment.PaymentController.authorize(PaymentController.java:77)\n    at com.casasbahia.checkout.CheckoutOrchestrator.pay(CheckoutOrchestrator.java:39)",
+    "question": "Por que as equipes não conseguem seguir o caminho da compra entre Checkout e Pagamentos?",
+    "hints": [
+      "Na linha requestId e nos cabeçalhos, observe quais valores aparecem como ausentes.",
+      "Em uma jornada que atravessa serviços, identificadores propagados ajudam a correlacionar os registros.",
+      "A chamada chegou ao serviço e foi aceita; descarte indisponibilidade de rede e examine os dados usados para rastrear a operação."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "A chamada não enviou `X-Correlation-Id` nem `X-Channel`, então os logs não conseguem ligar o pagamento ao pedido e ao canal de origem.",
+        "isRootCause": true,
+        "explanation": "Certo. Sem um identificador comum, cada serviço registra a chamada como se fosse uma operação isolada. O canal também ajuda a entender se o problema veio do app, site ou loja."
+      },
+      {
+        "id": "b",
+        "text": "O cabeçalho `Content-Type` está ausente, o que impede qualquer registro de log.",
+        "isRootCause": false,
+        "explanation": "Content-Type descreve o formato do corpo da requisição; não substitui identificadores para rastrear a operação entre serviços."
+      },
+      {
+        "id": "c",
+        "text": "O valor do pedido é baixo demais para aparecer nos logs.",
+        "isRootCause": false,
+        "explanation": "O valor do pedido não determina a presença nos logs. O próprio registro mostra que faltam os cabeçalhos de rastreio."
+      },
+      {
+        "id": "d",
+        "text": "A equipe deve procurar somente pelo endereço IP do cliente.",
+        "isRootCause": false,
+        "explanation": "O IP pode ser compartilhado, mudar ou estar oculto por proxies. Não substitui um identificador único propagado pela jornada da compra."
+      }
+    ],
+    "recommendedFix": "// Enviar os mesmos identificadores em toda chamada da jornada\nPOST /api/pagamentos/autorizar\nX-Correlation-Id: 7f4e2d90-9a3b-4b1f-a0de-5123cb101000\nX-Channel: APP\n\n// Validar os headers na entrada e incluí-los nos logs estruturados\n// de Checkout, Pagamentos e demais serviços chamados.",
+    "relatedPlaybookModule": "jdbc",
+    "recommendedConceptTitle": "I/O, Hierarquia, Buffer e interface Closable",
+    "severity": "HIGH",
+    "contextDescription": "Uma compra aparece como aprovada no Checkout, mas a equipe de Pagamentos não encontra o pedido nos próprios logs. As chamadas internas chegaram sem os identificadores que permitem ligar os registros das duas equipes.",
+    "governanceRuleViolated": "Propague `X-Correlation-Id` em todas as chamadas de uma mesma operação e informe `X-Channel` para identificar de onde veio a compra, por exemplo aplicativo, site ou loja.",
+    "culpritLine": "PaymentController.authorize(PaymentController.java:77)",
+    "relatedConceptId": "i-o-hierarquia-buffer-try-closable-interface",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/pagamentos/autorizar",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "ausente (causa do incidente)",
+        "X-Channel": "ausente (causa do incidente)"
+      },
+      "payload": "{\n  \"orderId\": \"CB-102-88412\",\n  \"amount\": 149.9,\n  \"paymentMethod\": \"CREDIT_CARD\"\n}",
+      "responseError": "{\n  \"status\": \"accepted\",\n  \"paymentId\": \"PAY-102-88412\",\n  \"traceable\": false\n}",
+      "responseStatus": 202,
+      "responseHeaders": {
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-103",
+    "ticketNumber": "INC-CB-103",
+    "title": "CPF digitado errado aparece como falha interna do Checkout",
+    "level": "BÁSICO",
+    "serviceName": "api-checkout",
+    "rawLogSnippet": "2026-11-24T13:12:00.014Z ERROR [checkout-worker-2] c.b.checkout.CustomerValidator - CPF inválido tratado como erro interno\nPOST /api/checkout/pedidos -> HTTP 500\nContent-Type: application/json\n{\"message\":\"Internal Server Error\"}\n    at com.casasbahia.checkout.CustomerValidator.validateCpf(CustomerValidator.java:53)\n    at com.casasbahia.checkout.CheckoutService.createOrder(CheckoutService.java:84)\n    at com.casasbahia.checkout.CheckoutController.create(CheckoutController.java:31)",
+    "question": "O CPF foi enviado incompleto pelo cliente. Qual resposta HTTP representa corretamente esse caso?",
+    "hints": [
+      "Observe a exceção lançada durante a validação do CPF e o tipo de dado recebido.",
+      "Uma entrada inválida do cliente é um problema de validação, não uma falha inesperada do servidor.",
+      "O serviço conseguiu processar a requisição; procure um status de erro do lado do cliente e uma resposta que explique o campo inválido."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "HTTP 400 com um detalhe RFC 7807 dizendo que o CPF precisa ter 11 dígitos.",
+        "isRootCause": true,
+        "explanation": "Certo. A pessoa pode corrigir o dado, então é uma requisição inválida (400), não uma falha interna. RFC 7807 dá uma resposta padronizada que o app pode apresentar."
+      },
+      {
+        "id": "b",
+        "text": "HTTP 500, pois toda validação que falha significa que o servidor parou de funcionar.",
+        "isRootCause": false,
+        "explanation": "HTTP 500 deve indicar um problema inesperado no serviço. Um CPF incompleto é um dado que o cliente pode corrigir."
+      },
+      {
+        "id": "c",
+        "text": "HTTP 200 com o pedido criado usando um CPF vazio.",
+        "isRootCause": false,
+        "explanation": "Aceitar um pedido sem CPF válido cria dados incorretos e pode violar regras de negócio e validação."
+      },
+      {
+        "id": "d",
+        "text": "HTTP 404 porque o CPF não foi encontrado no cadastro.",
+        "isRootCause": false,
+        "explanation": "O caso descrito é um formato inválido enviado na requisição. Não é uma busca de recurso inexistente."
+      }
+    ],
+    "recommendedFix": "// Responder com HTTP 400 e formato RFC 7807\nHTTP/1.1 400 Bad Request\nContent-Type: application/problem+json\n\n{\n  \"type\": \"/problems/cpf-invalido\",\n  \"title\": \"Confira o CPF\",\n  \"status\": 400,\n  \"detail\": \"O CPF precisa ter 11 dígitos.\"\n}",
+    "relatedPlaybookModule": "exceptions",
+    "recommendedConceptTitle": "Exception, Hierarquia das Classes",
+    "severity": "MEDIUM",
+    "contextDescription": "Clientes que digitam um CPF incompleto recebem uma mensagem de erro interno. O dado inválido deveria ser explicado para a pessoa e não contado como defeito do servidor.",
+    "governanceRuleViolated": "Use HTTP 400 para dados enviados incorretamente e retorne um detalhe de erro legível no formato RFC 7807 (`application/problem+json`). Reserve HTTP 500 para falhas inesperadas do serviço.",
+    "culpritLine": "CustomerValidator.validateCpf(CustomerValidator.java:53)",
+    "relatedConceptId": "exception-hierarquia-das-classes",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/checkout/pedidos",
+      "headers": {
+        "Content-Type": "application/json",
+        "Accept": "application/problem+json",
+        "X-Correlation-Id": "cb-103-checkout",
+        "X-Channel": "APP"
+      },
+      "payload": "{\n  \"customer\": {\n    \"cpf\": \"12345\"\n  },\n  \"items\": [\n    {\n      \"sku\": \"CB-7742\",\n      \"quantity\": 1\n    }\n  ]\n}",
+      "responseError": "{\n  \"message\": \"Internal Server Error\"\n}",
+      "responseStatus": 500,
+      "responseHeaders": {
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-201",
+    "ticketNumber": "INC-CB-201",
+    "title": "API Gateway limita as consultas de preço durante o pico de vendas",
+    "level": "AVANÇADO",
+    "serviceName": "api-gateway-catalogo",
+    "rawLogSnippet": "2026-11-24T13:18:09.112Z WARN  [gateway-rate-limiter] c.b.gateway.RateLimitFilter - Limite de chamadas excedido\nGET /api/v1/catalogo/precos?sku=CB-7742 -> HTTP 429 Too Many Requests\nX-Channel: APP\nX-RateLimit-Limit: 100\nX-RateLimit-Remaining: 0\n    at com.casasbahia.gateway.RateLimitFilter.apply(RateLimitFilter.java:63)\n    at com.casasbahia.gateway.ApiGateway.route(ApiGateway.java:47)",
+    "question": "O que significa HTTP 429 e como o app deve reagir sem piorar o pico?",
+    "hints": [
+      "Leia o status HTTP e confira o valor de X-RateLimit-Remaining na resposta.",
+      "Rate limiting protege o serviço quando chegam mais chamadas do que a cota permite.",
+      "O Gateway respondeu normalmente; descarte erro de autenticação e evite uma reação que aumente a quantidade de chamadas."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O limite de chamadas foi atingido; o app deve respeitar `Retry-After` e tentar novamente com espera crescente e controlada.",
+        "isRootCause": true,
+        "explanation": "Certo. 429 é uma pausa por excesso de chamadas, não uma falha permanente. Esperar antes de tentar de novo reduz a pressão no Gateway e ajuda todos os canais a se recuperarem."
+      },
+      {
+        "id": "b",
+        "text": "O produto não existe; o app deve repetir a chamada imediatamente até receber 200.",
+        "isRootCause": false,
+        "explanation": "Produto inexistente costuma ser indicado por 404. Repetir imediatamente um 429 aumenta ainda mais o número de chamadas."
+      },
+      {
+        "id": "c",
+        "text": "A senha do aplicativo expirou; é preciso pedir login em todas as tentativas.",
+        "isRootCause": false,
+        "explanation": "O log mostra que o Gateway aplicou um limite de chamadas, não um problema de autenticação."
+      },
+      {
+        "id": "d",
+        "text": "O Gateway caiu completamente; os clientes devem remover todos os limites.",
+        "isRootCause": false,
+        "explanation": "O Gateway está respondendo e informando que o limite foi alcançado. Remover limites aumenta o risco de sobrecarga."
+      }
+    ],
+    "recommendedFix": "// O Gateway informa quando o cliente pode tentar novamente\nHTTP/1.1 429 Too Many Requests\nRetry-After: 3\nX-RateLimit-Remaining: 0\n\n// No cliente: tentar novamente após 3s e aumentar a espera\n// gradualmente, com limite de tentativas e variação aleatória.",
+    "relatedPlaybookModule": "threads",
+    "recommendedConceptTitle": "Collection Map",
+    "severity": "CRITICAL",
+    "contextDescription": "No início de uma campanha, muitas pessoas consultaram preços ao mesmo tempo. O Gateway respondeu 429, ou seja, pediu que algumas chamadas esperassem. O app precisa lidar com essa resposta sem repetir a chamada sem parar.",
+    "governanceRuleViolated": "Defina limites de chamadas por canal e consumidor, informe `Retry-After` quando possível e use tentativas graduais com espera (backoff) no cliente. Não faça novas tentativas imediatas em ciclo.",
+    "culpritLine": "RateLimitFilter.apply(RateLimitFilter.java:63)",
+    "relatedConceptId": "collection-map",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/catalogo/precos?sku=CB-7742",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "cb-201-price-check",
+        "X-Channel": "APP"
+      },
+      "payload": "",
+      "responseError": "{\n  \"type\": \"/problems/limite-de-chamadas\",\n  \"title\": \"Muitas consultas em pouco tempo\",\n  \"status\": 429,\n  \"detail\": \"Aguarde 3 segundos antes de tentar novamente.\"\n}",
+      "responseStatus": 429,
+      "responseHeaders": {
+        "Content-Type": "application/problem+json",
+        "Retry-After": "3",
+        "X-RateLimit-Limit": "100",
+        "X-RateLimit-Remaining": "0"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-202",
+    "ticketNumber": "INC-CB-202",
+    "title": "Consulta de frete lenta prende o carrinho e impede novas compras",
+    "level": "AVANÇADO",
+    "serviceName": "api-carrinho-frete",
+    "rawLogSnippet": "2026-11-24T13:20:51.004Z ERROR [http-nio-8080-exec-58] c.b.checkout.ShippingQuoteClient - Tempo limite excedido ao consultar frete\njava.net.SocketTimeoutException: Read timed out after 30000ms\n    at com.casasbahia.shipping.ShippingQuoteClient.getQuote(ShippingQuoteClient.java:58)\n    at com.casasbahia.checkout.CartService.calculateDelivery(CartService.java:112)\n    at com.casasbahia.checkout.CheckoutController.getCart(CheckoutController.java:44)\n2026-11-24T13:21:21.041Z WARN  [tomcat-connection-pool] Threads ocupadas: 200/200",
+    "question": "Por que uma lentidão na transportadora acabou travando o carrinho para todo mundo?",
+    "hints": [
+      "Compare o tempo indicado por SocketTimeoutException com o total de threads ocupadas.",
+      "Chamadas externas precisam de limites de espera e mecanismos para conter falhas repetidas.",
+      "O log mostra espera prolongada no parceiro, não cálculo de preço; procure o efeito dessa espera sobre os recursos do Checkout."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "A chamada externa esperou 30 segundos sem proteção. Sem timeout curto e Circuit Breaker, cada espera ocupa uma thread do Checkout até não sobrarem threads para atender outras pessoas.",
+        "isRootCause": true,
+        "explanation": "Certo. O parceiro lento fez o Checkout esperar por muito tempo. Como não havia proteção para interromper chamadas e pausar novas tentativas, as threads foram se acumulando até o servidor parar de responder."
+      },
+      {
+        "id": "b",
+        "text": "O método getQuote() retornou preço zero, por isso o servidor ficou sem memória.",
+        "isRootCause": false,
+        "explanation": "O log registra SocketTimeoutException e todas as threads ocupadas. Não há indicação de cálculo de preço zero ou falta de memória."
+      },
+      {
+        "id": "c",
+        "text": "O app está enviando `X-Channel: APP` em vez de `X-Channel: SITE`.",
+        "isRootCause": false,
+        "explanation": "O log aponta espera de rede com o parceiro de frete. O canal não explica threads presas por 30 segundos."
+      },
+      {
+        "id": "d",
+        "text": "Aumentar o tempo limite para dois minutos dará ao parceiro mais tempo e resolverá o bloqueio.",
+        "isRootCause": false,
+        "explanation": "Aumentar a espera mantém cada thread ocupada por mais tempo e pode piorar o bloqueio em cascata."
+      }
+    ],
+    "recommendedFix": "// Definir timeout curto e Circuit Breaker na chamada ao parceiro\n@CircuitBreaker(name = \"cotacaoFrete\", fallbackMethod = \"freteAlternativo\")\n@TimeLimiter(name = \"cotacaoFrete\")\npublic CompletableFuture<Cotacao> consultarFrete(Carrinho carrinho) {\n    return freteClient.consultarAsync(carrinho)\n        .orTimeout(2, TimeUnit.SECONDS);\n}\n\n// Se o parceiro continuar falhando, pausar chamadas por alguns segundos\n// e apresentar uma estimativa ou mensagem de indisponibilidade.",
+    "relatedPlaybookModule": "threads",
+    "recommendedConceptTitle": "Threads, synchronized",
+    "severity": "CRITICAL",
+    "contextDescription": "A transportadora parceira está respondendo muito devagar. O Checkout fica esperando cada resposta e ocupa suas threads até parar de atender outras pessoas. Semanas atrás, o mesmo serviço também ficou fora do ar.",
+    "governanceRuleViolated": "Chamadas a serviços externos precisam de timeout curto e Circuit Breaker. Quando o parceiro falha repetidamente, o Circuit Breaker pausa chamadas por um período e permite uma resposta alternativa, em vez de prender todas as threads.",
+    "culpritLine": "ShippingQuoteClient.getQuote(ShippingQuoteClient.java:58)",
+    "relatedConceptId": "threads-synchronized",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/frete/cotacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-202-shipping-quote",
+        "X-Channel": "APP"
+      },
+      "payload": "{\n  \"postalCode\": \"01310-100\",\n  \"items\": [\n    {\n      \"sku\": \"CB-7742\",\n      \"quantity\": 1\n    }\n  ]\n}",
+      "responseError": "{\n  \"type\": \"/problems/timeout-frete\",\n  \"title\": \"Cotação de frete demorou demais\",\n  \"status\": 504,\n  \"detail\": \"O parceiro de frete não respondeu dentro do tempo limite.\"\n}",
+      "responseStatus": 504,
+      "responseHeaders": {
+        "Content-Type": "application/problem+json",
+        "X-Correlation-Id": "cb-202-shipping-quote"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-203",
+    "ticketNumber": "INC-CB-203",
+    "title": "Carnê Digital apresenta diferença de centavos no valor das parcelas",
+    "level": "AVANÇADO",
+    "serviceName": "api-carne-digital",
+    "rawLogSnippet": "2026-11-24T13:25:12.207Z ERROR [carne-recalc-worker-3] c.b.carne.InstallmentCalculator - Soma das parcelas diferente do total autorizado\ncom.casasbahia.carne.InstallmentMismatchException: soma=100.00999999999999, total=100.01, pedido=CB-203-8812\n    at com.casasbahia.carne.InstallmentCalculator.validateTotal(InstallmentCalculator.java:63)\n    at com.casasbahia.carne.DigitalCarnetService.recalculate(DigitalCarnetService.java:101)\n    at com.casasbahia.carne.CarnetController.getSchedule(CarnetController.java:55)",
+    "question": "Por que a soma das parcelas chega como `100.00999999999999` em vez de `100.01`?",
+    "hints": [
+      "Observe o tipo numérico usado no cálculo e os dígitos extras no resultado.",
+      "Valores monetários exigem representação decimal e regra explícita de arredondamento.",
+      "O total foi calculado, mas com pequena diferença; descarte falha de persistência e investigue a precisão da representação numérica."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O cálculo usa `double`, que não representa com exatidão algumas frações decimais. Os pequenos arredondamentos se acumulam ao somar as parcelas.",
+        "isRootCause": true,
+        "explanation": "Certo. `double` guarda números em formato binário e algumas quantias em reais ficam aproximadas. Ao somar várias parcelas, a diferença aparece e pode afetar cobrança e conciliação."
+      },
+      {
+        "id": "b",
+        "text": "O banco arredonda todos os valores para baixo ao salvar uma parcela.",
+        "isRootCause": false,
+        "explanation": "O log mostra a divergência dentro do cálculo Java. Não há evidência de que o banco alterou os valores."
+      },
+      {
+        "id": "c",
+        "text": "O sistema precisa usar `float`, porque esse tipo representa centavos com precisão exata.",
+        "isRootCause": false,
+        "explanation": "`float` também usa aproximação binária e tem menos precisão que `double`; não é apropriado para dinheiro."
+      },
+      {
+        "id": "d",
+        "text": "A API está devolvendo uma versão antiga do pedido por falta do cabeçalho de canal.",
+        "isRootCause": false,
+        "explanation": "O erro reportado é uma diferença numérica na soma das parcelas. O cabeçalho de canal não corrige a precisão do cálculo."
+      }
+    ],
+    "recommendedFix": "// Usar BigDecimal a partir de texto e definir a escala\nBigDecimal total = new BigDecimal(\"100.01\");\nBigDecimal parcela = total.divide(\n    BigDecimal.valueOf(3),\n    2,\n    RoundingMode.HALF_UP\n);\n\n// Ajustar a última parcela para que a soma feche exatamente com o total.",
+    "relatedPlaybookModule": "fundamentals",
+    "recommendedConceptTitle": "Tipos Primitivos",
+    "severity": "HIGH",
+    "contextDescription": "Ao recalcular o Carnê Digital, algumas compras ficam com a soma das parcelas um centavo diferente do total aprovado. Isso causa divergência na cobrança e na conciliação financeira.",
+    "governanceRuleViolated": "Valores financeiros devem usar `BigDecimal`, escala e regra de arredondamento definidas. Não use `double` ou `float` para representar dinheiro nem compare valores decimais com `==`.",
+    "culpritLine": "InstallmentCalculator.validateTotal(InstallmentCalculator.java:63)",
+    "relatedConceptId": "tipos-primitivos",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/carne-digital/recalcular",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-203-installments",
+        "X-Channel": "APP"
+      },
+      "payload": "{\n  \"orderId\": \"CB-203-8812\",\n  \"authorizedTotal\": 30.3,\n  \"installments\": 3\n}",
+      "responseError": "{\n  \"type\": \"/problems/divergencia-de-parcelas\",\n  \"title\": \"Não foi possível fechar o cálculo do carnê\",\n  \"status\": 500,\n  \"detail\": \"soma=30.299999999999997, total=30.30\"\n}",
+      "responseStatus": 500,
+      "responseHeaders": {
+        "Content-Type": "application/problem+json",
+        "X-Correlation-Id": "cb-203-installments"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-104",
+    "ticketNumber": "INC-CB-104",
+    "title": "Pix duplicado após nova tentativa de pagamento",
+    "level": "BÁSICO",
+    "serviceName": "api-pix",
+    "rawLogSnippet": "POST /api/v1/pix/cobrancas -> HTTP 201; pedido CB-104 recebeu duas cobranças",
+    "question": "Como impedir a criação de uma segunda cobrança quando a resposta se perde?",
+    "hints": [
+      "Confira se a segunda tentativa está identificada como a mesma operação da primeira.",
+      "Em uma chamada que pode ser repetida, o servidor precisa reconhecer que ela representa a mesma intenção.",
+      "O primeiro pedido foi processado; descarte um novo pagamento intencional e foque em como evitar efeitos duplicados após uma resposta perdida."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Repetir a chamada com a mesma chave de idempotência e retornar a cobrança já criada.",
+        "isRootCause": true,
+        "explanation": "Correto. Exija Idempotency-Key e associe sua chave, corpo e resultado à operação de forma transacional."
+      },
+      {
+        "id": "b",
+        "text": "Gerar uma nova chave a cada tentativa para aceitar todos os pagamentos.",
+        "isRootCause": false,
+        "explanation": "Essa abordagem não resolve o problema. Use uma chave de idempotência por operação e devolva o resultado anterior quando a mesma solicitação for repetida."
+      }
+    ],
+    "recommendedFix": "Exija Idempotency-Key e associe sua chave, corpo e resultado à operação de forma transacional.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Collection Map",
+    "severity": "HIGH",
+    "contextDescription": "Após perder a resposta do pagamento Pix, o aplicativo tentou novamente e criou uma segunda cobrança.",
+    "governanceRuleViolated": "Use uma chave de idempotência por operação e devolva o resultado anterior quando a mesma solicitação for repetida.",
+    "culpritLine": "POST /api/v1/pix/cobrancas -> HTTP 201; pedido CB-104 recebeu duas cobranças",
+    "relatedConceptId": "collection-map",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/pix/cobrancas",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "exemplo-104",
+        "X-Channel": "APP",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "pedido-123"
+      },
+      "payload": "{\n  \"pedido\": \"CB-104\",\n  \"sku\": \"CB-7742\"\n}",
+      "responseError": "{\n  \"pedido\": \"CB-104\",\n  \"status\": \"CRIADO\"\n}",
+      "responseStatus": 201
+    }
+  },
+  {
+    "id": "inc-cb-105",
+    "ticketNumber": "INC-CB-105",
+    "title": "Estoque indisponível aparece como erro interno",
+    "level": "BÁSICO",
+    "serviceName": "api-estoque",
+    "rawLogSnippet": "POST /api/v1/estoque/reservas -> HTTP 500; SKU CB-105 sem unidades disponíveis",
+    "question": "Que resposta ajuda o aplicativo a lidar com a falta de estoque?",
+    "hints": [
+      "Compare a condição descrita no log com o status HTTP devolvido.",
+      "Falta de estoque é um conflito esperado da regra de negócio, diferente de uma pane inesperada.",
+      "O serviço respondeu e identificou que não há unidades; descarte erro de rede e procure um status que represente conflito."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Retornar HTTP 409 com um problema JSON indicando que o estoque está indisponível.",
+        "isRootCause": true,
+        "explanation": "Correto. Mapeie a indisponibilidade para HTTP 409 application/problem+json, sem revelar detalhes internos."
+      },
+      {
+        "id": "b",
+        "text": "Retornar HTTP 200 e confirmar uma reserva que não existe.",
+        "isRootCause": false,
+        "explanation": "Essa abordagem não resolve o problema. Informe conflitos de negócio com um código adequado e detalhe legível; não trate falta de estoque como pane inesperada."
+      }
+    ],
+    "recommendedFix": "Mapeie a indisponibilidade para HTTP 409 application/problem+json, sem revelar detalhes internos.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Exception, try, catch e finally",
+    "severity": "HIGH",
+    "contextDescription": "Um produto acabou no estoque, mas o carrinho recebeu HTTP 500 em vez de uma resposta que explique a indisponibilidade.",
+    "governanceRuleViolated": "Informe conflitos de negócio com um código adequado e detalhe legível; não trate falta de estoque como pane inesperada.",
+    "culpritLine": "POST /api/v1/estoque/reservas -> HTTP 500; SKU CB-105 sem unidades disponíveis",
+    "relatedConceptId": "exception-try-catch-e-finally",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/estoque/reservas",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "exemplo-105",
+        "X-Channel": "APP",
+        "Content-Type": "application/json"
+      },
+      "payload": "{\n  \"pedido\": \"CB-105\",\n  \"sku\": \"CB-7742\"\n}",
+      "responseError": "{\n  \"message\": \"Internal Server Error\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-106",
+    "ticketNumber": "INC-CB-106",
+    "title": "Preço do catálogo difere entre loja e aplicativo",
+    "level": "BÁSICO",
+    "serviceName": "api-catalogo-omnichannel",
+    "rawLogSnippet": "GET /api/v1/catalogo/precos -> canal ausente; promoção de loja aplicada ao app",
+    "question": "Como evitar a aplicação da promoção ao canal errado?",
+    "hints": [
+      "Na inspeção da chamada, confira quais cabeçalhos identificam o canal de venda.",
+      "Uma API omnichannel precisa receber contexto suficiente para diferenciar app, site e loja.",
+      "O preço foi retornado; descarte falha de catálogo e investigue qual contexto da requisição não chegou ao serviço."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Validar e encaminhar X-Channel para calcular o preço no canal correto.",
+        "isRootCause": true,
+        "explanation": "Correto. Documente X-Channel, valide seus valores permitidos e teste cada canal de venda."
+      },
+      {
+        "id": "b",
+        "text": "Ignorar o canal e devolver sempre a primeira promoção encontrada.",
+        "isRootCause": false,
+        "explanation": "Essa abordagem não resolve o problema. Documente e valide o canal da requisição para aplicar preços e promoções compatíveis com o consumidor."
+      }
+    ],
+    "recommendedFix": "Documente X-Channel, valide seus valores permitidos e teste cada canal de venda.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "String, Principais Operações",
+    "severity": "HIGH",
+    "contextDescription": "O catálogo não recebeu o canal de venda e aplicou uma promoção da loja física a uma consulta feita no aplicativo.",
+    "governanceRuleViolated": "Documente e valide o canal da requisição para aplicar preços e promoções compatíveis com o consumidor.",
+    "culpritLine": "GET /api/v1/catalogo/precos -> canal ausente; promoção de loja aplicada ao app",
+    "relatedConceptId": "string-principais-operacoes",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/catalogo/precos",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "exemplo-106"
+      },
+      "payload": "",
+      "responseError": "{\n  \"sku\": \"CB-7742\",\n  \"preco\": 199.9,\n  \"canal\": \"LOJA\"\n}",
+      "responseStatus": 200
+    }
+  },
+  {
+    "id": "inc-cb-204",
+    "ticketNumber": "INC-CB-204",
+    "title": "Retentativas de Pix geram cobrança duplicada no pico",
+    "level": "AVANÇADO",
+    "serviceName": "api-pix-retry",
+    "rawLogSnippet": "POST /api/v1/pix/cobrancas -> chave repetida; duas transações simultâneas inseridas",
+    "question": "Por que verificar a chave apenas em memória não é suficiente?",
+    "hints": [
+      "Observe no log que as inserções aconteceram ao mesmo tempo em requisições com a mesma chave.",
+      "Em mais de uma instância, o estado local não coordena operações concorrentes.",
+      "A chave está presente; descarte a ausência do identificador e investigue a garantia de consistência entre processos."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Dois servidores podem verificar ao mesmo tempo; a garantia precisa ser atômica no armazenamento compartilhado.",
+        "isRootCause": true,
+        "explanation": "Correto. Use uma restrição única para a chave e grave operação e resultado atomicamente; devolva o resultado existente."
+      },
+      {
+        "id": "b",
+        "text": "Basta aumentar o timeout e permitir que cada servidor gere uma cobrança.",
+        "isRootCause": false,
+        "explanation": "Essa abordagem não resolve o problema. Garanta idempotência também em chamadas simultâneas com restrição única e persistência transacional."
+      }
+    ],
+    "recommendedFix": "Use uma restrição única para a chave e grave operação e resultado atomicamente; devolva o resultado existente.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Threads, synchronized",
+    "severity": "CRITICAL",
+    "contextDescription": "Durante uma campanha, várias tentativas simultâneas com a mesma chave Pix criaram cobranças duplicadas.",
+    "governanceRuleViolated": "Garanta idempotência também em chamadas simultâneas com restrição única e persistência transacional.",
+    "culpritLine": "POST /api/v1/pix/cobrancas -> chave repetida; duas transações simultâneas inseridas",
+    "relatedConceptId": "threads-synchronized",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/pix/cobrancas",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "exemplo-204",
+        "X-Channel": "APP",
+        "Content-Type": "application/json",
+        "Idempotency-Key": "pedido-123"
+      },
+      "payload": "{\n  \"pedido\": \"CB-204\",\n  \"sku\": \"CB-7742\"\n}",
+      "responseError": "{\n  \"pedido\": \"CB-204\",\n  \"status\": \"CRIADO\"\n}",
+      "responseStatus": 201
+    }
+  },
+  {
+    "id": "inc-cb-205",
+    "ticketNumber": "INC-CB-205",
+    "title": "Estoque vendido duas vezes na Black Friday",
+    "level": "AVANÇADO",
+    "serviceName": "api-reserva-estoque",
+    "rawLogSnippet": "POST /api/v1/estoque/reservas -> duas reservas confirmadas para a última unidade",
+    "question": "Como evitar que duas compras reservem a mesma última unidade?",
+    "hints": [
+      "O registro mostra duas confirmações para um saldo que só permitia uma reserva.",
+      "Leitura e atualização separadas podem competir quando duas compras chegam juntas.",
+      "Não há indício de indisponibilidade do banco; foque em como a verificação do saldo e sua atualização são coordenadas."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Usar uma atualização atômica condicionada ao saldo disponível e confirmar a transação.",
+        "isRootCause": true,
+        "explanation": "Correto. Atualize o estoque com condição de saldo e confirme a reserva na mesma transação; trate conflitos."
+      },
+      {
+        "id": "b",
+        "text": "Ler o saldo antes e gravar depois, sem controle de concorrência.",
+        "isRootCause": false,
+        "explanation": "Essa abordagem não resolve o problema. A reserva precisa verificar e atualizar o saldo de forma atômica, dentro de uma transação."
+      }
+    ],
+    "recommendedFix": "Atualize o estoque com condição de saldo e confirme a reserva na mesma transação; trate conflitos.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Threads, synchronized",
+    "severity": "CRITICAL",
+    "contextDescription": "Duas compras tentaram reservar a última unidade ao mesmo tempo e o saldo ficou negativo.",
+    "governanceRuleViolated": "A reserva precisa verificar e atualizar o saldo de forma atômica, dentro de uma transação.",
+    "culpritLine": "POST /api/v1/estoque/reservas -> duas reservas confirmadas para a última unidade",
+    "relatedConceptId": "threads-synchronized",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/estoque/reservas",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "exemplo-205",
+        "X-Channel": "APP",
+        "Content-Type": "application/json"
+      },
+      "payload": "{\n  \"pedido\": \"CB-205\",\n  \"sku\": \"CB-7742\"\n}",
+      "responseError": "{\n  \"pedido\": \"CB-205\",\n  \"status\": \"CRIADO\"\n}",
+      "responseStatus": 201
+    }
+  },
+  {
+    "id": "inc-cb-206",
+    "ticketNumber": "INC-CB-206",
+    "title": "Catálogo omnichannel entrega preço antigo pelo cache",
+    "level": "AVANÇADO",
+    "serviceName": "api-catalogo-cache",
+    "rawLogSnippet": "GET /api/v1/catalogo/precos -> cache HIT; versão do preço anterior à atualização",
+    "question": "Qual ação reduz a chance de exibir uma promoção vencida?",
+    "hints": [
+      "Compare o indicador cache HIT com a versão atual do preço.",
+      "Dados em cache precisam ser atualizados ou expirados quando a origem muda.",
+      "A API conseguiu responder usando um dado antigo; descarte erro de autenticação e verifique a validade da cópia armazenada."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Invalidar o cache do produto e canal após a alteração e definir um prazo de validade.",
+        "isRootCause": true,
+        "explanation": "Correto. Invalide por produto e canal ao publicar a alteração; defina TTL e monitore a versão servida."
+      },
+      {
+        "id": "b",
+        "text": "Manter o cache indefinidamente para evitar todas as consultas ao catálogo.",
+        "isRootCause": false,
+        "explanation": "Essa abordagem não resolve o problema. Defina validade e invalidação do cache para alterações de preço, considerando produto e canal."
+      }
+    ],
+    "recommendedFix": "Invalide por produto e canal ao publicar a alteração; defina TTL e monitore a versão servida.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Collection Map",
+    "severity": "CRITICAL",
+    "contextDescription": "Depois de atualizar uma promoção, o aplicativo continuou mostrando o preço antigo que estava guardado no cache.",
+    "governanceRuleViolated": "Defina validade e invalidação do cache para alterações de preço, considerando produto e canal.",
+    "culpritLine": "GET /api/v1/catalogo/precos -> cache HIT; versão do preço anterior à atualização",
+    "relatedConceptId": "collection-map",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/catalogo/precos",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "exemplo-206",
+        "X-Channel": "APP"
+      },
+      "payload": "",
+      "responseError": "{\n  \"sku\": \"CB-7742\",\n  \"preco\": 299.9,\n  \"canal\": \"LOJA\"\n}",
+      "responseStatus": 200
+    }
+  },
+  {
+    "id": "inc-cb-207",
+    "ticketNumber": "INC-CB-207",
+    "title": "Concorrência cria dois pedidos para a mesma chave",
+    "level": "AVANÇADO",
+    "serviceName": "ms-pedidos",
+    "severity": "CRITICAL",
+    "contextDescription": "Dois cliques simultâneos criaram pedidos duplicados durante uma campanha.",
+    "governanceRuleViolated": "Proteger a operação com chave de idempotência única e transação atômica.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/pedidos/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-207"
+      },
+      "payload": "{\"operacao\": \"CB-207\"}",
+      "responseError": "{\n  \"pedido\": \"CB-207\",\n  \"status\": \"CRIADO\"\n}",
+      "responseStatus": 201
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-207] pedidos - Falha no processamento\nDuplicateOrderException: idempotency_key cb-207 inserted twice\n    at com.devlife.OrderService.create(OrderService.java:87)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "OrderService.create(OrderService.java:87)",
+    "question": "Qual é a causa mais provável da duplicação?",
+    "hints": [
+      "Localize a sequência de leitura da chave e gravação do pedido no log.",
+      "Duas operações podem passar pela mesma verificação antes que qualquer uma grave o resultado.",
+      "As chamadas chegaram ao serviço; descarte uma falha de transporte e procure uma janela de corrida entre verificar e persistir."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "A checagem e a gravação da chave ocorrem sem restrição única ou transação.",
+        "isRootCause": true,
+        "explanation": "Correto. Proteger a operação com chave de idempotência única e transação atômica."
+      },
+      {
+        "id": "b",
+        "text": "O gateway perdeu o cabeçalho de rastreamento após criar o pedido.",
+        "isRootCause": false,
+        "explanation": "Rastreamento ausente dificulta a investigação, mas o log mostra duplicação da chave."
+      },
+      {
+        "id": "c",
+        "text": "O contrato JSON do catálogo mudou de versão.",
+        "isRootCause": false,
+        "explanation": "A evidência trata da criação concorrente de pedidos, não da leitura de catálogo."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Implemente índice único para a chave de idempotência e retorne o resultado anterior em caso de conflito.",
+    "relatedPlaybookModule": "threads",
+    "relatedConceptId": "threads-synchronized",
+    "recommendedConceptTitle": "Threads, synchronized"
+  },
+  {
+    "id": "inc-cb-208",
+    "ticketNumber": "INC-CB-208",
+    "title": "Timeout do upstream propaga falha para o Checkout",
+    "level": "AVANÇADO",
+    "serviceName": "ms-checkout",
+    "severity": "HIGH",
+    "contextDescription": "O serviço de frete demora mais que o limite e o Gateway retorna 504 ao Checkout.",
+    "governanceRuleViolated": "Timeout curto, retry limitado e circuit breaker evitam falhas em cascata.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/checkout/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-208"
+      },
+      "payload": "{\"operacao\": \"CB-208\"}",
+      "responseError": "{\n  \"status\": 504,\n  \"title\": \"Upstream Timeout\"\n}",
+      "responseStatus": 504
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-208] checkout - Falha no processamento\nupstream request timed out after 5000ms\n    at com.devlife.GatewayProxy.forward(GatewayProxy.java:64)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "GatewayProxy.forward(GatewayProxy.java:64)",
+    "question": "Qual decisão contribuiu para a falha em cascata?",
+    "hints": [
+      "Observe por quanto tempo a chamada ao serviço interno ficou aguardando antes da falha.",
+      "Limites de espera e proteção contra repetição de falhas evitam que uma dependência lenta consuma recursos.",
+      "O efeito se espalhou a partir de uma dependência lenta; descarte erro de entrada do cliente e examine o controle da chamada."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O cliente aguardou um upstream lento sem tratamento adequado de timeout.",
+        "isRootCause": true,
+        "explanation": "Correto. Timeout curto, retry limitado e circuit breaker evitam falhas em cascata."
+      },
+      {
+        "id": "b",
+        "text": "O cliente enviou JSON malformado e recebeu HTTP 400.",
+        "isRootCause": false,
+        "explanation": "O registro indica timeout de upstream, não erro de sintaxe da requisição."
+      },
+      {
+        "id": "c",
+        "text": "O banco retornou duplicidade de chave primária.",
+        "isRootCause": false,
+        "explanation": "Não há indicação de violação de chave no log do proxy."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Configure timeout compatível com o SLA, circuit breaker e resposta de falha controlada.",
+    "relatedPlaybookModule": "threads",
+    "relatedConceptId": "threads-synchronized",
+    "recommendedConceptTitle": "Threads, synchronized"
+  },
+  {
+    "id": "inc-cb-209",
+    "ticketNumber": "INC-CB-209",
+    "title": "Estouro de heap no processamento do catálogo",
+    "level": "AVANÇADO",
+    "serviceName": "ms-catalogo",
+    "severity": "CRITICAL",
+    "contextDescription": "Uma exportação carrega todos os produtos em memória e interrompe o serviço.",
+    "governanceRuleViolated": "Paginar ou processar em fluxo evita alocação ilimitada no heap.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/catalogo/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-209"
+      },
+      "payload": "{\"operacao\": \"CB-209\"}",
+      "responseError": "{\n  \"status\": 503,\n  \"title\": \"Serviço indisponível\"\n}",
+      "responseStatus": 503
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-209] catalogo - Falha no processamento\njava.lang.OutOfMemoryError: Java heap space\n    at com.devlife.CatalogExport.loadAll(CatalogExport.java:51)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "CatalogExport.loadAll(CatalogExport.java:51)",
+    "question": "Qual causa explica a indisponibilidade?",
+    "hints": [
+      "Procure a mensagem OutOfMemoryError e a operação que carrega os dados.",
+      "Carregar coleções muito grandes de uma vez pode ocupar toda a memória disponível.",
+      "O log aponta falta de memória, não lentidão de rede; investigue quanto conteúdo é mantido simultaneamente na aplicação."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "A exportação materializa todo o catálogo em memória.",
+        "isRootCause": true,
+        "explanation": "Correto. Paginar ou processar em fluxo evita alocação ilimitada no heap."
+      },
+      {
+        "id": "b",
+        "text": "O token OAuth2 expirou durante a exportação.",
+        "isRootCause": false,
+        "explanation": "O erro explícito é OutOfMemoryError no carregamento do catálogo."
+      },
+      {
+        "id": "c",
+        "text": "Uma conexão do banco ficou bloqueada por deadlock.",
+        "isRootCause": false,
+        "explanation": "O stack trace aponta esgotamento de heap, não bloqueio de transações."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Processe páginas limitadas com streaming e monitore heap e volume antes de aumentar recursos.",
+    "relatedPlaybookModule": "collections",
+    "relatedConceptId": "collection-map",
+    "recommendedConceptTitle": "Collection Map"
+  },
+  {
+    "id": "inc-cb-210",
+    "ticketNumber": "INC-CB-210",
+    "title": "Deadlock entre reservas de estoque",
+    "level": "AVANÇADO",
+    "serviceName": "ms-estoque",
+    "severity": "HIGH",
+    "contextDescription": "Duas transações reservam SKUs em ordem inversa e ficam bloqueadas.",
+    "governanceRuleViolated": "Ordenar aquisição de locks e manter transações curtas reduz deadlocks.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/estoque/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-210"
+      },
+      "payload": "{\"operacao\": \"CB-210\"}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Falha ao reservar estoque\"\n}",
+      "responseStatus": 500
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-210] estoque - Falha no processamento\nDeadlock found when trying to get lock; try restarting transaction\n    at com.devlife.StockRepository.reserve(StockRepository.java:120)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "StockRepository.reserve(StockRepository.java:120)",
+    "question": "Por que as transações não progridem?",
+    "hints": [
+      "Compare a ordem em que cada transação adquiriu um bloqueio e o próximo que está aguardando.",
+      "Transações que seguram recursos diferentes e esperam umas pelas outras podem ficar paradas.",
+      "O banco ainda está respondendo, mas as operações não avançam; descarte indisponibilidade geral e examine a dependência entre bloqueios."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Cada transação detém um lock e aguarda outro adquirido na ordem inversa.",
+        "isRootCause": true,
+        "explanation": "Correto. Ordenar aquisição de locks e manter transações curtas reduz deadlocks."
+      },
+      {
+        "id": "b",
+        "text": "O token de acesso expirou no Gateway.",
+        "isRootCause": false,
+        "explanation": "A mensagem mostra deadlock de locks no banco, não falha de autenticação."
+      },
+      {
+        "id": "c",
+        "text": "O catálogo excedeu o tamanho do heap Java.",
+        "isRootCause": false,
+        "explanation": "Não há OutOfMemoryError; a transação está aguardando locks."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Adquira locks em ordem consistente, encurte a transação e use retry limitado para falhas transitórias.",
+    "relatedPlaybookModule": "jdbc",
+    "relatedConceptId": "threads-synchronized",
+    "recommendedConceptTitle": "Threads, synchronized"
+  },
+  {
+    "id": "inc-cb-211",
+    "ticketNumber": "INC-CB-211",
+    "title": "Serialização JSON falha em resposta de pedidos",
+    "level": "AVANÇADO",
+    "serviceName": "ms-pedidos",
+    "severity": "HIGH",
+    "contextDescription": "A consulta de pedido retorna HTTP 500 ao serializar um DTO com referência circular.",
+    "governanceRuleViolated": "Definir DTOs sem ciclos e testar contratos impede falhas de serialização.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/pedidos/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-211"
+      },
+      "payload": "{\"operacao\": \"CB-211\"}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Falha na serialização\"\n}",
+      "responseStatus": 500
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-211] pedidos - Falha no processamento\nJsonMappingException: Infinite recursion (StackOverflowError)\n    at com.devlife.OrderController.getOrder(OrderController.java:78)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "OrderController.getOrder(OrderController.java:78)",
+    "question": "Qual é a origem da resposta 500?",
+    "hints": [
+      "Leia a mensagem de erro do Jackson e observe os objetos relacionados durante a conversão.",
+      "Uma resposta JSON precisa ter uma estrutura finita que possa ser percorrida até o fim.",
+      "O servidor encontrou um erro ao montar a resposta; descarte falha de autenticação e examine as relações entre os objetos serializados."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Objetos relacionados se referenciam em ciclo durante a serialização.",
+        "isRootCause": true,
+        "explanation": "Correto. Definir DTOs sem ciclos e testar contratos impede falhas de serialização."
+      },
+      {
+        "id": "b",
+        "text": "O serviço devolveu HTTP 429 por exceder a cota.",
+        "isRootCause": false,
+        "explanation": "O log mostra recursão na serialização e não uma limitação de tráfego."
+      },
+      {
+        "id": "c",
+        "text": "O certificado do cliente expirou na conexão mTLS.",
+        "isRootCause": false,
+        "explanation": "Não há falha TLS; a exceção ocorre ao serializar o DTO."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Mapeie entidades para DTOs sem ciclos e adicione teste do JSON de resposta.",
+    "relatedPlaybookModule": "exceptions",
+    "relatedConceptId": "exception-hierarquia-das-classes",
+    "recommendedConceptTitle": "Exception, Hierarquia das Classes"
+  },
+  {
+    "id": "inc-cb-212",
+    "ticketNumber": "INC-CB-212",
+    "title": "Token expirado bloqueia consultas do aplicativo",
+    "level": "AVANÇADO",
+    "serviceName": "ms-autenticacao",
+    "severity": "HIGH",
+    "contextDescription": "O aplicativo recebe 401 depois de reutilizar um token de acesso expirado.",
+    "governanceRuleViolated": "Tokens temporários devem ser renovados e validados sem registrar segredos em logs.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/autenticacao/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-212",
+        "Authorization": "Bearer <token-expirado-ilustrativo>"
+      },
+      "payload": "{\"operacao\": \"CB-212\"}",
+      "responseError": "{\n  \"status\": 401,\n  \"title\": \"Credencial expirada\"\n}",
+      "responseStatus": 401
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-212] autenticacao - Falha no processamento\nJwtException: token expired at 2026-11-24T10:00:00Z\n    at com.devlife.TokenValidator.validate(TokenValidator.java:42)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "TokenValidator.validate(TokenValidator.java:42)",
+    "question": "Qual é a causa do 401?",
+    "hints": [
+      "Observe a mensagem de validação do token e o horário registrado na requisição.",
+      "Credenciais temporárias têm validade e podem deixar de ser aceitas após certo período.",
+      "A API respondeu com erro de autenticação; descarte limite de chamadas e confira o estado temporal da credencial enviada."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O token enviado já expirou antes da validação.",
+        "isRootCause": true,
+        "explanation": "Correto. Tokens temporários devem ser renovados e validados sem registrar segredos em logs."
+      },
+      {
+        "id": "b",
+        "text": "O consumidor excedeu o limite de requisições.",
+        "isRootCause": false,
+        "explanation": "O erro de token expirado indica autenticação; limite de tráfego normalmente resulta em 429."
+      },
+      {
+        "id": "c",
+        "text": "O serviço não encontrou o pedido e respondeu 404.",
+        "isRootCause": false,
+        "explanation": "O registro mostra falha de validação do token antes da consulta."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Renove o token pelo fluxo autorizado, valide expiração e nunca registre credenciais em logs.",
+    "relatedPlaybookModule": "exceptions",
+    "relatedConceptId": "exception-hierarquia-das-classes",
+    "recommendedConceptTitle": "Exception, Hierarquia das Classes"
+  },
+  {
+    "id": "inc-cb-213",
+    "ticketNumber": "INC-CB-213",
+    "title": "Arredondamento incorreto altera total do carnê",
+    "level": "AVANÇADO",
+    "serviceName": "ms-pagamentos",
+    "severity": "HIGH",
+    "contextDescription": "A soma das parcelas apresenta diferença de centavos após operações com double.",
+    "governanceRuleViolated": "Valores monetários exigem BigDecimal e política explícita de arredondamento.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/pagamentos/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-213"
+      },
+      "payload": "{\"operacao\": \"CB-213\"}",
+      "responseError": "{\n  \"total\": 99.99\n}",
+      "responseStatus": 200
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-213] pagamentos - Falha no processamento\nWARN total=99.98999999999999 expected=99.99\n    at com.devlife.InstallmentCalculator.total(InstallmentCalculator.java:36)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "InstallmentCalculator.total(InstallmentCalculator.java:36)",
+    "question": "Por que há diferença no total?",
+    "hints": [
+      "Confira o tipo usado para armazenar os valores e como as casas decimais são somadas.",
+      "Cálculos de moeda precisam de precisão decimal e uma política de arredondamento definida.",
+      "O valor está próximo do esperado, mas não fecha; descarte divergência de pedido e investigue a representação usada na aritmética."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O cálculo financeiro usa ponto flutuante binário para representar moeda.",
+        "isRootCause": true,
+        "explanation": "Correto. Valores monetários exigem BigDecimal e política explícita de arredondamento."
+      },
+      {
+        "id": "b",
+        "text": "A API retornou um erro de autenticação.",
+        "isRootCause": false,
+        "explanation": "A resposta contém um total calculado; o problema está na precisão do valor."
+      },
+      {
+        "id": "c",
+        "text": "Uma transação ficou bloqueada por deadlock.",
+        "isRootCause": false,
+        "explanation": "Não há evidência de bloqueio; o log mostra imprecisão de ponto flutuante."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Use BigDecimal com escala e arredondamento definidos e teste a soma das parcelas.",
+    "relatedPlaybookModule": "fundamentals",
+    "relatedConceptId": "tipos-primitivos",
+    "recommendedConceptTitle": "Tipos Primitivos"
+  },
+  {
+    "id": "inc-cb-214",
+    "ticketNumber": "INC-CB-214",
+    "title": "Pool de conexões esgotado durante o pico",
+    "level": "AVANÇADO",
+    "serviceName": "ms-lojas",
+    "severity": "CRITICAL",
+    "contextDescription": "Consultas do PDV ficam aguardando conexões e excedem o tempo de espera.",
+    "governanceRuleViolated": "Fechar conexões e dimensionar o pool evita retenção de recursos.",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/lojas/operacoes",
+      "headers": {
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-214"
+      },
+      "payload": "{\"operacao\": \"CB-214\"}",
+      "responseError": "{\n  \"status\": 503,\n  \"title\": \"Pool de conexões esgotado\"\n}",
+      "responseStatus": 503
+    },
+    "rawLogSnippet": "2026-11-24T13:00:00Z ERROR [worker-214] lojas - Falha no processamento\nSQLTransientConnectionException: Connection is not available, request timed out\n    at com.devlife.StoreRepository.find(StoreRepository.java:95)\n    at com.devlife.RequestHandler.handle(RequestHandler.java:30)",
+    "culpritLine": "StoreRepository.find(StoreRepository.java:95)",
+    "question": "Qual evidência aponta para a causa?",
+    "hints": [
+      "Procure no log a mensagem do pool e o número de conexões disponíveis.",
+      "Conexões emprestadas precisam ser liberadas mesmo quando uma consulta termina com erro.",
+      "O banco está sendo solicitado, mas novas consultas não conseguem obter recurso; descarte senha inválida e examine o ciclo de vida das conexões."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "As conexões do pool não são devolvidas ao concluir as consultas.",
+        "isRootCause": true,
+        "explanation": "Correto. Fechar conexões e dimensionar o pool evita retenção de recursos."
+      },
+      {
+        "id": "b",
+        "text": "O contrato JSON usa um campo inesperado.",
+        "isRootCause": false,
+        "explanation": "A exceção é de aquisição de conexão, não de leitura de JSON."
+      },
+      {
+        "id": "c",
+        "text": "O token de acesso do cliente expirou.",
+        "isRootCause": false,
+        "explanation": "O erro ocorre no pool de conexões do repositório, após a chamada ao backend."
+      },
+      {
+        "id": "d",
+        "text": "Ignorar os logs e repetir a chamada indefinidamente resolve o incidente.",
+        "isRootCause": false,
+        "explanation": "Retentativas ilimitadas podem ampliar o impacto; investigue a causa e limite retries."
+      }
+    ],
+    "recommendedFix": "Use try-with-resources, monitore conexões ativas e corrija vazamentos antes de alterar o tamanho do pool.",
+    "relatedPlaybookModule": "jdbc",
+    "relatedConceptId": "i-o-hierarquia-buffer-try-closable-interface",
+    "recommendedConceptTitle": "I/O, Hierarquia, Buffer e interface Closable"
+  }
+]

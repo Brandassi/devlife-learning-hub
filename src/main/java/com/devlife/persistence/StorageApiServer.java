@@ -21,7 +21,6 @@ import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
@@ -178,7 +177,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     }
 
     public void start() throws IOException {
-        HttpServer created = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), config.apiPort()), 0);
+        HttpServer created = HttpServer.create(new InetSocketAddress(StorageConfig.bindHost(), config.apiPort()), 0);
 
         workers = Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name("devlife-http-", 0).factory());
         created.createContext("/api/", this::handle);
@@ -571,6 +570,9 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         } else if (name.startsWith("governance/audits/")) {
             kind = "audits";
             rest = name.substring("governance/audits/".length());
+        } else if (name.startsWith("governance/activities/")) {
+            kind = "activities";
+            rest = name.substring("governance/activities/".length());
         } else if (name.startsWith("incidents/")) {
             kind = "incidents";
             rest = name.substring("incidents/".length());
@@ -591,6 +593,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             reply(exchange, 200, switch (kind) {
                 case "inbox" -> governance.syncDecisions(userId, body);
                 case "audits" -> governance.syncAudits(userId, body);
+                case "activities" -> governance.syncActivities(userId, body);
                 default -> governance.syncIncidents(userId, body);
             });
             return;
@@ -609,6 +612,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         reply(exchange, 200, switch (kind) {
             case "inbox" -> governance.decisions(rest);
             case "audits" -> governance.audits(rest);
+            case "activities" -> governance.activities(rest);
             default -> governance.incidents(rest);
         });
     }

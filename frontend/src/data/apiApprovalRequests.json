@@ -1,0 +1,378 @@
+[
+  {
+    "id": "REQ-CB-301",
+    "squadName": "Squad Marketplace",
+    "requester": "dev.backend@casasbahia.com.br",
+    "submissionDate": "Há 2 horas",
+    "draft": {
+      "name": "mktplace_sellers",
+      "description": "Cadastro e consulta de vendedores do marketplace.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Vendas",
+      "squad": "squad-marketplace",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-marketplace-sellers.marketplace.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "OAuth2 Bearer",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "REJECT",
+    "violationNotes": [
+      "O nome mktplace_sellers usa snake_case; o padrão é kebab-case.",
+      "O nome não tem prefixo de domínio (cb-, core-, logistica- ou vendas-).",
+      "A descrição não cita a Squad ou a Tribo mantenedora."
+    ],
+    "reviewGuidance": "O desenho técnico está correto (upstream, timeout e credencial), mas nome e descrição dificultam encontrar e sustentar a API. Solicite ajustes para algo como vendas-marketplace-vendedores e cite a Squad mantenedora."
+  },
+  {
+    "id": "REQ-CB-302",
+    "squadName": "Squad Checkout",
+    "requester": "checkout.dev@casasbahia.com.br",
+    "submissionDate": "Há 5 horas",
+    "draft": {
+      "name": "cb-checkout-autorizacao",
+      "description": "Autorização de pagamentos do Checkout, mantida pela Squad Checkout.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Pagamentos",
+      "squad": "squad-checkout",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-checkout-autorizacao.checkout.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "OAuth2 Bearer",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "APPROVE",
+    "violationNotes": [],
+    "reviewGuidance": "A solicitação cumpre as regras: nome em kebab-case com prefixo de domínio, descrição com a Squad mantenedora, escopo interno, timeout de 3000 ms, retry limitado e autenticação OAuth2 Bearer. Pode ser aprovada."
+  },
+  {
+    "id": "REQ-CB-303",
+    "squadName": "Squad Frete",
+    "requester": "frete.parceiros@casasbahia.com.br",
+    "submissionDate": "Ontem",
+    "draft": {
+      "name": "logistica-frete-cotacoes",
+      "description": "Cotação de frete para parceiros, mantida pela Squad Frete.",
+      "scope": "Externo",
+      "flow": "Proxy",
+      "group": "Logística",
+      "squad": "squad-frete",
+      "visibility": "Pública",
+      "upstreamUrl": "http://ms-frete-cotacoes.frete.svc.cluster.local:8080",
+      "timeoutMs": 30000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "REJECT",
+    "violationNotes": [
+      "Escopo Externo e visibilidade Pública sem nenhuma autenticação expõem a API a qualquer pessoa.",
+      "O timeout de 30.000 ms mantém threads presas se o upstream ficar lento e pode derrubar o serviço em cascata."
+    ],
+    "reviewGuidance": "Uma API exposta fora da empresa precisa de autenticação forte, limites de uso e revisão de segurança. Peça credencial (OAuth2 ou mTLS) e um timeout curto, como 3000 ms, antes de reavaliar."
+  },
+  {
+    "id": "REQ-CB-304",
+    "squadName": "Squad Cartões",
+    "requester": "cartoes.api@casasbahia.com.br",
+    "submissionDate": "Há 3 dias",
+    "draft": {
+      "name": "core-cartoes-pagamentos",
+      "description": "Consulta de dados de cartão e pagamento, mantida pela Squad Cartões.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Pagamentos",
+      "squad": "squad-cartoes",
+      "visibility": "Restrita aos responsáveis",
+      "upstreamUrl": "http://ms-cartoes-pagamentos.cartoes.svc.cluster.local:8443",
+      "timeoutMs": 3000,
+      "retryAttempts": 1,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "REJECT",
+    "violationNotes": [
+      "O endpoint expõe dados sensíveis de pagamento sem exigir nenhuma credencial.",
+      "Ser interno não dispensa autenticação: qualquer sistema da rede poderia ler esses dados."
+    ],
+    "reviewGuidance": "Dados de cartão e pagamento exigem autenticação forte e controle de acesso, como mTLS ou OAuth2 com escopos mínimos. O restante do cadastro está adequado; reprove até que a credencial seja definida."
+  },
+  {
+    "id": "REQ-CB-305",
+    "squadName": "Squad Lojas",
+    "requester": "equipe.305@example.test",
+    "submissionDate": "2026-11-15",
+    "draft": {
+      "name": "vendas-lojas-vendas",
+      "description": "Consulta de operações mantida pela Squad Lojas.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Vendas",
+      "squad": "squad-lojas",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-305.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "mTLS",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "APPROVE",
+    "violationNotes": [],
+    "reviewGuidance": "Cadastro coerente com as regras didáticas; pode ser aprovado após a revisão do contrato."
+  },
+  {
+    "id": "REQ-CB-306",
+    "squadName": "Squad Fidelidade",
+    "requester": "equipe.306@example.test",
+    "submissionDate": "2026-11-16",
+    "draft": {
+      "name": "vendas-fidelidade-pontos",
+      "description": "Consulta de operações mantida pela Squad Fidelidade.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Vendas",
+      "squad": "squad-fidelidade",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-306.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "OAuth2 Bearer",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "APPROVE",
+    "violationNotes": [],
+    "reviewGuidance": "Cadastro coerente com as regras didáticas; pode ser aprovado após a revisão do contrato."
+  },
+  {
+    "id": "REQ-CB-307",
+    "squadName": "Squad Entrega",
+    "requester": "equipe.307@example.test",
+    "submissionDate": "2026-11-17",
+    "draft": {
+      "name": "logistica-entrega-rastreamento",
+      "description": "Consulta de operações mantida pela Squad Entrega.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Logística",
+      "squad": "squad-entrega",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-307.servicos.svc.cluster.local:8080",
+      "timeoutMs": 6000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "mTLS",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "REJECT",
+    "violationNotes": [
+      "Timeout acima de 5000 ms pode manter conexões presas."
+    ],
+    "reviewGuidance": "Solicite ajustes: Timeout acima de 5000 ms pode manter conexões presas."
+  },
+  {
+    "id": "REQ-CB-308",
+    "squadName": "Squad Carrinho",
+    "requester": "equipe.308@example.test",
+    "submissionDate": "2026-11-18",
+    "draft": {
+      "name": "cb-carrinho-compras",
+      "description": "Consulta de operações mantida pela Squad Carrinho.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Vendas",
+      "squad": "squad-carrinho",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-308.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "OAuth2 Bearer",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "APPROVE",
+    "violationNotes": [],
+    "reviewGuidance": "Cadastro coerente com as regras didáticas; pode ser aprovado após a revisão do contrato."
+  },
+  {
+    "id": "REQ-CB-309",
+    "squadName": "Squad Catálogo",
+    "requester": "equipe.309@example.test",
+    "submissionDate": "2026-11-19",
+    "draft": {
+      "name": "catalogo_produtos",
+      "description": "Consulta de operações mantida pela Squad Catálogo.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Plataforma Core",
+      "squad": "squad-catalogo",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-309.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "OAuth2 Bearer",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "REJECT",
+    "violationNotes": [
+      "Nome em snake_case e sem prefixo de domínio."
+    ],
+    "reviewGuidance": "Solicite ajustes: Nome em snake_case e sem prefixo de domínio."
+  },
+  {
+    "id": "REQ-CB-310",
+    "squadName": "Squad Devoluções",
+    "requester": "equipe.310@example.test",
+    "submissionDate": "2026-11-20",
+    "draft": {
+      "name": "logistica-devolucoes-pedidos",
+      "description": "Consulta de operações mantida pela Squad Devoluções.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Logística",
+      "squad": "squad-devolucoes",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-310.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "mTLS",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "APPROVE",
+    "violationNotes": [],
+    "reviewGuidance": "Cadastro coerente com as regras didáticas; pode ser aprovado após a revisão do contrato."
+  },
+  {
+    "id": "REQ-CB-311",
+    "squadName": "Squad Parceiros",
+    "requester": "equipe.311@example.test",
+    "submissionDate": "2026-11-21",
+    "draft": {
+      "name": "vendas-parceiros-pedidos",
+      "description": "Consulta de operações mantida pela Squad Parceiros.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Vendas",
+      "squad": "squad-parceiros",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-311.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "REJECT",
+    "violationNotes": [
+      "A API não exige autenticação do consumidor."
+    ],
+    "reviewGuidance": "Solicite ajustes: A API não exige autenticação do consumidor."
+  },
+  {
+    "id": "REQ-CB-312",
+    "squadName": "Squad Pagamentos",
+    "requester": "equipe.312@example.test",
+    "submissionDate": "2026-11-22",
+    "draft": {
+      "name": "cb-pagamentos-pix",
+      "description": "Consulta de operações mantida pela Squad Pagamentos.",
+      "scope": "Interno",
+      "flow": "Proxy",
+      "group": "Pagamentos",
+      "squad": "squad-pagamentos",
+      "visibility": "Catálogo interno",
+      "upstreamUrl": "http://ms-api-312.servicos.svc.cluster.local:8080",
+      "timeoutMs": 3000,
+      "retryAttempts": 2,
+      "healthcheckPath": "/actuator/health",
+      "consumerApps": [
+        "checkout-web"
+      ],
+      "rateLimitRpm": 300,
+      "credentialType": "mTLS",
+      "scopes": [
+        "read:pedidos"
+      ]
+    },
+    "expectedVerdict": "APPROVE",
+    "violationNotes": [],
+    "reviewGuidance": "Cadastro coerente com as regras didáticas; pode ser aprovado após a revisão do contrato."
+  }
+]

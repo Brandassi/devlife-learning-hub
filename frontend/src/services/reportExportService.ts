@@ -63,13 +63,15 @@ export interface ExecutiveReportData {
   trail: ReportTrail;
   studyTime: ReportSection<{ seconds: number; label: string }>;
   playbook: { unlockedCount: number; completedCount: number; totalChapters: number };
-  incidents: ReportSection<{ resolvedCount: number; totalCount: number; streak: number }>;
+  incidents: ReportSection<{ resolvedCount: number; totalCount: number; streak: number; firstAttemptAccuracyPercent: number | null }>;
   governance: ReportSection<{
     inboxResolved: number;
     inboxTotal: number;
     auditedContracts: number;
     totalContracts: number;
     accuracyPercent: number | null;
+    auditAccuracyPercent: number | null;
+    activities: GovernanceMetrics["activities"];
   }>;
   feedback: { entries: ManagerFeedbackRecord[]; totalCount: number; unavailableReason: string | null };
 }
@@ -96,7 +98,7 @@ export function summarizePlaybook(modules: readonly ReportTrailModule[]): {
   totalChapters: number;
 } {
   const byId = new Map(modules.map((module) => [module.id, module]));
-  let unlockedCount = 0;
+  let unlockedCount = 1;
   let completedCount = 0;
 
   for (const chapter of PLAYBOOK_CHAPTERS) {
@@ -109,7 +111,7 @@ export function summarizePlaybook(modules: readonly ReportTrailModule[]): {
     }
   }
 
-  return { unlockedCount, completedCount, totalChapters: PLAYBOOK_CHAPTERS.length };
+  return { unlockedCount, completedCount, totalChapters: PLAYBOOK_CHAPTERS.length + 1 };
 }
 
 function unavailable<T>(note: string): ReportSection<T> {
@@ -145,6 +147,7 @@ export async function buildExecutiveReportData(userId: string, context: ReportCo
         resolvedCount: metrics.incidents.resolvedCount,
         totalCount: metrics.incidents.totalCount,
         streak: effectiveStreak(metrics.incidents.streak, now),
+        firstAttemptAccuracyPercent: metrics.incidents.firstAttemptAccuracyPercent ?? null,
       },
     };
     governance = {
@@ -156,6 +159,8 @@ export async function buildExecutiveReportData(userId: string, context: ReportCo
         auditedContracts: metrics.audits.auditedCount,
         totalContracts: metrics.audits.totalCount,
         accuracyPercent: metrics.inbox.resolvedCount > 0 ? metrics.inbox.accuracyPercent : null,
+        auditAccuracyPercent: metrics.audits.accuracyPercent ?? null,
+        activities: metrics.activities ?? null,
       },
     };
   } catch (error) {

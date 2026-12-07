@@ -16,6 +16,9 @@ dist-ssr
 !.env.example
 .vercel
 
+# Os vídeos são links locais para arquivos fora do repositório; não funcionam em outra máquina.
+public/videos/*.mp4
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

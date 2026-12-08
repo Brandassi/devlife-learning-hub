@@ -21,7 +21,7 @@ export interface Auth {
 
 export function useAuth(): Auth {
   const session = usePlatformSession();
-  const signedIn = session.authentication === "credentials";
+  const signedIn = session.authentication !== "none";
 
   return {
     session,

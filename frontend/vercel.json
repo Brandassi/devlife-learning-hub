@@ -1,4 +1,5 @@
 {
+  "version": 2,
   "buildCommand": "npm run videos:manifest && npm run build",
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }

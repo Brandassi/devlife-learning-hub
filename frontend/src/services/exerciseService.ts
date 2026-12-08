@@ -1,3 +1,4 @@
+import { persistenceConfig } from "../persistence/config";
 import exercisesJson from "../generated/exercises.json";
 import { concepts as generatedConcepts } from "./generatedData";
 import { resolveChallengeForConcept } from "./lessonChallengesCatalog";
@@ -557,7 +558,7 @@ async function syncChallengeAttemptToServer(payload: {
   lastAttemptAt: string;
   exerciseFingerprint?: string;
 }): Promise<void> {
-  if (typeof window === "undefined" || typeof fetch !== "function") {
+  if (persistenceConfig.mode === "local" || typeof window === "undefined" || typeof fetch !== "function") {
     return;
   }
 

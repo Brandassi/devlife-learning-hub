@@ -1,8 +1,9 @@
+import { persistenceConfig } from "../../persistence/config";
 import { flushLearningEvents } from "../../persistence/learningEventDispatcher";
 import { setRequestAuth } from "../../persistence/requestAuth";
 import { permissionsFor } from "../identity/permissions";
 import { getCurrentDeviceId } from "../device/deviceStore";
-import { asSessionId, asUserId } from "../identity/identity";
+import { asSessionId, asUserId, LOCAL_USER_ID } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
 import { setSessionProvider } from "../identity/session";
 import { queueFlash } from "../notifications/notify";
@@ -61,6 +62,36 @@ function toSession(body: SessionBody, remember: boolean): AuthSession {
 // Start-up ---------------------------------------------------------------------------
 
 export async function restoreSession(): Promise<AuthState> {
+  if (persistenceConfig.mode === "local") {
+    const now = new Date().toISOString();
+
+    set({
+      status: "authenticated",
+      session: {
+        sessionId: "local:brandassi",
+        user: {
+          id: LOCAL_USER_ID,
+          firstName: "Brandassi",
+          lastName: "",
+          username: "brandassi",
+          email: "",
+          phone: "",
+          role: "STUDENT",
+          status: "ACTIVE",
+          createdBy: null,
+          createdAt: now,
+          updatedAt: now,
+          lastLoginAt: now,
+        },
+        permissions: ["learning:use", "device:view-own", "device:rename-own", "audit:view-own"],
+        expiresAt: null,
+        remember: true,
+      },
+    });
+
+    return state;
+  }
+
   const stored = readToken();
 
   if (stored === null) {
@@ -92,7 +123,7 @@ export async function restoreSession(): Promise<AuthState> {
 // stands. Only a server that answers and turns it down ends the session (api()
 // does that on a 401); an unreachable or failing server changes nothing.
 export async function revalidateSession(): Promise<void> {
-  if (state.status !== "authenticated") {
+  if (persistenceConfig.mode === "local" || state.status !== "authenticated") {
     return;
   }
 
@@ -135,6 +166,10 @@ function expireSession(): void {
 }
 
 export async function signOut(): Promise<void> {
+  if (persistenceConfig.mode === "local") {
+    return;
+  }
+
   // What the learner did and the bridge has not heard yet goes first (a moment, no more: leaving is never held up).
   await Promise.race([flushLearningEvents().catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 1_500))]);
 
@@ -154,7 +189,7 @@ export async function signOut(): Promise<void> {
 let watching = false;
 
 export function startSessionWatch(): void {
-  if (watching) {
+  if (persistenceConfig.mode === "local" || watching) {
     return;
   }
 
@@ -193,7 +228,7 @@ function platformSession(): PlatformSession {
           role: state.session.user.role,
           permissions: permissionsFor(state.session.user.role, state.session.permissions),
           deviceId,
-          authentication: "credentials",
+          authentication: persistenceConfig.mode === "local" ? "local" : "credentials",
           startedAt: new Date().toISOString(),
           expiresAt: state.session.expiresAt,
         }
@@ -226,7 +261,7 @@ setSessionProvider(authenticatedProvider);
 setSessionRejectionHandler(expireSession);
 setRequestAuth({
   headers(): Record<string, string> {
-    const stored = readToken();
+    const stored = persistenceConfig.mode === "local" ? null : readToken();
 
     return stored
       ? { Authorization: `Bearer ${stored.token}`, ...deviceHeaders() }

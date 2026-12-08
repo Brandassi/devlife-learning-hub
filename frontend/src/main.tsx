@@ -33,7 +33,6 @@ async function start() {
 
   const { migrateStorage } = await import("./platform/ownership/localOwnership");
   const { installDiagnosticsHelper, updateDiagnostics } = await import("./platform/runtime/startupDiagnostics");
-  const { resolveApiUrl } = await import("./platform/runtime/apiUrl");
 
   installDiagnosticsHelper();
   updateDiagnostics({ migration: migrateStorage() });
@@ -41,7 +40,12 @@ async function start() {
   const { startDeviceRegistry, takeNewRegistration } = await import("./platform/device/deviceStore");
 
   startDeviceRegistry();
-  await resolveApiUrl();
+  const local = persistenceConfig.mode === "local";
+
+  if (!local) {
+    const { resolveApiUrl } = await import("./platform/runtime/apiUrl");
+    await resolveApiUrl();
+  }
 
   const { restoreSession, startSessionWatch } = await import("./platform/auth/sessionService");
   const { queueFlash, showFlashes } = await import("./platform/notifications/notify");
@@ -56,7 +60,9 @@ async function start() {
 
   // The toasts that were waiting for this page (signed in, session expired...).
   const announce = () => window.setTimeout(showFlashes, 350);
-  const { startHealthMonitor } = await import("./platform/runtime/healthMonitor");
+  const startHealthMonitor = local
+    ? undefined
+    : (await import("./platform/runtime/healthMonitor")).startHealthMonitor;
 
   if (auth.status !== "authenticated") {
     const { default: LoginApp } = await import("./pages/Login/LoginApp");
@@ -70,7 +76,7 @@ async function start() {
       </React.StrictMode>
     );
     announce();
-    startHealthMonitor();
+    startHealthMonitor?.();
 
     return;
   }
@@ -151,7 +157,7 @@ async function start() {
     </React.StrictMode>
   );
   announce();
-  startHealthMonitor();
+  startHealthMonitor?.();
 }
 
 void start();

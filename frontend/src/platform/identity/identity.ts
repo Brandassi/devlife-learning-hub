@@ -56,7 +56,7 @@ export const fullName = (user: Pick<User, "firstName" | "lastName">): string =>
   `${user.firstName} ${user.lastName}`.trim();
 
 // How the session was proven. "none": nobody is signed in.
-type AuthenticationKind = "none" | "credentials";
+type AuthenticationKind = "none" | "credentials" | "local";
 
 // A permission is named like the server names it (com.devlife.auth.Permission),
 // and what a session holds is what the server granted: nothing in the browser

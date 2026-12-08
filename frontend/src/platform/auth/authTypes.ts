@@ -6,7 +6,7 @@ export interface AuthSession {
   user: User;
   // Granted by the server; the browser derives nothing from the role.
   permissions: string[];
-  expiresAt: string;
+  expiresAt: string | null;
   remember: boolean;
 }
 

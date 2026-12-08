@@ -1,10 +1,9 @@
 import videoManifest from "../generated/videoManifest.json";
+import { videoAssetUrl } from "../utils/videoAssetUrl";
 import { findCourseLessonVideo } from "./courseService";
 
 // Keys are concept IDs with a matching <conceptId>.mp4 in public/videos.
 const manifest: Record<string, { file: string }> = videoManifest;
-
-const VIDEOS_BASE_PATH = `${import.meta.env.BASE_URL}videos`;
 
 // Video filenames are derived directly from the concept ID; custom courses may
 // also bind a concept or lesson to a YouTube embed URL or a paired local .mp4.
@@ -18,7 +17,7 @@ export function getVideoUrl(conceptId: string): string | null {
     return null;
   }
 
-  return `${VIDEOS_BASE_PATH}/${encodeURIComponent(conceptId)}.mp4`;
+  return videoAssetUrl(`${conceptId}.mp4`);
 }
 
 export function isYouTubeEmbedUrl(url: string | null): boolean {

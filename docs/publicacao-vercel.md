@@ -12,7 +12,10 @@ O frontend React/Vite pode ser publicado como site estático conectando o reposi
 - **O site estático não publica o backend Java nem o MySQL.** O login e outras funções que dependem de `/api` não funcionarão apenas com o rewrite de SPA: chamadas à API cairão no `index.html`, não na API. É necessário hospedar o backend separadamente, configurar um encaminhamento apropriado de `/api` antes do rewrite geral ou integrar uma URL de API HTTPS compatível com CORS, e testar autenticação e persistência de ponta a ponta. Não é suficiente informar uma URL sem verificar a resolução da API, o proxy e o comportamento do navegador.
 - O modo padrão de persistência do frontend é `local`; os modos `hybrid` e `mysql` dependem de um backend disponível. Variáveis `VITE_*` são incorporadas ao frontend no build e não devem conter segredos.
 - O Diário de Bordo usa `localStorage` do navegador. Dados locais de `localhost` não são automaticamente transferidos para o domínio da Vercel nem sincronizados entre dispositivos.
-- **Os vídeos das aulas não são publicados.** Os arquivos de `frontend/public/videos/` são links simbólicos para uma pasta local (`devlife-downloader`), por isso não são versionados (`frontend/.gitignore`) e continuam funcionando apenas no computador que os tem. Na Vercel, o build roda `npm run videos:manifest` antes de compilar: com a pasta vazia, o manifesto fica vazio e as aulas aparecem sem vídeo, em vez de o build falhar com `ENOENT`. Para publicar os vídeos, hospede-os em um serviço apropriado (por exemplo, armazenamento de objetos ou YouTube) e aponte para essas URLs; não os coloque no repositório.
+- **Vídeos das aulas.** São 116 arquivos (4,4 GB, até 128 MB cada): não cabem no Git nem no deploy da Vercel. Em `frontend/public/videos/` eles são links simbólicos para uma pasta local (`devlife-downloader`) e só funcionam no computador que a tem. Sem configuração, o build da Vercel gera um manifesto vazio e as aulas aparecem sem vídeo. Para publicá-los:
+  1. Envie os arquivos para um armazenamento de objetos público (por exemplo, um bucket do Cloudflare R2 com domínio público), mantendo os nomes `<id-do-conceito>.mp4`, na raiz da URL base. Com o `rclone`, siga os links simbólicos: `rclone copy -L frontend/public/videos r2:SEU-BUCKET --include "*.mp4" --progress`.
+  2. Habilite CORS/Range (requisições parciais) no bucket para permitir seek no player.
+  3. Na Vercel (Settings → Environment Variables), defina `VITE_VIDEOS_BASE_URL=https://SEU-DOMINIO-DE-VIDEOS` (sem barra final) e faça um novo deploy. Com a variável definida, o build mantém o `videoManifest.json` versionado (116 aulas) e o app passa a ler os vídeos dessa URL.
 - Não há deploy público realizado ou validado por esta alteração. Defina credenciais seguras, proteção da API, backups e recuperação antes de armazenar dados reais.
 
 O registro anterior do cluster e dos volumes permanece em [hospedagem-kubernetes.md](hospedagem-kubernetes.md), apenas para consulta histórica.
@@ -55,7 +58,7 @@ Na inicialização o backend espera o MySQL (10 tentativas de 3 s) e cria as tab
 
 ```json
 {
-  "buildCommand": "npm run videos:manifest && npm run build",
+  "buildCommand": "([ -n \"$VITE_VIDEOS_BASE_URL\" ] || npm run videos:manifest) && npm run build",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://SEU-BACKEND/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }

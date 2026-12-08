@@ -1,5 +1,6 @@
 import { concepts, knowledgeAreas } from "./generatedData";
 import videoManifest from "../generated/videoManifest.json";
+import { videoAssetUrl } from "../utils/videoAssetUrl";
 import { calculatePercentage, getProgressSnapshot } from "./progressService";
 import type { Course, CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
@@ -232,7 +233,7 @@ export function getLocalVideoAssets(): LocalVideoAsset[] {
         .split("-")
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
         .join(" "),
-    url: `/videos/${encodeURIComponent(entry.file)}`,
+    url: videoAssetUrl(entry.file),
   }));
 }
 

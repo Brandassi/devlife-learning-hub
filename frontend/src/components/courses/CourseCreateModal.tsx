@@ -17,6 +17,7 @@ import type {
   CourseVideoLesson,
   VideoIngestionSource,
 } from "../../types/Course";
+import { videoAssetUrl } from "../../utils/videoAssetUrl";
 import Button from "../ui/Button";
 
 const CATEGORIES: readonly CourseCategory[] = [
@@ -226,7 +227,7 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
           title: row.title.trim(),
           source: "local-mp4" as const,
           localFile: row.file,
-          videoUrl: `/videos/${encodeURIComponent(row.file)}`,
+          videoUrl: videoAssetUrl(row.file),
         }));
     }
 

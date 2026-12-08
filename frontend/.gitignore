@@ -14,6 +14,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+!.env.production
 .vercel
 
 # Os vídeos são links locais para arquivos fora do repositório; não funcionam em outra máquina.

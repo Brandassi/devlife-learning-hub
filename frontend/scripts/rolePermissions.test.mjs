@@ -152,7 +152,7 @@ test("the sidebar shows a student only the learning pages and no Platform group"
   assert.deepEqual(groups.map((group) => group.id), ["learning"]);
   assert.deepEqual(
     groups[0].items.map((item) => item.to),
-    ["/", "/courses", "/journey", "/playbook", "/glossary", "/incidents", "/api-governance", "/analytics", "/study-notes"],
+    ["/", "/courses", "/journey", "/playbook", "/glossary", "/drill-cards", "/incidents", "/api-governance", "/analytics", "/study-notes"],
   );
 
   for (const group of [navigation.navigationFor("MODERATOR", sessionOf("MODERATOR")), navigation.navigationFor(undefined, sessionOf("STUDENT"))]) {

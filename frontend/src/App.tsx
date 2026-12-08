@@ -30,6 +30,7 @@ import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
 import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
 import GlossaryView from "./pages/Glossary/GlossaryView";
 import StudyNotesView from "./pages/StudyNotes/StudyNotesView";
+import DrillCardsView from "./pages/DrillCards/DrillCardsView";
 
 export default function App() {
   const { mode } = useAuth();
@@ -127,6 +128,11 @@ export default function App() {
           <Route
             path={routePatterns.studyNotes}
             element={<StudyNotesView />}
+          />
+
+          <Route
+            path={routePatterns.drillCards}
+            element={<DrillCardsView />}
           />
 
           <Route

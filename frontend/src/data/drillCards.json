@@ -1,0 +1,200 @@
+[
+  {
+    "id": "syntax-primitives-vs-wrappers",
+    "category": "syntax",
+    "categoryLabel": "Sintaxe Básica",
+    "difficulty": "iniciante",
+    "question": "Qual a diferença entre o tipo primitivo int e o wrapper Integer?",
+    "answerSummary": "int guarda o valor direto e nunca é null; Integer é um objeto que pode ser null e é exigido por generics como List<Integer>.",
+    "codeSnippet": "int idade = 30;            // primitivo: sempre tem valor\nInteger idadeOpcional = null; // wrapper: pode ser null\n\nList<Integer> notas = new ArrayList<>();\nnotas.add(10);             // autoboxing: int -> Integer\nint primeira = notas.get(0); // unboxing: Integer -> int",
+    "explanation": "Primitivos (int, long, double, boolean...) ficam na pilha, são mais leves e rápidos. Wrappers (Integer, Long, Double, Boolean...) são objetos com métodos utilitários e aceitam null. O Java converte automaticamente entre os dois (autoboxing/unboxing), mas desembrulhar um null lança NullPointerException.",
+    "practicalTip": "Use primitivos por padrão. Reserve o wrapper para quando o valor puder estar ausente ou para coleções e generics."
+  },
+  {
+    "id": "syntax-var-inference",
+    "category": "syntax",
+    "categoryLabel": "Sintaxe Básica",
+    "difficulty": "iniciante",
+    "question": "O que faz a palavra-chave var e onde ela pode ser usada?",
+    "answerSummary": "var pede ao compilador que infira o tipo da variável local a partir do valor atribuído. O tipo continua estático.",
+    "codeSnippet": "var nome = \"DevLife\";            // String\nvar total = 42;                  // int\nvar pedidos = new ArrayList<String>(); // ArrayList<String>\n\n// var x;            // erro: sem inicializador não há o que inferir\n// var y = null;     // erro: null não define um tipo",
+    "explanation": "Disponível desde o Java 10, var só vale para variáveis locais com inicializador. Não serve para campos, parâmetros nem retorno de método. Não torna o Java dinâmico: o tipo é fixado em tempo de compilação.",
+    "practicalTip": "Use var quando o tipo estiver óbvio na linha (ex.: new ArrayList<String>()). Se o leitor precisar adivinhar o tipo, escreva-o por extenso."
+  },
+  {
+    "id": "syntax-array-init",
+    "category": "syntax",
+    "categoryLabel": "Sintaxe Básica",
+    "difficulty": "iniciante",
+    "question": "Como declarar e inicializar um array int[] em Java?",
+    "answerSummary": "Informe o tamanho com new int[n] ou liste os valores com chaves. O tamanho é fixo e vem de .length.",
+    "codeSnippet": "int[] vazio = new int[5];            // [0, 0, 0, 0, 0]\nint[] notas = {7, 8, 10};            // literal\nint[] outras = new int[] {1, 2, 3};\n\nSystem.out.println(notas.length);    // 3 (atributo, sem parênteses)\nnotas[0] = 9;                        // índice começa em 0",
+    "explanation": "Arrays têm tamanho fixo após a criação e valores padrão (0, false ou null). Acessar um índice fora do intervalo lança ArrayIndexOutOfBoundsException. Para tamanho variável, use List.",
+    "practicalTip": "Arrays.toString(array) imprime o conteúdo; System.out.println(array) mostra apenas a referência."
+  },
+  {
+    "id": "syntax-final-immutability",
+    "category": "syntax",
+    "categoryLabel": "Sintaxe Básica",
+    "difficulty": "iniciante",
+    "question": "O que final garante em uma variável, e o que ele NÃO garante?",
+    "answerSummary": "final impede reatribuir a variável depois de inicializada, mas não torna imutável o objeto para o qual ela aponta.",
+    "codeSnippet": "final int limite = 100;\n// limite = 200;                 // erro de compilação\n\nfinal List<String> nomes = new ArrayList<>();\nnomes.add(\"Ana\");                 // permitido: o objeto muda\n// nomes = new ArrayList<>();    // erro: a referência não muda",
+    "explanation": "A referência fica travada, mas o estado interno do objeto pode continuar mudando. Para uma coleção realmente imutável, use List.of(...) ou Collections.unmodifiableList(...). Constantes de classe seguem o padrão static final com nome em MAIÚSCULAS.",
+    "practicalTip": "Marque como final tudo o que não precisa mudar: campos, parâmetros e locais. O código fica mais fácil de raciocinar e seguro em concorrência."
+  },
+  {
+    "id": "control-for-vs-foreach",
+    "category": "control-flow",
+    "categoryLabel": "Controle de Fluxo",
+    "difficulty": "iniciante",
+    "question": "Quando usar o for indexado e quando usar o enhanced for-each?",
+    "answerSummary": "Use for-each para apenas ler cada elemento; use o for indexado quando precisar do índice, de passos customizados ou de alterar posições.",
+    "codeSnippet": "List<String> nomes = List.of(\"Ana\", \"Bia\", \"Caio\");\n\n// for indexado: controla o índice\nfor (int i = 0; i < nomes.size(); i++) {\n    System.out.println(i + \" - \" + nomes.get(i));\n}\n\n// for-each: simples e sem risco de erro de índice\nfor (String nome : nomes) {\n    System.out.println(nome);\n}",
+    "explanation": "O for-each funciona com arrays e qualquer Iterable, evita erros de limite e deixa a intenção clara. Ele não expõe o índice e não permite remover itens da coleção durante a iteração (ConcurrentModificationException).",
+    "practicalTip": "Para remover itens durante a varredura, use Iterator.remove() ou list.removeIf(predicado)."
+  },
+  {
+    "id": "control-switch-expression",
+    "category": "control-flow",
+    "categoryLabel": "Controle de Fluxo",
+    "difficulty": "intermediario",
+    "question": "Como funciona a switch expression moderna com seta (->)?",
+    "answerSummary": "A switch expression devolve um valor, não faz fall-through e dispensa break. Cada caso usa seta e o compilador exige cobertura completa.",
+    "codeSnippet": "DayOfWeek dia = DayOfWeek.SATURDAY;\n\nString tipo = switch (dia) {\n    case SATURDAY, SUNDAY -> \"Fim de semana\";\n    case MONDAY -> {\n        String msg = \"Começo da semana\";\n        yield msg;      // yield devolve o valor do bloco\n    }\n    default -> \"Dia útil\";\n};",
+    "explanation": "Disponível desde o Java 14. Vários rótulos podem ser agrupados por vírgula, e blocos usam yield para devolver o valor. Em enums, se todos os valores forem cobertos, o default pode ser omitido e o compilador avisa quando faltar caso.",
+    "practicalTip": "Prefira a forma com seta ao switch clássico: elimina a classe inteira de bugs causados por break esquecido."
+  },
+  {
+    "id": "control-while-vs-do-while",
+    "category": "control-flow",
+    "categoryLabel": "Controle de Fluxo",
+    "difficulty": "iniciante",
+    "question": "Qual a diferença entre while e do-while?",
+    "answerSummary": "while testa a condição antes de executar o corpo e pode não executar nunca; do-while executa o corpo ao menos uma vez e testa depois.",
+    "codeSnippet": "int tentativas = 0;\n\nwhile (tentativas < 3) {      // pode não entrar nenhuma vez\n    tentativas++;\n}\n\nint opcao;\ndo {\n    opcao = lerOpcao();       // executa pelo menos uma vez\n} while (opcao != 0);",
+    "explanation": "Use do-while quando a primeira execução é obrigatória, como menus e leitura de entrada que precisa ser validada. Note o ponto e vírgula final após a condição do do-while.",
+    "practicalTip": "Todo loop precisa de uma condição que eventualmente fique falsa. Confira que a variável testada muda dentro do corpo para evitar loop infinito."
+  },
+  {
+    "id": "exceptions-try-catch-finally",
+    "category": "exceptions",
+    "categoryLabel": "Exceções",
+    "difficulty": "iniciante",
+    "question": "Como é a estrutura try-catch-finally e quando cada bloco executa?",
+    "answerSummary": "try contém o código arriscado, catch trata a exceção específica e finally executa sempre, com ou sem erro.",
+    "codeSnippet": "try {\n    int resultado = 10 / divisor;\n    System.out.println(resultado);\n} catch (ArithmeticException e) {\n    System.out.println(\"Divisão inválida: \" + e.getMessage());\n} finally {\n    System.out.println(\"Sempre executa\");\n}",
+    "explanation": "Os blocos catch são avaliados em ordem, então os tipos mais específicos devem vir antes dos mais genéricos. O finally roda mesmo com return no try ou no catch, e serve para liberar recursos. É possível capturar vários tipos com multi-catch: catch (A | B e).",
+    "practicalTip": "Nunca deixe um catch vazio. Ao menos registre a exceção em log com o stack trace, ou relance com contexto."
+  },
+  {
+    "id": "exceptions-try-with-resources",
+    "category": "exceptions",
+    "categoryLabel": "Exceções",
+    "difficulty": "intermediario",
+    "question": "Para que serve o try-with-resources e o que é AutoCloseable?",
+    "answerSummary": "Fecha automaticamente todo recurso que implementa AutoCloseable ao sair do bloco try, mesmo se ocorrer exceção.",
+    "codeSnippet": "try (BufferedReader leitor = new BufferedReader(new FileReader(\"dados.txt\"))) {\n    String linha = leitor.readLine();\n    System.out.println(linha);\n} catch (IOException e) {\n    System.err.println(\"Falha na leitura: \" + e.getMessage());\n}   // leitor.close() é chamado automaticamente\n\nclass Conexao implements AutoCloseable {\n    @Override\n    public void close() { /* libera a conexão */ }\n}",
+    "explanation": "Qualquer classe que implemente AutoCloseable (ou Closeable) pode ser declarada entre parênteses do try. Os recursos são fechados na ordem inversa da abertura. Se close() também falhar, essa exceção fica como suppressed e a original é preservada.",
+    "practicalTip": "Prefira sempre try-with-resources a um finally manual com close(): é menor, mais seguro e evita vazamento de conexões e arquivos."
+  },
+  {
+    "id": "exceptions-checked-vs-unchecked",
+    "category": "exceptions",
+    "categoryLabel": "Exceções",
+    "difficulty": "intermediario",
+    "question": "Qual a diferença entre exceções checadas e não checadas (RuntimeException)?",
+    "answerSummary": "Checadas obrigam tratar ou declarar com throws em tempo de compilação; não checadas (RuntimeException) indicam bugs de programação e não exigem tratamento.",
+    "codeSnippet": "// Checada: o compilador exige tratar ou declarar\nvoid ler() throws IOException {\n    Files.readString(Path.of(\"config.txt\"));\n}\n\n// Não checada: estende RuntimeException\nclass SaldoInsuficienteException extends RuntimeException {\n    SaldoInsuficienteException(String msg) { super(msg); }\n}\n\nthrow new IllegalArgumentException(\"valor inválido\");",
+    "explanation": "Exception (exceto RuntimeException) é checada e representa condições externas recuperáveis, como IO e rede. RuntimeException e Error são não checadas: NullPointerException, IllegalArgumentException, IndexOutOfBoundsException. Em APIs modernas, exceções de negócio costumam ser não checadas.",
+    "practicalTip": "Valide argumentos cedo e lance IllegalArgumentException com mensagem clara. Não capture Exception ou Throwable de forma genérica."
+  },
+  {
+    "id": "collections-list-vs-arraylist",
+    "category": "collections",
+    "categoryLabel": "Collections",
+    "difficulty": "iniciante",
+    "question": "Qual a diferença entre List e ArrayList, e por que declarar como List?",
+    "answerSummary": "List é a interface (o contrato); ArrayList é uma implementação baseada em array. Declarar pela interface permite trocar a implementação sem mexer no resto do código.",
+    "codeSnippet": "List<String> nomes = new ArrayList<>();   // programe para a interface\nnomes.add(\"Ana\");\nnomes.add(\"Bia\");\n\nList<String> fixa = List.of(\"A\", \"B\");    // imutável\n// fixa.add(\"C\");                        // UnsupportedOperationException\n\nfor (String n : nomes) { System.out.println(n); }",
+    "explanation": "ArrayList tem acesso por índice rápido, mas inserir ou remover no meio é custoso. LinkedList é melhor para inserções frequentes nas pontas. Como ambas cumprem o contrato List, o código que depende só da interface funciona com qualquer uma.",
+    "practicalTip": "Declare variáveis, parâmetros e retornos pelo tipo mais genérico possível (List, Map, Set) e só use a classe concreta no new."
+  },
+  {
+    "id": "collections-map-getordefault",
+    "category": "collections",
+    "categoryLabel": "Collections",
+    "difficulty": "iniciante",
+    "question": "Como usar Map<K, V> e o método getOrDefault?",
+    "answerSummary": "Map guarda pares chave-valor sem chaves repetidas. getOrDefault devolve um valor padrão quando a chave não existe, evitando null.",
+    "codeSnippet": "Map<String, Integer> estoque = new HashMap<>();\nestoque.put(\"teclado\", 10);\n\nint qtdMouse = estoque.getOrDefault(\"mouse\", 0);  // 0, sem null\n\n// contagem de palavras\nMap<String, Integer> contagem = new HashMap<>();\nfor (String palavra : palavras) {\n    contagem.put(palavra, contagem.getOrDefault(palavra, 0) + 1);\n}",
+    "explanation": "get(chave) devolve null quando a chave não existe, o que causa NullPointerException ao desembrulhar um Integer. getOrDefault resolve isso numa linha. HashMap não garante ordem; use LinkedHashMap para manter a inserção e TreeMap para ordenar por chave.",
+    "practicalTip": "Para contadores, map.merge(chave, 1, Integer::sum) é ainda mais enxuto que getOrDefault + put."
+  },
+  {
+    "id": "collections-map-putifabsent",
+    "category": "collections",
+    "categoryLabel": "Collections",
+    "difficulty": "intermediario",
+    "question": "O que putIfAbsent faz em um Map e quando usá-lo?",
+    "answerSummary": "Só insere o valor se a chave ainda não existir (ou estiver com null), preservando o valor anterior.",
+    "codeSnippet": "Map<String, String> config = new HashMap<>();\nconfig.put(\"ambiente\", \"dev\");\n\nconfig.putIfAbsent(\"ambiente\", \"prod\"); // ignora: já existe\nconfig.putIfAbsent(\"regiao\", \"sa-east-1\"); // insere\n\n// agrupar valores por chave\nMap<String, List<String>> porTime = new HashMap<>();\nporTime.computeIfAbsent(\"backend\", k -> new ArrayList<>()).add(\"Ana\");",
+    "explanation": "put sobrescreve o valor existente; putIfAbsent não. Ele devolve o valor anterior (ou null se inseriu agora). Para criar o valor de forma preguiçosa, como uma lista por chave, computeIfAbsent evita instanciar objetos desnecessários.",
+    "practicalTip": "Use computeIfAbsent para mapas de listas ou conjuntos: elimina o if (get == null) repetido por todo o código."
+  },
+  {
+    "id": "collections-set-no-duplicates",
+    "category": "collections",
+    "categoryLabel": "Collections",
+    "difficulty": "iniciante",
+    "question": "Como usar Set para evitar elementos duplicados?",
+    "answerSummary": "Set não aceita elementos repetidos: add devolve false quando o item já existe. HashSet é a implementação mais comum.",
+    "codeSnippet": "Set<String> emails = new HashSet<>();\nemails.add(\"ana@devlife.com\");\nboolean novo = emails.add(\"ana@devlife.com\"); // false: duplicado\n\nSystem.out.println(emails.size());   // 1\n\n// remover duplicatas de uma lista\nList<Integer> unicos = new ArrayList<>(new LinkedHashSet<>(numeros));",
+    "explanation": "A unicidade é definida por equals() e hashCode() dos elementos, por isso objetos próprios precisam implementar ambos. HashSet não garante ordem, LinkedHashSet preserva a inserção e TreeSet mantém ordenado. contains() em HashSet é O(1), muito mais rápido que em List.",
+    "practicalTip": "Para buscas frequentes por existência, converta a lista para um Set uma única vez em vez de chamar list.contains() em um loop."
+  },
+  {
+    "id": "collections-comparator-sort",
+    "category": "collections",
+    "categoryLabel": "Collections",
+    "difficulty": "intermediario",
+    "question": "Como ordenar uma lista de objetos usando Comparator?",
+    "answerSummary": "Passe um Comparator ao sort da lista. Comparator.comparing extrai a chave de ordenação, e thenComparing e reversed refinam o critério.",
+    "codeSnippet": "record Pessoa(String nome, int idade) {}\n\nList<Pessoa> pessoas = new ArrayList<>(List.of(\n    new Pessoa(\"Caio\", 30), new Pessoa(\"Ana\", 25), new Pessoa(\"Bia\", 30)));\n\npessoas.sort(Comparator\n    .comparingInt(Pessoa::idade).reversed()   // idade decrescente\n    .thenComparing(Pessoa::nome));            // desempate por nome",
+    "explanation": "Comparator define uma ordem externa à classe, enquanto Comparable (compareTo) define a ordem natural. O método comparing aceita referências de método e deixa o critério legível. List.sort modifica a lista; uma lista imutável (List.of) lança UnsupportedOperationException.",
+    "practicalTip": "Para campos que podem ser null, combine com Comparator.nullsLast(...) e evite NullPointerException durante a ordenação."
+  },
+  {
+    "id": "oop-equals-vs-double-equals",
+    "category": "oop-core",
+    "categoryLabel": "OOP & Core",
+    "difficulty": "iniciante",
+    "question": "Qual a diferença entre == e .equals()?",
+    "answerSummary": "== compara primitivos por valor e objetos por referência (mesmo endereço); .equals() compara o conteúdo, quando a classe o implementa.",
+    "codeSnippet": "String a = new String(\"java\");\nString b = new String(\"java\");\n\nSystem.out.println(a == b);       // false: objetos diferentes\nSystem.out.println(a.equals(b));  // true: mesmo conteúdo\n\nint x = 5, y = 5;\nSystem.out.println(x == y);       // true: primitivos por valor\n\n\"java\".equals(entrada);           // seguro contra null à esquerda",
+    "explanation": "Em objetos, == só diz se duas variáveis apontam para a mesma instância. A implementação padrão de equals() em Object também compara referências, então classes próprias devem sobrescrevê-lo junto com hashCode(). Em String, Integer e demais wrappers, equals() compara o valor.",
+    "practicalTip": "Chame equals() no literal ou no objeto garantidamente não nulo, ou use Objects.equals(a, b), para fugir de NullPointerException."
+  },
+  {
+    "id": "oop-static-vs-instance",
+    "category": "oop-core",
+    "categoryLabel": "OOP & Core",
+    "difficulty": "iniciante",
+    "question": "Qual a diferença entre método static e método de instância?",
+    "answerSummary": "static pertence à classe e é chamado sem criar objeto; o método de instância pertence a um objeto e acessa o estado dele.",
+    "codeSnippet": "class Calculadora {\n    private int acumulado;                 // estado da instância\n\n    static int somar(int a, int b) {        // não usa estado\n        return a + b;\n    }\n\n    void adicionar(int valor) {             // usa this\n        this.acumulado += valor;\n    }\n}\n\nint r = Calculadora.somar(2, 3);            // via classe\nnew Calculadora().adicionar(5);             // via objeto",
+    "explanation": "Métodos static não têm this e não acessam campos de instância diretamente. Servem para utilitários e fábricas sem estado. Como são resolvidos pela classe, não participam de polimorfismo e dificultam a criação de mocks em testes.",
+    "practicalTip": "Se o método precisa de estado ou pode ter variações de comportamento, deixe-o de instância. Reserve static para funções puras e constantes."
+  },
+  {
+    "id": "oop-record-dto",
+    "category": "oop-core",
+    "categoryLabel": "OOP & Core",
+    "difficulty": "intermediario",
+    "question": "Para que serve um record e por que ele é bom para DTOs imutáveis?",
+    "answerSummary": "record declara uma classe de dados imutável em uma linha: o compilador gera construtor, getters, equals, hashCode e toString.",
+    "codeSnippet": "public record UsuarioDto(String nome, String email) {\n    // construtor compacto: validação sem repetir atribuições\n    public UsuarioDto {\n        if (email == null || email.isBlank()) {\n            throw new IllegalArgumentException(\"email obrigatório\");\n        }\n    }\n}\n\nUsuarioDto dto = new UsuarioDto(\"Ana\", \"ana@devlife.com\");\nSystem.out.println(dto.nome());   // acessor sem prefixo get",
+    "explanation": "Disponível desde o Java 16. Os campos são final, o que torna o objeto seguro para compartilhar entre threads. O record não pode estender outra classe, mas pode implementar interfaces. Os acessores têm o nome do componente (nome(), e não getNome()).",
+    "practicalTip": "Use record para DTOs, respostas de API e value objects. Se precisar de estado mutável ou herança, volte para uma classe comum."
+  }
+]

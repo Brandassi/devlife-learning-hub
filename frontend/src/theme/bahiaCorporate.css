@@ -1440,6 +1440,89 @@ html[data-theme-preview="bahia-corporate"] .glossary-card__tags li {
   color: var(--text-tertiary);
 }
 
+/* Java drill cards: light surfaces, darker tones for text contrast, the code block stays dark. */
+html[data-theme-preview="bahia-corporate"] .drill-cards-header__icon {
+  border-color: #c8d8ff;
+  background: #eaf0fd;
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-progress,
+html[data-theme-preview="bahia-corporate"] .drill-cards-button,
+html[data-theme-preview="bahia-corporate"] .drill-cards-chip {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-button:hover:not(:disabled),
+html[data-theme-preview="bahia-corporate"] .drill-cards-chip:hover {
+  border-color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-chip--active {
+  border-color: var(--brand-primary);
+  background: #eaf0fd;
+  color: var(--accent-text);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-master--on {
+  border-color: #146c43;
+  background: #e8f6ee;
+  color: #146c43;
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper:focus-visible {
+  outline-color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="syntax"] { --drill-tone: #0033b8; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="control-flow"] { --drill-tone: #5b3fc4; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="exceptions"] { --drill-tone: #b3261e; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="collections"] { --drill-tone: #146c43; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="oop-core"] { --drill-tone: #8a5a00; }
+
+html[data-theme-preview="bahia-corporate"] .drill-card-face {
+  border-color: var(--border-subtle);
+  border-top-color: var(--drill-tone);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-level {
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-level--done {
+  border-color: #146c43;
+  color: #146c43;
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-hint,
+html[data-theme-preview="bahia-corporate"] .drill-cards-counter,
+html[data-theme-preview="bahia-corporate"] .drill-card-explanation,
+html[data-theme-preview="bahia-corporate"] .drill-cards-empty {
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-tip {
+  border-color: #f5df8b;
+  background: #fffbea;
+  color: #8a6500;
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-tip p {
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-card-code {
+  border-color: #1e293b;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
 html[data-theme-preview="bahia-corporate"] .incident-filter__button {
   border-color: var(--border-subtle);
   background: var(--bg-surface);

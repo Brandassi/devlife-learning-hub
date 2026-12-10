@@ -21,12 +21,16 @@ import type { User } from "../identity/identity";
 const OWNER_KEY = "devlife.owner.v1";
 const STASH_PREFIX = "devlife.stash.";
 const LEGACY = "legacy";
+// The id the browser's learner always had in the local mode (identity.LOCAL_USER_ID): the data nobody claimed is theirs.
+const LOCAL_LEARNER = "local";
 
 // What stays put whoever is signed in: the credential (its own lifecycle), this
 // browser's device registry (a browser fact), one-shot messages, the graph's
 // layout cache (about the generated content, not the learner) and the look of the app.
 const SHARED_PREFIXES = [
   "devlife.auth.token",
+  // Who is signed in, in the local mode: the same kind of credential.
+  "devlife.auth.local-session",
   "devlife.devices.",
   "devlife.flash.",
   "devlife.graph.",
@@ -126,8 +130,8 @@ export function bindLocalDataToUser(
 
     const current = personalKeys(storage);
 
-    // Data with no recorded owner is the bootstrap administrator's: they keep it where it is.
-    if (owner === null && isBootstrapAdministrator(user)) {
+    // Data with no recorded owner is the bootstrap administrator's (or, in the local mode, the local learner's): they keep it where it is.
+    if (owner === null && (isBootstrapAdministrator(user) || user.id === LOCAL_LEARNER)) {
       storage.setItem(OWNER_KEY, user.id);
 
       return { result: current.length > 0 ? "claimed" : "fresh", previousOwner: null };
@@ -145,7 +149,7 @@ export function bindLocalDataToUser(
     let own = stashedKeys(storage, user.id);
     let source: string = user.id;
 
-    if (own.length === 0 && isBootstrapAdministrator(user)) {
+    if (own.length === 0 && (isBootstrapAdministrator(user) || user.id === LOCAL_LEARNER)) {
       own = stashedKeys(storage, LEGACY);
       source = LEGACY;
     }

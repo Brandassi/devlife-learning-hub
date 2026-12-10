@@ -123,6 +123,10 @@ export const notify = {
     toast.error("Não foi possível concluir", { description: message, duration: LONG });
   },
 
+  signedOut() {
+    toast.success("Você saiu da Devlife", { id: "signed-out", description: "Seus dados continuam guardados neste navegador, na sua conta.", duration: SHORT });
+  },
+
   sessionExpired() {
     toast.warning("Sua sessão terminou", {
       id: "session-expired",
@@ -211,6 +215,7 @@ export type FlashMessage =
   | { kind: "login-success"; name: string }
   | { kind: "registration-success"; name: string }
   | { kind: "session-expired" }
+  | { kind: "signed-out" }
   | { kind: "device-registered"; name: string };
 
 const FLASH_KEY = "devlife.flash.v1";
@@ -255,6 +260,9 @@ export function showFlashes(): void {
         break;
       case "session-expired":
         notify.sessionExpired();
+        break;
+      case "signed-out":
+        notify.signedOut();
         break;
       case "device-registered":
         notify.deviceRegistered(message.name);

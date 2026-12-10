@@ -3,12 +3,15 @@ import { flushLearningEvents } from "../../persistence/learningEventDispatcher";
 import { setRequestAuth } from "../../persistence/requestAuth";
 import { permissionsFor } from "../identity/permissions";
 import { getCurrentDeviceId } from "../device/deviceStore";
-import { asSessionId, asUserId, LOCAL_USER_ID } from "../identity/identity";
+import { asSessionId, asUserId } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
 import { setSessionProvider } from "../identity/session";
 import { queueFlash } from "../notifications/notify";
 import { ApiError, api, deviceHeaders, setSessionRejectionHandler } from "./authClient";
 import type { AuthSession, AuthState, SessionBody } from "./authTypes";
+import { findLocalAccount } from "./localAccounts";
+import type { LocalAccount } from "./localAccounts";
+import { clearLocalSession, readLocalSession, writeLocalSession } from "./localSessionStore";
 import { clearToken, readToken, writeToken } from "./tokenStore";
 
 // The session of the person using this browser, as the server knows it.
@@ -18,7 +21,7 @@ import { clearToken, readToken, writeToken } from "./tokenStore";
 // is checked again by the server, and the server ends a session (a disabled user,
 // a changed role or password, an expired one) without asking the browser.
 //
-//   restoreSession  at start-up: a token from an earlier visit is still good?
+//   restoreSession  at start-up: a token from an earlier visit is still good? (local mode: a saved local session)
 //   adoptSession    after signing in or creating an account
 //   expireSession   the server turned the session down: say so and go to /login
 //   signOut         the person leaves
@@ -61,33 +64,30 @@ function toSession(body: SessionBody, remember: boolean): AuthSession {
 
 // Start-up ---------------------------------------------------------------------------
 
+function localAuthSession(account: LocalAccount, remember: boolean): AuthSession {
+  return {
+    sessionId: `local:${account.user.username}`,
+    user: { ...account.user, lastLoginAt: new Date().toISOString() },
+    permissions: account.permissions,
+    expiresAt: null,
+    remember,
+  };
+}
+
 export async function restoreSession(): Promise<AuthState> {
   if (persistenceConfig.mode === "local") {
-    const now = new Date().toISOString();
+    // Nobody is let in by themselves: only a session saved when somebody signed in is restored.
+    const stored = readLocalSession();
+    const account = stored ? findLocalAccount(stored.username) : null;
 
-    set({
-      status: "authenticated",
-      session: {
-        sessionId: "local:brandassi",
-        user: {
-          id: LOCAL_USER_ID,
-          firstName: "Brandassi",
-          lastName: "",
-          username: "brandassi",
-          email: "",
-          phone: "",
-          role: "STUDENT",
-          status: "ACTIVE",
-          createdBy: null,
-          createdAt: now,
-          updatedAt: now,
-          lastLoginAt: now,
-        },
-        permissions: ["learning:use", "device:view-own", "device:rename-own", "audit:view-own"],
-        expiresAt: null,
-        remember: true,
-      },
-    });
+    if (stored === null || account === null) {
+      clearLocalSession();
+      set({ status: "anonymous", expired: false });
+
+      return state;
+    }
+
+    set({ status: "authenticated", session: localAuthSession(account, stored.remember) });
 
     return state;
   }
@@ -136,6 +136,17 @@ export async function revalidateSession(): Promise<void> {
   }
 }
 
+// Local mode: an account whose password was checked becomes the session.
+export function adoptLocalSession(account: LocalAccount, remember: boolean): AuthSession {
+  writeLocalSession(account.user.username, remember);
+
+  const session = localAuthSession(account, remember);
+
+  set({ status: "authenticated", session });
+
+  return session;
+}
+
 export function adoptSession(body: SessionBody & { token: string }, remember: boolean): AuthSession {
   writeToken(body.token, remember);
 
@@ -167,6 +178,11 @@ function expireSession(): void {
 
 export async function signOut(): Promise<void> {
   if (persistenceConfig.mode === "local") {
+    clearLocalSession();
+    queueFlash({ kind: "signed-out" });
+    set({ status: "anonymous", expired: false });
+    goToLogin();
+
     return;
   }
 

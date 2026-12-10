@@ -1,4 +1,6 @@
-import { adoptSession } from "./sessionService";
+import { persistenceConfig } from "../../persistence/config";
+import { adoptLocalSession, adoptSession } from "./sessionService";
+import { authenticateLocal } from "./localAccounts";
 import { ApiError, api } from "./authClient";
 import type { AuthSession, SessionBody } from "./authTypes";
 import { queueFlash } from "../notifications/notify";
@@ -35,6 +37,20 @@ export interface BootstrapInput {
 type Opened = SessionBody & { token: string };
 
 export async function signIn(input: SignInInput): Promise<AuthSession> {
+  if (persistenceConfig.mode === "local") {
+    const account = await authenticateLocal(input.identifier, input.password);
+
+    if (account === null) {
+      throw new ApiError("BAD_CREDENTIALS", "Usuário ou senha incorretos.", 401);
+    }
+
+    const local = adoptLocalSession(account, input.remember);
+
+    queueFlash({ kind: "login-success", name: local.user.firstName });
+
+    return local;
+  }
+
   const body = await api<Opened>("auth/login", { method: "POST", body: input, authenticated: false });
   const session = adoptSession(body, input.remember);
 

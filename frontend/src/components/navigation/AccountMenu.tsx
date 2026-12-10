@@ -42,11 +42,9 @@ export default function AccountMenu() {
           </span>
         </div>
 
-        {session.authentication === "credentials" && (
-          <button type="button" className="account__signout" onClick={() => void signOut()} aria-label="Sair">
-            <LogOut size={16} strokeWidth={1.6} aria-hidden="true" />
-          </button>
-        )}
+        <button type="button" className="account__signout" onClick={() => void signOut()} aria-label="Sair" title="Sair">
+          <LogOut size={16} strokeWidth={1.6} aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

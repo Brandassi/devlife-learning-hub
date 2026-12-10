@@ -112,7 +112,8 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (!session.userId || session.userId === "anonymous" || session.userId === "local") {
+    // The local mode has no server to hold a manager's feedback.
+    if (!session.userId || session.userId === "anonymous" || session.authentication === "local") {
       return;
     }
 
@@ -127,7 +128,7 @@ export default function Home() {
     return () => {
       active = false;
     };
-  }, [session.userId]);
+  }, [session.userId, session.authentication]);
 
   async function handleAckFeedback() {
     if (!managerFeedback || busyFeedback) {

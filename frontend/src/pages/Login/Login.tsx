@@ -4,6 +4,7 @@ import AuthShell from "../../components/auth/AuthShell";
 import SignInForm from "../../components/auth/SignInForm";
 import Button from "../../components/ui/Button";
 import { useRuntimeHealth } from "../../hooks/useRuntimeHealth";
+import { persistenceConfig } from "../../persistence/config";
 import { restoreSession } from "../../platform/auth/sessionService";
 import { readToken } from "../../platform/auth/tokenStore";
 
@@ -71,6 +72,13 @@ export default function Login() {
           )}
 
           <SignInForm next={next} />
+
+          {persistenceConfig.mode === "local" && (
+            <p className="auth-card__lead" data-testid="login-local-hint">
+              Modo local: contas de demonstração <strong>brandassi</strong>, <strong>estudante</strong> e <strong>gestor</strong>, senha{" "}
+              <strong>devlife</strong>. Cada conta guarda os próprios dados neste navegador.
+            </p>
+          )}
         </div>
       </div>
     </AuthShell>

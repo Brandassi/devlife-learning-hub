@@ -31,6 +31,8 @@ const SHARED_PREFIXES = [
   "devlife.auth.token",
   // Who is signed in, in the local mode: the same kind of credential.
   "devlife.auth.local-session",
+  // The last profile Firebase Authentication gave this browser (to start offline); it follows the account, not the data.
+  "devlife.auth.firebase-profile",
   "devlife.devices.",
   "devlife.flash.",
   "devlife.graph.",

@@ -75,6 +75,29 @@ function localAuthSession(account: LocalAccount, remember: boolean): AuthSession
 }
 
 export async function restoreSession(): Promise<AuthState> {
+  if (persistenceConfig.mode === "firebase") {
+    // Imported on use: the Firebase SDK is not part of what a local or MySQL build runs.
+    const { restoreFirebaseSession } = await import("./firebaseAuthService");
+    const outcome = await restoreFirebaseSession();
+
+    switch (outcome.kind) {
+      case "authenticated":
+        set({ status: "authenticated", session: outcome.session });
+        break;
+      case "disabled":
+        queueFlash({ kind: "session-expired" });
+        set({ status: "anonymous", expired: true });
+        break;
+      case "unreachable":
+        set({ status: "unreachable", message: outcome.message });
+        break;
+      default:
+        set({ status: "anonymous", expired: false });
+    }
+
+    return state;
+  }
+
   if (persistenceConfig.mode === "local") {
     // Nobody is let in by themselves: only a session saved when somebody signed in is restored.
     const stored = readLocalSession();
@@ -123,7 +146,7 @@ export async function restoreSession(): Promise<AuthState> {
 // stands. Only a server that answers and turns it down ends the session (api()
 // does that on a 401); an unreachable or failing server changes nothing.
 export async function revalidateSession(): Promise<void> {
-  if (persistenceConfig.mode === "local" || state.status !== "authenticated") {
+  if (persistenceConfig.mode === "local" || persistenceConfig.mode === "firebase" || state.status !== "authenticated") {
     return;
   }
 
@@ -134,6 +157,13 @@ export async function revalidateSession(): Promise<void> {
   } catch {
     // Not reachable yet (the poller will tell us), or rejected (expireSession already ran).
   }
+}
+
+// Firebase mode: the account Firebase Authentication accepted becomes the session.
+export function adoptFirebaseSession(session: AuthSession): AuthSession {
+  set({ status: "authenticated", session });
+
+  return session;
 }
 
 // Local mode: an account whose password was checked becomes the session.
@@ -177,6 +207,19 @@ function expireSession(): void {
 }
 
 export async function signOut(): Promise<void> {
+  if (persistenceConfig.mode === "firebase") {
+    const { signOutOfFirebase } = await import("./firebaseAuthService");
+
+    // What the learner did and was not sent yet goes first (never longer than a moment).
+    await Promise.race([flushLearningEvents().catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 1_500))]);
+    await signOutOfFirebase().catch(() => undefined);
+    queueFlash({ kind: "signed-out" });
+    set({ status: "anonymous", expired: false });
+    goToLogin();
+
+    return;
+  }
+
   if (persistenceConfig.mode === "local") {
     clearLocalSession();
     queueFlash({ kind: "signed-out" });
@@ -210,6 +253,21 @@ export function startSessionWatch(): void {
   }
 
   watching = true;
+
+  if (persistenceConfig.mode === "firebase") {
+    if (state.status === "authenticated") {
+      const { id, role } = state.session.user;
+
+      void import("./firebaseAuthService").then(({ watchFirebaseAccount }) =>
+        watchFirebaseAccount(id, role, () => {
+          queueFlash({ kind: "session-expired" });
+          void signOut();
+        }),
+      );
+    }
+
+    return;
+  }
 
   const check = () => {
     if (state.status === "authenticated") {

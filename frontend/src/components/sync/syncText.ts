@@ -21,6 +21,10 @@ export const modeLabels: Record<StorageMode, { title: string; detail: string }> 
     title: "Nuvem",
     detail: "O MySQL é o repositório oficial; o navegador guarda a cópia de trabalho.",
   },
+  firebase: {
+    title: "Firebase",
+    detail: "O Cloud Firestore guarda a cópia da sua conta; o navegador guarda a cópia de trabalho e continua funcionando sem conexão.",
+  },
 };
 
 export const connectionLabels: Record<ConnectionState, string> = {

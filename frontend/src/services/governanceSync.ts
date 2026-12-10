@@ -1,4 +1,4 @@
-import { persistenceConfig } from "../persistence/config";
+import { usesJavaBridge } from "../persistence/config";
 
 // How the governance exercises and the War Room Lab reach the Java bridge (MySQL). The browser's localStorage stays
 // the immediate cache (offline first): an action is saved there first and only then sent, in the background. What
@@ -91,9 +91,10 @@ export function setGovernanceTransport(custom?: GovernanceTransport): void {
   overridden = custom !== undefined;
 }
 
-// Without MySQL (storage.mode=local) there is nothing to send to: the browser's copy is all there is.
+// Without MySQL (storage.mode=local) there is nothing to send to: the browser's copy is all there is. The Firebase mode
+// does not carry governance records yet (docs/firebase.md): they stay on the device, per account.
 export function isGovernanceSyncEnabled(): boolean {
-  return overridden || persistenceConfig.mode !== "local";
+  return overridden || usesJavaBridge();
 }
 
 export function pushGovernanceRecords(

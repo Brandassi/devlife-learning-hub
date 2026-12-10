@@ -1,4 +1,4 @@
-import { persistenceConfig } from "./config";
+import { persistenceConfig, usesJavaBridge } from "./config";
 import { StorageError, toStorageError } from "./errors";
 import type { StorageErrorCode } from "./errors";
 import { request } from "./MySqlStorageProvider";
@@ -285,6 +285,7 @@ export function createEventDispatcher(deps: DispatcherDeps, options: Partial<Dis
 // The browser's own ------------------------------------------------------------------------------------------
 
 const FLUSH_EVERY_MS = Number(import.meta.env.VITE_EVENTS_FLUSH_MS) > 0 ? Number(import.meta.env.VITE_EVENTS_FLUSH_MS) : 15_000;
+// The bridge (mysql, hybrid) or Cloud Firestore (firebase) keeps the events; in local mode there is nowhere to send them.
 const enabled = persistenceConfig.mode !== "local";
 
 function newId(): string {
@@ -296,6 +297,10 @@ function newId(): string {
 }
 
 async function sendToBridge(events: QueuedEvent[]): Promise<BatchResponse> {
+  if (persistenceConfig.mode === "firebase") {
+    return (await import("./firestore/firestoreEvents")).sendEventsToFirestore(events);
+  }
+
   const body = events.map(({ id, eventType, conceptId, occurredAt, payload }) => ({ id, eventType, conceptId, occurredAt, payload }));
   const answer = (await request(`${persistenceConfig.apiUrl}/api/events/batch`, {
     method: "POST",
@@ -368,6 +373,10 @@ interface LearningSummary {
 }
 
 export async function fetchLearningSummary(since?: string, until?: string): Promise<LearningSummary> {
+  if (!usesJavaBridge()) {
+    throw new StorageError("STORAGE_DISABLED", "O resumo de aprendizagem depende do servidor Java e não existe no modo Firebase");
+  }
+
   const query = [since === undefined ? null : `since=${encodeURIComponent(since)}`, until === undefined ? null : `until=${encodeURIComponent(until)}`].filter(Boolean).join("&");
 
   return (await request(`${persistenceConfig.apiUrl}/api/events/summary${query === "" ? "" : `?${query}`}`)) as LearningSummary;
@@ -376,6 +385,10 @@ export async function fetchLearningSummary(since?: string, until?: string): Prom
 export async function fetchLearningFocusTotal(): Promise<number> {
   if (persistenceConfig.mode === "local") {
     return 0;
+  }
+
+  if (persistenceConfig.mode === "firebase") {
+    return (await import("./firestore/firestoreEvents")).focusTotalFromFirestore();
   }
 
   const result = (await request(`${persistenceConfig.apiUrl}/api/events/focus-total`)) as {

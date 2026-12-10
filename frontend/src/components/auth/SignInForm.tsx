@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { persistenceConfig } from "../../persistence/config";
 import { describeApiError } from "../../platform/auth/authClient";
 import { enterApp, signIn } from "../../platform/auth/authenticationService";
 import { notify } from "../../platform/notifications/notify";
@@ -20,7 +21,7 @@ export default function SignInForm({ next }: { next: string | null }) {
     event.preventDefault();
 
     const problems = {
-      identifier: identifier.trim() ? undefined : "Informe seu e-mail ou usuário.",
+      identifier: identifier.trim() ? undefined : persistenceConfig.mode === "firebase" ? "Informe seu e-mail." : "Informe seu e-mail ou usuário.",
       password: password ? undefined : "Informe sua senha.",
     };
 
@@ -47,7 +48,7 @@ export default function SignInForm({ next }: { next: string | null }) {
   return (
     <form className="auth-form" onSubmit={submit} noValidate>
       <Field
-        label="E-mail ou usuário"
+        label={persistenceConfig.mode === "firebase" ? "E-mail" : "E-mail ou usuário"}
         autoComplete="username"
         autoFocus
         value={identifier}

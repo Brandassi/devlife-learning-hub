@@ -2,7 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import Toaster from "./components/ui/Toaster";
-import { persistenceConfig } from "./persistence/config";
+import { persistenceConfig, usesJavaBridge } from "./persistence/config";
 import "./index.css";
 // The corporate theme (the default): the half generated from index.css, the brand mark, and the hand-written tokens.
 // Every rule of the theme is scoped to <html data-theme-preview="bahia-corporate">; the dark theme is index.css alone.
@@ -40,16 +40,27 @@ async function start() {
   const { startDeviceRegistry, takeNewRegistration } = await import("./platform/device/deviceStore");
 
   startDeviceRegistry();
-  const local = persistenceConfig.mode === "local";
+  const bridge = usesJavaBridge();
 
-  if (!local) {
+  if (bridge) {
     const { resolveApiUrl } = await import("./platform/runtime/apiUrl");
     await resolveApiUrl();
   }
 
   const { restoreSession, startSessionWatch } = await import("./platform/auth/sessionService");
   const { queueFlash, showFlashes } = await import("./platform/notifications/notify");
-  const auth = await restoreSession();
+  let auth;
+
+  try {
+    auth = await restoreSession();
+  } catch (error) {
+    // A Firebase build without its settings: said plainly, never a silent fallback to some profile.
+    const { default: SetupError } = await import("./components/auth/FirebaseSetupError");
+
+    ReactDOM.createRoot(document.getElementById("root")!).render(<SetupError error={error} />);
+
+    return;
+  }
 
   updateDiagnostics(
     { signedInAs: auth.status === "authenticated" ? auth.session.user.id : null },
@@ -60,9 +71,8 @@ async function start() {
 
   // The toasts that were waiting for this page (signed in, session expired...).
   const announce = () => window.setTimeout(showFlashes, 350);
-  const startHealthMonitor = local
-    ? undefined
-    : (await import("./platform/runtime/healthMonitor")).startHealthMonitor;
+  // The health poller asks the Java bridge; Firebase has its own signals (the sync status and the connection).
+  const startHealthMonitor = bridge ? (await import("./platform/runtime/healthMonitor")).startHealthMonitor : undefined;
 
   if (auth.status !== "authenticated") {
     const { default: LoginApp } = await import("./pages/Login/LoginApp");

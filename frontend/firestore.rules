@@ -1,0 +1,169 @@
+rules_version = '2';
+
+// DevLife on Cloud Firestore. Everything is denied unless a rule below allows it, and every rule starts from who is
+// asking (request.auth.uid) and what their profile in users/{uid} says. The browser is never trusted with a role:
+//
+//   - a person creates their own profile, and only as an active STUDENT;
+//   - afterwards the role and the status change only by an administrator, and never one's own;
+//   - the learning data (users/{uid}/...) belongs to that uid alone; leaders (ADMIN, MANAGER) may only read progress;
+//   - a disabled account reads its own profile (to learn why) and nothing else.
+//
+// The first administrator is made out of band (scripts/firebase/grantRole.mjs, with the owner's own credentials).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profileOf(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function hasProfile(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid));
+    }
+
+    // Signed in, with a profile, and not disabled.
+    function active() {
+      return signedIn() && hasProfile(request.auth.uid) && profileOf(request.auth.uid).status == 'ACTIVE';
+    }
+
+    function roleIs(role) {
+      return active() && profileOf(request.auth.uid).role == role;
+    }
+
+    function isAdmin() {
+      return roleIs('ADMIN');
+    }
+
+    function isLeader() {
+      return roleIs('ADMIN') || roleIs('MANAGER');
+    }
+
+    function owns(uid) {
+      return active() && request.auth.uid == uid;
+    }
+
+    function shortText(value, max) {
+      return value is string && value.size() <= max;
+    }
+
+    // users/{uid} -------------------------------------------------------------------------------------------------
+
+    match /users/{uid} {
+      // A person reads their own profile even before it exists (the app asks) and even when disabled.
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow get, list: if isLeader();
+
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'username', 'phone', 'email', 'role', 'status', 'courseId', 'createdBy', 'createdAt', 'updatedAt', 'lastLoginAt'])
+        && request.resource.data.role == 'STUDENT'
+        && request.resource.data.status == 'ACTIVE'
+        && request.resource.data.createdBy == null
+        && shortText(request.resource.data.firstName, 80)
+        && shortText(request.resource.data.lastName, 80)
+        && shortText(request.resource.data.username, 32)
+        && shortText(request.resource.data.phone, 30)
+        && shortText(request.resource.data.email, 200);
+
+      // The person edits their own details, never the role, the status or who created the account.
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstName', 'lastName', 'phone', 'courseId', 'lastLoginAt', 'updatedAt']);
+
+      // An administrator manages somebody else's account (and cannot change their own role or status: another
+      // administrator does that).
+      allow update: if isAdmin()
+        && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role', 'status', 'firstName', 'lastName', 'phone', 'courseId', 'updatedAt'])
+        && request.resource.data.role in ['ADMIN', 'MANAGER', 'MODERATOR', 'STUDENT']
+        && request.resource.data.status in ['ACTIVE', 'DISABLED'];
+
+      // Accounts are never deleted: a user is disabled.
+      allow delete: if false;
+
+      // The learner's records, the feed, the operation log, conflicts, devices, history and events ---------------
+
+      match /records/{id} {
+        allow read: if owns(uid) || isLeader();
+        allow create, update: if owns(uid)
+          && id.matches('^(progress|timeline|reviews|practice|notes|mastery)__.{1,200}$')
+          && request.resource.data.keys().hasOnly(['section', 'key', 'version', 'deleted', 'valueJson', 'deviceId', 'openConflictId', 'updatedAt'])
+          && request.resource.data.section in ['progress', 'timeline', 'reviews', 'practice', 'notes', 'mastery']
+          && request.resource.data.version is int
+          && request.resource.data.version >= 0
+          && request.resource.data.deleted is bool
+          && (request.resource.data.valueJson == null || shortText(request.resource.data.valueJson, 600000));
+        // Records are never deleted: a deletion is a tombstone (deleted: true) that the other devices receive.
+        allow delete: if false;
+      }
+
+      match /changes/{id} {
+        allow read: if owns(uid);
+        allow create: if owns(uid)
+          && id.matches('^[0-9]{12}$')
+          && request.resource.data.seq is int
+          && request.resource.data.kind in ['UPSERT', 'DELETE']
+          && (request.resource.data.valueJson == null || shortText(request.resource.data.valueJson, 600000));
+        allow update, delete: if false;
+      }
+
+      match /ops/{id} {
+        allow read: if owns(uid);
+        allow create: if owns(uid) && request.resource.data.status in ['APPLIED', 'MERGED', 'CONFLICT', 'NOOP'];
+        allow update, delete: if false;
+      }
+
+      match /conflicts/{id} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && id.matches('^[0-9]{1,12}$');
+        allow delete: if false;
+      }
+
+      match /sync/{id} {
+        allow read: if owns(uid);
+        allow create, update: if owns(uid) && id == 'cursor'
+          && request.resource.data.headSeq is int
+          && request.resource.data.epoch is int
+          && request.resource.data.minSeq is int;
+        allow delete: if false;
+      }
+
+      match /devices/{id} {
+        allow read: if owns(uid) || isAdmin();
+        allow create, update: if owns(uid) && shortText(id, 120);
+        allow delete: if false;
+      }
+
+      match /history/{id} {
+        allow read: if owns(uid);
+        allow create: if owns(uid);
+        allow update, delete: if false;
+      }
+
+      match /events/{id} {
+        allow read: if owns(uid) || isLeader();
+        allow create, update: if owns(uid)
+          && request.resource.data.eventType in ['LESSON_STARTED', 'VIDEO_MILESTONE', 'EXERCISE_SUBMITTED', 'REVIEW_PASSED', 'REVIEW_FAILED', 'NOTE_TAKEN', 'SESSION_FOCUS_TICK']
+          && request.resource.data.focusSeconds is number;
+        allow delete: if false;
+      }
+    }
+
+    // Usernames: a claim so two accounts cannot share one. Nobody can read them (no e-mail, no enumeration): the
+    // check happens when the claim is written, because a second claim for the same name is an update, and updates are refused.
+    match /usernames/{name} {
+      allow create: if signedIn()
+        && name.matches('^[a-z0-9][a-z0-9._-]{2,31}$')
+        && request.resource.data.keys().hasOnly(['uid', 'claimedAt'])
+        && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if false;
+    }
+
+    // Anything not named above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

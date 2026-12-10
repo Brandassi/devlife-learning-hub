@@ -1,5 +1,5 @@
 import { persistenceConfig } from "../../persistence/config";
-import { adoptLocalSession, adoptSession } from "./sessionService";
+import { adoptFirebaseSession, adoptLocalSession, adoptSession } from "./sessionService";
 import { authenticateLocal } from "./localAccounts";
 import { ApiError, api } from "./authClient";
 import type { AuthSession, SessionBody } from "./authTypes";
@@ -37,6 +37,15 @@ export interface BootstrapInput {
 type Opened = SessionBody & { token: string };
 
 export async function signIn(input: SignInInput): Promise<AuthSession> {
+  if (persistenceConfig.mode === "firebase") {
+    const { signInWithFirebase } = await import("./firebaseAuthService");
+    const session = adoptFirebaseSession(await signInWithFirebase(input.identifier, input.password, input.remember));
+
+    queueFlash({ kind: "login-success", name: session.user.firstName });
+
+    return session;
+  }
+
   if (persistenceConfig.mode === "local") {
     const account = await authenticateLocal(input.identifier, input.password);
 
@@ -60,6 +69,15 @@ export async function signIn(input: SignInInput): Promise<AuthSession> {
 }
 
 export async function registerAccount(input: RegistrationInput): Promise<AuthSession> {
+  if (persistenceConfig.mode === "firebase") {
+    const { registerWithFirebase } = await import("./firebaseAuthService");
+    const session = adoptFirebaseSession(await registerWithFirebase(input));
+
+    queueFlash({ kind: "registration-success", name: session.user.firstName });
+
+    return session;
+  }
+
   const body = await api<Opened>("auth/register", { method: "POST", body: input, authenticated: false });
   const session = adoptSession(body, false);
 
@@ -71,6 +89,11 @@ export async function registerAccount(input: RegistrationInput): Promise<AuthSes
 // Whether the platform still waits for its first administrator. A server that
 // cannot be asked answers null, so the login screen can say so.
 export async function isBootstrapAvailable(): Promise<boolean | null> {
+  // Nobody becomes an administrator by being the first to arrive: see docs/firebase.md.
+  if (persistenceConfig.mode === "firebase") {
+    return false;
+  }
+
   try {
     return (await api<{ available: boolean }>("auth/bootstrap", { authenticated: false })).available;
   } catch (error) {
@@ -83,6 +106,10 @@ export async function isBootstrapAvailable(): Promise<boolean | null> {
 }
 
 export async function createBootstrapAdministrator(input: BootstrapInput): Promise<AuthSession> {
+  if (persistenceConfig.mode === "firebase") {
+    throw new ApiError("FORBIDDEN", "No modo Firebase o primeiro administrador é criado pelo proprietário do projeto, não pelo navegador.", 403);
+  }
+
   const body = await api<Opened>("auth/bootstrap", { method: "POST", body: input, authenticated: false });
   const session = adoptSession(body, false);
 

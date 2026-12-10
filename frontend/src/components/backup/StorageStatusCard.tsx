@@ -28,6 +28,11 @@ const MODES = {
     description:
       "Cada alteração é gravada no navegador e no MySQL. Se o banco cair, o navegador continua com tudo e o banco recupera o atraso depois.",
   },
+  firebase: {
+    title: "Firebase (navegador + Cloud Firestore)",
+    description:
+      "Cada alteração é gravada no navegador e sincronizada com o Cloud Firestore da sua conta. Sem conexão, o navegador continua com tudo e a sincronização recupera o atraso depois.",
+  },
 } as const;
 
 const STATES: Record<SyncState, { label: string; tone: "ok" | "warn" | "bad" | "idle" }> = {

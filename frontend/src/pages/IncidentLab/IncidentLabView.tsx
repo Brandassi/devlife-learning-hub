@@ -20,12 +20,15 @@ import {
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import { Link } from "react-router-dom";
+import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
+import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { paths } from "../../routes";
 import { triggerLessonConfetti } from "../../services/celebrationService";
+import { buildIncidentDraft } from "../../services/studyNotesBridge";
 import {
   getIncidentResolutions,
   getDailyIncidentHistory,
@@ -475,7 +478,7 @@ export default function IncidentLabView() {
               <h2 id="incident-active-title" className="card-title">
                 {activeScenario.title}
               </h2>
-              <p className="incident-workspace__context">{activeScenario.simpleContext}</p>
+              <p className="incident-workspace__context"><GlossaryHighlighter text={activeScenario.simpleContext} /></p>
             </div>
 
             {isResolved && (
@@ -498,7 +501,7 @@ export default function IncidentLabView() {
               <ShieldCheck size={17} aria-hidden="true" />
               <strong>Regra de Governança de APIs Aplicada</strong>
             </div>
-            <p>{activeScenario.governanceRule}</p>
+            <p><GlossaryHighlighter text={activeScenario.governanceRule} /></p>
           </aside>
 
           <section className="incident-learning-card" aria-labelledby="incident-learning-title">
@@ -663,7 +666,7 @@ export default function IncidentLabView() {
           )}
 
           <form className="lesson-challenge__form" onSubmit={handleValidateDiagnosis}>
-            <p className="lesson-challenge__question">{activeScenario.question}</p>
+            <p className="lesson-challenge__question"><GlossaryHighlighter text={activeScenario.question} /></p>
 
             <div className="incident-hints">
               <Button
@@ -680,7 +683,7 @@ export default function IncidentLabView() {
                 <div className="incident-hint-box" aria-live="polite" aria-relevant="additions text">
                   {activeScenario.hints.slice(0, revealedHintCount).map((hint, index) => (
                     <p className="incident-hint-box__item" key={`${activeScenario.id}-hint-${index + 1}`}>
-                      <strong>Pista {index + 1}:</strong> {hint}
+                      <strong>Pista {index + 1}:</strong> <GlossaryHighlighter text={hint} />
                     </p>
                   ))}
                 </div>
@@ -758,7 +761,7 @@ export default function IncidentLabView() {
                     </>
                   )}
                 </div>
-                <p className="lesson-challenge__feedback-text">{validatedOption.explanation}</p>
+                <p className="lesson-challenge__feedback-text"><GlossaryHighlighter text={validatedOption.explanation} /></p>
               </div>
             )}
 
@@ -803,6 +806,15 @@ export default function IncidentLabView() {
             )}
 
             <div className="lesson-challenge__actions">
+              <MeetingBridgeButton
+                label="Levar para 1:1"
+                buildDraft={() =>
+                  buildIncidentDraft(
+                    activeScenario,
+                    activeScenario.options.find((option) => option.id === selectedOptionId)?.text,
+                  )
+                }
+              />
               {!isResolved ? (
                 <Button
                   type="submit"

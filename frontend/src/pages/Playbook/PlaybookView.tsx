@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
+import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
@@ -22,6 +24,7 @@ import ProgressBar from "../../components/ui/ProgressBar";
 import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { paths } from "../../routes";
 import { GATEWAY_PLAYBOOK_CHAPTER, getPlaybookChaptersWithStatus } from "../../services/architecturePlaybookService";
+import { buildTrapDraft } from "../../services/studyNotesBridge";
 
 export default function PlaybookView() {
   const { hash } = useLocation();
@@ -110,17 +113,17 @@ export default function PlaybookView() {
                 <div className="playbook-chapter__meta">
                   <span className="playbook-chapter__module-tag">Referência · Governança de APIs</span>
                   <h2 className="card-title playbook-chapter__title">{GATEWAY_PLAYBOOK_CHAPTER.title}</h2>
-                  <p className="playbook-chapter__subtitle">Checklist didático para corrigir solicitações antes de reenviar à homologação.</p>
+                  <p className="playbook-chapter__subtitle"><GlossaryHighlighter text="Checklist didático para corrigir solicitações antes de reenviar à homologação." /></p>
                 </div>
               </div>
               <div className="playbook-chapter__body">
                 <section className="playbook-section">
                   <h3 className="playbook-section__title">Regras de configuração e segurança</h3>
                   <ul className="playbook-rules">
-                    <li>Use nome em kebab-case com prefixo de domínio e documente propósito e squad responsável.</li>
-                    <li>Configure upstream interno .svc.cluster.local, timeout de até 5000 ms (recomendado até 3000 ms) e no máximo dois retries.</li>
-                    <li>Cadastre consumidores e cota positiva; valide autenticação segura e escopos mínimos no formato acao:recurso.</li>
-                    <li>Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar.</li>
+                    <li><GlossaryHighlighter text="Use nome em kebab-case com prefixo de domínio e documente propósito e squad responsável." /></li>
+                    <li><GlossaryHighlighter text="Configure upstream interno .svc.cluster.local, timeout de até 5000 ms (recomendado até 3000 ms) e no máximo dois retries." /></li>
+                    <li><GlossaryHighlighter text="Cadastre consumidores e cota positiva; valide autenticação segura e escopos mínimos no formato acao:recurso." /></li>
+                    <li><GlossaryHighlighter text="Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar." /></li>
                   </ul>
                   <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir o Estúdio e a Fila de Governança →</Link>
                 </section>
@@ -163,7 +166,7 @@ export default function PlaybookView() {
                     </div>
 
                     <h2 className="card-title playbook-chapter__title">{chapter.title}</h2>
-                    <p className="playbook-chapter__subtitle">{chapter.subtitle}</p>
+                    <p className="playbook-chapter__subtitle"><GlossaryHighlighter text={chapter.subtitle} /></p>
                   </div>
 
                   <div className="playbook-chapter__header-actions">
@@ -221,12 +224,12 @@ export default function PlaybookView() {
 
                             {trap.analogy && (
                               <p className="playbook-trap-card__analogy">
-                                <strong>Analogia do dia a dia:</strong> {trap.analogy}
+                                <strong>Analogia do dia a dia:</strong> <GlossaryHighlighter text={trap.analogy} />
                               </p>
                             )}
 
                             <p className="playbook-trap-card__what-happens">
-                              <strong>Por que dá ruim em produção:</strong> {trap.whatHappens}
+                              <strong>Por que dá ruim em produção:</strong> <GlossaryHighlighter text={trap.whatHappens} />
                             </p>
 
                             <div className="playbook-diff-grid">
@@ -254,7 +257,8 @@ export default function PlaybookView() {
                                 <Lightbulb size={15} strokeWidth={2.1} aria-hidden="true" />
                                 <strong>Dica Prática de Ouro (Como o time sênior resolve)</strong>
                               </div>
-                              <p className="playbook-solution-box__text">{trap.howToAvoid}</p>
+                              <p className="playbook-solution-box__text"><GlossaryHighlighter text={trap.howToAvoid} /></p>
+                              <MeetingBridgeButton label="Dúvida de 1:1" buildDraft={() => buildTrapDraft(trap)} />
                             </div>
                           </div>
                         ))}
@@ -272,7 +276,7 @@ export default function PlaybookView() {
                             <span className="playbook-rules__bullet" aria-hidden="true">
                               ✓
                             </span>
-                            <span>{rule}</span>
+                            <span><GlossaryHighlighter text={rule} /></span>
                           </li>
                         ))}
                       </ul>
@@ -286,7 +290,7 @@ export default function PlaybookView() {
                             Blueprint de Produção · {chapter.productionSnippet.fileName}
                           </h3>
                           <p className="playbook-section__desc">
-                            {chapter.productionSnippet.description}
+                            <GlossaryHighlighter text={chapter.productionSnippet.description} />
                           </p>
                         </div>
 

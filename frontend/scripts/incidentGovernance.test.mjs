@@ -62,7 +62,7 @@ test("apprentice glossary catalog is complete, unique and has no empty explanati
   assert.equal(new Set(terms.map((item) => item.id)).size, terms.length);
   assert.equal(new Set(terms.map((item) => item.term.toLocaleLowerCase("pt-BR"))).size, terms.length);
   for (const item of terms) {
-    for (const field of ["id", "term", "category", "simpleMeaning", "realLifeAnalogy", "devlifeContext"]) {
+    for (const field of ["id", "term", "category", "simpleDefinition", "everydayAnalogy", "technicalContext"]) {
       assert.equal(typeof item[field], "string");
       assert.ok(item[field].trim(), `${item.id} has an empty ${field}`);
     }

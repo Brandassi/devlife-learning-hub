@@ -153,6 +153,20 @@ test("the theme preview key is the browser's, not the learner's: it does not mak
   assert.equal([...s.map.keys()].some((key) => key.startsWith("devlife.stash.") && key.includes("devlife.theme.")), false, "and never stashed");
 });
 
+test("the sidebar preference is the browser's, not the learner's: it stays put and is never set aside", () => {
+  const s = new MemoryStorage();
+
+  s.setItem("devlife.sidebar.collapsed.v1", "true");
+  assert.equal(own.readStorageState(s).generation, "fresh", "a preference is not learning data");
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "fresh");
+
+  learner(s, "ana");
+  own.bindLocalDataToUser(ANA, s);
+  assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+  assert.equal(s.getItem("devlife.sidebar.collapsed.v1"), "true");
+  assert.equal([...s.map.keys()].some((key) => key.startsWith("devlife.stash.") && key.includes("devlife.sidebar.")), false);
+});
+
 test("the learning event queue is the learner's: it goes aside with its owner and never waits for somebody else's session", () => {
   const s = new MemoryStorage();
 

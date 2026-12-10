@@ -1,4 +1,5 @@
 import ConflictDrawer from "../components/conflicts/ConflictDrawer";
+import BridgeToastHost from "../components/mentorship/BridgeToastHost";
 import CourseCompletedModal from "../components/courses/CourseCompletedModal";
 import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
@@ -23,6 +24,7 @@ export default function MainLayout({
 
       <ConflictDrawer />
       <CourseCompletedModal />
+      <BridgeToastHost />
     </div>
     </CommandBarProvider>
   );

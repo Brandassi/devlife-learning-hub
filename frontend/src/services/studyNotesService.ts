@@ -6,6 +6,8 @@ export interface MeetingQuestion {
   context: string;
   status: "PENDING" | "RESOLVED";
   createdAt: string;
+  // The page the question was raised from (a path inside the app), when it came from one.
+  originUrl?: string;
 }
 
 export interface StudyNote {
@@ -78,6 +80,47 @@ export async function addQuestion(title: string, context: string): Promise<Meeti
   write({ ...state, questions: [question, ...state.questions] });
 
   return question;
+}
+
+export interface QuestionSource {
+  title: string;
+  context: string;
+  originUrl?: string;
+}
+
+const squash = (value: string): string => value.replace(/\s+/g, " ").trim().toLocaleLowerCase("pt-BR");
+
+// Adds a question raised from another page. An identical question that is still PENDING is not added twice:
+// clicking "save" again returns the one already there.
+export async function addQuestionFromSource(source: QuestionSource): Promise<{ question: MeetingQuestion; created: boolean }> {
+  const title = source.title.trim();
+
+  if (!title) {
+    throw new Error("O título da dúvida é obrigatório.");
+  }
+
+  const state = read();
+  const existing = state.questions.find(
+    (question) => question.status === "PENDING" && squash(question.title) === squash(title) && squash(question.context) === squash(source.context),
+  );
+
+  if (existing) {
+    return { question: existing, created: false };
+  }
+
+  const question = await addQuestion(title, source.context);
+  const origin = source.originUrl?.startsWith("/") && !source.originUrl.startsWith("//") ? source.originUrl : undefined;
+
+  if (!origin) {
+    return { question, created: true };
+  }
+
+  const withOrigin: MeetingQuestion = { ...question, originUrl: origin };
+  const latest = read();
+
+  write({ ...latest, questions: latest.questions.map((item) => (item.id === question.id ? withOrigin : item)) });
+
+  return { question: withOrigin, created: true };
 }
 
 export async function toggleQuestionStatus(id: string): Promise<MeetingQuestion | null> {

@@ -1,5 +1,7 @@
-import { Check, Layers, Lightbulb, RotateCcw, Shuffle } from "lucide-react";
+import { Check, Layers, Lightbulb, Play, RotateCcw, Shuffle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import JavaPlaygroundConsole from "../../components/code/JavaPlaygroundConsole";
+import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import { paths } from "../../routes";
 import {
@@ -9,6 +11,7 @@ import {
   saveCardMastery,
   shuffleCards,
 } from "../../services/drillCardsService";
+import { buildFlashcardDraft } from "../../services/studyNotesBridge";
 import type { DrillCardCategory, DrillCardDifficulty } from "../../types/drillCards";
 
 type CategoryFilter = DrillCardCategory | "all";
@@ -69,6 +72,7 @@ export default function DrillCardsView() {
   const [deck, setDeck] = useState(() => getCardsByCategory("all"));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [consoleCardId, setConsoleCardId] = useState<string | null>(null);
   const [mastered, setMastered] = useState<Set<string>>(() => getMasteredCardIds());
 
   const card = deck[index];
@@ -81,6 +85,7 @@ export default function DrillCardsView() {
     if (next < 0 || next >= deck.length) return;
     setIndex(next);
     setFlipped(false);
+    setConsoleCardId(null);
   }, [deck.length]);
 
   const selectCategory = (next: CategoryFilter) => {
@@ -88,12 +93,14 @@ export default function DrillCardsView() {
     setDeck(getCardsByCategory(next));
     setIndex(0);
     setFlipped(false);
+    setConsoleCardId(null);
   };
 
   const shuffleDeck = () => {
     setDeck((current) => shuffleCards(current));
     setIndex(0);
     setFlipped(false);
+    setConsoleCardId(null);
   };
 
   const toggleMastery = () => {
@@ -199,6 +206,21 @@ export default function DrillCardsView() {
                 </div>
                 <p className="drill-card-answer">{card.answerSummary}</p>
                 <pre className="drill-card-code"><code>{highlightJava(card.codeSnippet)}</code></pre>
+                {/* The console is part of the back face: a click inside it must not flip the card. */}
+                <div className="drill-card-playground" onClick={(event) => event.stopPropagation()}>
+                  <div className="drill-card-actions">
+                    {consoleCardId !== card.id ? (
+                      <button type="button" className="drill-cards-button drill-card-run" onClick={() => setConsoleCardId(card.id)}>
+                        <Play size={15} aria-hidden="true" />
+                        Testar Execução no Console
+                      </button>
+                    ) : null}
+                    <MeetingBridgeButton label="Dúvida de 1:1" buildDraft={() => buildFlashcardDraft(card)} />
+                  </div>
+                  {consoleCardId === card.id ? (
+                    <JavaPlaygroundConsole key={card.id} code={card.codeSnippet} snippetId={card.id} onClose={() => setConsoleCardId(null)} />
+                  ) : null}
+                </div>
                 <p className="drill-card-explanation">{card.explanation}</p>
                 {card.practicalTip ? (
                   <div className="drill-card-tip">

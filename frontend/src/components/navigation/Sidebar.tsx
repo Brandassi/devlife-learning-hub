@@ -1,4 +1,4 @@
-import { Menu, Play, X } from "lucide-react";
+import { Menu, PanelLeftClose, PanelLeftOpen, Play, Search, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
@@ -9,9 +9,11 @@ import type { NavigationItem } from "../../platform/experience/navigation";
 import { isManager as isManagerRole } from "../../platform/identity/permissions";
 import { paths } from "../../routes";
 import { getProgressSnapshot } from "../../services/progressService";
+import { useCommandBar } from "../search/commandBarContext";
 import SearchTrigger from "../search/SearchTrigger";
 import ConflictIndicator from "../conflicts/ConflictIndicator";
 import AccountMenu from "./AccountMenu";
+import { isSidebarShortcut, sidebarToggleA11y, toggleSidebarCollapse, useSidebarCollapsed } from "./sidebarState";
 import ThemeToggle from "./ThemeToggle";
 
 type Item = Pick<NavigationItem, "label" | "to"> & { icon: LucideIcon };
@@ -20,6 +22,8 @@ export default function Sidebar() {
   const { session, signedIn, mode } = useAuth();
   const location = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const { open: openPalette } = useCommandBar();
+  const collapsed = useSidebarCollapsed();
 
   useProgressRevision();
   const progress = getProgressSnapshot();
@@ -35,6 +39,29 @@ export default function Sidebar() {
       : null;
 
   const groups = !signedIn ? [] : navigationFor(mode ?? undefined, session);
+
+  // Ctrl/Cmd + B and "[" fold the sidebar. It only exists as a rail on the desktop: on the phone the drawer rules.
+  useEffect(() => {
+    if (!signedIn) {
+      return undefined;
+    }
+
+    function handleShortcut(event: KeyboardEvent) {
+      if (window.matchMedia("(max-width: 820px)").matches || !isSidebarShortcut(event)) {
+        return;
+      }
+      // "[" must not fold the menu under an open dialog.
+      if (event.key === "[" && document.querySelector('[aria-modal="true"]')) {
+        return;
+      }
+
+      event.preventDefault();
+      toggleSidebarCollapse();
+    }
+
+    document.addEventListener("keydown", handleShortcut);
+    return () => document.removeEventListener("keydown", handleShortcut);
+  }, [signedIn]);
 
   useEffect(() => {
     if (!isMobileOpen) {
@@ -65,6 +92,18 @@ export default function Sidebar() {
           <Menu size={20} strokeWidth={1.8} aria-hidden="true" />
         </button>
         <span className="mobile-topbar__brand">Devlife</span>
+        {signedIn && (
+          <button
+            type="button"
+            className="mobile-topbar__search"
+            aria-label="Abrir paleta de comandos"
+            aria-keyshortcuts="Control+K Meta+K"
+            onClick={openPalette}
+          >
+            <Search size={18} strokeWidth={1.8} aria-hidden="true" />
+            <kbd>Ctrl K</kbd>
+          </button>
+        )}
       </header>
 
       {isMobileOpen && (
@@ -78,12 +117,23 @@ export default function Sidebar() {
 
       <aside
         id="app-sidebar"
-        className={`sidebar${isMobileOpen ? " sidebar--mobile-open" : ""}`}
+        className={`sidebar${isMobileOpen ? " sidebar--mobile-open" : ""}${collapsed ? " sidebar--collapsed" : ""}`}
         data-path={location.pathname}
       >
         <div className="sidebar__top">
           <div className="sidebar__brand-block">
             <h1 className="sidebar__brand">Devlife</h1>
+            {signedIn && (
+              <button
+                type="button"
+                className="sidebar__collapse-toggle"
+                aria-controls="app-sidebar"
+                onClick={() => toggleSidebarCollapse()}
+                {...sidebarToggleA11y(collapsed)}
+              >
+                {collapsed ? <PanelLeftOpen size={18} strokeWidth={1.7} aria-hidden="true" /> : <PanelLeftClose size={18} strokeWidth={1.7} aria-hidden="true" />}
+              </button>
+            )}
             <button
               type="button"
               className="sidebar__mobile-close"
@@ -94,9 +144,9 @@ export default function Sidebar() {
             </button>
           </div>
 
-          {!isManager && (
+          {signedIn && (
             <div className="sidebar__search">
-              <SearchTrigger />
+              <SearchTrigger label="Comandos e busca" title={collapsed ? "Comandos e busca (Ctrl+K)" : undefined} />
             </div>
           )}
 
@@ -122,12 +172,13 @@ export default function Sidebar() {
                           to={item.to}
                           end={item.to === paths.home || item.to === paths.platform}
                           onClick={() => setIsMobileOpen(false)}
+                          title={collapsed ? item.label : undefined}
                           className={({ isActive }) =>
                             `sidebar__link${isActive ? " sidebar__link--active" : ""}`
                           }
                         >
                           <item.icon size={18} strokeWidth={1.6} aria-hidden="true" />
-                          {item.label}
+                          <span className="sidebar__link-text">{item.label}</span>
                         </NavLink>
                       </li>
                     ))}

@@ -32,6 +32,8 @@ const SHARED_PREFIXES = [
   "devlife.graph.",
   // How the app looks (the theme preview): a preference of this browser, not of whoever is signed in.
   "devlife.theme.",
+  // Whether the sidebar is folded: the same kind of browser preference.
+  "devlife.sidebar.",
   // This module's own bookkeeping: the owner, the storage version and what is set aside.
   OWNER_KEY,
   "devlife.storage.",

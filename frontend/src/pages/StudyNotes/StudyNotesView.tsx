@@ -1,5 +1,6 @@
 import { BookOpen, Check, RotateCcw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import { paths } from "../../routes";
 import {
@@ -128,7 +129,8 @@ export default function StudyNotesView() {
               {pending.map((question) => (
                 <li className="question-card" key={question.id}>
                   <h3>{question.title}</h3>
-                  {question.context && <p>{question.context}</p>}
+                  {question.context && <p className="question-card__context">{question.context}</p>}
+                  {question.originUrl && <Link className="question-card__origin" to={question.originUrl}>Ver origem →</Link>}
                   <div className="question-card__actions">
                     <button type="button" onClick={() => void toggle(question.id)}><Check size={15} aria-hidden="true" /> Marcar como Esclarecido</button>
                     <button type="button" className="question-card__danger" onClick={() => void remove(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
@@ -147,7 +149,8 @@ export default function StudyNotesView() {
                 {resolved.map((question) => (
                   <li className="question-card question-card--resolved" key={question.id}>
                     <h3>{question.title}</h3>
-                    {question.context && <p>{question.context}</p>}
+                    {question.context && <p className="question-card__context">{question.context}</p>}
+                  {question.originUrl && <Link className="question-card__origin" to={question.originUrl}>Ver origem →</Link>}
                     <div className="question-card__actions">
                       <button type="button" onClick={() => void toggle(question.id)}><RotateCcw size={15} aria-hidden="true" /> Reabrir</button>
                       <button type="button" className="question-card__danger" onClick={() => void remove(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>

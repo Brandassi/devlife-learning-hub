@@ -43,8 +43,8 @@ test.after(() => vite.close());
 // The server today grants every permission to every role; the browser must not take that at face value.
 const EVERYTHING = [...permissions.PERMISSIONS];
 const ADMIN_ONLY = [
-  "admin:manual-sync", "sync:view", "device:view-all", "audit:view-all", "platform:view", "analytics:view-all",
-  "recovery:use", "user:manage", "user:create-administrator",
+  "admin:manual-sync", "audit:view-all", "platform:view", "analytics:view-all",
+  "user:manage", "user:create-administrator",
 ];
 
 function sessionOf(role, granted = EVERYTHING) {
@@ -123,7 +123,7 @@ test("the platform session carries the real role of the user: a student stays a 
 test("a student cannot open any administrative route and keeps every learning one", () => {
   const student = sessionOf("STUDENT");
 
-  for (const path of ["/platform", "/platform/analytics", "/users", "/roles", "/devices", "/sync", "/recovery", "/manager", "/manager/x"]) {
+  for (const path of ["/platform", "/platform/analytics", "/users", "/roles", "/manager", "/manager/x"]) {
     assert.equal(permissions.canAccessRoute(student, path), false, path);
   }
 
@@ -170,7 +170,7 @@ test("the sidebar of the manager is the executive view and the administrator's h
 
   assert.deepEqual(admin.map((group) => group.id), ["learning", "platform"]);
 
-  for (const path of ["/platform", "/users", "/devices", "/sync", "/recovery", "/manager", "/playbook", "/glossary"]) {
+  for (const path of ["/platform", "/users", "/manager", "/playbook", "/glossary"]) {
     assert.ok(links.includes(path), path);
   }
 });

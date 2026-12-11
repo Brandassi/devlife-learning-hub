@@ -93,7 +93,8 @@ test("an administrator lists accounts, changes roles and status; a student canno
   await assert.rejects(() => users.updateUser(student.uid, { email: "outro@example.test" }), (error) => error.code === "NOT_SUPPORTED");
   await assert.rejects(() => users.createUser({ firstName: "x", lastName: "y", username: "xy", phone: "", email: "x@y.test", password: "12345678", confirmPassword: "12345678", role: "STUDENT" }), (error) => error.code === "NOT_SUPPORTED");
   await assert.rejects(() => users.deleteUser(student.uid), (error) => error.code === "NOT_SUPPORTED");
-  await assert.rejects(() => apiModule.api("platform/summary"), (error) => error.code === "NOT_SUPPORTED" && /Java/.test(error.message));
+  assert.equal((await apiModule.api("platform/summary")).users.total >= 1, true, "the platform statistics are counted from Firestore now");
+  await assert.rejects(() => apiModule.api("platform/devices"), (error) => error.code === "NOT_FOUND");
   const matrix = await apiModule.api("platform/roles");
   assert.ok(matrix.roles.MANAGER.includes("leadership:view") && !matrix.roles.STUDENT.includes("leadership:view"));
 

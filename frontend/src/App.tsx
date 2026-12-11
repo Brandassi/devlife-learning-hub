@@ -16,14 +16,11 @@ import ConceptIndex from "./pages/Concept/ConceptIndex";
 import KnowledgeArea from "./pages/KnowledgeArea/KnowledgeArea";
 import Analytics from "./pages/Analytics/Analytics";
 import Timeline from "./pages/Timeline/Timeline";
-import Backup from "./pages/Backup/Backup";
 import Session from "./pages/Session/Session";
-import Sync from "./pages/Sync/Sync";
 import Platform from "./pages/Platform/Platform";
 import PlatformAnalytics from "./pages/PlatformAnalytics/PlatformAnalytics";
 import Users from "./pages/Users/Users";
 import Roles from "./pages/Roles/Roles";
-import Devices from "./pages/Devices/Devices";
 import ManagerView from "./pages/Manager/ManagerView";
 import PlaybookView from "./pages/Playbook/PlaybookView";
 import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
@@ -45,11 +42,10 @@ export default function App() {
           element={<Navigate to={mode ? startingPointFor(mode) : paths.home} replace />}
         />
 
-        {/* Where Backup used to be. */}
-        <Route
-          path={routePatterns.legacyBackup}
-          element={<Navigate to={paths.recovery} replace />}
-        />
+        {/* Pages that no longer exist (the data lives in Firebase): old bookmarks go to the Platform. */}
+        {[routePatterns.removedBackup, routePatterns.removedDevices, routePatterns.removedRecovery, routePatterns.removedSync].map((path) => (
+          <Route key={path} path={path} element={<Navigate to={paths.platform} replace />} />
+        ))}
 
         <Route
           path={routePatterns.graph}
@@ -169,21 +165,6 @@ export default function App() {
           <Route
             path={routePatterns.roles}
             element={<Roles />}
-          />
-
-          <Route
-            path={routePatterns.devices}
-            element={<Devices />}
-          />
-
-          <Route
-            path={routePatterns.sync}
-            element={<Sync />}
-          />
-
-          <Route
-            path={routePatterns.recovery}
-            element={<Backup />}
           />
 
           <Route

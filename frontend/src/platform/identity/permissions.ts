@@ -14,14 +14,12 @@ import type { PlatformSession, UserRole } from "./identity";
 export const PERMISSIONS = [
   // The learning experience itself.
   "learning:use",
-  // Synchronization: the system's own, a person's on purpose, and the diagnostics.
+  // Synchronization: the system's own and a person's on purpose.
   "system:auto-sync",
   "admin:manual-sync",
-  "sync:view",
-  // Devices: the user's own, and everyone's.
+  // The user's own device.
   "device:view-own",
   "device:rename-own",
-  "device:view-all",
   // The synchronization audit.
   "audit:view-own",
   "audit:view-all",
@@ -30,7 +28,6 @@ export const PERMISSIONS = [
   // The executive panel: collaborators, their progress and feedback.
   "leadership:view",
   "analytics:view-all",
-  "recovery:use",
   // Accounts.
   "user:manage",
   "user:create-administrator",
@@ -79,9 +76,6 @@ const ADMIN_ROUTES: readonly string[] = [
   routePatterns.platform,
   routePatterns.users,
   routePatterns.roles,
-  routePatterns.devices,
-  routePatterns.sync,
-  routePatterns.recovery,
 ];
 
 const isUnder = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`);

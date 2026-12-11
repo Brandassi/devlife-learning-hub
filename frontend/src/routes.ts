@@ -34,11 +34,11 @@ export const routePatterns = {
   platformAnalytics: "/platform/analytics",
   users: "/users",
   roles: "/roles",
-  devices: "/devices",
-  sync: "/sync",
-  recovery: "/recovery",
-  // Where Backup used to be; it redirects to the Recovery page.
-  legacyBackup: "/backup",
+  // Pages that no longer exist (the data lives in Firebase): old bookmarks go to the Platform.
+  removedDevices: "/devices",
+  removedSync: "/sync",
+  removedRecovery: "/recovery",
+  removedBackup: "/backup",
 } as const;
 
 export const paths = {
@@ -61,9 +61,6 @@ export const paths = {
   platformAnalytics: routePatterns.platformAnalytics,
   users: routePatterns.users,
   roles: routePatterns.roles,
-  devices: routePatterns.devices,
-  sync: routePatterns.sync,
-  recovery: routePatterns.recovery,
   conceptIndex: routePatterns.conceptIndex,
   knowledgeArea: (id: string) => `/knowledge-area/${encodeURIComponent(id)}`,
   concept: (id: string, section?: ConceptSection) =>

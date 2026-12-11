@@ -1,77 +1,48 @@
 import { Link } from "react-router-dom";
 import PlatformHeader from "../../components/platform/PlatformHeader";
-import RuntimeStatusCard from "../../components/platform/RuntimeStatusCard";
 import StatTile from "../../components/platform/StatTile";
-import type { Tone } from "../../components/platform/StatTile";
-import { healthTitles } from "../../components/sync/syncText";
 import { useAuth } from "../../hooks/useAuth";
 import { useServerQuery } from "../../hooks/useServerQuery";
-import { useSyncCenter } from "../../hooks/useSyncCenter";
 import { navigationFor } from "../../platform/experience/navigation";
 import { describeApiError } from "../../platform/auth/authClient";
 import { getPlatformSummary } from "../../platform/auth/platformService";
-import type { HealthLevel } from "../../platform/sync/syncHealth";
 import { paths } from "../../routes";
 
 const REFRESH_MS = 30_000;
 
-const SYNC_TONES: Record<HealthLevel, Tone> = {
-  healthy: "ok",
-  attention: "warn",
-  critical: "bad",
-  disabled: "idle",
-  checking: "idle",
-};
-
 const AREA_DETAILS: Record<string, string> = {
   [paths.manager]: "Acompanhamento executivo, competências, foco e evidências de estudo para 1:1.",
-  [paths.sync]: "Saúde, pendências e histórico do que a Devlife grava no MySQL.",
-  [paths.devices]: "Os navegadores que entraram e quem entrou em cada um.",
-  [paths.recovery]: "Backup, restauração e o estado do armazenamento.",
-  [paths.users]: "Criar e gerenciar usuários, desativar e reativar.",
+  [paths.users]: "Gerenciar usuários: papéis, desativar e reativar.",
   [paths.platformAnalytics]: "Linha do tempo e métricas de todos os usuários.",
 };
 
 export default function Platform() {
   const { session } = useAuth();
   const { data: summary, error } = useServerQuery(getPlatformSummary, REFRESH_MS);
-  const center = useSyncCenter();
   const platform = navigationFor("ADMIN", session).find((group) => group.id === "platform");
-
-  const syncLevel = center.health.level;
-  // The server could not even be asked: nothing else matters more.
-  const platformTone: Tone = error !== undefined ? "bad" : syncLevel === "critical" ? "bad" : syncLevel === "attention" ? "warn" : "ok";
-  const platformTitle =
-    error !== undefined ? "Indisponível" : syncLevel === "critical" ? "Requer ação" : syncLevel === "attention" ? "Requer atenção" : "Saudável";
-  const platformHint =
-    error !== undefined
-      ? describeApiError(error)
-      : syncLevel === "critical" || syncLevel === "attention"
-        ? "Veja a Central de sincronização."
-        : "Servidor, banco e sincronização em ordem.";
 
   return (
     <div className="platform-page">
-      <PlatformHeader
-        root
-        title="Plataforma"
-        subtitle="O centro de controle da Devlife: usuários, dispositivos, sincronização e recuperação."
-      />
+      <PlatformHeader root title="Plataforma" subtitle="O centro de controle da Devlife: usuários, papéis e análises." />
+
+      {error !== undefined && (
+        <p className="auth-form__error" role="alert">
+          {describeApiError(error)}
+        </p>
+      )}
 
       <dl className="sync-tiles sync-tiles--three" aria-label="Resumo da plataforma">
         <StatTile label="Total de usuários" value={summary?.users.total ?? "—"} hint={summary ? `${summary.users.active} ativos` : undefined} />
         <StatTile label="Colaboradores" value={summary?.users.students ?? "—"} />
+        <StatTile label="Gestão" value={summary ? (summary.users.managers ?? 0) + (summary.users.moderators ?? 0) : "—"} hint="Gestores e moderadores" />
         <StatTile label="Administradores" value={summary?.users.administrators ?? "—"} />
+        <StatTile label="Desativados" value={summary?.users.disabled ?? "—"} />
         <StatTile
-          label="Dispositivos ativos"
-          value={summary?.activeDevices ?? "—"}
-          hint={summary ? `${summary.activeSessions} ${summary.activeSessions === 1 ? "sessão aberta" : "sessões abertas"}` : undefined}
+          label="Aulas concluídas"
+          value={summary?.learning?.completedLessons ?? "—"}
+          hint={summary?.learning ? `${summary.learning.inProgressLessons} em andamento` : undefined}
         />
-        <StatTile label="Sincronização" value={healthTitles[syncLevel]} tone={SYNC_TONES[syncLevel]} />
-        <StatTile label="Saúde da plataforma" value={platformTitle} tone={platformTone} hint={platformHint} />
       </dl>
-
-      <RuntimeStatusCard />
 
       <h2 className="home-section-title">Áreas da plataforma</h2>
 

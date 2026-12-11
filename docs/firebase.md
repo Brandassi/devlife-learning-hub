@@ -80,7 +80,6 @@ a reload), caches `/assets/**` for a year and `index.html` not at all, and ignor
 | Change someone else's **password** or **e-mail** | same | says so; use *Esqueci minha senha* |
 | **Delete** an account | accounts are never deleted: disable them | says so |
 | Custom claims for roles | needs the Admin SDK | the role is in `users/{uid}` and checked by the rules |
-| The bridge's statistics: sessions, devices, MySQL health, row counts, ownership report | they are Java/MySQL concepts | the Platform pages show "depende do servidor Java" |
 
 ## 4. Data model
 
@@ -92,8 +91,8 @@ users/{uid}/records/{section__key}  one logical record: version, deleted (tombst
 users/{uid}/changes/{seq}         the feed (append-only): what every other device receives
 users/{uid}/ops/{opId}            the outcome of every operation ever applied (idempotency)
 users/{uid}/conflicts/{id}        note conflicts waiting for a person, and the ones a rule settled
-users/{uid}/devices/{deviceId}    what each device last said about itself (Sync Center)
-users/{uid}/history/{auto}        the Sync Center timeline
+users/{uid}/devices/{deviceId}    what each device last said about itself (kept by the engine; no page shows it)
+users/{uid}/history/{auto}        the engine's sync timeline (no page shows it)
 users/{uid}/events/{eventId}      learning events (docs/events.md), idempotent by id
 users/{uid}/govRecords/{channel}__{key}     governance / War Room record: channel, key, moment (ISO ms) and its values
 users/{uid}/govTombstones/{channel}__{key}  what was cleared on purpose, and when
@@ -129,7 +128,7 @@ does). The browser's `localStorage` stays the immediate cache, as in every mode.
 ## 5. Offline, outages and honesty
 
 * The app works from the **browser's working copy** like in every mode: with no connection (or Firestore down) it keeps
-  running, edits are kept, and the Sync Center / storage card say *not synchronized* with the reason. It never shows
+  running, edits are kept, and the conflicts/sync notices say *not synchronized* with the reason. It never shows
   "synchronized" when it is not. When the connection returns the engine pushes what is pending and pulls what it missed
   (tested: edit offline → version stays, back online → pushed).
 * An offline **start** works if the browser has seen the account before (the last profile is cached under
@@ -143,19 +142,28 @@ does). The browser's `localStorage` stays the immediate cache, as in every mode.
 
 ## 6. What still depends on the Java/MySQL stack
 
-Not migrated, and reported as such in the app (never faked):
+The production build is **100% Firebase** (`.env.production`: `VITE_STORAGE_MODE=firebase`); the Java bridge and MySQL are
+no longer part of it. What is left of them, not migrated and reported as such in the app (never faked):
 
 * **Learning summary** by period (`fetchLearningSummary`): only the focus total is computed (a Firestore sum
   aggregation); the full breakdown was the bridge's aggregation.
-* **Platform pages** (summary, analytics, devices, health, ownership): MySQL/bridge statistics.
-* **Manager "students" view** works (users + progress records + feedback); executive analytics that read the bridge's
-  tables do not.
 * Password/e-mail changes and account creation/deletion by an administrator (section 3).
-* The `mysql`/`hybrid` modes, the bridge and `docs/persistence.md` are unchanged.
+* The `local`, `mysql` and `hybrid` modes and the bridge still exist in the code (development, the contract tests and the
+  migration read MySQL through them) and `docs/persistence.md` describes them; no production build uses them.
+
+### Platform pages
+
+* **Plataforma** and **Análises do sistema** are counted from Firestore: the accounts (`users`) and the learners' records
+  (lessons, timeline, practice, reviews, notes, events). An administrator or manager reads them (rules).
+* The **Sincronização**, **Dispositivos** and **Recuperação** pages and the platform-health and sync cards were removed:
+  the data lives in Firestore, there is no bridge or database of ours to watch, and no backup file to restore. The old
+  addresses (`/sync`, `/devices`, `/recovery`, `/backup`) go to the Platform. The sync engine still runs in the
+  background (the browser keeps a working copy that is sent to Firestore) and note conflicts are still resolved from the
+  conflicts notice. A backup of the whole project is the Firestore export (Console → Firestore → Disaster recovery).
 
 ## 7. Migrating what exists
 
-**Learning data.** Export a backup from the Backup page (`devlife-backup-YYYY-MM-DD.json`), have the person create
+**Learning data from a backup file** (`devlife-backup-YYYY-MM-DD.json`, exported before the Backup page was removed): have the person create
 their account in the Firebase app once, then:
 
 ```
@@ -205,5 +213,6 @@ An administrator who creates the accounts by hand (no MySQL) still uses *Criar c
     note conflicts and their resolution, rule-settled conflicts, isolation between accounts, restore, diagnostics, events.
   * `accounts.test.mjs`: the leadership screens (`users`, manager, feedback) through `api()`.
   * `importBackup.test.mjs`: the migration tool, dry run first.
+  * `platformStats.test.mjs`: the platform summary and analytics counted from Firestore, and a student refused.
   * `governance.test.mjs`: the governance records (older copy never wins, tombstones, streak, who may read) and what the
     MySQL migration writes, read back by the app.

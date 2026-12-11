@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, orderBy, query, updateDoc, where, writeBatch } from "firebase/firestore";
+import { collection, doc, getCountFromServer, getDoc, getDocs, orderBy, query, updateDoc, where, writeBatch } from "firebase/firestore";
 import type { DocumentData } from "firebase/firestore";
 import { PERMISSIONS, permissionsFor } from "../identity/permissions";
 import type { User, UserRole } from "../identity/identity";
@@ -12,8 +12,8 @@ import { profileToUser } from "./firebaseAuthService";
 // shapes, so userService, managerService and platformService do not know the difference.
 //
 // What a Spark project cannot do without a server of ours is said plainly (NOT_SUPPORTED) and shown as such, never
-// pretended: creating or deleting *another* person's Firebase account, changing somebody's password, and the
-// bridge's own statistics (sessions, devices, MySQL health, row counts). See docs/firebase.md.
+// pretended: creating or deleting *another* person's Firebase account and changing somebody's password.
+// See docs/firebase.md.
 
 type Json = Record<string, unknown>;
 
@@ -226,6 +226,111 @@ async function patchFeedback(id: string, patch: Json): Promise<{ feedback: Json 
   return { feedback: feedbackOf(id, (await getDoc(reference)).data() ?? {}) };
 }
 
+// Platform statistics ----------------------------------------------------------------------------------------------
+// Counted from the accounts and the learners' records (an administrator reads them; the rules allow ADMIN and MANAGER).
+// The platform is small, so reading each learner's lesson records is cheap; the volume figures use count queries.
+
+const DAY_MS = 86_400_000;
+const TIMELINE_DAYS = 14;
+
+function parsedValue(record: DocumentData): Json | null {
+  try {
+    const value: unknown = typeof record.valueJson === "string" ? JSON.parse(record.valueJson) : null;
+
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Json) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function recordsOf(uid: string, section: string): Promise<Json[]> {
+  const { db } = getFirebase();
+  const page = await getDocs(query(collection(db, "users", uid, "records"), where("section", "==", section), where("deleted", "==", false)));
+
+  return page.docs.filter((item) => item.data().key !== "@last").map((item) => parsedValue(item.data())).filter((value): value is Json => value !== null);
+}
+
+async function platformSummary(): Promise<Json> {
+  const users = await allUsers();
+  const count = (role: UserRole): number => users.filter((user) => user.role === role).length;
+  let completed = 0;
+  let inProgress = 0;
+
+  for (const user of users) {
+    for (const lesson of await recordsOf(user.id, "progress")) {
+      if (lesson.status === "COMPLETED") completed += 1;
+      else if (lesson.status === "IN_PROGRESS") inProgress += 1;
+    }
+  }
+
+  return {
+    users: {
+      total: users.length,
+      students: count("STUDENT"),
+      administrators: count("ADMIN"),
+      managers: count("MANAGER"),
+      moderators: count("MODERATOR"),
+      active: users.filter((user) => user.status === "ACTIVE").length,
+      disabled: users.filter((user) => user.status === "DISABLED").length,
+    },
+    learning: { completedLessons: completed, inProgressLessons: inProgress },
+  };
+}
+
+// The day (UTC, YYYY-MM-DD) of a moment, or null when it is not one.
+const dayOf = (moment: unknown): string | null => (typeof moment === "string" && !Number.isNaN(Date.parse(moment)) ? new Date(moment).toISOString().slice(0, 10) : null);
+
+async function platformAnalytics(): Promise<Json> {
+  const { db } = getFirebase();
+  const users = await allUsers();
+  const since = new Date(Date.now() - (TIMELINE_DAYS - 1) * DAY_MS).toISOString().slice(0, 10);
+  const days = new Map<string, { started: number; completed: number }>();
+  const rows: Record<string, number> = { progress: 0, timeline: 0, practice: 0, reviews: 0, notes: 0, events: 0 };
+  let completedConcepts = 0;
+
+  for (const user of users) {
+    // The "@last" marker of the Progress section is not a lesson.
+    const marker = await getDoc(doc(db, "users", user.id, "records", `progress__${encodeURIComponent("@last")}`));
+
+    for (const section of ["progress", "practice", "reviews", "notes"]) {
+      const total = await getCountFromServer(query(collection(db, "users", user.id, "records"), where("section", "==", section), where("deleted", "==", false)));
+
+      rows[section] += total.data().count - (section === "progress" && marker.exists() && marker.data().deleted === false ? 1 : 0);
+    }
+
+    rows.events += (await getCountFromServer(collection(db, "users", user.id, "events"))).data().count;
+
+    const timeline = await recordsOf(user.id, "timeline");
+
+    rows.timeline += timeline.length;
+
+    for (const entry of timeline) {
+      const started = dayOf(entry.startedAt);
+      const finished = dayOf(entry.completedAt);
+
+      if (finished !== null) completedConcepts += 1;
+
+      for (const [day, kind] of [[started, "started"], [finished, "completed"]] as const) {
+        if (day !== null && day >= since) {
+          const counts = days.get(day) ?? { started: 0, completed: 0 };
+
+          counts[kind] += 1;
+          days.set(day, counts);
+        }
+      }
+    }
+  }
+
+  const timelineByDay = [...days.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .flatMap(([day, counts]) => [
+      { day, type: "lesson_started", total: counts.started },
+      { day, type: "lesson_completed", total: counts.completed },
+    ]);
+
+  return { rows, completedConcepts, timelineByDay };
+}
+
 // The router ----------------------------------------------------------------------------------------------------------
 
 export async function firebaseApi<T>(path: string, options: ApiOptions = {}): Promise<T> {
@@ -301,9 +406,8 @@ async function dispatch(method: string, parts: string[], params: URLSearchParams
     return { permissions: [...PERMISSIONS], roles };
   }
 
-  if (area === "platform") {
-    throw NOT_SUPPORTED(`“${parts.join("/")}” (estatísticas do servidor: sessões, dispositivos, saúde do MySQL, tabelas)`);
-  }
+  if (area === "platform" && second === "summary" && method === "GET") return platformSummary();
+  if (area === "platform" && second === "analytics" && method === "GET") return platformAnalytics();
 
   throw new ApiError("NOT_FOUND", `O modo Firebase não tem a rota ${method} /${parts.join("/")}.`, 404);
 }

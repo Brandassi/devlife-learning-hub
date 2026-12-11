@@ -19,6 +19,7 @@ dist-ssr
 # Only the public Web App settings of the DevLife Firebase project (no secrets): versioned so every machine builds the same.
 !.env.firebase
 .vercel
+.firebase
 
 # Os vídeos são links locais para arquivos fora do repositório; não funcionam em outra máquina.
 public/videos/*.mp4

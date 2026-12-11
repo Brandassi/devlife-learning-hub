@@ -16,6 +16,8 @@ dist-ssr
 !.env.example
 !.env.production
 !.env.firebase.example
+# Only the public Web App settings of the DevLife Firebase project (no secrets): versioned so every machine builds the same.
+!.env.firebase
 .vercel
 
 # Os vídeos são links locais para arquivos fora do repositório; não funcionam em outra máquina.

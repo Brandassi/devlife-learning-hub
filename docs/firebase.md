@@ -23,7 +23,9 @@ against the real emulator (section 8).
 1. Create a Firebase project **on the Spark plan** (no billing account, no card). Add a *Web app*.
 2. Turn on *Authentication → Sign-in method → Email/Password*.
 3. Create the database: *Firestore Database → Create database* (production mode; the rules below replace the defaults).
-4. Copy `frontend/.env.firebase.example` to `frontend/.env.firebase` and fill the four web-app settings. They identify
+4. Copy `frontend/.env.firebase.example` to `frontend/.env.firebase` and fill the four web-app settings. (The repository
+   already versions `frontend/.env.firebase` and `frontend/.firebaserc` for project `devlife-137b4`: a fresh checkout
+   builds with `npm run build:firebase`; to use another project, edit both.) They identify
    the project and are meant to be public; they are not credentials. **Never** put an Admin SDK key, a service-account
    file or a token in any `VITE_*` variable, in Git or in the frontend.
 5. Log in and link the folder (once, on your machine): `npx firebase login`, then `npx firebase use --add`

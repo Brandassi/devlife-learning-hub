@@ -6558,6 +6558,38 @@ a.learning-path__card:hover {
   background: #0A0A0C;
 }
 
+/* The official YouTube player (IFrame API) replaces the placeholder with its own iframe. */
+.learning-video__youtube {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0A0A0C;
+}
+
+.learning-video__youtube iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.learning-video__fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.learning-video__fallback:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .learning-video__embed-bar {
   display: flex;
   flex-wrap: wrap;

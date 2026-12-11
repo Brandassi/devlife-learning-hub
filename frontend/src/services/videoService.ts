@@ -1,6 +1,7 @@
 import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
 import { findCourseLessonVideo } from "./courseService";
+import { getYouTubeVideoId, youtubeEmbedEnabled } from "./youtubeVideos";
 
 // Keys are concept IDs with a matching <conceptId>.mp4 in public/videos.
 const manifest: Record<string, { file: string }> = videoManifest;
@@ -26,3 +27,37 @@ export function isYouTubeEmbedUrl(url: string | null): boolean {
   }
   return /youtube\.com\/embed\/|youtu\.be\//i.test(url);
 }
+
+// What plays for a lesson: a video the course author attached, the YouTube embed (Firebase mode), or the MP4 file.
+export type LessonVideo =
+  | { kind: "youtube"; videoId: string }
+  | { kind: "file"; url: string };
+
+interface LessonVideoSources {
+  custom: string | null;
+  youtubeId: string | null;
+  fileUrl: string | null;
+  embed: boolean;
+}
+
+// The choice, alone: what the author attached wins; then YouTube when the embed is on; then the file.
+export function pickLessonVideo({ custom, youtubeId, fileUrl, embed }: LessonVideoSources): LessonVideo | null {
+  if (custom) {
+    return { kind: "file", url: custom };
+  }
+
+  if (embed && youtubeId) {
+    return { kind: "youtube", videoId: youtubeId };
+  }
+
+  return fileUrl ? { kind: "file", url: fileUrl } : null;
+}
+
+export function getLessonVideo(conceptId: string): LessonVideo | null {
+  const custom = findCourseLessonVideo(conceptId)?.videoUrl ?? null;
+  const fileUrl = Object.hasOwn(manifest, conceptId) ? videoAssetUrl(`${conceptId}.mp4`) : null;
+
+  return pickLessonVideo({ custom, youtubeId: getYouTubeVideoId(conceptId), fileUrl, embed: youtubeEmbedEnabled() });
+}
+
+export const hasLessonVideo = (conceptId: string): boolean => getLessonVideo(conceptId) !== null;

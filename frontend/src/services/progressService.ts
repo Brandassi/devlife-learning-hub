@@ -6,6 +6,9 @@ import {
   statusFromWatchedPercent,
 } from "../utils/status";
 import { concepts as generatedConcepts } from "./generatedData";
+import { parseTrackedVideo } from "./videoCoverage";
+import { applyYouTubeCheckpoint, coverageOf, resumeSeconds } from "./youtubeProgress";
+import type { Checkpoint } from "./youtubeProgress";
 import { crossedMilestone, recordLearningEvent } from "../persistence/learningEventDispatcher";
 import {
   hasCelebratedCourseCompletion,
@@ -116,11 +119,12 @@ function sanitize(value: unknown): VideoProgress | null {
         ? "IN_PROGRESS"
         : "NOT_STARTED";
 
-  return withDates(
-    { currentTime, duration, watchedPercent, status },
-    toDate(startedAt),
-    toDate(completedAt),
-  );
+  const video = parseTrackedVideo((value as Record<string, unknown>).video);
+
+  return {
+    ...withDates({ currentTime, duration, watchedPercent, status }, toDate(startedAt), toDate(completedAt)),
+    ...(video === undefined ? {} : { video }),
+  };
 }
 
 function readStored(): Map<string, VideoProgress> | null {
@@ -432,6 +436,67 @@ export function recordVideoProgress(
 
   scheduleWrite();
 }
+
+// A checkpoint of a YouTube lesson (services/youtubeProgress.ts): the stretches watched, not the position, decide the
+// progress. Called at checkpoints (pause, every few seconds of playing, leaving), never on every reading of the player.
+// A lesson that is already COMPLETED is left as it is.
+export function recordYouTubeCheckpoint(conceptId: string, checkpoint: Checkpoint): void {
+  if (!knownIds.has(conceptId)) {
+    return;
+  }
+
+  const all = getRecords();
+  const previous = all.get(conceptId);
+
+  if (previous?.status === "COMPLETED") {
+    return;
+  }
+
+  const wasAllCompleted =
+    pathIds.length > 0 &&
+    pathIds.every((id) => isLearned(all.get(id)?.status ?? "NOT_STARTED"));
+  const next = applyYouTubeCheckpoint(previous, checkpoint, new Date().toISOString());
+
+  if (next === undefined || next === previous) {
+    return;
+  }
+
+  if (shouldEmitLessonStarted(previous)) {
+    recordLearningEvent({ eventType: "LESSON_STARTED", conceptId, payload: { source: "youtube" } });
+  }
+
+  const milestone = crossedMilestone(previous?.video?.id === checkpoint.videoId ? previous.watchedPercent : 0, next.watchedPercent);
+
+  if (milestone !== null) {
+    recordLearningEvent({
+      eventType: "VIDEO_MILESTONE",
+      conceptId,
+      payload: { percent: milestone, positionSeconds: Math.round(next.currentTime), durationSeconds: Math.round(next.duration) },
+    });
+  }
+
+  all.set(conceptId, next);
+  lastConceptId = conceptId;
+  notifyVideo(conceptId);
+
+  if (previous?.status !== next.status) {
+    publish();
+    writeNow();
+
+    if (next.status === "COMPLETED") {
+      triggerLessonConfetti();
+      checkAndCelebrateCourseCompletion(wasAllCompleted);
+    }
+
+    return;
+  }
+
+  scheduleWrite();
+}
+
+// Where a YouTube lesson resumes, and what it already covered of THAT video.
+export const getYouTubeResume = (conceptId: string, videoId: string): number => resumeSeconds(getRecords().get(conceptId), videoId);
+export const getYouTubeCoverage = (conceptId: string, videoId: string) => coverageOf(getRecords().get(conceptId), videoId);
 
 export function calculatePercentage(done: number, total: number): number {
   if (total <= 0) {

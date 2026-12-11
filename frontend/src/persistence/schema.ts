@@ -1,4 +1,5 @@
 import type { ConceptStatus } from "../types/Concept";
+import type { TrackedVideo } from "../types/Progress";
 import type { ReviewHistoryEntry } from "../types/Review";
 
 // The schema of the backup file, and of the data every storage provider
@@ -15,6 +16,8 @@ export interface ProgressRecord {
   duration: number;
   watchedPercent: number;
   status: ConceptStatus;
+  // A video tracked by the stretches watched (the YouTube embed); see services/videoCoverage.ts.
+  video?: TrackedVideo;
 }
 
 // Where every lesson is: its progress. The dates of the lessons are the

@@ -1,5 +1,6 @@
 import type { ConceptStatus } from "../types/Concept";
 import type { ReviewHistoryEntry } from "../types/Review";
+import { parseTrackedVideo } from "../services/videoCoverage";
 import { StorageError } from "./errors";
 import type {
   LessonDates,
@@ -140,11 +141,14 @@ function toProgressRecord(value: unknown): ProgressRecord | null {
         ? "IN_PROGRESS"
         : "NOT_STARTED";
 
+  const video = parseTrackedVideo((value as Raw).video);
+
   return {
     currentTime: value.currentTime,
     duration: value.duration,
     watchedPercent: value.watchedPercent,
     status,
+    ...(video === undefined ? {} : { video }),
   };
 }
 

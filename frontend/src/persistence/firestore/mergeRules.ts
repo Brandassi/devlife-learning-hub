@@ -13,6 +13,8 @@
 //   notes      manual: the store keeps its text and the conflict waits for the person
 //   mastery    derived data: the last writer wins
 
+import { coveredPercent, coveredSeconds, coverageReached, normalizeIntervals, parseTrackedVideo, unionOf } from "../../services/videoCoverage";
+
 export type MergeRule = "NONE" | "HIGHEST_PROGRESS_WINS" | "APPEND_ONLY" | "NEWEST_REVIEW_WINS" | "NEWEST_ATTEMPT_WINS" | "MANUAL" | "LAST_WRITER_WINS";
 
 export interface Decision {
@@ -140,7 +142,32 @@ export function progress(current: Json, incoming: Json): Json {
   // The position and the duration come from the record that is furthest along; the status is the highest.
   merged.status = asObject(rank(incoming) > rank(current) ? incoming : current).status;
 
-  return merged;
+  return withJoinedCoverage(merged, current, incoming);
+}
+
+// Two devices watched the SAME video: what each one watched counts, so the stretches are joined (and the percent and
+// the status follow the joined coverage, decided on the exact figures). Another video is never joined with this one.
+function withJoinedCoverage(merged: Obj, current: Json, incoming: Json): Obj {
+  const a = parseTrackedVideo(asObject(current).video);
+  const b = parseTrackedVideo(asObject(incoming).video);
+
+  if (a === undefined || b === undefined || a.id !== b.id) {
+    return merged;
+  }
+
+  const duration = num(merged.duration);
+  const coverage = normalizeIntervals(unionOf(a.coverage, b.coverage), duration > 0 ? duration : undefined);
+  const covered = coveredSeconds(coverage);
+  const next: Obj = { ...merged, video: { source: "youtube", id: a.id, coverage } };
+
+  if (duration > 0 && coverageReached(covered, duration)) {
+    next.watchedPercent = 100;
+    next.status = "COMPLETED";
+  } else if (duration > 0) {
+    next.watchedPercent = Math.max(num(merged.watchedPercent), coveredPercent(covered, duration));
+  }
+
+  return next;
 }
 
 // timeline -------------------------------------------------------------------------------------

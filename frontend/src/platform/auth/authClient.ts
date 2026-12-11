@@ -51,6 +51,11 @@ export interface ApiOptions {
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  // Firebase mode: the same calls, answered by Cloud Firestore (platform/auth/firebaseApi). Imported on use.
+  if (persistenceConfig.mode === "firebase") {
+    return (await import("./firebaseApi")).firebaseApi<T>(path, options);
+  }
+
   const { method = "GET", body, authenticated = true, timeoutMs = TIMEOUT_MS } = options;
   const headers: Record<string, string> = deviceHeaders();
   const stored = authenticated ? readToken() : null;

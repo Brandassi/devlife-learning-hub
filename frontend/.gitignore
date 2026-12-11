@@ -15,6 +15,7 @@ dist-ssr
 .env.*
 !.env.example
 !.env.production
+!.env.firebase.example
 .vercel
 
 # Os vídeos são links locais para arquivos fora do repositório; não funcionam em outra máquina.

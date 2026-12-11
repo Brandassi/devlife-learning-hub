@@ -1,0 +1,159 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { getApps, initializeApp } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
+import { getFirestore } from "firebase-admin/firestore";
+import { createServer } from "vite";
+import { grantRole } from "../scripts/firebase/grantRole.mjs";
+
+// The leadership's screens on Firestore, through the same api() the Java bridge answers: an administrator made out of
+// band, changing roles; a manager following collaborators; feedback between a manager and a collaborator.
+
+process.env.VITE_STORAGE_MODE = "firebase";
+process.env.VITE_FIREBASE_USE_EMULATORS = "true";
+
+const maps = { local: new Map(), session: new Map() };
+const store = (map) => ({ getItem: (k) => map.get(k) ?? null, setItem: (k, v) => map.set(k, String(v)), removeItem: (k) => map.delete(k), key: (i) => [...map.keys()][i] ?? null, get length() { return map.size; } });
+const noop = () => undefined;
+globalThis.window = { localStorage: store(maps.local), sessionStorage: store(maps.session), location: { hostname: "127.0.0.1", origin: "http://127.0.0.1:5173", reload: noop, assign: noop }, addEventListener: noop, removeEventListener: noop, dispatchEvent: () => true, setTimeout, clearTimeout, setInterval: () => 0 };
+globalThis.document = { addEventListener: noop, visibilityState: "visible", createElement: () => ({ style: {}, setAttribute: noop, appendChild: noop }), createTextNode: () => ({}), head: { appendChild: noop }, body: { appendChild: noop }, getElementsByTagName: () => [] };
+
+const vite = await createServer({ root: new URL("..", import.meta.url).pathname, configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+test.after(async () => {
+  await vite.close();
+  setTimeout(() => process.exit(), 200).unref();
+});
+
+const admin = getApps()[0] ?? initializeApp({ projectId: "demo-devlife" });
+const adminAuth = getAuth(admin);
+const adminDb = getFirestore(admin);
+
+const accounts = await vite.ssrLoadModule("/src/platform/auth/firebaseAuthService.ts");
+const apiModule = await vite.ssrLoadModule("/src/platform/auth/authClient.ts");
+const firebase = await vite.ssrLoadModule("/src/platform/firebase/firebaseApp.ts");
+const users = await vite.ssrLoadModule("/src/platform/auth/userService.ts");
+const manager = await vite.ssrLoadModule("/src/services/managerService.ts");
+const sync = await vite.ssrLoadModule("/src/persistence/firestore/firestoreSyncClient.ts");
+
+let counter = 0;
+const unique = () => `${Date.now().toString(36)}${(counter += 1)}`;
+
+async function person(label) {
+  const name = `${label}${unique()}`;
+  const email = `${name}@example.test`;
+
+  await accounts.registerWithFirebase({ firstName: label, lastName: "Teste", username: name, phone: "11 99999-0000", email, password: "senha-forte-1" });
+
+  return { email, uid: firebase.getFirebase().auth.currentUser.uid, name };
+}
+
+const signInAs = (email) => accounts.signInWithFirebase(email, "senha-forte-1", false);
+
+test("the first administrator is made out of band, and nobody else can make one", async () => {
+  const dave = await person("Dave");
+
+  // In the browser nothing lets an account promote itself (the rules also refuse it: see rules.test.mjs).
+  await assert.rejects(() => apiModule.api(`users/${dave.uid}`, { method: "PUT", body: { role: "ADMIN" } }), (error) => error.code === "FORBIDDEN");
+  assert.equal((await accounts.restoreFirebaseSession()).session.user.role, "STUDENT");
+
+  const plan = await grantRole({ auth: adminAuth, db: adminDb, email: dave.email, role: "ADMIN", apply: false });
+  assert.deepEqual(plan.after, { role: "ADMIN", status: "ACTIVE" });
+  assert.equal((await adminDb.collection("users").doc(dave.uid).get()).data().role, "STUDENT", "a dry run changes nothing");
+
+  const done = await grantRole({ auth: adminAuth, db: adminDb, email: dave.email, role: "ADMIN" });
+  assert.equal(done.applied, true);
+  assert.equal((await accounts.restoreFirebaseSession()).session.user.role, "ADMIN");
+
+  await assert.rejects(() => grantRole({ auth: adminAuth, db: adminDb, email: dave.email, role: "SUPER" }), /Papel inválido/);
+  await assert.rejects(() => grantRole({ auth: adminAuth, db: adminDb, email: "ninguem@example.test", role: "ADMIN" }));
+  await assert.rejects(() => grantRole({ auth: adminAuth, db: adminDb, email: dave.email }), /--role/);
+});
+
+test("an administrator lists accounts, changes roles and status; a student cannot, and some things are said not to exist", async () => {
+  const admin1 = await person("Adm");
+  const student = await person("Aluno");
+  const bystander = await person("Outro");
+
+  await grantRole({ auth: adminAuth, db: adminDb, email: admin1.email, role: "ADMIN" });
+  await signInAs(admin1.email);
+
+  const all = await users.listUsers();
+  assert.ok(all.length >= 3);
+  assert.deepEqual((await users.listUsers({ search: student.name })).map((user) => user.id), [student.uid]);
+  assert.ok((await users.listUsers({ role: "ADMIN" })).every((user) => user.role === "ADMIN"));
+
+  const promoted = await users.updateUser(student.uid, { role: "MANAGER", firstName: "Aluna" });
+  assert.equal(promoted.role, "MANAGER");
+  assert.equal(promoted.firstName, "Aluna");
+
+  assert.equal((await users.disableUser(bystander.uid)).status, "DISABLED");
+  assert.equal((await users.activateUser(bystander.uid)).status, "ACTIVE");
+
+  await assert.rejects(() => users.updateUser(student.uid, { password: "nova-senha-1", confirmPassword: "nova-senha-1" }), (error) => error.code === "NOT_SUPPORTED");
+  await assert.rejects(() => users.updateUser(student.uid, { email: "outro@example.test" }), (error) => error.code === "NOT_SUPPORTED");
+  await assert.rejects(() => users.createUser({ firstName: "x", lastName: "y", username: "xy", phone: "", email: "x@y.test", password: "12345678", confirmPassword: "12345678", role: "STUDENT" }), (error) => error.code === "NOT_SUPPORTED");
+  await assert.rejects(() => users.deleteUser(student.uid), (error) => error.code === "NOT_SUPPORTED");
+  await assert.rejects(() => apiModule.api("platform/summary"), (error) => error.code === "NOT_SUPPORTED" && /Java/.test(error.message));
+  const matrix = await apiModule.api("platform/roles");
+  assert.ok(matrix.roles.MANAGER.includes("leadership:view") && !matrix.roles.STUDENT.includes("leadership:view"));
+
+  // The disabled account is turned away at sign-in, and stays out of the data.
+  await users.disableUser(bystander.uid);
+  await accounts.signOutOfFirebase();
+  await assert.rejects(() => signInAs(bystander.email), (error) => error.code === "ACCOUNT_DISABLED");
+  assert.equal(firebase.getFirebase().auth.currentUser, null);
+
+  // A student asking for any of it is refused by the rules.
+  await signInAs(admin1.email);
+  await users.activateUser(bystander.uid);
+  await accounts.signOutOfFirebase();
+  await signInAs(bystander.email);
+  await assert.rejects(() => users.listUsers(), (error) => error.code === "FORBIDDEN");
+  await assert.rejects(() => users.disableUser(student.uid), (error) => error.code === "FORBIDDEN");
+});
+
+test("a manager follows collaborators, writes feedback, and the collaborator acknowledges and answers", async () => {
+  const lead = await person("Lider");
+  const alice = await person("Alice");
+
+  await grantRole({ auth: adminAuth, db: adminDb, email: lead.email, role: "MANAGER" });
+
+  // The collaborator has some progress for the manager to see.
+  await signInAs(alice.email);
+  await sync.firestoreSyncClient.push({ since: 0, epoch: 1, queueDepth: 0, state: "x", ops: [
+    { opId: `p-${unique()}`, section: "progress", key: "reflection", kind: "UPSERT", baseVersion: 0, value: { currentTime: 5, duration: 10, watchedPercent: 50, status: "IN_PROGRESS" } },
+    { opId: `q-${unique()}`, section: "progress", key: "@last", kind: "UPSERT", baseVersion: 0, value: { conceptId: "reflection" } },
+  ] });
+  await accounts.signOutOfFirebase();
+
+  await signInAs(lead.email);
+  assert.ok((await users.listCollaborators()).some((user) => user.id === alice.uid));
+
+  const progress = await users.getUserProgress(alice.uid);
+  assert.equal(progress.lastConceptId, "reflection");
+  assert.equal(progress.concepts.reflection.watchedPercent, 50);
+
+  const first = await manager.saveManagerFeedback({ studentId: alice.uid, goal: "Fechar Java", notes: "Foco em collections", sprintTag: "S1" });
+  assert.equal(first.status, "ACTIVE");
+  assert.equal(first.alignmentStatus, "NOVO");
+  assert.equal(first.managerId, lead.uid);
+
+  const second = await manager.saveManagerFeedback({ studentId: alice.uid, goal: "Fechar Spring" });
+  const history = await manager.getManagerFeedbackHistory(alice.uid);
+
+  assert.equal((await manager.getManagerFeedback(alice.uid)).id, second.id);
+  assert.deepEqual(history.map((item) => item.status), ["ACTIVE", "ARCHIVED"], "the previous direction is archived, not lost");
+  await assert.rejects(() => manager.saveManagerFeedback({ studentId: alice.uid, goal: "  " }), (error) => error.field === "goal");
+  await accounts.signOutOfFirebase();
+
+  await signInAs(alice.email);
+  assert.equal((await manager.getManagerFeedback(alice.uid)).goal, "Fechar Spring");
+  assert.equal((await manager.replyFeedback(second.id, "Tenho uma dúvida sobre Spring")).alignmentStatus, "EM_DISCUSSAO");
+  const acknowledged = await manager.ackFeedback(second.id);
+
+  assert.equal(acknowledged.status, "ACKNOWLEDGED");
+  assert.equal(acknowledged.alignmentStatus, "CIENTE");
+  assert.ok(acknowledged.studentAckAt);
+  assert.equal(acknowledged.studentReply, "Tenho uma dúvida sobre Spring");
+  await assert.rejects(() => manager.saveManagerFeedback({ studentId: alice.uid, goal: "Auto-direção" }), (error) => error.code === "FORBIDDEN");
+});

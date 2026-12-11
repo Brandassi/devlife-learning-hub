@@ -151,6 +151,27 @@ service cloud.firestore {
       }
     }
 
+    // Manager feedback: what the leadership writes for a collaborator, and what the collaborator answers. -----------
+
+    match /feedback/{id} {
+      allow read: if isLeader() || owns(resource.data.studentId);
+      // A leader writes it in their own name, for somebody else.
+      allow create: if isLeader()
+        && request.resource.data.managerId == request.auth.uid
+        && request.resource.data.studentId is string
+        && request.resource.data.status == 'ACTIVE'
+        && shortText(request.resource.data.goal, 255)
+        && shortText(request.resource.data.notes, 4000);
+      // A leader edits the direction and archives it; the collaborator only acknowledges and answers.
+      allow update: if isLeader()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['goal', 'notes', 'sprintTag', 'status', 'alignmentStatus', 'updatedAt']);
+      allow update: if owns(resource.data.studentId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['studentReply', 'studentAckAt', 'alignmentStatus', 'status', 'updatedAt'])
+        && request.resource.data.status in [resource.data.status, 'ACKNOWLEDGED']
+        && shortText(request.resource.data.studentReply, 2000);
+      allow delete: if false;
+    }
+
     // Usernames: a claim so two accounts cannot share one. Nobody can read them (no e-mail, no enumeration): the
     // check happens when the claim is written, because a second claim for the same name is an update, and updates are refused.
     match /usernames/{name} {

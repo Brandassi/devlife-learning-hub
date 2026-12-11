@@ -119,7 +119,9 @@ const META_KEY = "devlife.sync.v1";
 // "v1" in the environment brings the whole-snapshot reconcile back, for comparison.
 const ENGINE_META_KEY = "devlife.sync.v3";
 const engineVersion: "v1" | "v3" = import.meta.env.VITE_SYNC_ENGINE === "v1" ? "v1" : "v3";
-const HEARTBEAT_MS = Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) > 0 ? Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) : 15_000;
+// Firestore bills reads and writes (Spark: 50 000 reads and 20 000 writes a day), so its heartbeat is slower than the bridge's.
+const DEFAULT_HEARTBEAT_MS = persistenceConfig.mode === "firebase" ? 60_000 : 15_000;
+const HEARTBEAT_MS = Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) > 0 ? Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) : DEFAULT_HEARTBEAT_MS;
 const HIDDEN_HEARTBEAT_MS = 60_000;
 const APP_VERSION = "sprint-24";
 const CHECK_INTERVAL_MS = 4_000;

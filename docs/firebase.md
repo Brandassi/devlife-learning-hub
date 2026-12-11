@@ -1,0 +1,172 @@
+# DevLife on Firebase (Hosting, Authentication, Cloud Firestore)
+
+The Firebase mode runs the same app on the same browser working copy, signs people in with Firebase Authentication
+and keeps each account's learning data in Cloud Firestore. It sits next to the `local`, `mysql` and `hybrid` modes:
+none of them was removed, and a build chooses one with `VITE_STORAGE_MODE`.
+
+```
+React app (stores) ──► localStorage (working copy, per account) ◄── platform/ownership sets it aside per account
+        │
+        │  syncService / syncEngine  (sync model v3: records, versions, feed, conflicts)
+        ▼
+ firestoreSyncClient ──► Cloud Firestore  users/{uid}/…        Firebase Authentication (e-mail + password)
+        ▲                                                       Hosting serves frontend/dist (SPA fallback)
+        └── the same merge rules as the Java bridge (persistence/firestore/mergeRules.ts)
+```
+
+There is no server of ours in the middle. The Spark plan has no Cloud Functions, so everything runs in the browser
+and **firestore.rules is the only thing standing between an account and somebody else's data**. The rules are tested
+against the real emulator (section 8).
+
+## 1. Configuration
+
+1. Create a Firebase project **on the Spark plan** (no billing account, no card). Add a *Web app*.
+2. Turn on *Authentication → Sign-in method → Email/Password*.
+3. Create the database: *Firestore Database → Create database* (production mode; the rules below replace the defaults).
+4. Copy `frontend/.env.firebase.example` to `frontend/.env.firebase` and fill the four web-app settings. They identify
+   the project and are meant to be public; they are not credentials. **Never** put an Admin SDK key, a service-account
+   file or a token in any `VITE_*` variable, in Git or in the frontend.
+5. Log in and link the folder (once, on your machine): `npx firebase login`, then `npx firebase use --add`
+   (or copy `.firebaserc.example` to `.firebaserc`). Check with `npx firebase projects:list` that it is *your* DevLife project.
+6. Publish the rules and indexes: `npm run firebase:rules`.
+
+A build with `VITE_STORAGE_MODE=firebase` and no settings shows **"Firebase não configurado"** with the missing
+variable names. It never falls back to a stored profile and has no way in.
+
+## 2. Running it
+
+| What | Command (in `frontend/`) |
+|---|---|
+| Emulators (Auth 9099, Firestore 8080, Hosting 5000) | `npm run firebase:emulators` |
+| Dev server against the emulators | `VITE_STORAGE_MODE=firebase VITE_FIREBASE_USE_EMULATORS=true npm run dev` |
+| Production-like build | `npm run build:firebase` (reads `.env.firebase`, ships no `public/` folder: the videos are external) |
+| Preview channel on Hosting | `npm run firebase:preview` (expires in 7 days; needs `firebase login`) |
+| Rules, sync and migration tests | `npm run test:rules` (starts the emulators by itself) |
+
+`VITE_FIREBASE_USE_EMULATORS=true` points the SDK at `127.0.0.1` and uses a `demo-` project that cannot reach a real
+one. Do not deploy a build made with it.
+
+Hosting (`firebase.json`) serves `dist`, rewrites every route to `index.html` (so `/drill-cards` opens directly and after
+a reload), caches `/assets/**` for a year and `index.html` not at all, and ignores `videos/**`.
+
+## 3. Accounts and roles
+
+* **Sign-up** (login screen → *Criar conta*): Firebase Authentication creates the account; the app writes
+  `users/{uid}` (profile) and `usernames/{name}` (a claim, so two accounts cannot share a username) in one batch. The
+  rules only accept a profile with `role: STUDENT`, `status: ACTIVE`, `createdBy: null`.
+* **Sign-in** is by **e-mail** (the username is a profile field; looking up an e-mail by username would expose it).
+  *Lembrar sessão* chooses `local` or `session` persistence. A wrong e-mail or password says the same thing.
+* **Password recovery** (*Esqueci minha senha*) sends Firebase's reset e-mail and never says whether the address exists.
+* **Sign-out** ends the Firebase session, drops the cached profile and goes to `/login`.
+* **Changing accounts in one browser.** Each account's learning data is set aside under its `uid` and brought back at
+  its next sign-in (`platform/ownership`), the page reloads on every sign-in/out, and another tab signing in as someone
+  else reloads this one. Nothing a previous session had pending can be attributed to the new one.
+* **Roles** `ADMIN`, `MANAGER`, `MODERATOR`, `STUDENT` are the existing ones; what each may do in the browser is the
+  existing table (`platform/identity/permissions`). The role lives in `users/{uid}`.
+  * Nobody changes their own role or status (rules). An administrator changes **others'** (Users page).
+  * **The first administrator** is made out of band, never by being the first visitor:
+    `node scripts/firebase/grantRole.mjs --email EMAIL --role ADMIN --project ID --yes`, with credentials you hold
+    (`gcloud auth application-default login`). Without `--yes` it only describes the change.
+  * A disabled account (`status: DISABLED`) is turned away at sign-in, is signed out by a live check, and the rules
+    give it nothing but its own profile.
+
+### What a Spark project cannot do (and the app says so)
+
+| Function | Why | What the app does |
+|---|---|---|
+| Create **another person's** account from the Users page | needs the Admin SDK (a server) | says it is not possible; people use *Criar conta*, the administrator then sets the role |
+| Change someone else's **password** or **e-mail** | same | says so; use *Esqueci minha senha* |
+| **Delete** an account | accounts are never deleted: disable them | says so |
+| Custom claims for roles | needs the Admin SDK | the role is in `users/{uid}` and checked by the rules |
+| The bridge's statistics: sessions, devices, MySQL health, row counts, ownership report | they are Java/MySQL concepts | the Platform pages show "depende do servidor Java" |
+
+## 4. Data model
+
+```
+users/{uid}                       profile: firstName, lastName, username, phone, email, role, status, createdBy, …
+usernames/{name}                  { uid, claimedAt }   (write-once, never readable)
+users/{uid}/sync/cursor           { headSeq, minSeq, epoch, nextConflictId, openConflicts }
+users/{uid}/records/{section__key}  one logical record: version, deleted (tombstone), valueJson, deviceId, openConflictId
+users/{uid}/changes/{seq}         the feed (append-only): what every other device receives
+users/{uid}/ops/{opId}            the outcome of every operation ever applied (idempotency)
+users/{uid}/conflicts/{id}        note conflicts waiting for a person, and the ones a rule settled
+users/{uid}/devices/{deviceId}    what each device last said about itself (Sync Center)
+users/{uid}/history/{auto}        the Sync Center timeline
+users/{uid}/events/{eventId}      learning events (docs/events.md), idempotent by id
+feedback/{id}                     manager feedback for a collaborator (and the collaborator's reply)
+```
+
+* The unit is a **record** (`progress|timeline|reviews|practice|notes`, a lesson or an exercise each), exactly as in
+  `docs/sync.md`: a lesson's progress is one document, so two devices changing **different** records never meet, and
+  there is no big document that one device overwrites whole. Values are stored as JSON text (`valueJson`), which
+  Firestore needs (no arrays inside arrays) and the rules can size-limit.
+* A **push is a Firestore transaction run by the browser** (chunks of 40 operations): it reads the cursor and the
+  records it touches, decides with the pure merge rules, and writes records, feed entries, operation outcomes and
+  conflicts together or not at all. Operations carry an id: sending one again returns `DUPLICATE` and changes nothing.
+* **Merge rules** (ported from `MergeRules.java`, tested in `scripts/firestoreMergeRules.test.mjs`): progress — the
+  highest wins; timeline — the earliest date; reviews — the newest wins, history is the union; practice — the newest
+  attempt, the larger count; notes — **manual**: the stored text stays, both texts are kept and a person decides
+  (one open conflict per record). A deleted note edited elsewhere is a conflict, not a loss.
+* An administrator's explicit **restore** (`saveSnapshot`) replaces sections exactly (`baseVersion = REPLACE`); records
+  are never deleted, only tombstoned.
+
+## 5. Offline, outages and honesty
+
+* The app works from the **browser's working copy** like in every mode: with no connection (or Firestore down) it keeps
+  running, edits are kept, and the Sync Center / storage card say *not synchronized* with the reason. It never shows
+  "synchronized" when it is not. When the connection returns the engine pushes what is pending and pulls what it missed
+  (tested: edit offline → version stays, back online → pushed).
+* An offline **start** works if the browser has seen the account before (the last profile is cached under
+  `devlife.auth.firebase-profile.v1`, which only decides what is shown; the rules decide what is allowed).
+* Firestore **transactions need the network**: that is why pushes wait while offline instead of queuing inside the SDK.
+  The SDK keeps only its memory cache, so no account's data is left on disk by Firebase after sign-out.
+* **Quota** (Spark, daily; confirm the current numbers on Firebase's pricing page): 50 000 document reads, 20 000
+  writes, 1 GiB stored. A push writes ~3 documents per changed record; the heartbeat is every 60 s (one read, and one
+  write at most every 5 minutes or when the state changes). When the quota is exhausted Firestore answers
+  `resource-exhausted`: the app reports "a cota diária acabou" and keeps working locally until it resets.
+
+## 6. What still depends on the Java/MySQL stack
+
+Not migrated, and reported as such in the app (never faked):
+
+* **Governance records** (API inbox decisions, War Room resolutions, audits, activities): in Firebase mode they stay on
+  the device, per account (`isGovernanceSyncEnabled()` is false). They need a Firestore model of their own.
+* **Learning summary** by period (`fetchLearningSummary`): only the focus total is computed (a Firestore sum
+  aggregation); the full breakdown was the bridge's aggregation.
+* **Platform pages** (summary, analytics, devices, health, ownership): MySQL/bridge statistics.
+* **Manager "students" view** works (users + progress records + feedback); executive analytics that read the bridge's
+  tables do not.
+* Password/e-mail changes and account creation/deletion by an administrator (section 3).
+* The `mysql`/`hybrid` modes, the bridge and `docs/persistence.md` are unchanged.
+
+## 7. Migrating what exists
+
+**Learning data.** Export a backup from the Backup page (`devlife-backup-YYYY-MM-DD.json`), have the person create
+their account in the Firebase app once, then:
+
+```
+node scripts/firebase/importBackup.mjs --file backup.json --email aluno@exemplo.com --project ID           # dry run
+node scripts/firebase/importBackup.mjs --file backup.json --email aluno@exemplo.com --project ID --yes     # writes
+```
+
+It validates the file as the app validates a restore, writes **only into the account you name**, compares every record
+with what the account holds (keeps what differs unless `--overwrite`), never deletes, ignores mastery (derived), and
+feeds the account's change log so every device receives it. The browser's own working copy is never touched: nothing
+is erased and nothing is imported from the wrong account.
+
+**Users.** Passwords are not migrated and the tool never reads them: the MySQL hashes are BCrypt for the Java service
+and Firebase will not take them. Plan: each person creates their Firebase account (same e-mail) or uses *Esqueci minha
+senha* to choose a password; then the administrator sets the role (first administrator: `grantRole.mjs`).
+
+## 8. Tests
+
+* `npm run test:contract` — all contracts, including `firestoreMergeRules` and `firebaseConfig` (no emulator needed).
+* `npm run test:rules` — starts the Auth and Firestore emulators and runs `firebase-tests/`:
+  * `rules.test.mjs`: a stranger reads/writes nothing; account A cannot read or write B's data; a student cannot
+    give themselves a role, activate themselves or create an admin; the first visitor does not become an
+    administrator; a manager only reads; an administrator manages others but not themselves; a disabled account reads
+    only its profile; username claims; feedback permissions.
+  * `syncClient.test.mjs`: sign-up, versions and feed, duplicates, resync, two devices not losing each other's work,
+    note conflicts and their resolution, rule-settled conflicts, isolation between accounts, restore, diagnostics, events.
+  * `accounts.test.mjs`: the leadership screens (`users`, manager, feedback) through `api()`.
+  * `importBackup.test.mjs`: the migration tool, dry run first.

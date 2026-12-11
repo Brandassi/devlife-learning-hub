@@ -225,3 +225,61 @@ test("sign-up writes the username claim and the profile together, and a taken us
     assert.equal((await getDoc(doc(context.firestore(), "users/max"))).exists(), false, "no half account");
   });
 });
+
+// Manager feedback ------------------------------------------------------------------------------------------------
+
+const feedback = (extra = {}) => ({
+  studentId: "alice", managerId: "carol", managerName: "Carol", goal: "Fechar o módulo de Java", notes: "", studentReply: "", studentAckAt: null,
+  sprintTag: "S1", feedbackType: "SPRINT", status: "ACTIVE", alignmentStatus: "NOVO", createdAt: NOW, updatedAt: NOW, ...extra,
+});
+
+async function seedFeedback() {
+  await seed();
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "feedback/f1"), feedback());
+  });
+}
+
+test("a leader writes feedback in their own name; students and strangers do not", async () => {
+  await seed();
+
+  await assertSucceeds(setDoc(doc(as("carol"), "feedback/novo"), feedback()));
+  await assertSucceeds(setDoc(doc(as("dave"), "feedback/novo2"), feedback({ managerId: "dave" })));
+  await assertFails(setDoc(doc(as("carol"), "feedback/falso"), feedback({ managerId: "dave" })), "in somebody else's name");
+  await assertFails(setDoc(doc(as("alice"), "feedback/proprio"), feedback({ managerId: "alice" })), "a student writes no direction");
+  await assertFails(setDoc(doc(anonymous(), "feedback/anon"), feedback()));
+});
+
+test("feedback is read by the collaborator it is for and by leaders, nobody else", async () => {
+  await seedFeedback();
+
+  await assertSucceeds(getDoc(doc(as("alice"), "feedback/f1")));
+  await assertSucceeds(getDoc(doc(as("carol"), "feedback/f1")));
+  await assertFails(getDoc(doc(as("bob"), "feedback/f1")));
+  await assertFails(getDoc(doc(anonymous(), "feedback/f1")));
+  await assertFails(getDoc(doc(as("erin"), "feedback/f1")));
+});
+
+test("the collaborator acknowledges and answers, and nothing else of the feedback", async () => {
+  await seedFeedback();
+  const alice = as("alice");
+
+  await assertSucceeds(updateDoc(doc(alice, "feedback/f1"), { status: "ACKNOWLEDGED", alignmentStatus: "CIENTE", studentAckAt: NOW, updatedAt: NOW }));
+  await assertSucceeds(updateDoc(doc(alice, "feedback/f1"), { studentReply: "Tenho uma dúvida", alignmentStatus: "EM_DISCUSSAO", updatedAt: NOW }));
+  await assertFails(updateDoc(doc(alice, "feedback/f1"), { goal: "Outra meta" }));
+  await assertFails(updateDoc(doc(alice, "feedback/f1"), { status: "ARCHIVED" }));
+  await assertFails(updateDoc(doc(alice, "feedback/f1"), { managerId: "alice" }));
+  await assertFails(updateDoc(doc(as("bob"), "feedback/f1"), { studentReply: "intruso" }));
+  await assertFails(deleteDoc(doc(alice, "feedback/f1")));
+});
+
+test("a leader edits and archives the direction but does not answer for the collaborator", async () => {
+  await seedFeedback();
+  const carol = as("carol");
+
+  await assertSucceeds(updateDoc(doc(carol, "feedback/f1"), { goal: "Meta ajustada", updatedAt: NOW }));
+  await assertSucceeds(updateDoc(doc(carol, "feedback/f1"), { status: "ARCHIVED", updatedAt: NOW }));
+  await assertFails(updateDoc(doc(carol, "feedback/f1"), { studentReply: "resposta em nome do aluno" }));
+  await assertFails(updateDoc(doc(carol, "feedback/f1"), { studentId: "bob" }));
+  await assertFails(deleteDoc(doc(carol, "feedback/f1")));
+});

@@ -14,7 +14,10 @@
     "resources:check": "node scripts/buildConceptResources.mjs --check",
     "preview": "vite preview",
     "firebase:emulators": "firebase emulators:start --project demo-devlife",
-    "test:rules": "firebase emulators:exec --only auth,firestore --project demo-devlife \"node --test --test-concurrency=1 firebase-tests/*.test.mjs\""
+    "test:rules": "firebase emulators:exec --only auth,firestore --project demo-devlife \"node --test --test-concurrency=1 firebase-tests/*.test.mjs\"",
+    "build:firebase": "tsc -b && vite build --mode firebase",
+    "firebase:preview": "npm run build:firebase && firebase hosting:channel:deploy preview --expires 7d",
+    "firebase:rules": "firebase deploy --only firestore"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

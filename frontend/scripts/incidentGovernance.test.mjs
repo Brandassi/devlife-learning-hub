@@ -87,9 +87,9 @@ test("glossary route is learning-accessible for students and managers", () => {
   }
 });
 
-test("incident catalog preserves legacy tickets and includes twenty complete synthetic scenarios", () => {
+test("incident catalog preserves legacy tickets and includes thirty-two complete synthetic scenarios", () => {
   const pool = incidents.getIncidentScenarios();
-  assert.equal(pool.length, 20);
+  assert.equal(pool.length, 32);
   assert.equal(new Set(pool.map((item) => item.id)).size, pool.length);
   for (const prefix of ["1", "2"]) {
     for (let number = 1; number <= 6; number++) {
@@ -114,14 +114,17 @@ test("incident catalog preserves legacy tickets and includes twenty complete syn
   }
   const json = JSON.parse(readFileSync(new URL("../src/data/incidentScenarios.json", import.meta.url), "utf8"));
   assert.deepEqual(new Set(json.map((item) => item.severity)), new Set(["CRITICAL", "HIGH", "MEDIUM"]));
+  // Every ticket has four hypotheses, exactly one of them the root cause, and the right one does not always sit first.
+  assert.ok(json.every((item) => item.options.length === 4 && item.options.map((option) => option.id).join("") === "abcd"), "four hypotheses a-d in every ticket");
+  assert.ok(new Set(json.map((item) => item.options.findIndex((option) => option.isRootCause))).size >= 3, "the root cause is spread over the positions");
   assert.ok(json.every((item) => item.contextDescription && item.governanceRuleViolated && item.httpInspection?.url && item.culpritLine && item.relatedConceptId));
 });
 
-test("all twenty incident hints are complete, progressive, and never reveal the exact correct option", () => {
+test("all incident hints are complete, progressive, and never reveal the exact correct option", () => {
   const json = JSON.parse(readFileSync(new URL("../src/data/incidentScenarios.json", import.meta.url), "utf8"));
   const scenarios = incidents.getIncidentScenarios();
-  assert.equal(json.length, 20);
-  assert.equal(scenarios.length, 20);
+  assert.equal(json.length, 32);
+  assert.equal(scenarios.length, 32);
 
   for (const [index, item] of json.entries()) {
     const rootCause = item.options.find((option) => option.isRootCause);
@@ -893,7 +896,7 @@ test("executive report gathers the signed-in user's trail, study time, War Room,
   assert.equal(data.trail.completedLessons, 5);
   assert.deepEqual(data.studyTime.data, { seconds: 5400, label: "1 h 30 min" });
   assert.equal(data.playbook.unlockedCount, 3);
-  assert.deepEqual(data.incidents.data, { resolvedCount: 1, totalCount: 20, streak: 2, firstAttemptAccuracyPercent: 50 });
+  assert.deepEqual(data.incidents.data, { resolvedCount: 1, totalCount: 32, streak: 2, firstAttemptAccuracyPercent: 50 });
   assert.deepEqual(data.governance.data, { inboxResolved: 1, inboxTotal: 12, auditedContracts: 1, totalContracts: 8, accuracyPercent: 50, auditAccuracyPercent: 100, activities: { lintedCount: 0, reportsCount: 0, modulesCompleted: 0, sheet: false, stress: false, circuit: false } });
   assert.deepEqual(data.feedback.entries.map((entry) => entry.id), ["new", "old"]);
   assert.equal(data.feedback.totalCount, 2);
@@ -1268,7 +1271,7 @@ test("War Room diagnoses and OpenAPI audits are sent with the server's field nam
     assert.equal(local["not-in-the-catalog"], undefined);
     assert.deepEqual(
       incidents.summarizeIncidentResolutions(await incidents.fetchIncidentResolutionsFor("someone")),
-      { resolvedCount: 3, totalCount: 20 }, // 101, 102 and 103: the unknown incident does not count
+      { resolvedCount: 3, totalCount: 32 }, // 101, 102 and 103: the unknown incident does not count
     );
 
     governance.recordSuccessfulAudit("checkout", 2, new Date("2026-11-26T15:00:00Z"));
@@ -1304,7 +1307,7 @@ test("leadership metrics come from the server; only the person's own numbers may
       inbox: { resolvedCount: 2, totalCount: 12, accuracyPercent: 50 },
       audits: { auditedCount: 1, totalCount: 8, accuracyPercent: 100 },
       activities: { lintedCount: 0, reportsCount: 0, modulesCompleted: 0, sheet: false, stress: false, circuit: false },
-      incidents: { resolvedCount: 1, totalCount: 20, firstAttemptAccuracyPercent: 50, streak: null },
+      incidents: { resolvedCount: 1, totalCount: 32, firstAttemptAccuracyPercent: 50, streak: null },
       source: "server",
     });
 

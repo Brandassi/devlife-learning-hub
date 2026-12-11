@@ -1,6 +1,7 @@
 import {
   Archive,
   Award,
+  BookMarked,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -23,6 +24,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { flushSync } from "react-dom";
 import type { FormEvent } from "react";
 import Breadcrumb from "../../components/ui/Breadcrumb";
@@ -659,6 +661,14 @@ export default function ManagerView() {
           ]}
         />
       )}
+
+      <p className="manager-glossary-link">
+        <Link to={paths.glossary}>
+          <BookMarked size={15} aria-hidden="true" />
+          Glossário do Aprendiz
+        </Link>
+        <span> — os termos técnicos que os colaboradores estudam, explicados em linguagem simples.</span>
+      </p>
 
       <div className="manager-view">
         <section className="manager-selector-bar" aria-label="Seleção de colaborador">

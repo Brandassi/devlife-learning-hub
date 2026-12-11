@@ -87,6 +87,7 @@ function toExercise(raw: unknown): Exercise | null {
     conceptId: raw.conceptId,
     prompt: raw.prompt,
     explanation: isString(raw.explanation) ? raw.explanation : undefined,
+    hint: isString(raw.hint) ? raw.hint : undefined,
   };
   const points = (type: keyof typeof DEFAULT_POINTS) =>
     typeof raw.points === "number" && raw.points > 0
@@ -108,12 +109,22 @@ function toExercise(raw: unknown): Exercise | null {
         return null;
       }
 
+      // The reason of each option only counts when there is one for every option.
+      const optionExplanations =
+        Array.isArray(raw.optionExplanations) &&
+        raw.optionExplanations.length === options.length &&
+        raw.optionExplanations.every(isString)
+          ? (raw.optionExplanations as string[])
+          : undefined;
+
       return {
         ...base,
         type: "multiple-choice",
         points: points("multiple-choice"),
         options,
         correctIndex,
+        ...(isString(raw.code) ? { code: raw.code } : {}),
+        ...(optionExplanations === undefined ? {} : { optionExplanations }),
       };
     }
 
@@ -404,13 +415,18 @@ function mapPrReviewToCodeChallenge(pr: LessonPrReviewChallenge): CodeChallenge 
     explanation: pr.explanation,
     options: pr.options.map((text, idx) => {
       const isCorrect = idx === pr.correctIndex;
+      // With the reason of each option the answer explains itself; without it, a wrong one points back to the review.
+      const own = pr.optionExplanations?.[idx];
+
       return {
         id: String(idx),
         text,
         isCorrect,
-        explanation: isCorrect
-          ? pr.explanation
-          : `Este apontamento não corrige a vulnerabilidade/bug arquitetural do PR. Parecer do Tech Lead: ${pr.explanation}`,
+        explanation: own
+          ? own
+          : isCorrect
+            ? pr.explanation
+            : `Este apontamento não corrige a vulnerabilidade/bug arquitetural do PR. Revise o código com atenção e tente de novo.`,
       };
     }),
   };

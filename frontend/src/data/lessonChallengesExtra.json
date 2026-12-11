@@ -1,0 +1,1793 @@
+[
+  {
+    "conceptId": "hardware-e-software",
+    "prTitle": "PR #205: Script de inicialização do motor de faturamento no servidor",
+    "codeSnippet": "public class IniciarFaturamento {\n    public static void main(String[] args) throws Exception {\n        // executado a cada reinício do servidor de produção\n        new ProcessBuilder(\"javac\", \"Faturamento.java\")\n                .inheritIO().start().waitFor();\n        new ProcessBuilder(\"java\", \"Faturamento\")\n                .inheritIO().start().waitFor();\n    }\n}",
+    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "options": [
+      "Trocar o primeiro comando por java, pois ele também gera o .class a partir do código-fonte.",
+      "Aprovar, pois recompilar a cada reinício garante que o bytecode combine com o hardware do servidor.",
+      "Compilar uma vez no build e publicar só o bytecode (.class ou .jar); o servidor apenas executa com java.",
+      "Fazer a JVM ler o .java diretamente e dispensar o bytecode, para o programa iniciar mais rápido."
+    ],
+    "correctIndex": 2,
+    "explanation": "Compilar e executar são etapas distintas. Recompilar em produção a cada reinício exige o JDK no servidor, atrasa a inicialização e pode gerar um resultado diferente do que foi testado. O ideal é compilar uma vez no build, gerar o bytecode (.class ou .jar) e levar só isso ao servidor, que o executa com java.",
+    "optionExplanations": [
+      "O comando java executa bytecode já compilado, ele não gera o .class. Trocar o comando faria a compilação deixar de existir.",
+      "O bytecode é neutro de plataforma, então não precisa ser recompilado para cada hardware. Recompilar a cada reinício só adiciona risco e atraso.",
+      "Correto: compile uma vez, publique o bytecode e deixe o servidor só executar. Isso reduz a dependência do JDK e mantém o que foi testado.",
+      "A JVM executa bytecode; ela não dispensa a compilação. E o bytecode existe justamente para ser portável e eficiente."
+    ]
+  },
+  {
+    "conceptId": "instalacao-e-configuracao",
+    "prTitle": "PR #214: Verificador de ambiente do pipeline de build do catálogo",
+    "codeSnippet": "public class VerificadorAmbiente {\n    private static final String JAVA_HOME =\n            \"C:\\\\Program Files\\\\Java\\\\jdk-17\";\n\n    public static void main(String[] args) {\n        String javac = JAVA_HOME + \"\\\\bin\\\\javac.exe\";\n        System.out.println(\"Usando compilador: \" + javac);\n    }\n}",
+    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "options": [
+      "Aprovar, pois um caminho absoluto é mais seguro do que depender de uma variável de ambiente que pode faltar.",
+      "Trocar a pasta bin por lib, já que o javac.exe fica na pasta de bibliotecas do JDK instalado na máquina.",
+      "Apontar o caminho para um JRE, que é mais leve e mais adequado para servidores de build do que o JDK.",
+      "Ler System.getenv(\"JAVA_HOME\") no lugar do caminho fixo e tratar o null com uma mensagem de orientação."
+    ],
+    "correctIndex": 3,
+    "explanation": "Fixar o caminho do JDK no código o torna dependente de uma máquina específica: em outro servidor, em Linux ou com outra versão, ele quebra. A prática correta é ler a variável JAVA_HOME com System.getenv, verificar se ela está definida (não é null) e só então montar o caminho do javac.",
+    "optionExplanations": [
+      "O caminho fixo só vale para uma máquina e uma versão. Em outro servidor, ou em Linux, o código aponta para algo que não existe.",
+      "O javac fica na pasta bin do JDK, e a pasta lib guarda bibliotecas. Trocar para lib deixaria o caminho ainda mais errado.",
+      "O JRE não tem o compilador javac, então um verificador de ambiente de build apontando para ele estaria ainda mais errado.",
+      "Correto: JAVA_HOME existe justamente para indicar onde está o JDK. Ler a variável e validar se é null deixa o código portável e a falha clara."
+    ]
+  },
+  {
+    "conceptId": "hello-world",
+    "prTitle": "PR #227: Relatório diário de pedidos impresso no console",
+    "codeSnippet": "public class RelatorioDiario {\n    public static void main(String[] args) {\n        System.out.print(\"Pedidos processados: 120\");\n        System.out.print(\"Pedidos com erro: 3\");\n        System.out.print(\"Faturamento: R$ 15.400,00\");\n    }\n}",
+    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "options": [
+      "Aprovar, pois print é mais rápido que println e por isso é recomendado em relatórios de produção.",
+      "Trocar print por println, para cada indicador sair em uma linha própria e o log ficar legível.",
+      "Fazer o main retornar uma String com o relatório, pois a JVM imprime automaticamente o valor retornado.",
+      "Renomear a classe para relatorioDiario, pois o nome de uma classe pública deve começar com minúscula."
+    ],
+    "correctIndex": 1,
+    "explanation": "System.out.print escreve o texto sem pular linha, então as três mensagens saem coladas em uma única linha, como \"Pedidos processados: 120Pedidos com erro: 3Faturamento: R$ 15.400,00\". Usar System.out.println faz o cursor ir para a linha seguinte ao final de cada mensagem, deixando o relatório legível.",
+    "optionExplanations": [
+      "A diferença de velocidade é irrelevante aqui e não é o critério. O print deixa o texto sem quebra de linha, e o relatório sai ilegível.",
+      "Correto: println pula a linha ao final de cada mensagem, então cada indicador aparece separado.",
+      "O main deve retornar void e a JVM não imprime nenhum valor retornado. Quem exibe texto é o System.out.",
+      "Classes seguem a convenção de nome com letra maiúscula (PascalCase). Renomear para minúscula contraria a convenção e não resolve o problema."
+    ]
+  },
+  {
+    "conceptId": "fundamentos-java",
+    "prTitle": "PR #233: Resumo textual da fatura com subtotal e frete",
+    "codeSnippet": "public class ResumoFatura {\n    public String linhaTotal(int subtotal, int frete) {\n        return \"Total da fatura: R$ \" + subtotal + frete;\n    }\n\n    public String linhaItens(int quantidade) {\n        return \"Itens: \" + quantidade;\n    }\n}",
+    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "options": [
+      "Aprovar, pois o operador + soma os dois inteiros antes de juntar o resultado ao texto.",
+      "Colocar a soma entre parênteses: \"...R$ \" + (subtotal + frete). Sem eles, subtotal 100 e frete 15 geram \"10015\".",
+      "Trocar os parâmetros int por String, para que a soma seja feita pela concatenação do Java.",
+      "Aplicar um cast (double) antes do texto, pois isso faz o Java somar os valores."
+    ],
+    "correctIndex": 1,
+    "explanation": "A expressão é avaliada da esquerda para a direita. Como o primeiro operando é um texto, o + concatena subtotal e, depois, concatena frete. Com subtotal 100 e frete 15, o resultado é \"Total da fatura: R$ 10015\". Usar parênteses força a soma numérica primeiro: \"...\" + (subtotal + frete) resulta em R$ 115.",
+    "optionExplanations": [
+      "A soma não acontece antes: a expressão é lida da esquerda para a direita e, a partir do texto, cada + faz concatenação.",
+      "Correto: os parênteses fazem a soma ocorrer primeiro, e o resultado numérico é então concatenado ao texto.",
+      "Strings não somam números: \"100\" + \"15\" vira \"10015\". Isso só pioraria o problema.",
+      "O cast não muda a ordem de avaliação nem impede a concatenação. O problema é a falta de parênteses."
+    ]
+  },
+  {
+    "conceptId": "introducao-ao-garbage-collector",
+    "prTitle": "PR #241: Histórico em memória dos pedidos confirmados do e-commerce",
+    "codeSnippet": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class HistoricoPedidos {\n    private static final List<Pedido> HISTORICO = new ArrayList<>();\n\n    public void processar(Pedido pedido) {\n        HISTORICO.add(pedido);\n        pedido.confirmar();\n    }\n}",
+    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "options": [
+      "Chamar System.gc() ao final de processar para forçar a liberação dos pedidos já confirmados.",
+      "Trocar a lista por um array de tamanho fixo, para que o GC consiga liberar os elementos antigos.",
+      "A lista estática mantém todos os pedidos alcançáveis, e o GC não os coleta. Remova pedidos concluídos ou limite o tamanho do histórico.",
+      "Aprovar, pois quando processar termina o parâmetro sai de escopo e o GC libera o objeto, mesmo na lista."
+    ],
+    "correctIndex": 2,
+    "explanation": "Um campo estático é uma GC Root: tudo o que a lista referencia continua alcançável durante toda a vida da aplicação. Como cada pedido é adicionado e nunca removido, a memória só cresce, causando vazamento (memory leak) e, por fim, OutOfMemoryError. A correção é remover os pedidos concluídos ou usar um cache com limite de tamanho.",
+    "optionExplanations": [
+      "System.gc() não libera objetos que ainda são alcançáveis. Os pedidos continuam na lista e seguem referenciados.",
+      "Um array de tamanho fixo mantém as referências do mesmo jeito. O que precisa mudar é a retenção dos pedidos, e não a estrutura.",
+      "Correto: o campo estático impede a coleta e a lista cresce sem limite. É preciso remover itens concluídos ou limitar o histórico.",
+      "O parâmetro sai de escopo, mas a lista ainda guarda a referência. Enquanto houver um caminho a partir de uma GC Root, o objeto não é coletado."
+    ]
+  },
+  {
+    "conceptId": "entrada-de-dados-com-scanner",
+    "prTitle": "PR #201: Leitura de dados do pedido pelo console",
+    "codeSnippet": "public class PedidoConsole {\n\n    public int lerQuantidade() {\n        Scanner sc = new Scanner(System.in);\n        System.out.print(\"Quantidade: \");\n        int qtd = sc.nextInt();\n        sc.close();\n        return qtd;\n    }\n\n    public int lerDesconto() {\n        Scanner sc = new Scanner(System.in);\n        System.out.print(\"Desconto (%): \");\n        return sc.nextInt();\n    }\n}",
+    "options": [
+      "Aprovar: fechar o Scanner logo após a leitura libera recursos e é a boa prática a seguir em todo método.",
+      "Trocar nextInt() por nextLine() e converter com Integer.parseInt, porque nextInt() não consome a quebra de linha.",
+      "Bloquear: close() em um Scanner de System.in fecha o teclado e o segundo Scanner não lê mais nada. Use um único Scanner compartilhado.",
+      "Declarar os dois Scanners como static final, para que o close() de cada método afete só a própria instância."
+    ],
+    "correctIndex": 2,
+    "explanation": "Chamar close() em um Scanner criado sobre System.in fecha o próprio fluxo de entrada do programa. Depois disso, o Scanner criado em lerDesconto() não consegue ler nada e lança NoSuchElementException. O correto é criar um único Scanner, passá-lo aos métodos (ou guardá-lo em um campo) e fechá-lo apenas ao final do programa.",
+    "optionExplanations": [
+      "Fechar recursos é bom para arquivos, mas aqui o close() fecha System.in, que é compartilhado por todo o programa.",
+      "O nextInt() realmente deixa a quebra de linha, porém isso não é o defeito deste trecho: o problema é fechar a entrada padrão.",
+      "Correto: o close() encerra System.in, então a segunda leitura falha. Um Scanner único e compartilhado resolve.",
+      "Tornar o Scanner static não muda nada: todos os Scanners continuam lendo de System.in, e fechar um deles fecha a fonte de todos."
+    ]
+  },
+  {
+    "conceptId": "entrada-grafica-de-dados-com-joptionpane",
+    "prTitle": "PR #202: Cadastro de preço de produto por janela",
+    "codeSnippet": "public class CadastroPrecoDialog {\n\n    public double lerPreco() {\n        String texto = JOptionPane.showInputDialog(\"Preço do produto:\");\n        double preco = Double.parseDouble(texto);\n        JOptionPane.showMessageDialog(null, \"Preço lido: \" + preco);\n        return preco;\n    }\n}",
+    "options": [
+      "Bloquear: Cancelar devolve null e parseDouble falha; teste o null e trate NumberFormatException para texto inválido.",
+      "Trocar showInputDialog por showMessageDialog, que já devolve o preço em double e elimina a conversão manual.",
+      "Trocar Double.parseDouble(texto) por um cast, (double) texto, que converte a String sem lançar exceção.",
+      "Aprovar: quando a pessoa cancela, o diálogo devolve String vazia, e parseDouble trata a vazia como 0.0."
+    ],
+    "correctIndex": 0,
+    "explanation": "showInputDialog devolve null quando a pessoa cancela ou fecha a janela, e Double.parseDouble lança exceção tanto para null quanto para texto que não é número (como abc). O método precisa verificar if (texto == null), tratar o cancelamento e envolver a conversão em try/catch de NumberFormatException, pedindo o dado de novo.",
+    "optionExplanations": [
+      "Correto: o código ignora o cancelamento e a digitação inválida; os dois casos precisam de tratamento antes de usar o preço.",
+      "showMessageDialog apenas exibe mensagens e retorna void; ele não coleta nem devolve preço algum.",
+      "Não existe cast de String para double em Java; esse código nem compila. A conversão correta é parseDouble.",
+      "O cancelamento devolve null, não String vazia. E mesmo uma String vazia faria parseDouble lançar exceção, não resultar em 0.0."
+    ]
+  },
+  {
+    "conceptId": "operadores",
+    "prTitle": "PR #203: Envio de boleto para faturas em aberto",
+    "codeSnippet": "public class CobrancaService {\n\n    public void cobrar(Fatura fatura) {\n        boolean quitada = fatura.isQuitada();\n\n        if (quitada = false) {\n            enviarBoleto(fatura);\n        }\n    }\n\n    private void enviarBoleto(Fatura fatura) {\n        // gera e envia o boleto\n    }\n}",
+    "options": [
+      "Aprovar: a condição confere se a fatura está quitada, pois o Java aceita o operador = dentro do if quando a variável é boolean.",
+      "Pedir para trocar a variável boolean por int, já que o compilador deveria recusar essa atribuição dentro do if.",
+      "Trocar = por &&, combinando a variável quitada com false para que as duas condições sejam verificadas juntas.",
+      "Bloquear: quitada = false é atribuição, não comparação; ela sobrescreve a variável, vale sempre false e o boleto nunca é enviado. Use if (!quitada)."
+    ],
+    "correctIndex": 3,
+    "explanation": "Com um boolean, o compilador aceita if (quitada = false), pois a atribuição resulta em boolean. Só que essa expressão guarda false em quitada e vale false, então a condição fica sempre falsa e o boleto nunca é enviado. É um erro clássico de confundir o operador de atribuição = com o de comparação ==. O correto é if (!quitada).",
+    "optionExplanations": [
+      "O código compila, mas isso é justamente o perigo: a expressão atribui false e não verifica o estado da fatura.",
+      "Com int o compilador acusaria o erro, mas trocar o tipo contorna o sintoma e piora o código; o certo é corrigir o operador.",
+      "&& combina duas condições boolean; ele não substitui a atribuição e deixaria o código sem sentido (quitada && false).",
+      "Correto: a atribuição vale false, então o corpo do if nunca roda. Usar !quitada expressa a intenção de forma clara."
+    ]
+  },
+  {
+    "conceptId": "operadores-de-comparacao",
+    "prTitle": "PR #204: Confirmação de pagamento via gateway",
+    "codeSnippet": "public class PedidoStatusChecker {\n\n    private final GatewayPagamento gateway;\n\n    public PedidoStatusChecker(GatewayPagamento gateway) {\n        this.gateway = gateway;\n    }\n\n    public boolean estaPago(long pedidoId) {\n        String status = gateway.consultarStatus(pedidoId);\n        if (status == \"PAGO\") {\n            return true;\n        }\n        return false;\n    }\n}",
+    "options": [
+      "Aprovar: o literal PAGO é uma String, e o == compara o texto corretamente quando os dois lados têm o mesmo conteúdo.",
+      "Bloquear: == compara referências, e o texto vindo do gateway pode ser outro objeto. Use \"PAGO\".equals(status), que compara o conteúdo.",
+      "Trocar == por = para que o valor retornado seja atribuído e comparado em uma única operação dentro do if.",
+      "Substituir o if por return status.length() == 4, que é mais rápido e equivalente à comparação com PAGO."
+    ],
+    "correctIndex": 1,
+    "explanation": "Com Strings, o operador == compara se as variáveis apontam para o mesmo objeto, e não se o texto é igual. O status devolvido pelo gateway pode ser um objeto diferente do literal, então a comparação falha de forma intermitente. O correto é usar \"PAGO\".equals(status), que compara o conteúdo e ainda é seguro contra null.",
+    "optionExplanations": [
+      "O == só funciona às vezes com literais, por reaproveitamento de objetos na memória; um texto vindo de fora pode falhar.",
+      "Correto: equals() compara o conteúdo, e deixar o literal à esquerda evita NullPointerException se o status vier nulo.",
+      "O = é atribuição e não compara nada; além disso, a String não seria aceita como condição do if.",
+      "Qualquer texto com quatro letras, como ERRO ou FILA, passaria nessa checagem. O tamanho não identifica o conteúdo."
+    ]
+  },
+  {
+    "conceptId": "operadores-logicos",
+    "prTitle": "PR #205: Envio de e-mail de confirmação ao cliente",
+    "codeSnippet": "public class NotificacaoService {\n\n    public void notificar(Cliente cliente) {\n        if (cliente != null & cliente.getEmail().contains(\"@\")) {\n            enviarEmail(cliente.getEmail());\n        }\n    }\n\n    private void enviarEmail(String destino) {\n        // integração com o servidor de e-mail\n    }\n}",
+    "options": [
+      "Bloquear: & avalia sempre os dois lados, então com cliente nulo ainda chama getEmail() e lança NullPointerException. Use &&.",
+      "Aprovar: a checagem de null vem antes e protege a chamada seguinte, pois o Java interrompe a avaliação ao encontrar um false.",
+      "Trocar contains por equals, para que a comparação do e-mail fique mais rígida e evite o erro.",
+      "Envolver tudo em try/catch de NullPointerException para manter a condição atual e apenas registrar o erro no log."
+    ],
+    "correctIndex": 0,
+    "explanation": "O operador & não faz curto-circuito: ele avalia os dois lados mesmo quando o primeiro já é false. Se cliente for null, cliente.getEmail() é executado e lança NullPointerException. Com &&, a avaliação para no primeiro false, e a chamada a getEmail() só ocorre quando o cliente existe.",
+    "optionExplanations": [
+      "Correto: trocar & por && ativa o curto-circuito, e a verificação de null passa a proteger a chamada.",
+      "Isso vale para &&, mas aqui o operador é &, que avalia o lado direito mesmo quando o esquerdo é false.",
+      "O erro não está em contains: a exceção ocorre antes, ao chamar getEmail() em um cliente nulo.",
+      "Capturar a exceção esconde o defeito em vez de corrigir a condição; o curto-circuito resolve sem desvio de fluxo."
+    ]
+  },
+  {
+    "conceptId": "operadores-de-atribuicao",
+    "prTitle": "PR #206: Cálculo do total do carrinho de compras",
+    "codeSnippet": "public class CarrinhoCalculadora {\n\n    // ItemCarrinho.getPreco() devolve double (ex.: 19.90)\n    public int calcularTotal(List<ItemCarrinho> itens) {\n        int total = 0;\n        for (ItemCarrinho item : itens) {\n            total += item.getPreco() * item.getQuantidade();\n        }\n        return total;\n    }\n}",
+    "options": [
+      "Aprovar: o += só aceita operandos do mesmo tipo, então se o código compila é porque a soma está exata.",
+      "Trocar += por = e escrever total = total + item.getPreco() * item.getQuantidade(), que evita a conversão.",
+      "Bloquear: o += faz cast implícito para int e trunca os centavos a cada passo; declare total como double (ou BigDecimal para dinheiro).",
+      "Trocar o int por long para ter mais capacidade e evitar overflow ao somar os preços do carrinho."
+    ],
+    "correctIndex": 2,
+    "explanation": "total += preco * quantidade equivale a total = (int) (total + preco * quantidade). O cast implícito descarta as casas decimais a cada iteração, e o carrinho perde centavos sem nenhum aviso. O total deve ser double e, para valores monetários reais, BigDecimal.",
+    "optionExplanations": [
+      "O += aceita tipos diferentes justamente porque converte o resultado de volta, o que mascara a perda de precisão.",
+      "A forma expandida nem compilaria sem cast explícito, porque o resultado é double e total é int.",
+      "Correto: o problema é o tipo de total, que descarta os centavos; usar double (ou BigDecimal) resolve.",
+      "long não guarda casas decimais, então os centavos continuariam sendo truncados. O defeito não é de capacidade."
+    ]
+  },
+  {
+    "conceptId": "operadores-especiais",
+    "prTitle": "PR #207: Classificação de clientes por volume de compras",
+    "codeSnippet": "public class ClassificadorCliente {\n\n    public String classificar(double totalCompras) {\n        return totalCompras > 100 ? \"BRONZE\"\n             : totalCompras > 500 ? \"PRATA\"\n             : totalCompras > 1000 ? \"OURO\"\n             : \"BASICO\";\n    }\n}",
+    "options": [
+      "Aprovar: o ternário aninhado é avaliado de baixo para cima, então a faixa OURO é testada primeiro.",
+      "Trocar os ternários por instanceof para decidir a categoria do cliente de forma mais orientada a objetos.",
+      "Trocar totalCompras de double para int, pois comparações com double são imprecisas nas faixas de valor.",
+      "Bloquear: como > 100 vem primeiro, PRATA e OURO ficam inalcançáveis. Teste da maior faixa para a menor, ou use if/else if."
+    ],
+    "correctIndex": 3,
+    "explanation": "O ternário é avaliado de cima para baixo e para na primeira condição verdadeira. Qualquer total acima de 100, inclusive 2000, cai em BRONZE, e as faixas PRATA e OURO nunca são alcançadas. Reordene da maior faixa para a menor, ou use if/else if para ficar mais legível do que ternários encadeados.",
+    "optionExplanations": [
+      "A ordem é de cima para baixo: a primeira condição verdadeira vence, e as demais nem são testadas.",
+      "O instanceof verifica o tipo de um objeto; ele não serve para comparar faixas numéricas.",
+      "Os valores monetários podem continuar em double nessa comparação; a imprecisão não é a causa. O defeito é a ordem das faixas.",
+      "Correto: com a faixa menor testada primeiro, as maiores jamais são alcançadas; inverter a ordem resolve."
+    ]
+  },
+  {
+    "conceptId": "desafio-do-calculo-do-imc",
+    "prTitle": "PR #208: Cálculo de IMC a partir de altura em centímetros",
+    "codeSnippet": "public class CalculadoraImc {\n\n    public double calcular(int pesoKg, int alturaCm) {\n        int alturaM = alturaCm / 100;\n        return pesoKg / (alturaM * alturaM);\n    }\n}",
+    "options": [
+      "Aprovar: o método retorna double, então o Java já faz toda a conta em ponto flutuante e mantém as casas decimais.",
+      "Bloquear: alturaCm / 100 é divisão inteira (175 vira 1) e a conta final também. Use double alturaM = alturaCm / 100.0.",
+      "Corrigir só o retorno, trocando por (double) pesoKg / alturaM * alturaM, pois o defeito está na ordem dos operandos.",
+      "Trocar int por long nos parâmetros, para evitar overflow ao elevar a altura ao quadrado."
+    ],
+    "correctIndex": 1,
+    "explanation": "Com dois int, a divisão é inteira: 175 / 100 vale 1, e não 1,75. O IMC passa a ser calculado com uma altura de 1 metro, e a divisão final, também inteira, perde os decimais. Usar 100.0 (ou declarar alturaM como double) torna a conta decimal e mantém a fórmula peso / (altura * altura).",
+    "optionExplanations": [
+      "O tipo do retorno só entra em ação depois: a divisão inteira já descartou os decimais antes da conversão.",
+      "Correto: a altura precisa ser calculada com 100.0 para não ser truncada para 1 metro.",
+      "Isso troca a fórmula por outra errada, que devolve o peso, e não corrige a divisão inteira que quebra a altura.",
+      "Os valores são pequenos e não há overflow; o defeito está na perda de casas decimais, e não na capacidade do tipo."
+    ]
+  },
+  {
+    "conceptId": "array",
+    "prTitle": "PR #209: Carrinho de compras com lista de SKUs em array",
+    "codeSnippet": "public class CarrinhoArray {\n\n    private final String[] itens = new String[3];\n    private int quantidade = 0;\n\n    public void adicionar(String sku) {\n        itens[quantidade++] = sku;\n    }\n\n    public int total() {\n        return quantidade;\n    }\n}",
+    "options": [
+      "Aprovar: o Java expande o array automaticamente quando o índice passa do tamanho declarado, então o carrinho comporta mais itens.",
+      "Trocar String[] por int[] e guardar os SKUs como números, pois arrays de objetos são mais lentos e ocupam mais memória.",
+      "Bloquear: o array tem tamanho fixo e o quarto adicionar() lança ArrayIndexOutOfBoundsException. Valide o limite ou use ArrayList.",
+      "Trocar quantidade++ por ++quantidade, para que o índice comece em 1 e aproveite as três posições."
+    ],
+    "correctIndex": 2,
+    "explanation": "Um array tem tamanho definido na criação e não cresce sozinho. Ao adicionar o quarto SKU, o índice 3 não existe, e a chamada lança ArrayIndexOutOfBoundsException. É preciso validar a capacidade (quantidade < itens.length) antes de gravar ou usar uma coleção que cresce, como ArrayList.",
+    "optionExplanations": [
+      "Arrays não se expandem sozinhos: acessar um índice fora do limite sempre resulta em exceção.",
+      "Mudar o tipo não resolve nada: o int[] continuaria com tamanho fixo, e SKUs de texto não caberiam como números.",
+      "Correto: o limite de 3 posições precisa ser verificado, ou a estrutura trocada por uma que cresça.",
+      "Com ++quantidade, o primeiro índice usado seria 1, e a posição 3 seria usada logo no terceiro item, antecipando o erro."
+    ]
+  },
+  {
+    "conceptId": "array-multidimensional",
+    "prTitle": "PR #214: Soma o total de vendas por loja e por dia da semana",
+    "codeSnippet": "public class RelatorioVendasSemanais {\n\n    // vendasPorLoja[loja][dia]: 7 dias para cada loja\n    public int totalGeral(int[][] vendasPorLoja) {\n        int total = 0;\n        for (int loja = 0; loja < vendasPorLoja.length; loja++) {\n            for (int dia = 0; dia < vendasPorLoja.length; dia++) {\n                total += vendasPorLoja[loja][dia];\n            }\n        }\n        return total;\n    }\n}",
+    "options": [
+      "Pode aprovar: os dois laços estão bem formados e vendasPorLoja[loja][dia] é a forma correta de ler cada célula da matriz.",
+      "Trocar o tipo de total para long, pois a soma das vendas de todas as lojas pode estourar a capacidade do int.",
+      "Inverter a ordem dos laços, deixando o laço de dia por fora, para somar as colunas antes de somar as linhas.",
+      "O limite do laço interno deveria ser vendasPorLoja[loja].length: usar vendasPorLoja.length percorre o número de lojas, não de dias."
+    ],
+    "correctIndex": 3,
+    "explanation": "Em uma matriz, array.length conta as linhas (lojas) e array[linha].length conta as colunas (dias). O laço interno usa o length da matriz inteira, então percorre tantos dias quanto lojas existem: com 3 lojas soma só 3 dias, e com mais de 7 lojas lança ArrayIndexOutOfBoundsException. A correção é usar vendasPorLoja[loja].length como limite.",
+    "optionExplanations": [
+      "O acesso [loja][dia] está certo, mas o limite do laço interno está errado e gera somas incompletas ou exceção; não dá para aprovar.",
+      "Usar long pode ser útil em outros cenários, mas não resolve o defeito atual: o laço continua percorrendo a quantidade errada de colunas.",
+      "Inverter a ordem não muda o limite incorreto; o resultado continuaria errado e o código ficaria mais difícil de ler.",
+      "Correto: o limite do laço interno deve ser o tamanho da linha atual, vendasPorLoja[loja].length, que representa os dias de cada loja."
+    ]
+  },
+  {
+    "conceptId": "arraylist",
+    "prTitle": "PR #327: Remove do estoque os produtos com quantidade zerada",
+    "codeSnippet": "import java.util.ArrayList;\n\npublic class LimpezaEstoque {\n\n    public void removerZerados(ArrayList<Integer> quantidades) {\n        for (int i = 0; i < quantidades.size(); i++) {\n            if (quantidades.get(i) == 0) {\n                quantidades.remove(i);\n            }\n        }\n    }\n}",
+    "options": [
+      "Trocar remove(i) por remove(Integer.valueOf(i)), para que a remoção seja feita pelo valor e não pelo índice.",
+      "Usar um laço for-each em vez do for indexado, já que ele evita erros de limite durante a remoção dos itens.",
+      "Ao remover o elemento i, os seguintes sobem uma posição e um zero consecutivo é pulado; use removeIf(q -> q == 0).",
+      "Chamar quantidades.trimToSize() depois do laço, para liberar o espaço dos elementos que foram removidos da lista."
+    ],
+    "correctIndex": 2,
+    "explanation": "Quando remove(i) apaga um elemento, todos os seguintes deslocam uma posição para trás, mas o laço ainda incrementa i. Com a lista [5, 0, 0, 3], o segundo zero ocupa o índice que acabou de ser lido e é pulado, ficando na lista. Usar removeIf(q -> q == 0) remove todos os zeros com segurança; a alternativa é percorrer a lista de trás para frente.",
+    "optionExplanations": [
+      "O problema não é remover por índice em vez de valor: remove(Integer.valueOf(i)) buscaria o número i na lista, o que seria outro erro.",
+      "Remover elementos dentro de um for-each lança ConcurrentModificationException; trocar de laço piora o problema em vez de resolver.",
+      "Correto: o deslocamento dos elementos após remove(i) faz o laço pular itens. removeIf(q -> q == 0) resolve de forma simples e segura.",
+      "trimToSize apenas reduz a capacidade interna do ArrayList; não corrige os zeros que foram pulados e continuam na lista."
+    ]
+  },
+  {
+    "conceptId": "if-else",
+    "prTitle": "PR #418: Calcula o percentual de desconto por faixa de valor do pedido",
+    "codeSnippet": "public class CalculadoraDesconto {\n\n    public double percentual(double valorPedido) {\n        if (valorPedido >= 100) {\n            return 0.05;\n        } else if (valorPedido >= 500) {\n            return 0.10;\n        } else if (valorPedido >= 1000) {\n            return 0.15;\n        } else {\n            return 0.0;\n        }\n    }\n}",
+    "options": [
+      "Trocar o else if por if independentes, pois assim todas as faixas serão avaliadas separadamente a cada pedido.",
+      "Pode aprovar: o else final cobre os pedidos abaixo de 100, e cada faixa devolve o percentual combinado com o time.",
+      "Reordenar da maior faixa para a menor (>= 1000, >= 500, >= 100), pois hoje todo pedido de 100 ou mais cai no 5%.",
+      "Trocar >= por > nas condições, para que os pedidos com valor exatamente igual ao limite fiquem na faixa anterior."
+    ],
+    "correctIndex": 2,
+    "explanation": "Na cadeia if / else if, o primeiro ramo verdadeiro vence e os demais são ignorados. Como valorPedido >= 100 vem primeiro, um pedido de 1200 devolve 5% e as faixas de 500 e 1000 jamais são alcançadas. A solução é testar a condição mais restritiva primeiro: >= 1000, depois >= 500 e por último >= 100.",
+    "optionExplanations": [
+      "Com if independentes e returns, o primeiro if verdadeiro ainda retornaria 5%. A ordem continuaria errada e o código ficaria mais confuso.",
+      "O else final está correto, mas as faixas de 500 e 1000 são inalcançáveis: qualquer valor acima de 100 já retorna 5%.",
+      "Correto: com as condições da maior faixa para a menor, cada pedido cai na faixa certa antes de ser capturado pela mais ampla.",
+      "Trocar >= por > só mexe no valor exato do limite e não resolve o defeito principal, que é a ordem das condições."
+    ]
+  },
+  {
+    "conceptId": "switch",
+    "prTitle": "PR #536: Define o valor do frete por região de entrega",
+    "codeSnippet": "public class CalculadoraFrete {\n\n    public double frete(String regiao) {\n        double valor = 0.0;\n        switch (regiao) {\n            case \"SUL\":\n                valor = 25.0;\n            case \"SUDESTE\":\n                valor = 18.0;\n                break;\n            case \"NORTE\":\n                valor = 40.0;\n                break;\n            default:\n                valor = 30.0;\n        }\n        return valor;\n    }\n}",
+    "options": [
+      "Mover o default para o início do switch, porque o rótulo padrão deve ser sempre o primeiro para funcionar.",
+      "Trocar o switch por if, pois o switch não aceita String como seletor e por isso o frete sai errado.",
+      "Declarar valor como long, já que o switch só preenche corretamente variáveis de tipo inteiro nos ramos.",
+      "O case \"SUL\" não tem break e cai no \"SUDESTE\", então o frete do Sul sai 18.0 em vez de 25.0; falta um break."
+    ],
+    "correctIndex": 3,
+    "explanation": "Sem break, o switch continua executando os cases seguintes (fall-through). Para a região SUL, valor recebe 25.0, mas a execução segue para o case SUDESTE, que sobrescreve com 18.0 antes do break. Adicionar break ao final do case SUL garante o frete correto de cada região.",
+    "optionExplanations": [
+      "O default pode ficar em qualquer posição e não é a causa do erro; o valor errado vem do case SUL que não tem break.",
+      "O switch aceita String desde o Java 7, então a troca por if é desnecessária e não toca no problema real.",
+      "O tipo de valor não influencia o fall-through; trocar para long não corrige a sobrescrita do valor do Sul.",
+      "Correto: o fall-through faz o case SUDESTE rodar logo após o SUL, então é preciso incluir um break no final do case SUL."
+    ]
+  },
+  {
+    "conceptId": "desafio-dos-dados",
+    "prTitle": "PR #641: Sorteia o brinde de uma campanha entre os itens disponíveis",
+    "codeSnippet": "import java.util.Random;\n\npublic class SorteioBrindes {\n\n    private final Random random = new Random();\n\n    public String sortear(String[] brindes) {\n        int posicao = random.nextInt(brindes.length + 1);\n        return brindes[posicao];\n    }\n}",
+    "options": [
+      "Criar um novo Random a cada chamada, pois reutilizar a mesma instância deixa os sorteios previsíveis demais.",
+      "Somar 1 também ao valor devolvido, ficando nextInt(brindes.length + 1) + 1, para o sorteio começar no primeiro brinde.",
+      "Trocar o array por um ArrayList de brindes, pois só assim o nextInt consegue sortear uma posição válida.",
+      "nextInt(n) devolve de 0 a n - 1; com length + 1 pode sair o índice length e lançar exceção. Use nextInt(brindes.length)."
+    ],
+    "correctIndex": 3,
+    "explanation": "random.nextInt(n) sorteia valores de 0 até n - 1. Com brindes.length + 1, o valor máximo é brindes.length, um índice que não existe no array, então de vez em quando o método lança ArrayIndexOutOfBoundsException. Usando nextInt(brindes.length), cada posição válida tem a mesma chance de ser sorteada.",
+    "optionExplanations": [
+      "Reutilizar uma instância de Random é a prática recomendada; o defeito está no limite do sorteio, não na criação do objeto.",
+      "Somar 1 deslocaria ainda mais o intervalo e aumentaria o risco de índice inexistente, em vez de corrigi-lo.",
+      "O tipo da coleção não é o problema: nextInt funciona igual com array ou lista, e o limite errado continuaria existindo.",
+      "Correto: o limite deve ser exatamente o tamanho do array, pois nextInt(n) nunca devolve n e cobre os índices de 0 a length - 1."
+    ]
+  },
+  {
+    "conceptId": "for",
+    "prTitle": "PR #752: Conta os produtos esgotados na conferência de estoque",
+    "codeSnippet": "public class ConferenciaEstoque {\n\n    public int contarEsgotados(int[] quantidades) {\n        int esgotados = 0;\n        for (int i = 1; i < quantidades.length; i++) {\n            if (quantidades[i] == 0) {\n                esgotados++;\n            }\n        }\n        return esgotados;\n    }\n}",
+    "options": [
+      "O laço começa em i = 1 e ignora a posição 0; inicie o contador em 0 para conferir todos os produtos.",
+      "A condição deveria ser i <= quantidades.length, para que o último produto também seja conferido no laço.",
+      "Trocar esgotados++ por esgotados += 1, pois o operador ++ pode se comportar de forma imprevisível dentro de um if.",
+      "Declarar i fora do for, para que ele continue disponível depois e permita conferir o primeiro item no final."
+    ],
+    "correctIndex": 0,
+    "explanation": "Os índices de um array começam em 0, mas o laço inicia em i = 1 e nunca olha quantidades[0]. Se o primeiro produto estiver esgotado, ele não é contado e o relatório sai errado, sem nenhuma exceção que avise. A correção é começar com int i = 0 e manter a condição i < quantidades.length.",
+    "optionExplanations": [
+      "Correto: o primeiro elemento está na posição 0, então o laço deve começar em 0 para considerar todos os produtos.",
+      "O último índice válido é length - 1; usar <= faria o laço acessar uma posição inexistente e lançar exceção.",
+      "esgotados++ e esgotados += 1 são equivalentes aqui; trocar um pelo outro não muda nada no resultado.",
+      "Declarar i fora do laço mudaria apenas o escopo; o primeiro item continuaria sem ser examinado dentro do for."
+    ]
+  },
+  {
+    "conceptId": "foreach",
+    "prTitle": "PR #863: Aplica o percentual de promoção sobre a lista de preços do catálogo",
+    "codeSnippet": "public class AplicadorPromocao {\n\n    public void aplicar(double[] precos, double percentual) {\n        for (double preco : precos) {\n            preco = preco - (preco * percentual);\n        }\n    }\n\n    public double[] catalogoDeVerao() {\n        return new double[]{49.9, 120.0, 89.5};\n    }\n}",
+    "options": [
+      "Declarar a variável preco como final, para impedir que o valor seja alterado por outro trecho do código.",
+      "Mudar o tipo do array para Double, assim o objeto recebido pelo laço é alterado diretamente no catálogo.",
+      "A atribuição altera só a cópia local de preco e o array continua intacto; use um for com índice: precos[i] = ....",
+      "Mover o cálculo para um método separado, pois fórmulas aritméticas não podem ficar dentro de laços for-each."
+    ],
+    "correctIndex": 2,
+    "explanation": "No for-each, preco é uma cópia do valor de cada posição. A linha preco = preco - ... muda apenas essa variável local, e o array precos permanece com os valores originais: a promoção nunca é aplicada, e nenhum erro é exibido. Use um for indexado e escreva precos[i] = precos[i] * (1 - percentual).",
+    "optionExplanations": [
+      "Com final o código nem compilaria, pois a atribuição seria proibida; o problema é justamente que ela não altera o array.",
+      "Com Double (wrapper imutável) a variável do laço continua sendo uma referência copiada; reatribuí-la ainda não muda o array.",
+      "Correto: para trocar valores nas posições do array é preciso acessar o índice, como em precos[i] = precos[i] * (1 - percentual).",
+      "É perfeitamente válido fazer contas dentro de um for-each; o problema é o resultado não ser guardado no array."
+    ]
+  },
+  {
+    "conceptId": "while-do-while",
+    "prTitle": "PR #975: Conta os códigos válidos de uma fila de processamento",
+    "codeSnippet": "public class ProcessadorFila {\n\n    public int contarValidos(int[] codigos) {\n        int i = 0;\n        int validos = 0;\n        while (i < codigos.length) {\n            if (codigos[i] < 0) {\n                continue;\n            }\n            validos++;\n            i++;\n        }\n        return validos;\n    }\n}",
+    "options": [
+      "Trocar o while por do-while, pois assim o corpo roda ao menos uma vez e a condição é conferida no final.",
+      "Trocar continue por break, para que os códigos negativos sejam ignorados e o laço siga para o próximo item.",
+      "Verificar codigos.length == 0 antes do laço, pois um array vazio faz o while repetir sem parar.",
+      "Quando o código é negativo, continue pula o i++ e o laço repete o mesmo item para sempre; incremente i antes do continue."
+    ],
+    "correctIndex": 3,
+    "explanation": "O continue volta direto à condição do while, e o i++ está depois dele. Quando surge um código negativo, i não avança e o mesmo elemento é testado de novo, em laço infinito. Corrija incrementando i antes do continue ou reorganizando o laço, por exemplo com um for, em que a atualização acontece sempre.",
+    "optionExplanations": [
+      "O do-while não resolve nada: o continue continuaria pulando a atualização de i e o laço seguiria sem fim.",
+      "break encerraria o laço no primeiro código negativo, deixando de contar os demais, em vez de apenas ignorar aquele item.",
+      "Um array vazio faz a condição i < 0 falhar de imediato, então o laço nem inicia; o defeito está no continue.",
+      "Correto: o continue evita o i++, então o índice fica preso no código negativo e é preciso avançar i antes de continuar."
+    ]
+  },
+  {
+    "conceptId": "fibonacci",
+    "prTitle": "PR #189: Calcula o atraso de reenvio de mensagens com Fibonacci",
+    "codeSnippet": "public class AtrasoReenvio {\n\n    // tentativa pode chegar a 80 na fila de notificacoes\n    public int termo(int tentativa) {\n        int anterior = 0;\n        int atual = 1;\n        for (int i = 1; i < tentativa; i++) {\n            int proximo = anterior + atual;\n            anterior = atual;\n            atual = proximo;\n        }\n        return atual;\n    }\n}",
+    "options": [
+      "Trocar a ordem das duas atribuições dentro do laço, pois anterior deve ser atualizado antes de proximo.",
+      "Alterar apenas o tipo de retorno do método para long, pois o resultado final é o que precisa de mais espaço.",
+      "Começar com anterior = 1 e atual = 1, pois a sequência não deve incluir o zero em nenhum dos cálculos.",
+      "Declarar anterior, atual e proximo como long, além do retorno: com int, os termos acima de 46 estouram e ficam errados."
+    ],
+    "correctIndex": 3,
+    "explanation": "A lógica do laço está certa, mas tudo é calculado em int. Com tentativas até 80, os termos passam do limite de cerca de 2,1 bilhões do int e sofrem overflow silencioso, devolvendo valores incorretos. É preciso usar long nas três variáveis do cálculo, e também no retorno.",
+    "optionExplanations": [
+      "A ordem atual (proximo, depois anterior e atual) está correta; inverter quebraria o cálculo e perderia valores.",
+      "Mudar só o retorno não basta: a soma anterior + atual continua sendo feita em int e estoura antes de ser convertida.",
+      "Os valores iniciais 0 e 1 definem a sequência clássica; mudar para 1 e 1 deslocaria os termos e não resolve o overflow.",
+      "Correto: com long em todas as variáveis, os cálculos suportam termos muito maiores sem overflow silencioso."
+    ]
+  },
+  {
+    "conceptId": "label-break-e-continue",
+    "prTitle": "PR #296: Localiza o SKU em um mapa de prateleiras do armazém",
+    "codeSnippet": "public class BuscaProduto {\n\n    public int[] localizar(String[][] prateleiras, String sku) {\n        int[] posicao = {-1, -1};\n        for (int i = 0; i < prateleiras.length; i++) {\n            for (int j = 0; j < prateleiras[i].length; j++) {\n                if (prateleiras[i][j].equals(sku)) {\n                    posicao = new int[]{i, j};\n                    break;\n                }\n            }\n        }\n        return posicao;\n    }\n}",
+    "options": [
+      "O break só encerra o laço interno e a busca continua nas outras prateleiras; use um rótulo ou retorne a posição.",
+      "Trocar o break por continue, pois assim o laço pula a comparação seguinte e a busca termina mais cedo.",
+      "Remover o break, já que o laço for sempre termina sozinho quando encontra um valor igual ao procurado.",
+      "Trocar o equals por ==, porque a comparação por referência é mais rápida para localizar o SKU."
+    ],
+    "correctIndex": 0,
+    "explanation": "O break sem rótulo encerra apenas o laço interno. O laço externo segue para as próximas prateleiras e pode sobrescrever posicao com uma ocorrência posterior do mesmo SKU, além de gastar tempo à toa. Rotule o laço externo (busca: ... break busca;) ou use return new int[]{i, j}; assim que o item for encontrado.",
+    "optionExplanations": [
+      "Correto: o break só sai do laço interno. Com um break rotulado no laço externo ou um return, a busca para no primeiro item.",
+      "continue apenas pularia para a próxima iteração do laço interno, sem encerrar a busca nem evitar a varredura do resto.",
+      "Sem o break, o laço interno também continuaria varrendo a prateleira inteira; a busca não termina sozinha ao encontrar.",
+      "Comparar Strings com == verifica a referência, não o conteúdo, e pode falhar; equals é a forma correta aqui."
+    ]
+  },
+  {
+    "conceptId": "ide-eclipse-instalacao",
+    "prTitle": "PR #412: Carga da tabela de preços do catálogo a partir de arquivo de configuração",
+    "codeSnippet": "public class CatalogoPrecosLoader {\n    private static final String ARQUIVO =\n            \"C:/Users/joao/eclipse-workspace/loja-online/config/precos.properties\";\n\n    public Properties carregar() throws IOException {\n        Properties precos = new Properties();\n        try (FileInputStream in = new FileInputStream(ARQUIVO)) {\n            precos.load(in);\n        }\n        return precos;\n    }\n}",
+    "options": [
+      "Aprovar: o caminho absoluto evita erros de arquivo não encontrado, já que não depende do diretório em que a aplicação for executada.",
+      "Trocar FileInputStream por FileReader, que é mais moderno e resolve o problema de o arquivo não ser encontrado em outros ambientes.",
+      "Reprovar o caminho fixo na pasta de workspace do desenvolvedor, que quebra em outras máquinas e no servidor; ler do classpath ou de um caminho configurável.",
+      "Mover a constante ARQUIVO para dentro do método carregar(), para que o caminho seja resolvido somente em tempo de execução."
+    ],
+    "correctIndex": 2,
+    "explanation": "O caminho aponta para o workspace do Eclipse do João, uma pasta que só existe na máquina dele. Em outro computador, no servidor ou na integração contínua, o arquivo não será encontrado. O correto é carregar o arquivo como recurso do classpath (getResourceAsStream) ou receber o caminho por configuração, como uma variável de ambiente.",
+    "optionExplanations": [
+      "Errado: o caminho absoluto é justamente o problema, pois só funciona na máquina em que aquela pasta existe.",
+      "Errado: FileReader também precisa de um caminho válido, então o arquivo continuaria sem ser encontrado fora da máquina do autor.",
+      "Correto: o caminho depende do workspace local. Com recurso do classpath ou caminho configurável, o código funciona em qualquer ambiente.",
+      "Errado: mover a constante de lugar não muda o valor. O caminho continua fixo e preso à máquina do desenvolvedor."
+    ]
+  },
+  {
+    "conceptId": "ide-eclipse-atalhos",
+    "prTitle": "PR #418: Notificação de envio de pedido por e-mail com tratamento de falhas",
+    "codeSnippet": "public class NotificacaoPedidoService {\n    private final EmailGateway gateway;\n\n    public NotificacaoPedidoService(EmailGateway gateway) {\n        this.gateway = gateway;\n    }\n\n    public boolean notificar(String pedidoId) {\n        try {\n            gateway.enviar(pedidoId, \"Seu pedido foi enviado\");\n            return true;\n        } catch (Exception e) {\n            // TODO Auto-generated catch block\n            e.printStackTrace();\n        }\n        return false;\n    }\n}",
+    "options": [
+      "Aprovar: o método devolve false em caso de falha, então quem chama já sabe o que aconteceu com a notificação do pedido.",
+      "Remover o try/catch e declarar throws Exception no método, de forma que todo erro suba sem nenhum tratamento específico.",
+      "Trocar e.printStackTrace() por System.out.println(e), que imprime a falha de forma mais curta e legível no console.",
+      "Substituir o catch gerado automaticamente: capturar a exceção específica do envio e registrar em um logger com o pedidoId, em vez de só imprimir a pilha."
+    ],
+    "correctIndex": 3,
+    "explanation": "O bloco catch com o comentário TODO é código gerado pelo Quick Fix do Eclipse e foi deixado como estava. Ele captura Exception de forma genérica e só imprime a pilha no console, sem registrar qual pedido falhou. O ideal é capturar a exceção específica e registrar em um logger com o pedidoId, para que a falha possa ser investigada.",
+    "optionExplanations": [
+      "Errado: o false não diz qual pedido falhou nem por quê, e o motivo da falha se perde. O problema é o tratamento genérico.",
+      "Errado: declarar throws Exception joga o problema para cima sem contexto e deixa a assinatura vaga. O tratamento deve ser deliberado.",
+      "Errado: System.out.println(e) também vai para o console, sem registro persistente nem o pedidoId, e perde a pilha de chamadas.",
+      "Correto: o catch gerado automaticamente é só um modelo. Capture o erro específico e registre-o com o pedidoId em um logger."
+    ]
+  },
+  {
+    "conceptId": "pacotes-package",
+    "prTitle": "PR #423: Criação da entidade NotaFiscal no módulo de faturamento",
+    "codeSnippet": "package Loja.Faturamento;\n\nimport java.math.BigDecimal;\n\npublic class NotaFiscal {\n    private final String numero;\n    private final BigDecimal valorTotal;\n\n    public NotaFiscal(String numero, BigDecimal valorTotal) {\n        this.numero = numero;\n        this.valorTotal = valorTotal;\n    }\n\n    public String getNumero() {\n        return numero;\n    }\n\n    public BigDecimal getValorTotal() {\n        return valorTotal;\n    }\n}",
+    "options": [
+      "Pedir um nome de pacote em minúsculas e com o domínio invertido da empresa, como br.com.loja.faturamento, movendo o arquivo para a pasta correspondente.",
+      "Remover a declaração do pacote e deixar NotaFiscal sem package, o que evita ter de manter pastas e nomes sempre coerentes.",
+      "Adicionar import Loja.Faturamento.*; ao arquivo para que o compilador consiga localizar a classe dentro do pacote.",
+      "Renomear a classe para Loja.Faturamento.NotaFiscal, de modo que o nome completo já fique dentro do identificador da classe."
+    ],
+    "correctIndex": 0,
+    "explanation": "A convenção Java é usar o domínio da empresa invertido e tudo em minúsculas, como br.com.loja.faturamento. Isso evita colisões de nomes com bibliotecas de terceiros e padroniza o código. Pacote com iniciais maiúsculas confunde com nomes de classes e quebra o padrão esperado em ferramentas e equipes.",
+    "optionExplanations": [
+      "Correto: minúsculas e domínio invertido são a convenção. Lembre de mover o arquivo para br/com/loja/faturamento.",
+      "Errado: o pacote padrão (sem package) não deve ser usado em código de produção, pois impede o reuso e a organização do projeto.",
+      "Errado: um arquivo não precisa importar o próprio pacote, e o import não corrige a violação da convenção de nomes.",
+      "Errado: um identificador de classe não pode conter pontos. O pacote é declarado com package, e não no nome da classe."
+    ]
+  },
+  {
+    "conceptId": "metodos-com-parametros",
+    "prTitle": "PR #431: Aplicação de desconto promocional no fechamento do checkout",
+    "codeSnippet": "public class CalculadoraCheckout {\n\n    public void aplicarDesconto(double total, double percentual) {\n        total = total - (total * percentual / 100);\n    }\n\n    public double fechar(double subtotal) {\n        aplicarDesconto(subtotal, 10);\n        return subtotal;\n    }\n}",
+    "options": [
+      "Aprovar: o parâmetro total é alterado dentro de aplicarDesconto, então o valor atualizado já chega ao método fechar.",
+      "Reprovar: a reatribuição de total altera só a cópia local, e fechar() devolve o subtotal sem desconto; fazer o método retornar double e usar o resultado.",
+      "Trocar o tipo de total para Double, já que objetos wrapper são passados por referência e o desconto ficaria visível a quem chamou.",
+      "Transformar total em um atributo estático da classe e atualizá-lo dentro do método para que fechar() leia o valor final."
+    ],
+    "correctIndex": 1,
+    "explanation": "O Java passa argumentos por valor: aplicarDesconto recebe uma cópia de subtotal, e reatribuir total não afeta a variável de fechar(). O desconto é perdido, e o cliente paga o preço cheio. A correção é fazer o método devolver o novo valor e usá-lo, como em return aplicarDesconto(subtotal, 10).",
+    "optionExplanations": [
+      "Errado: o método altera apenas a cópia local do parâmetro. O valor de subtotal em fechar() continua o mesmo.",
+      "Correto: com passagem por valor, a mudança não sai do método. Retornar o valor calculado e usá-lo no fechar() resolve.",
+      "Errado: Double também é passado por valor e é imutável. Reatribuir o parâmetro continua sem afetar o chamador.",
+      "Errado: um atributo estático compartilharia estado entre todos os pedidos, criando um bug pior, com valores misturados."
+    ]
+  },
+  {
+    "conceptId": "metodos-com-retorno",
+    "prTitle": "PR #437: Cálculo do total do carrinho de compras com BigDecimal",
+    "codeSnippet": "public class CarrinhoCompras {\n    private final List<BigDecimal> precos = new ArrayList<>();\n\n    public void adicionar(BigDecimal preco) {\n        precos.add(preco);\n    }\n\n    public BigDecimal calcularTotal() {\n        BigDecimal total = BigDecimal.ZERO;\n        for (BigDecimal preco : precos) {\n            total.add(preco);\n        }\n        return total;\n    }\n}",
+    "options": [
+      "Mudar o retorno para o primeiro item da lista com precos.get(0), que é mais simples e evita o laço sobre todos os preços.",
+      "Declarar a variável total como final, para impedir que alguém altere o valor acumulado por engano durante o laço.",
+      "Reprovar: BigDecimal é imutável e add() devolve um novo valor que está sendo descartado; o total fica sempre zero, e deve ser total = total.add(preco).",
+      "Trocar BigDecimal por double, que permite somar com o operador += e dispensa o uso do valor retornado por add()."
+    ],
+    "correctIndex": 2,
+    "explanation": "BigDecimal é imutável: add() não altera o objeto, ele retorna um novo BigDecimal com a soma. Como o resultado é descartado, total continua em zero e todo carrinho fecha com valor zero. A correção é guardar o retorno: total = total.add(preco).",
+    "optionExplanations": [
+      "Errado: retornar só o primeiro preço ignora os demais itens e muda a regra de negócio, em vez de corrigir o cálculo.",
+      "Errado: final impediria justamente a reatribuição necessária. A correção exige total = total.add(preco).",
+      "Correto: o retorno de add() precisa ser aproveitado. Sem a atribuição, a soma é calculada e jogada fora.",
+      "Errado: double perde a precisão exigida em valores monetários, e o problema real é descartar o retorno."
+    ]
+  },
+  {
+    "conceptId": "desafio-raiz-quadra-com-equacao-pell",
+    "prTitle": "PR #442: Cálculo de raiz inteira para dimensionamento de lotes de embalagem",
+    "codeSnippet": "public class RaizInteiraCalculator {\n\n    public int calcular(int numero) {\n        int restante = numero;\n        int impar = 1;\n        int contador = 0;\n        while (restante > impar) {\n            restante -= impar;\n            impar += 2;\n            contador++;\n        }\n        return contador;\n    }\n}",
+    "options": [
+      "Trocar o tipo int por long no restante, para evitar estouro de valor em números grandes e corrigir o resultado.",
+      "Iniciar o contador em 1 em vez de 0, para compensar a subtração que o laço deixa de fazer no final.",
+      "Incrementar o ímpar de 1 em 1, de modo que o laço percorra todos os valores possíveis entre 1 e o número.",
+      "Reprovar a condição restante > impar, que falha em quadrados perfeitos (16 retorna 3); usar >= e testar 1, 4, 9 e 16."
+    ],
+    "correctIndex": 3,
+    "explanation": "Com >, o laço para quando o resto é igual ao próximo ímpar, deixando de fazer a última subtração. Para 16, a sequência termina em 7 > 7 (falso), e o método retorna 3 em vez de 4. O correto é while (restante >= impar), que também acerta o caso de 1, e deve-se testar com quadrados perfeitos.",
+    "optionExplanations": [
+      "Errado: long não resolve, pois o erro é lógico e aparece com números pequenos, como 16.",
+      "Errado: começar em 1 corrigiria quadrados perfeitos, mas estragaria os demais, como 15, que passaria a retornar 4.",
+      "Errado: o algoritmo depende da sequência de ímpares (1, 3, 5...). Incrementar de 1 em 1 destrói a lógica.",
+      "Correto: o > pula a última subtração em quadrados perfeitos. Com >=, 16 retorna 4 e 1 retorna 1."
+    ]
+  },
+  {
+    "conceptId": "modificadores-de-acesso",
+    "prTitle": "PR #447: Cliente HTTP do gateway de pagamentos com token de acesso",
+    "codeSnippet": "public class GatewayPagamentoClient {\n    public String tokenAcesso;\n    public String urlBase = \"https://pagamentos.exemplo.com\";\n\n    public GatewayPagamentoClient(String tokenAcesso) {\n        this.tokenAcesso = tokenAcesso;\n    }\n\n    public String cobrar(String pedidoId, long centavos) {\n        return enviar(\"/cobrancas\", pedidoId + \":\" + centavos);\n    }\n\n    String enviar(String caminho, String corpo) {\n        return urlBase + caminho + \" Bearer \" + tokenAcesso;\n    }\n}",
+    "options": [
+      "Tornar tokenAcesso private (e também urlBase), expondo apenas cobrar(), de modo que o token não circule fora da classe.",
+      "Alterar tokenAcesso para protected, que restringe o acesso às subclasses e protege o segredo de outras classes.",
+      "Remover o modificador de tokenAcesso, pois o acesso padrão equivale a private e só permite a própria classe.",
+      "Manter o atributo public, mas declará-lo final, já que isso impede que outras classes leiam o token armazenado."
+    ],
+    "correctIndex": 0,
+    "explanation": "Um token de acesso é um segredo, e deixá-lo public permite que qualquer classe o leia ou o troque, inclusive por engano ou em logs. O atributo deve ser private, com o acesso mediado por métodos como cobrar(). Assim, a classe controla como o segredo é usado, e a implementação interna pode mudar sem afetar quem a utiliza.",
+    "optionExplanations": [
+      "Correto: com private, o token só é visível na própria classe, e o restante do sistema usa apenas a operação cobrar().",
+      "Errado: protected também libera o acesso a todas as classes do mesmo pacote, além das subclasses.",
+      "Errado: o acesso padrão não é private, pois ele continua visível a todas as classes do mesmo pacote.",
+      "Errado: final impede a troca do valor, mas não a leitura. Com o atributo public, qualquer classe ainda vê o token."
+    ]
+  },
+  {
+    "conceptId": "variaveis-e-metodos-estaticos",
+    "prTitle": "PR #501: Carrinho de compras com lista de itens compartilhada",
+    "codeSnippet": "public class CarrinhoCompras {\n    private static List<String> itens = new ArrayList<>();\n    private String cliente;\n\n    public CarrinhoCompras(String cliente) {\n        this.cliente = cliente;\n    }\n\n    public void adicionar(String sku) {\n        itens.add(sku);\n    }\n\n    public List<String> getItens() {\n        return itens;\n    }\n}",
+    "options": [
+      "Aprovar: usar static na lista economiza memória, pois ela é criada uma única vez para toda a aplicação.",
+      "Trocar o campo para static final, para impedir que a lista seja alterada pelo método adicionar.",
+      "Bloquear: itens é static e fica compartilhada entre todos os carrinhos; deve ser campo de instância.",
+      "Transformar adicionar em um método static, já que ele só mexe na lista e não usa o campo cliente."
+    ],
+    "correctIndex": 2,
+    "explanation": "Como itens é static, existe uma única lista para a classe inteira: o produto que a cliente Ana adiciona aparece também no carrinho do cliente Bruno. Esse é um bug típico de estado compartilhado. A correção é remover static e deixar cada CarrinhoCompras com a sua própria lista, criada no campo ou no construtor.",
+    "optionExplanations": [
+      "A economia de memória não compensa o defeito: todos os clientes passariam a ver os mesmos itens. Dados de cada carrinho devem ficar em cada objeto.",
+      "static final só impede reatribuir a referência; a lista continua mutável e continua compartilhada. O problema de mistura entre carrinhos permaneceria.",
+      "Correto: static faz uma só lista servir a todos os carrinhos. Removê-lo cria uma lista por objeto e resolve a mistura de itens entre clientes.",
+      "Tornar adicionar static pioraria a situação: um método static não acessa membros de instância, e a lista seguiria compartilhada pela classe."
+    ]
+  },
+  {
+    "conceptId": "varargs-argumentos-variaveis",
+    "prTitle": "PR #502: Cálculo de frete com sobretaxas opcionais",
+    "codeSnippet": "public class CalculadoraFrete {\n    public double calcular(double valorBase, double... sobretaxas) {\n        double maior = sobretaxas[0];\n        for (double s : sobretaxas) {\n            if (s > maior) {\n                maior = s;\n            }\n        }\n        return valorBase + maior;\n    }\n\n    public double freteSimples(double valorBase) {\n        return calcular(valorBase);\n    }\n}",
+    "options": [
+      "Bloquear: calcular(valorBase) gera array vazio e sobretaxas[0] lança ArrayIndexOutOfBoundsException; teste length antes.",
+      "Trocar double... por double[], para obrigar quem chama a enviar os valores e, assim, evitar o array vazio.",
+      "Aprovar: o compilador exige ao menos um argumento no varargs, então o elemento sobretaxas[0] sempre existe.",
+      "Mover sobretaxas para antes de valorBase, para que o varargs seja lido primeiro e o índice 0 seja seguro."
+    ],
+    "correctIndex": 0,
+    "explanation": "O método foi pensado para aceitar zero ou mais sobretaxas, mas lê sobretaxas[0] sem verificar o tamanho. Em freteSimples, a chamada calcular(valorBase) cria um array vazio, e o acesso ao índice 0 lança ArrayIndexOutOfBoundsException. A correção é tratar o caso: se sobretaxas.length == 0, devolva valorBase.",
+    "optionExplanations": [
+      "Correto: varargs aceita zero argumentos e entrega um array vazio. Verificar sobretaxas.length antes de ler o índice 0 elimina a exceção.",
+      "Trocar por double[] mudaria a API de todos os chamadores, e ainda seria possível passar new double[0]. A verificação do tamanho continuaria necessária.",
+      "O compilador não exige nenhum argumento para o varargs; zero argumentos é permitido. É justamente por isso que o índice 0 pode não existir.",
+      "O varargs precisa ser o último parâmetro, então essa assinatura nem compila. Além disso, a ordem não altera o fato de o array poder estar vazio."
+    ]
+  },
+  {
+    "conceptId": "metodos-sobrecarregados",
+    "prTitle": "PR #503: Notificador com versões sobrecarregadas por tipo de contato",
+    "codeSnippet": "public class Notificador {\n    public void enviar(String email) {\n        System.out.println(\"Enviando e-mail para \" + email);\n    }\n\n    public void enviar(Object contato) {\n        System.out.println(\"Alerta genérico para \" + contato);\n    }\n\n    public void notificarTodos(List<Object> contatos) {\n        for (Object contato : contatos) {\n            enviar(contato);\n        }\n    }\n}",
+    "options": [
+      "Aprovar: a JVM escolhe enviar(String) na execução, quando o objeto real da lista for de fato uma String.",
+      "Colocar @Override em enviar(String), para que ela seja chamada antes da versão que recebe Object.",
+      "Inverter a ordem das declarações dos métodos, pois o compilador escolhe a primeira versão compatível.",
+      "Bloquear: a sobrecarga é resolvida na compilação pelo tipo Object; enviar(String) fica sem uso. Use instanceof."
+    ],
+    "correctIndex": 3,
+    "explanation": "A escolha entre métodos sobrecarregados é feita pelo compilador, com base no tipo declarado da variável. Como contato é Object no laço, a chamada sempre vai para enviar(Object), mesmo que o objeto real seja uma String. Para tratar e-mails de modo específico, verifique o tipo com instanceof ou use métodos com nomes diferentes.",
+    "optionExplanations": [
+      "Esse é o raciocínio da sobrescrita. Na sobrecarga, a escolha é estática: o tipo declarado Object leva a enviar(Object).",
+      "@Override não se aplica aqui, pois as duas versões estão na mesma classe e não há método herdado sendo redefinido. Seria erro de compilação.",
+      "A ordem de declaração não interfere na resolução. O compilador usa os tipos dos argumentos, e não a posição dos métodos no arquivo.",
+      "Correto: com tipo estático Object, só enviar(Object) é escolhida. Despachar com instanceof ou separar os métodos resolve o problema."
+    ]
+  },
+  {
+    "conceptId": "construtores",
+    "prTitle": "PR #504: Pedido com lista de itens para o checkout",
+    "codeSnippet": "public class Pedido {\n    private String numero;\n    private List<String> itens;\n\n    public Pedido(String numero) {\n        this.numero = numero;\n    }\n\n    public void adicionarItem(String sku) {\n        itens.add(sku);\n    }\n\n    public int totalItens() {\n        return itens.size();\n    }\n}",
+    "options": [
+      "Aprovar: o Java cria a lista itens vazia automaticamente quando o objeto é instanciado com new.",
+      "Bloquear: itens fica null e adicionarItem lança NullPointerException; inicialize a lista no construtor.",
+      "Trocar o tipo de itens para ArrayList<String>, pois List não pode ser usada como tipo de atributo.",
+      "Marcar adicionarItem como static, para que a lista não dependa da criação do objeto Pedido."
+    ],
+    "correctIndex": 1,
+    "explanation": "Atributos de tipo objeto recebem null por padrão: o Java não cria a lista sozinho. O construtor guarda o número, mas deixa itens sem inicialização, então a primeira chamada a adicionarItem lança NullPointerException. O construtor deve garantir um estado válido, atribuindo this.itens = new ArrayList<>().",
+    "optionExplanations": [
+      "O Java só atribui um valor padrão (null para referências); ele não instancia a lista. Quem cria o objeto List é o código do construtor.",
+      "Correto: o construtor existe justamente para deixar o objeto pronto. Inicializar itens nele evita o NullPointerException.",
+      "Declarar o atributo como List é uma boa prática, e é válido. Mesmo com ArrayList, o campo continuaria null sem o new.",
+      "Tornar o método static impediria o acesso ao atributo de instância itens e não cria nenhuma lista. O erro de compilação apareceria."
+    ]
+  },
+  {
+    "conceptId": "relacionamento-tem-um-composicao",
+    "prTitle": "PR #505: Pedido modelado como especialização de Cliente",
+    "codeSnippet": "public class Pedido extends Cliente {\n    private double total;\n\n    public Pedido(String nome, String email, double total) {\n        super(nome, email);\n        this.total = total;\n    }\n\n    public double getTotal() {\n        return total;\n    }\n\n    public String contatoParaNota() {\n        return getNome() + \" <\" + getEmail() + \">\";\n    }\n}",
+    "options": [
+      "Bloquear: um Pedido não é um Cliente; use composição, com um atributo Cliente e delegação dos métodos.",
+      "Aprovar: herdar de Cliente evita duplicar nome e e-mail e é a forma mais flexível de reaproveitar código.",
+      "Trocar super(nome, email) por this(nome, email), para que o Pedido inicialize os dados do cliente sozinho.",
+      "Declarar Pedido como abstract, para impedir que ele seja confundido com um Cliente em tempo de execução."
+    ],
+    "correctIndex": 0,
+    "explanation": "Herança só deve ser usada quando vale a relação é-um, e um Pedido não é um Cliente: ele tem um cliente. Com extends, cada pedido passaria a ser um Cliente (e o mesmo cliente com dois pedidos viraria dois Clientes duplicados). A correção é compor: private final Cliente cliente, recebido no construtor.",
+    "optionExplanations": [
+      "Correto: Pedido tem um Cliente. A composição evita duplicar dados do cliente e permite que vários pedidos apontem para o mesmo objeto.",
+      "Reaproveitar código é o argumento mais comum para a herança indevida. A composição é a opção mais flexível aqui; o extends acopla as classes sem haver um é-um.",
+      "this(...) chama outro construtor da própria classe Pedido e não resolve o modelo. O problema está no extends, e não na forma de inicializar.",
+      "Tornar a classe abstract apenas impediria new Pedido(...). O modelo continuaria errado, com Pedido sendo tratado como um Cliente."
+    ]
+  },
+  {
+    "conceptId": "enumeracao-enum-constantes-java",
+    "prTitle": "PR #506: Persistência do status do pedido no repositório",
+    "codeSnippet": "public class PedidoRepositorio {\n    enum Status { NOVO, PAGO, ENVIADO, ENTREGUE }\n\n    public int salvarStatus(Status status) {\n        return status.ordinal();\n    }\n\n    public Status carregarStatus(int codigo) {\n        return Status.values()[codigo];\n    }\n}",
+    "options": [
+      "Aprovar: ordinal() é a forma recomendada de persistir enums, pois um inteiro ocupa menos espaço que o texto.",
+      "Trocar Status.values()[codigo] por um switch com números mágicos, que é mais seguro que usar o array.",
+      "Bloquear: ordinal() depende da posição; reordenar status corrompe dados salvos. Persista name() ou um código fixo.",
+      "Declarar o enum Status como static final class, para que as posições das constantes fiquem fixas."
+    ],
+    "correctIndex": 2,
+    "explanation": "ordinal() devolve a posição da constante na declaração. Se alguém inserir CANCELADO entre PAGO e ENVIADO, todos os registros já gravados passam a significar outro status. O correto é persistir name() (e recuperar com valueOf) ou guardar um código fixo como atributo do enum.",
+    "optionExplanations": [
+      "A documentação desaconselha usar ordinal() para persistência: a posição muda com qualquer alteração na ordem das constantes.",
+      "Um switch com números soltos não resolve o acoplamento à posição e ainda espalha valores mágicos pelo código.",
+      "Correto: a posição não é um identificador estável. Gravar name() ou um código explícito mantém os dados corretos ao evoluir o enum.",
+      "Um enum já é uma classe especial, e não se declara como static final class. Além disso, as posições mudam se as constantes forem reordenadas."
+    ]
+  },
+  {
+    "conceptId": "heranca-extends",
+    "prTitle": "PR #507: Produto digital reaproveitando o cálculo de frete físico",
+    "codeSnippet": "class ProdutoFisico {\n    protected double peso;\n\n    public double calcularFrete() {\n        return peso * 3.5;\n    }\n}\n\npublic class ProdutoDigital extends ProdutoFisico {\n    private String urlDownload;\n\n    @Override\n    public double calcularFrete() {\n        throw new UnsupportedOperationException(\"Produto digital não tem frete\");\n    }\n}",
+    "options": [
+      "Aprovar: lançar exceção no método herdado é a forma padrão de desativar um comportamento que a subclasse não usa.",
+      "Bloquear: ProdutoDigital não é um ProdutoFisico; crie uma superclasse Produto sem frete para as duas classes.",
+      "Remover @Override, para que calcularFrete deixe de ser considerado sobrescrita e a exceção seja ignorada.",
+      "Mudar peso para private em ProdutoFisico, para que ProdutoDigital herde o atributo sem expô-lo."
+    ],
+    "correctIndex": 1,
+    "explanation": "A herança exige a relação é-um: onde um ProdutoFisico é esperado, um ProdutoDigital deveria funcionar. Aqui ele herda peso e um frete que não fazem sentido e quebra quem chamar calcularFrete(). A correção é extrair uma superclasse Produto, com o que é comum, e deixar ProdutoFisico e ProdutoDigital como irmãs.",
+    "optionExplanations": [
+      "Desativar um método herdado com exceção quebra a substituição: quem recebe um ProdutoFisico espera que calcularFrete() funcione.",
+      "Correto: o problema é o modelo de herança. Uma superclasse comum, sem frete, deixa cada subclasse com apenas o que realmente tem.",
+      "Sem @Override a sobrescrita continua existindo; a anotação só pede ao compilador que a verifique. A exceção seria lançada do mesmo jeito.",
+      "Com peso private, ProdutoFisico perderia o acesso ao atributo nas subclasses, e o modelo continuaria incorreto, pois ProdutoDigital segue herdando o que não usa."
+    ]
+  },
+  {
+    "conceptId": "heranca-e-construtor-super",
+    "prTitle": "PR #508: Relatório de vendas com título calculado no construtor base",
+    "codeSnippet": "class Relatorio {\n    Relatorio() {\n        System.out.println(\"Gerando: \" + titulo());\n    }\n\n    String titulo() {\n        return \"Geral\";\n    }\n}\n\npublic class RelatorioVendas extends Relatorio {\n    private final String periodo;\n\n    public RelatorioVendas(String periodo) {\n        this.periodo = periodo;\n    }\n\n    @Override\n    String titulo() {\n        return \"Vendas \" + periodo.toUpperCase();\n    }\n}",
+    "options": [
+      "Aprovar: o construtor da subclasse roda primeiro, então periodo já está atribuído quando titulo() é chamado.",
+      "Declarar periodo como static, para que o valor esteja disponível quando o construtor de Relatorio executar.",
+      "Chamar super() explicitamente em RelatorioVendas, depois de atribuir periodo, para controlar a ordem.",
+      "Bloquear: Relatorio roda antes de periodo ser atribuído e chama titulo() sobrescrito, causando NullPointerException."
+    ],
+    "correctIndex": 3,
+    "explanation": "Na criação de new RelatorioVendas(...), o construtor da superclasse executa antes do corpo do construtor da subclasse. Nesse momento periodo ainda é null, mas titulo() (sobrescrito) já é chamado, e periodo.toUpperCase() lança NullPointerException. Evite chamar métodos sobrescritíveis no construtor: mova a geração para um método separado.",
+    "optionExplanations": [
+      "A ordem é a inversa: a superclasse é inicializada primeiro. Por isso periodo ainda não foi atribuído quando titulo() é chamado.",
+      "Tornar o campo static mudaria a semântica (um valor para todos os relatórios) e não resolve o motivo do erro, que é a ordem dos construtores.",
+      "super(...) deve ser a primeira instrução do construtor. Colocá-la depois da atribuição não compila.",
+      "Correto: o construtor base usa um método sobrescrito antes de a subclasse terminar de inicializar. Separar a geração em outro método evita a falha."
+    ]
+  },
+  {
+    "conceptId": "polimorfismo-classes-abstract",
+    "prTitle": "PR #509: Relatório base com corpo padrão vazio",
+    "codeSnippet": "public abstract class Relatorio {\n    public void gerar() {\n        System.out.println(cabecalho());\n        System.out.println(corpo());\n    }\n\n    protected String cabecalho() {\n        return \"Relatório mensal\";\n    }\n\n    protected String corpo() {\n        return \"\";\n    }\n}",
+    "options": [
+      "Aprovar: manter um corpo() vazio por padrão é melhor, pois evita que as subclasses sejam obrigadas a implementar algo.",
+      "Bloquear: corpo() é o que cada relatório define; declare-o abstract para o compilador exigir a implementação.",
+      "Remover abstract da classe Relatorio, para poder instanciá-la e testar o corpo() vazio diretamente na aplicação.",
+      "Tornar gerar() abstract também, já que uma classe abstract não pode ter nenhum método concreto declarado."
+    ],
+    "correctIndex": 1,
+    "explanation": "O conteúdo do relatório é o ponto que muda em cada subclasse, mas corpo() devolve texto vazio por padrão. Se alguém esquecer de sobrescrevê-lo, o relatório sai em branco, sem nenhum aviso. Declarando protected abstract String corpo();, o compilador obriga cada subclasse concreta a implementar.",
+    "optionExplanations": [
+      "Um padrão vazio esconde esquecimentos: o relatório seria gerado sem conteúdo e ninguém perceberia. O contrato deveria exigir a implementação.",
+      "Correto: um método abstract transforma o esquecimento em erro de compilação e deixa claro o que cada relatório precisa fornecer.",
+      "Tornar a classe concreta permitiria criar relatórios genéricos sem conteúdo e eliminaria o contrato. O problema continuaria.",
+      "Classes abstract podem ter métodos concretos. gerar() reúne o fluxo comum e deve continuar implementado na própria classe."
+    ]
+  },
+  {
+    "conceptId": "polimorfismo-classes-final",
+    "prTitle": "PR #341: Promoção de ICMS em subclasse da calculadora de impostos",
+    "codeSnippet": "public class CalculadoraImposto {\n\n    public double calcularIcms(double valorProduto) {\n        return valorProduto * 0.18;\n    }\n}\n\nclass CalculadoraImpostoPromo extends CalculadoraImposto {\n\n    @Override\n    public double calcularIcms(double valorProduto) {\n        return 0.0;\n    }\n}",
+    "options": [
+      "Aprovar: sobrescrever o método é a forma padrão de aplicar promoções e não afeta o cálculo original do ICMS nas demais classes.",
+      "Marcar calcularIcms como final na superclasse: a regra fiscal não pode ser alterada por subclasses, e a sobrescrita passa a dar erro de compilação.",
+      "Trocar o tipo de retorno double por int na superclasse, pois a sobrescrita só é segura com retornos inteiros.",
+      "Marcar o parâmetro valorProduto como final na subclasse, o que impede que ela zere o imposto indevidamente."
+    ],
+    "correctIndex": 1,
+    "explanation": "Uma regra fiscal obrigatória não deve poder ser trocada por uma subclasse. Marcar `public final double calcularIcms(...)` impede a sobrescrita e faz o compilador recusar a classe promocional. Descontos comerciais devem ser tratados em outro componente, sem mexer no cálculo do imposto.",
+    "optionExplanations": [
+      "A subclasse substitui a regra para quem a utilizar, retornando 0.0 e zerando o ICMS. Sobrescrever não é um mecanismo seguro para regra fiscal.",
+      "Correto: final no método bloqueia a sobrescrita e protege a regra do imposto. A promoção deve ser feita em outro componente.",
+      "Trocar o tipo de retorno não impede a sobrescrita e ainda perderia os centavos do imposto; o problema é a regra poder ser substituída.",
+      "final em um parâmetro só impede reatribuí-lo dentro do método; não impede que a subclasse devolva 0.0."
+    ]
+  },
+  {
+    "conceptId": "polimorfismo-interfaces",
+    "prTitle": "PR #358: Checkout acoplado à classe concreta de pagamento no cartão",
+    "codeSnippet": "interface MeioPagamento {\n    void processar(double valor);\n}\n\nclass PagamentoCartao implements MeioPagamento {\n    public void processar(double valor) { /* cobra no cartão */ }\n}\n\nclass CheckoutService {\n    private final PagamentoCartao pagamento;\n\n    CheckoutService(PagamentoCartao pagamento) {\n        this.pagamento = pagamento;\n    }\n\n    void finalizar(Pedido pedido) {\n        pagamento.processar(pedido.getTotal());\n    }\n}",
+    "options": [
+      "Aprovar: usar a classe concreta é mais rápido que usar a interface, pois evita a chamada indireta ao método.",
+      "Tornar processar() static na interface, para chamá-lo sem precisar de uma instância de pagamento.",
+      "Transformar PagamentoCartao em classe abstrata, para que o CheckoutService passe a aceitar outros meios de pagamento.",
+      "Declarar o campo e o parâmetro do construtor como MeioPagamento: o checkout passa a aceitar cartão, Pix ou boleto sem mudar o código."
+    ],
+    "correctIndex": 3,
+    "explanation": "A interface MeioPagamento existe, mas o CheckoutService depende da classe concreta PagamentoCartao e não aproveita o polimorfismo. Usando a interface como tipo do campo e do construtor, qualquer implementação (cartão, Pix, boleto) pode ser injetada sem alterar o serviço.",
+    "optionExplanations": [
+      "A diferença de desempenho é insignificante, e o custo é grande: o checkout ficaria preso ao cartão e exigiria alterações para cada novo meio de pagamento.",
+      "Métodos static não são polimórficos e não pertencem a uma instância; assim se perde a possibilidade de escolher a implementação.",
+      "Uma classe abstrata continuaria sendo um tipo à parte; o CheckoutService só aceitaria outros meios se o tipo declarado fosse o comum, que já existe: a interface.",
+      "Correto: usar a interface como tipo da variável e do parâmetro permite trocar a implementação sem mexer no CheckoutService."
+    ]
+  },
+  {
+    "conceptId": "assertion",
+    "prTitle": "PR #371: Reserva de estoque com validação de baixa usando assert",
+    "codeSnippet": "public class ReservaEstoqueService {\n\n    private final Estoque estoque;\n\n    public ReservaEstoqueService(Estoque estoque) {\n        this.estoque = estoque;\n    }\n\n    public void reservar(String sku, int quantidade) {\n        assert estoque.baixar(sku, quantidade) : \"Falha ao baixar estoque de \" + sku;\n        System.out.println(\"Reserva concluida para \" + sku);\n    }\n}",
+    "options": [
+      "Aprovar: o assert garante, em produção, que a baixa foi feita e lança AssertionError caso o estoque seja insuficiente para a reserva.",
+      "Habilitar -ea também em produção, mantendo a baixa dentro do assert, para que o estoque seja sempre reduzido a cada nova reserva.",
+      "Tirar baixar() do assert, pois sem -ea ele nem executa. Faça a baixa normalmente, trate a falha com exceção e use assert só em premissas sem efeito colateral.",
+      "Envolver o assert em um try/catch de AssertionError, para garantir que a baixa seja executada mesmo se a assertion falhar."
+    ],
+    "correctIndex": 2,
+    "explanation": "Expressões dentro de um assert não são executadas quando as assertions estão desativadas, que é o padrão da JVM. Em produção, baixar() deixaria de rodar e o estoque nunca seria reduzido. Execute a baixa normalmente, trate falhas esperadas com exceção e use assert apenas para premissas sem efeito colateral.",
+    "optionExplanations": [
+      "Em produção as assertions costumam estar desligadas: a baixa não seria executada nem verificada, e nenhum AssertionError seria lançado.",
+      "Depender do -ea para que o negócio funcione é frágil: o comportamento do sistema mudaria conforme uma flag da JVM, e o assert deve poder ser desligado sem efeito.",
+      "Correto: a baixa tem efeito colateral e precisa executar sempre; o assert só deve conferir premissas internas.",
+      "O try/catch não faz a expressão do assert ser avaliada: com as assertions desativadas, baixar() continua não sendo chamado."
+    ]
+  },
+  {
+    "conceptId": "debug-no-eclipse",
+    "prTitle": "PR #384: Cálculo de frete com logs de depuração no fluxo de checkout",
+    "codeSnippet": "public class CalculadoraFrete {\n\n    public double calcular(Pedido pedido) {\n        System.out.println(\"DEBUG pedido=\" + pedido.getId() + \" cartao=\" + pedido.getNumeroCartao());\n        double base = pedido.getPesoKg() * 2.5;\n        System.out.println(\"DEBUG base=\" + base);\n        double total = base + pedido.getTaxaRegiao();\n        System.out.println(\"DEBUG total=\" + total);\n        return total;\n    }\n}",
+    "options": [
+      "Remover os println de DEBUG, que expõem o cartão: investigue com breakpoints e inspeção de variáveis e, para logs permanentes, use um logger sem dados sensíveis.",
+      "Aprovar: usar println é a forma recomendada de monitorar o frete em produção e ajuda a auditar cada cálculo feito pelo sistema.",
+      "Trocar System.out.println por System.err.println, pois a saída de erro não expõe os dados do pedido no console do servidor.",
+      "Comentar os println com // e deixá-los no repositório, para reativá-los quando o problema do cálculo de frete reaparecer."
+    ],
+    "correctIndex": 0,
+    "explanation": "System.out.println usado como depuração improvisada acaba no repositório e em produção, poluindo a saída e, aqui, expondo o número do cartão. Para investigar o cálculo, use breakpoints, Step Over e a inspeção de variáveis do Eclipse; se precisar de registro permanente, use um logger com nível e sem dados sensíveis.",
+    "optionExplanations": [
+      "Correto: remova o código de depuração e use o debugger para investigar; logs permanentes devem usar um logger e nunca incluir dados como o cartão.",
+      "println não é um mecanismo de monitoramento adequado: não tem nível nem destino configurável e, aqui, ainda vaza o cartão.",
+      "System.err também vai para o console do servidor e continua expondo o dado; só muda o fluxo de saída.",
+      "Código comentado fica poluindo o repositório e o dado sensível continua à vista no histórico; o debugger resolve sem alterar o código."
+    ]
+  },
+  {
+    "conceptId": "string-principais-operacoes",
+    "prTitle": "PR #396: Liberação de envio de pedidos pagos por status textual",
+    "codeSnippet": "public class LiberacaoEnvioService {\n\n    public boolean podeEnviar(Pedido pedido) {\n        String status = pedido.getStatus();\n        if (status == \"PAGO\") {\n            return true;\n        }\n        return false;\n    }\n}",
+    "options": [
+      "Aprovar: o operador == compara o conteúdo dos textos e é mais rápido que o equals, então é a melhor opção para comparar o status.",
+      "Usar \"PAGO\".equals(status): == compara referências, e não o conteúdo; com a literal à esquerda, ainda se evita NullPointerException.",
+      "Trocar o == por status.contains(\"PAGO\"), pois o contains é a versão correta do equals para comparar textos em Java.",
+      "Trocar a literal por new String(\"PAGO\"), para que o operador == passe a comparar o conteúdo dos dois objetos comparados."
+    ],
+    "correctIndex": 1,
+    "explanation": "O operador == compara referências (se são o mesmo objeto), não o conteúdo. Um status vindo do banco ou de um arquivo é outro objeto, e a comparação com a literal \"PAGO\" pode dar false mesmo com o mesmo texto. Use \"PAGO\".equals(status), que compara o conteúdo e ainda evita NullPointerException se o status for null.",
+    "optionExplanations": [
+      "== compara referências, não conteúdo; só parece funcionar quando os dois textos vêm da mesma literal.",
+      "Correto: equals compara o conteúdo, e colocar a literal à esquerda evita NullPointerException caso o status seja null.",
+      "contains aceita trechos (como 'PAGO_PARCIAL' ou 'NAO_PAGO') e liberaria pedidos indevidos; não é um equals.",
+      "new String(\"PAGO\") cria um objeto novo, e == compara referências: o resultado seria sempre false."
+    ]
+  },
+  {
+    "conceptId": "string-split-tokens-e-delimitadores",
+    "prTitle": "PR #407: Importação de linhas do catálogo de produtos em arquivo CSV",
+    "codeSnippet": "public class ImportadorCatalogo {\n\n    public Produto lerLinha(String linha) {\n        String[] campos = linha.split(\";\");\n        String sku = campos[0];\n        String nome = campos[1];\n        String preco = campos[2];\n        return new Produto(sku, nome, new BigDecimal(preco));\n    }\n}",
+    "options": [
+      "Aprovar: split devolve um elemento para cada separador encontrado mais um, então campos[2] existe em qualquer linha com dois ponto e vírgula.",
+      "Trocar split(\";\") por split(\".\"), porque o ponto trata melhor os campos vazios no final da linha.",
+      "Envolver a leitura em um try/catch de NullPointerException, a exceção lançada ao acessar um índice inexistente do array.",
+      "Validar campos.length antes de acessar campos[2], pois split descarta vazios finais; use split(\";\", -1) para mantê-los e trate o preço ausente."
+    ],
+    "correctIndex": 3,
+    "explanation": "split(\";\") descarta os campos vazios do final: a linha `SKU1;Mouse;` gera só 2 elementos, e campos[2] lança ArrayIndexOutOfBoundsException. Valide campos.length antes de acessar os índices e, para manter campos vazios no final, use split(\";\", -1) e trate o preço ausente.",
+    "optionExplanations": [
+      "Por padrão, os vazios do final são descartados; com a linha `SKU1;Mouse;` o array tem só 2 elementos.",
+      "O ponto, em regex, casa com qualquer caractere e faria o split quebrar quase tudo; não ajuda com campos vazios.",
+      "Acessar um índice inexistente lança ArrayIndexOutOfBoundsException, não NullPointerException; e capturar a exceção não valida a linha.",
+      "Correto: verificar o tamanho evita o erro de índice, e split(\";\", -1) mantém os campos vazios do final."
+    ]
+  },
+  {
+    "conceptId": "regular-expression-regex-expressao-regular",
+    "prTitle": "PR #701: Validação de cupons de desconto no checkout",
+    "codeSnippet": "public class CupomValidator {\n    private static final Pattern CODIGO = Pattern.compile(\"[A-Z]{3}\\\\d{4}\");\n\n    public boolean isValido(String codigo) {\n        return CODIGO.matcher(codigo).find();\n    }\n\n    public BigDecimal aplicar(String codigo, BigDecimal total) {\n        if (!isValido(codigo)) {\n            throw new IllegalArgumentException(\"Cupom inválido: \" + codigo);\n        }\n        return total.multiply(new BigDecimal(\"0.90\"));\n    }\n}",
+    "options": [
+      "Mover o Pattern.compile para dentro de isValido, para que o padrão seja recompilado e fique sempre atualizado a cada validação.",
+      "Trocar [A-Z]{3} por [A-Z]+, para aceitar cupons com qualquer quantidade de letras antes dos números.",
+      "Trocar find() por matches(): do jeito atual, um texto como \"xxABC1234yy\" passa na validação, pois find() aceita o padrão em qualquer trecho.",
+      "Aprovar como está: find() é o método recomendado para validar e o Pattern estático já evita recompilações."
+    ],
+    "correctIndex": 2,
+    "explanation": "Para validar, a entrada inteira precisa casar com o padrão. find() procura um trecho, então cupons com lixo antes ou depois (\"xxABC1234yy\") seriam aceitos. matches() (ou âncoras ^ e $) exige o código completo. O Pattern estático está correto e não deve ser alterado.",
+    "optionExplanations": [
+      "Recompilar a cada chamada só gasta processamento; o Pattern é imutável e deve ser reaproveitado, como já está. O defeito está no método escolhido.",
+      "Aceitar mais letras deixaria a validação mais frouxa, sem corrigir o problema: o texto extra ao redor do código continuaria passando.",
+      "Correto: matches() exige que o cupom inteiro tenha o formato AAA9999, rejeitando textos com sobras.",
+      "O Pattern estático é uma boa prática, mas find() não valida a entrada completa: use matches() para validação."
+    ]
+  },
+  {
+    "conceptId": "i-o-path-leitura-e-escrita",
+    "prTitle": "PR #702: Exportação diária de relatório de vendas",
+    "codeSnippet": "public class ExportadorRelatorio {\n    private static final String PASTA = \"C:\\\\dados\\\\relatorios\\\\\";\n\n    public void salvar(String nomeArquivo, List<String> linhas) throws IOException {\n        Path destino = Path.of(PASTA + nomeArquivo);\n        Files.write(destino, linhas);\n    }\n}",
+    "options": [
+      "Montar o caminho com Path.of(\"dados\", \"relatorios\", nomeArquivo), deixando a API usar o separador da plataforma, e não o do Windows.",
+      "Trocar Files.write por um FileWriter, porque Files.write não consegue gravar listas de linhas em disco.",
+      "Converter PASTA em um Path estático para economizar memória, mantendo a mesma string com as barras e a unidade C: do Windows.",
+      "Aprovar: a concatenação de String e nome do arquivo é o jeito recomendado de criar um Path portátil."
+    ],
+    "correctIndex": 0,
+    "explanation": "Fixar \"C:\\\\dados\\\\relatorios\\\\\" amarra o código ao Windows: em um servidor Linux o caminho fica inválido. Path.of aceita partes separadas (Path.of(\"dados\", \"relatorios\", nome)) e junta com o separador correto de cada sistema, o que deixa o código portátil.",
+    "optionExplanations": [
+      "Correto: criar o Path por partes delega à API o separador da plataforma e elimina a dependência do Windows.",
+      "Files.write grava listas de linhas sem problema; trocar por FileWriter só traria mais código e não resolveria o caminho.",
+      "Mudar o tipo da constante não afeta o defeito: a string continua com separadores e unidade do Windows fixos.",
+      "Concatenar strings é justamente o que prende o caminho a um sistema operacional; Path.of com partes é a forma portátil."
+    ]
+  },
+  {
+    "conceptId": "i-o-hierarquia-buffer-try-closable-interface",
+    "prTitle": "PR #703: Importação de itens de estoque via arquivo texto",
+    "codeSnippet": "public class ImportadorEstoque {\n    public int contarItens(Path arquivo) throws IOException {\n        BufferedReader leitor = new BufferedReader(new FileReader(arquivo.toFile()));\n        int total = 0;\n        String linha;\n        while ((linha = leitor.readLine()) != null) {\n            if (!linha.isBlank()) {\n                total++;\n            }\n        }\n        leitor.close();\n        return total;\n    }\n}",
+    "options": [
+      "Aprovar: o close() ao final do método garante que o arquivo seja fechado em todos os casos de execução.",
+      "Substituir leitor.close() por leitor.flush(), pois flush libera o arquivo sem encerrar o leitor.",
+      "Mover leitor.close() para logo antes do while, para liberar o arquivo o quanto antes e evitar mantê-lo aberto.",
+      "Usar try-with-resources ao criar o BufferedReader: se readLine lançar exceção, o close() atual não roda e o arquivo fica aberto."
+    ],
+    "correctIndex": 3,
+    "explanation": "Se readLine() lançar IOException, a execução sai do método antes de chegar em leitor.close(), e o arquivo fica aberto (vazamento de recurso). Declarar o BufferedReader dentro de try (...) faz o fechamento ocorrer automaticamente, mesmo com exceção, e elimina a chamada manual.",
+    "optionExplanations": [
+      "O close() só roda se nenhuma exceção ocorrer antes dele; em caso de erro no meio do laço, ele é pulado.",
+      "flush() é um método de escrita (Writer) e não existe como forma de fechar um leitor; ele não libera o arquivo.",
+      "Fechar o leitor antes do laço faria readLine falhar com IOException, pois o stream já estaria fechado.",
+      "Correto: try-with-resources garante o fechamento em qualquer caminho, com sucesso ou exceção."
+    ]
+  },
+  {
+    "conceptId": "desafio-i-o-armazenar-contas-em-arquivo-sequencial",
+    "prTitle": "PR #704: Persistência de contas em arquivo sequencial",
+    "codeSnippet": "public class RepositorioContas {\n    private final Path arquivo = Path.of(\"contas.txt\");\n\n    public void salvar(List<Conta> contas) throws IOException {\n        List<String> linhas = new ArrayList<>();\n        for (Conta c : contas) {\n            linhas.add(String.format(Locale.of(\"pt\", \"BR\"), \"%d,%s,%.2f\",\n                    c.id(), c.titular(), c.saldo()));\n        }\n        Files.write(arquivo, linhas);\n    }\n\n    public Conta ler(String linha) {\n        String[] campos = linha.split(\",\");\n        return new Conta(Integer.parseInt(campos[0]), campos[1],\n                Double.parseDouble(campos[2]));\n    }\n}",
+    "options": [
+      "Trocar split(\",\") por split(\" \"), pois o espaço é o delimitador padrão de registros em arquivos texto.",
+      "O Locale pt-BR grava o saldo com vírgula (1250,50), igual ao delimitador, e o split gera um campo a mais. Grave com Locale.ROOT.",
+      "Envolver o Files.write em um try/catch que ignore a IOException, para o sistema não parar quando o disco falhar.",
+      "Aprovar: o record Conta garante que id, titular e saldo sempre voltem corretos ao ler a linha."
+    ],
+    "correctIndex": 1,
+    "explanation": "Com Locale pt-BR, %.2f escreve 1250,50 (vírgula decimal). Como a vírgula também é o delimitador, a linha 101,Ana,1250,50 gera quatro campos no split e Double.parseDouble(campos[2]) lê só \"1250\", deixando de lado os centavos. O delimitador não pode aparecer nos dados: use Locale.ROOT ou outro delimitador.",
+    "optionExplanations": [
+      "O espaço não é um delimitador padrão e apareceria em nomes como \"Maria Silva\", causando outro problema parecido.",
+      "Correto: o separador decimal do pt-BR colide com o delimitador. Formate o número em Locale.ROOT ou troque o delimitador.",
+      "Engolir a exceção esconderia falhas de gravação e perderia dados sem aviso; além disso, não resolve a colisão entre vírgulas.",
+      "O record apenas guarda os valores; ele não impede que a linha gravada tenha mais campos que o esperado."
+    ]
+  },
+  {
+    "conceptId": "i-o-check-delete-create-copy-e-move",
+    "prTitle": "PR #705: Reenvio horário do relatório de faturamento",
+    "codeSnippet": "public class EnviadorRelatorio {\n    // o relatório do dia é regerado a cada hora com o mesmo nome\n    public void publicar(Path relatorio, Path pastaPublica) throws IOException {\n        Path destino = pastaPublica.resolve(relatorio.getFileName());\n        Files.copy(relatorio, destino);\n    }\n}",
+    "options": [
+      "Chamar Files.delete(destino) antes da cópia, para garantir que o destino esteja sempre livre.",
+      "Trocar Files.copy por Files.move, que sobrescreve o destino por padrão, sem precisar de opções.",
+      "Passar StandardCopyOption.REPLACE_EXISTING no Files.copy: sem ele, a segunda publicação falha com FileAlreadyExistsException.",
+      "Capturar FileAlreadyExistsException e ignorá-la, mantendo no destino a versão antiga do relatório."
+    ],
+    "correctIndex": 2,
+    "explanation": "Files.copy não sobrescreve por padrão: a partir da segunda execução o destino já existe e o método lança FileAlreadyExistsException. Passar StandardCopyOption.REPLACE_EXISTING indica a substituição de forma explícita e atualiza o relatório publicado.",
+    "optionExplanations": [
+      "Files.delete lança NoSuchFileException na primeira publicação, quando o destino ainda não existe; deleteIfExists seria necessário e ainda é mais trabalhoso que a opção de cópia.",
+      "Files.move também não sobrescreve por padrão: lança FileAlreadyExistsException da mesma forma e ainda remove o original.",
+      "Correto: REPLACE_EXISTING deixa claro que a nova versão do relatório deve substituir a anterior.",
+      "Ignorar a exceção esconde o problema e deixa o destino com um relatório desatualizado, o oposto do objetivo do job."
+    ]
+  },
+  {
+    "conceptId": "i-o-directory-e-filesystem",
+    "prTitle": "PR #706: Preparação de pastas de relatórios por filial",
+    "codeSnippet": "public class PastaRelatorios {\n    public Path preparar(String filial, int ano) throws IOException {\n        Path pasta = Path.of(\"relatorios\", filial, String.valueOf(ano));\n        if (!Files.exists(pasta)) {\n            Files.createDirectory(pasta);\n        }\n        return pasta;\n    }\n}",
+    "options": [
+      "Trocar createDirectory por createDirectories: o primeiro cria só o último nível e falha se os pais não existirem.",
+      "Remover o if, porque createDirectory já ignora silenciosamente os diretórios que existem.",
+      "Chamar createDirectory duas vezes seguidas, uma para a filial e outra para o ano, garantindo as pastas.",
+      "Aprovar: Files.exists antes de criar protege contra qualquer falha de criação de pastas."
+    ],
+    "correctIndex": 0,
+    "explanation": "createDirectory cria somente o último diretório do caminho. Se relatorios/filial não existirem, ele lança NoSuchFileException, e o if com exists não protege contra isso. createDirectories cria toda a hierarquia e não falha se a pasta já existir, tornando o if desnecessário.",
+    "optionExplanations": [
+      "Correto: createDirectories cria os pais que faltam e já tolera a pasta existente.",
+      "createDirectory lança FileAlreadyExistsException quando o diretório já existe; remover o if criaria uma falha na segunda execução.",
+      "Chamar duas vezes só falha de outro jeito: a segunda chamada lançaria FileAlreadyExistsException, e a hierarquia continuaria incompleta.",
+      "O exists só trata a pasta final; os diretórios pai ausentes continuam causando NoSuchFileException."
+    ]
+  },
+  {
+    "conceptId": "serializacao-transient",
+    "prTitle": "PR #707: Cache em arquivo dos pagamentos pendentes",
+    "codeSnippet": "public class PagamentoCartao implements Serializable {\n    private static final long serialVersionUID = 1L;\n\n    private String pedidoId;\n    private BigDecimal valor;\n    private String numeroCartao;\n    private String codigoSeguranca;\n\n    public void salvar(Path destino) throws IOException {\n        try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(destino))) {\n            out.writeObject(this);\n        }\n    }\n}",
+    "options": [
+      "Declarar os quatro campos como private final para impedir que o conteúdo seja lido do arquivo.",
+      "Marcar numeroCartao e codigoSeguranca como transient, para que não sejam gravados em disco (voltarão null).",
+      "Marcar todos os campos como transient, para o objeto ficar totalmente protegido no arquivo.",
+      "Remover serialVersionUID, pois é ele que faz o Java gravar também os dados sensíveis."
+    ],
+    "correctIndex": 1,
+    "explanation": "A serialização padrão grava todos os campos não transient em claro. Número do cartão e código de segurança nunca deveriam ir para um arquivo de cache. Marcá-los como transient os exclui do fluxo; ao ler, eles voltam como null e devem ser obtidos de um local seguro.",
+    "optionExplanations": [
+      "private final controla acesso e reatribuição no código, mas não impede a serialização: o conteúdo continua sendo gravado.",
+      "Correto: transient exclui exatamente os campos sensíveis, preservando pedidoId e valor.",
+      "Marcar tudo como transient apagaria também os dados necessários (pedido e valor); o objeto voltaria vazio.",
+      "serialVersionUID só identifica a versão da classe; ele não influencia quais campos são gravados."
+    ]
+  },
+  {
+    "conceptId": "serializacao-de-contas",
+    "prTitle": "PR #708: Persistência binária de contas para o fechamento mensal",
+    "codeSnippet": "public class ContaCorrente implements Serializable {\n    private String numero;\n    private double saldo;\n\n    public ContaCorrente(String numero, double saldo) {\n        this.numero = numero;\n        this.saldo = saldo;\n    }\n\n    public static void salvar(List<ContaCorrente> contas, Path destino) throws IOException {\n        try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(destino))) {\n            out.writeObject(new ArrayList<>(contas));\n        }\n    }\n}",
+    "options": [
+      "Remover o new ArrayList<>(contas) e gravar a lista recebida diretamente, para evitar uma cópia desnecessária.",
+      "Marcar numero e saldo como transient, para que o arquivo gravado fique menor e mais rápido de ler.",
+      "Trocar o ObjectOutputStream por um BufferedWriter, para que o arquivo seja legível por qualquer versão da classe.",
+      "Declarar private static final long serialVersionUID = 1L;: sem ele, mudar a classe no futuro impede ler os arquivos antigos."
+    ],
+    "correctIndex": 3,
+    "explanation": "Sem serialVersionUID, o Java calcula a versão pela estrutura da classe. Se amanhã alguém adicionar um campo, os arquivos de fechamento já gravados deixam de ser lidos e a leitura lança InvalidClassException. Declarar o UID explicitamente mantém a compatibilidade controlada.",
+    "optionExplanations": [
+      "A cópia não é o defeito: gravar a lista diretamente funcionaria igual e não resolve o risco de leitura futura.",
+      "Com transient, numero e saldo não seriam gravados e as contas voltariam sem dados, anulando o objetivo de persistir.",
+      "Um BufferedWriter grava texto, não objetos; seria preciso reescrever todo o formato, sem atacar a questão do versionamento.",
+      "Correto: o serialVersionUID explícito evita que mudanças na classe invalidem os arquivos já gravados."
+    ]
+  },
+  {
+    "conceptId": "date-calendar-get-set-clear-add-e-roll",
+    "prTitle": "PR #709: Cálculo do vencimento de boletos em 30 dias",
+    "codeSnippet": "public class CalculadoraVencimento {\n    public Calendar vencimento(int ano, int mes, int diaCompra) {\n        Calendar cal = Calendar.getInstance();\n        cal.set(ano, mes - 1, diaCompra);\n        cal.roll(Calendar.DAY_OF_MONTH, 30);\n        return cal;\n    }\n}",
+    "options": [
+      "Aprovar: roll soma 30 dias de calendário e o mês é atualizado sozinho quando o dia passa do fim do mês.",
+      "Substituir roll por add(Calendar.DAY_OF_MONTH, 30): o roll gira só dentro do mês e não propaga a virada para o mês e o ano.",
+      "Trocar mes - 1 por mes, porque em Calendar o mês de janeiro é representado pelo número 1.",
+      "Chamar cal.clear() depois do roll, para recalcular os campos maiores a partir do dia."
+    ],
+    "correctIndex": 1,
+    "explanation": "roll() altera só o campo indicado, dando a volta dentro do mês: uma compra no dia 20 com roll de 30 resulta em um dia dentro do mesmo mês, sem avançar para o mês seguinte. Para somar 30 dias corridos e propagar para mês e ano, use add(Calendar.DAY_OF_MONTH, 30).",
+    "optionExplanations": [
+      "roll não propaga para o mês nem para o ano; é exatamente o contrário do que o comentário assume.",
+      "Correto: add soma de verdade os 30 dias e atualiza mês e ano quando necessário.",
+      "O mes - 1 está certo: Calendar.MONTH começa em zero, então janeiro é 0, e o código compensa isso corretamente.",
+      "clear() apaga os campos de data e hora, em vez de recalcular o vencimento; ele destruiria o valor calculado."
+    ]
+  },
+  {
+    "conceptId": "date-formatacao-dateformat-format-e-parse",
+    "prTitle": "PR #710: Importação paralela de datas de entrega dos pedidos",
+    "codeSnippet": "public class ImportadorPedidos {\n    private static final SimpleDateFormat FORMATO = new SimpleDateFormat(\"dd/MM/yyyy\");\n\n    public List<Date> datasDeEntrega(List<String> textos) {\n        return textos.parallelStream()\n                .map(texto -> {\n                    try {\n                        return FORMATO.parse(texto);\n                    } catch (ParseException e) {\n                        throw new IllegalArgumentException(texto, e);\n                    }\n                })\n                .toList();\n    }\n}",
+    "options": [
+      "Criar o SimpleDateFormat dentro da lambda: a instância estática compartilhada guarda estado interno e falha com várias threads.",
+      "Marcar FORMATO como volatile, para que todas as threads enxerguem a mesma instância atualizada.",
+      "Trocar parse por format, que não altera o estado interno do formatador e é seguro para uso concorrente.",
+      "Capturar ParseException fora do stream, para que o erro de uma thread não atrapalhe as demais."
+    ],
+    "correctIndex": 0,
+    "explanation": "SimpleDateFormat não é thread-safe: ele guarda um calendário interno que é alterado durante parse e format. Em um parallelStream, várias threads usam a mesma instância ao mesmo tempo e podem produzir datas erradas ou exceções aleatórias. Use uma instância por thread/chamada (ou um formatador imutável).",
+    "optionExplanations": [
+      "Correto: uma instância por chamada elimina o compartilhamento do estado interno entre threads.",
+      "volatile só garante visibilidade da referência; o estado interno do objeto continua sendo alterado de forma concorrente.",
+      "format também usa o estado interno do formatador; trocar de método não resolve o compartilhamento.",
+      "O tratamento da exceção não tem relação com o defeito: a corrupção ocorre antes, durante o uso simultâneo do formatador."
+    ]
+  },
+  {
+    "conceptId": "date-internacionalizacao-locale",
+    "prTitle": "PR #871: Formatar a data da fatura conforme o cliente",
+    "codeSnippet": "import java.text.DateFormat;\nimport java.util.Date;\nimport java.util.Locale;\n\npublic class InvoiceHeaderPrinter {\n\n    public String header(String customerName, Date issuedAt, Locale customerLocale) {\n        DateFormat format = DateFormat.getDateInstance(DateFormat.SHORT, Locale.getDefault());\n        return \"Fatura de \" + customerName + \" emitida em \" + format.format(issuedAt);\n    }\n}",
+    "options": [
+      "Aprovar: Locale.getDefault() adapta a data automaticamente ao sistema, por isso é a escolha mais segura para qualquer cliente.",
+      "Passar customerLocale no lugar de Locale.getDefault(): o padrão pertence ao servidor, e o formato deve seguir a região de quem lê.",
+      "Trocar o DateFormat por um SimpleDateFormat com padrão fixo dd/MM/yyyy, garantindo que todas as faturas tenham a mesma aparência.",
+      "Trocar DateFormat.SHORT por DateFormat.LONG, pois o mês por extenso elimina a diferença de formato entre os países da fatura."
+    ],
+    "correctIndex": 1,
+    "explanation": "O método recebe customerLocale, mas formata com Locale.getDefault(), que é o padrão da JVM onde a aplicação roda, e não o do cliente. Um cliente dos EUA atendido por um servidor configurado em pt-BR receberia a data no formato brasileiro. A correção é passar customerLocale a DateFormat.getDateInstance para respeitar a região de quem lê a fatura.",
+    "optionExplanations": [
+      "O Locale padrão é o da máquina onde a JVM roda, não o do cliente; em um servidor ele pode ser bem diferente do esperado.",
+      "Correto: o método já recebe o Locale do cliente, e usá-lo faz a data seguir a convenção de quem vai ler a fatura.",
+      "Um padrão fixo é o oposto de internacionalizar: clientes de outros países receberiam sempre o formato brasileiro.",
+      "O estilo LONG muda o nível de detalhe, mas o formato continua dependendo do Locale usado; o problema de fundo permanece."
+    ]
+  },
+  {
+    "conceptId": "numberformat-parse-internacionalizacao",
+    "prTitle": "PR #872: Total do checkout com moeda e centavos corretos",
+    "codeSnippet": "import java.text.NumberFormat;\n\npublic class CheckoutSummary {\n\n    public String formatTotal(double total) {\n        NumberFormat format = NumberFormat.getInstance();\n        return \"Total do pedido: R$ \" + format.format(total);\n    }\n}",
+    "options": [
+      "Aprovar: NumberFormat.getInstance() já inclui o símbolo da moeda local, então o prefixo R$ só reforça a informação.",
+      "Trocar getInstance() por getInstance(Locale.US) para o valor sair em um padrão internacional que não dependa da máquina.",
+      "Usar getCurrencyInstance(new Locale(\"pt\", \"BR\")) e remover o R$ manual, para símbolo e centavos seguirem a moeda.",
+      "Manter getInstance() e chamar setMaximumFractionDigits(0), assim o total não exibe vírgula nem casas decimais confusas."
+    ],
+    "correctIndex": 2,
+    "explanation": "getInstance() formata um número comum: não coloca símbolo de moeda, não força duas casas decimais (1250.5 vira 1.250,5) e usa o Locale padrão do servidor, enquanto o R$ está fixo no texto. getCurrencyInstance com o Locale pt-BR gera símbolo, separadores e centavos corretos, sem concatenação manual.",
+    "optionExplanations": [
+      "getInstance() não inclui símbolo de moeda; quem fornece o R$ é a concatenação manual, fixa e desligada do formatador.",
+      "O Locale.US inverteria os separadores (1,250.5) e continuaria sem formato de moeda; o objetivo é o padrão brasileiro.",
+      "Correto: o formatador de moeda do Locale pt-BR cuida do símbolo, dos separadores e das duas casas decimais.",
+      "Zerar as casas decimais descartaria os centavos do total; o problema é usar um formatador de número no lugar de um de moeda."
+    ]
+  },
+  {
+    "conceptId": "math",
+    "prTitle": "PR #873: Arredondar preço com desconto sem perder centavos",
+    "codeSnippet": "public class DiscountCalculator {\n\n    public double applyDiscount(double price, double percent) {\n        double discounted = price - price * percent / 100;\n        return Math.round(discounted);\n    }\n}",
+    "options": [
+      "Math.round(double) devolve long e descarta os centavos; para duas casas, use Math.round(discounted * 100) / 100.0.",
+      "Trocar Math.round por Math.floor, porque floor preserva as casas decimais do valor calculado e só ajusta o último dígito.",
+      "Trocar Math.round por Math.ceil, para nunca cobrar do cliente menos do que o valor calculado após o desconto aplicado.",
+      "Aprovar: o long devolvido por Math.round é convertido para double sem perda, então o preço continua preciso com centavos."
+    ],
+    "correctIndex": 0,
+    "explanation": "Math.round(double) devolve um long: 17.991 vira 18, e o 18.0 retornado já perdeu os centavos (19.99 com 10% de desconto, por exemplo). Para arredondar em duas casas, multiplique por 100, arredonde e divida por 100.0, usando divisão com double. Em sistemas financeiros reais, BigDecimal é ainda mais indicado.",
+    "optionExplanations": [
+      "Correto: round trabalha com inteiros; multiplicar por 100 antes e dividir por 100.0 depois preserva duas casas decimais.",
+      "floor também produz um valor inteiro (17.991 viraria 17.0), então os centavos continuam sendo perdidos.",
+      "ceil também elimina as casas decimais (17.991 viraria 18.0) e apenas empurra o valor para cima; o problema dos centavos persiste.",
+      "A conversão de long para double é segura, mas o valor já foi arredondado para inteiro dentro de Math.round, antes dela."
+    ]
+  },
+  {
+    "conceptId": "gui-introducao-jframe",
+    "prTitle": "PR #874: Janela de pedidos exibida antes de ser configurada",
+    "codeSnippet": "import javax.swing.JFrame;\nimport javax.swing.JLabel;\n\npublic class OrderDashboard {\n\n    public static void main(String[] args) {\n        JFrame frame = new JFrame(\"Painel de Pedidos\");\n        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);\n        frame.setVisible(true);\n        frame.setSize(600, 400);\n        frame.add(new JLabel(\"Carregando pedidos...\"));\n    }\n}",
+    "options": [
+      "Aprovar: o Swing redesenha a janela automaticamente a cada alteração, então a ordem entre setVisible, setSize e add não importa.",
+      "Remover EXIT_ON_CLOSE, pois encerrar a JVM ao fechar a janela impede que o rótulo seja exibido corretamente na tela.",
+      "Trocar frame.add(new JLabel(...)) por frame.setText(...), já que o JFrame exibe textos diretamente dentro da janela.",
+      "Chamar setVisible(true) só no fim, depois de setSize e add; a janela deve ser configurada antes de ser exibida."
+    ],
+    "correctIndex": 3,
+    "explanation": "Quando setVisible(true) vem primeiro, a janela é exibida antes de receber tamanho e conteúdo, e o rótulo adicionado depois pode não aparecer até a janela ser redesenhada. A prática segura é montar tudo (título, tamanho, componentes, operação de fechamento) e deixar setVisible(true) como última linha. O EXIT_ON_CLOSE está correto aqui.",
+    "optionExplanations": [
+      "Componentes adicionados depois de a janela estar visível podem não aparecer até uma revalidação; por isso a ordem importa.",
+      "EXIT_ON_CLOSE só atua no fechamento e é a configuração adequada para a janela principal; ele não interfere no rótulo.",
+      "JFrame não possui setText; textos são mostrados por componentes como JLabel, que já foi usado corretamente.",
+      "Correto: configurar tudo antes e chamar setVisible(true) por último evita uma janela vazia ou sem tamanho."
+    ]
+  },
+  {
+    "conceptId": "gui-borderlayout-e-flowlayout",
+    "prTitle": "PR #875: Tela de checkout com componentes sumindo",
+    "codeSnippet": "import javax.swing.JButton;\nimport javax.swing.JFrame;\nimport javax.swing.JLabel;\n\npublic class CheckoutWindow extends JFrame {\n\n    public CheckoutWindow() {\n        setTitle(\"Checkout\");\n        setSize(400, 200);\n        add(new JLabel(\"Total: R$ 150,00\"));\n        add(new JButton(\"Confirmar pedido\"));\n        add(new JButton(\"Cancelar pedido\"));\n        setDefaultCloseOperation(EXIT_ON_CLOSE);\n    }\n}",
+    "options": [
+      "Aprovar: o FlowLayout é o padrão do JFrame, então os três componentes ficam lado a lado e quebram de linha se faltar espaço.",
+      "Dar uma região a cada componente ou agrupar os botões em um JPanel; sem região tudo vai para CENTER e só o último aparece.",
+      "Aumentar o setSize para 800 x 400, pois a janela pequena não comporta os três componentes ao mesmo tempo na tela.",
+      "Mover setDefaultCloseOperation para antes dos add, porque a ordem das chamadas define a posição de cada componente."
+    ],
+    "correctIndex": 1,
+    "explanation": "O content pane de um JFrame usa BorderLayout. Chamar add sem informar a região coloca o componente em CENTER e, como a região comporta um só componente, apenas o último (Cancelar pedido) é exibido. Corrija usando regiões, por exemplo o rótulo em NORTH e um JPanel com os dois botões em SOUTH, ou troque o layout com setLayout(new FlowLayout()).",
+    "optionExplanations": [
+      "O padrão do JFrame é BorderLayout; FlowLayout é o padrão do JPanel. Por isso os três componentes disputam a região CENTER.",
+      "Correto: informar a região ou usar um JPanel com FlowLayout resolve a disputa pela região CENTER.",
+      "Aumentar a janela não ajuda: o problema é que os componentes disputam a mesma região, e não a falta de espaço.",
+      "A ordem das chamadas não define posição; quem define é o gerenciador de layout e a região informada em cada add."
+    ]
+  },
+  {
+    "conceptId": "gui-gridlayout-e-composicao",
+    "prTitle": "PR #876: Formulário de produto com um único GridLayout",
+    "codeSnippet": "import java.awt.GridLayout;\nimport javax.swing.JButton;\nimport javax.swing.JFrame;\nimport javax.swing.JLabel;\nimport javax.swing.JTextField;\n\npublic class ProductForm extends JFrame {\n\n    public ProductForm() {\n        setLayout(new GridLayout(4, 2));\n        add(new JLabel(\"Nome\"));\n        add(new JTextField());\n        add(new JLabel(\"Preço\"));\n        add(new JTextField());\n        add(new JLabel(\"Descrição\"));\n        add(new JTextField());\n        add(new JButton(\"Salvar produto\"));\n        setSize(400, 300);\n    }\n}",
+    "options": [
+      "Aprovar: o GridLayout garante alinhamento perfeito, e o botão ocupar uma célula ao lado de uma célula vazia é esperado.",
+      "Trocar GridLayout(4, 2) por GridLayout(2, 4), pois assim o botão fica alinhado à direita dos campos de texto do formulário.",
+      "Compor painéis: JPanel com GridLayout(3, 2) para os campos em CENTER e o botão em um painel no SOUTH do BorderLayout.",
+      "Substituir o layout por posições fixas com setBounds em cada componente, para controlar o tamanho de cada campo."
+    ],
+    "correctIndex": 2,
+    "explanation": "Com um único GridLayout(4, 2), as 7 componentes ocupam células iguais: o botão Salvar fica esticado em apenas uma metade da última linha, e uma célula sobra vazia. A composição resolve: o JFrame usa BorderLayout, rótulos e campos ficam em um JPanel com GridLayout(3, 2) no CENTER e o botão em um painel no SOUTH.",
+    "optionExplanations": [
+      "O botão sai esticado até a largura de uma célula e uma célula fica vazia; isso não é o resultado desejado em um formulário.",
+      "GridLayout(2, 4) redistribuiria as 7 componentes em outra grade, bagunçando pares de rótulo e campo, sem resolver o problema.",
+      "Correto: painéis aninhados dão a cada parte o layout adequado, com grade para os campos e área própria para o botão.",
+      "Posições fixas perdem o redimensionamento automático e são frágeis; o Swing oferece composição de layouts justamente para isso."
+    ]
+  },
+  {
+    "conceptId": "gui-eventos-e-listeners",
+    "prTitle": "PR #877: Botão de emitir nota sem efeito ao clicar",
+    "codeSnippet": "import java.awt.event.ActionEvent;\nimport java.awt.event.ActionListener;\nimport javax.swing.JButton;\nimport javax.swing.JFrame;\n\npublic class InvoiceScreen extends JFrame {\n\n    private final JButton emitir = new JButton(\"Emitir nota\");\n\n    public InvoiceScreen() {\n        add(emitir);\n        setSize(300, 120);\n    }\n\n    class EmitirListener implements ActionListener {\n        public void actionPerformed(ActionEvent e) {\n            System.out.println(\"Nota fiscal emitida\");\n        }\n    }\n}",
+    "options": [
+      "Registrar o ouvinte no construtor com emitir.addActionListener(new EmitirListener()); sem registro, o botão não sabe quem avisar.",
+      "Trocar ActionListener por MouseListener, que é a única interface capaz de detectar o clique em um JButton na tela.",
+      "Mover o código para o construtor, pois actionPerformed não pode ser implementado dentro de uma classe interna da janela.",
+      "Chamar new EmitirListener().actionPerformed(null) no construtor, para a nota ser emitida assim que a tela for criada."
+    ],
+    "correctIndex": 0,
+    "explanation": "A classe interna EmitirListener implementa corretamente ActionListener, mas nunca é ligada ao botão. Sem addActionListener, o clique não notifica ninguém e nada acontece. A correção é registrar uma instância no construtor: emitir.addActionListener(new EmitirListener());.",
+    "optionExplanations": [
+      "Correto: o registro com addActionListener é o que conecta o botão ao ouvinte.",
+      "ActionListener é o ouvinte adequado para o clique de um botão; o defeito é o ouvinte nunca ter sido registrado.",
+      "Classes internas podem implementar interfaces normalmente e ainda acessam os campos da janela; esse não é o problema.",
+      "Isso emitiria a nota ao criar a tela, e não ao clicar, além de passar um ActionEvent nulo; o ouvinte deve ser registrado no botão."
+    ]
+  },
+  {
+    "conceptId": "gui-jlabel-e-imageicon",
+    "prTitle": "PR #878: Imagem do produto com caminho fixo no código",
+    "codeSnippet": "import javax.swing.ImageIcon;\nimport javax.swing.JLabel;\nimport javax.swing.JPanel;\n\npublic class ProductCard extends JPanel {\n\n    private final JLabel imagem = new JLabel();\n\n    public ProductCard(String nome) {\n        imagem.setIcon(new ImageIcon(\"/home/joao/Desktop/produto.png\"));\n        imagem.setText(nome);\n        add(imagem);\n    }\n}",
+    "options": [
+      "Aprovar: o ImageIcon valida o caminho e lança uma exceção clara se o arquivo não existir, então o erro apareceria nos testes.",
+      "Trocar JLabel por JTextField, que consegue exibir ao mesmo tempo o nome do produto e a imagem dele no cartão.",
+      "Chamar setText antes de setIcon, porque o texto precisa existir antes do ícone para o JLabel ser desenhado.",
+      "Evitar o caminho absoluto da máquina do desenvolvedor e carregar a imagem como recurso do projeto, com getResource."
+    ],
+    "correctIndex": 3,
+    "explanation": "O caminho /home/joao/Desktop/produto.png só existe no computador de quem escreveu o código. Em outro ambiente o arquivo não é encontrado e, como o ImageIcon falha em silêncio, o cartão aparece sem imagem e sem erro. Coloque a imagem em uma pasta de recursos do projeto e carregue-a pelo classpath, por exemplo com new ImageIcon(getClass().getResource(\"/imagens/produto.png\")).",
+    "optionExplanations": [
+      "O ImageIcon não lança exceção para arquivo ausente; ele falha em silêncio, e o erro só seria percebido vendo a tela sem a imagem.",
+      "O JTextField é um campo de texto editável e não exibe imagens; o JLabel é o componente adequado para texto e ícone.",
+      "A ordem entre setText e setIcon não influencia a exibição; ambos podem ser definidos em qualquer ordem.",
+      "Correto: carregar a imagem como recurso do projeto torna o código independente da máquina de quem o escreveu."
+    ]
+  },
+  {
+    "conceptId": "gui-jtextfield-jpasswordfield-e-innerclass",
+    "prTitle": "PR #879: Tela de login usando campo de texto para a senha",
+    "codeSnippet": "import java.awt.event.ActionEvent;\nimport java.awt.event.ActionListener;\nimport javax.swing.JButton;\nimport javax.swing.JFrame;\nimport javax.swing.JTextField;\n\npublic class LoginScreen extends JFrame {\n\n    private final JTextField txtUsuario = new JTextField(20);\n    private final JTextField txtSenha = new JTextField(20);\n    private final JButton btnEntrar = new JButton(\"Entrar\");\n\n    class EntrarListener implements ActionListener {\n        public void actionPerformed(ActionEvent e) {\n            String senha = txtSenha.getText();\n            autenticar(txtUsuario.getText(), senha);\n        }\n    }\n\n    private void autenticar(String usuario, String senha) {\n        // chama o serviço de autenticação\n    }\n}",
+    "options": [
+      "Trocar a classe interna EntrarListener por uma classe externa, porque uma classe interna não pode acessar o campo privado txtSenha.",
+      "Usar JPasswordField para a senha e ler com getPassword() em char[], limpando o array com Arrays.fill após a autenticação.",
+      "Aprovar: JTextField e JPasswordField se comportam do mesmo jeito, e a diferença está apenas no nome da variável.",
+      "Aplicar trim() ao valor de getText() antes de autenticar, para que espaços digitados não vazem junto com a senha."
+    ],
+    "correctIndex": 1,
+    "explanation": "A senha é digitada em um JTextField comum: os caracteres ficam visíveis na tela e o valor trafega como String imutável, que permanece na memória até o coletor de lixo agir. O JPasswordField mascara a entrada, e getPassword() devolve um char[] que pode ser zerado com Arrays.fill assim que a autenticação termina.",
+    "optionExplanations": [
+      "Uma classe interna acessa campos privados da classe externa normalmente; não há motivo para movê-la.",
+      "Correto: o campo de senha mascara a digitação e permite limpar o char[] depois do uso.",
+      "Eles não se comportam do mesmo jeito: o JTextField mostra o texto digitado e entrega String, enquanto o JPasswordField mascara e entrega char[].",
+      "O trim() só remove espaços nas pontas e não protege nada; o problema é a senha visível e mantida em uma String."
+    ]
+  },
+  {
+    "conceptId": "desafio-calculadora",
+    "prTitle": "PR #880: Calculadora devolve Infinity ao dividir por zero",
+    "codeSnippet": "public class CalculatorEngine {\n\n    private double acumulador;\n    private String operador = \"\";\n\n    public void definirOperacao(String op, String textoVisor) {\n        acumulador = Double.parseDouble(textoVisor);\n        operador = op;\n    }\n\n    public String calcular(String textoVisor) {\n        double segundo = Double.parseDouble(textoVisor);\n        if (operador.equals(\"+\")) acumulador += segundo;\n        else if (operador.equals(\"-\")) acumulador -= segundo;\n        else if (operador.equals(\"*\")) acumulador *= segundo;\n        else if (operador.equals(\"/\")) acumulador /= segundo;\n        return String.valueOf(acumulador);\n    }\n}",
+    "options": [
+      "Trocar double por int nas variáveis, para que a divisão por zero lance ArithmeticException e dispense validação manual.",
+      "Trocar equals por == na comparação dos operadores, pois comparar referências é mais rápido e dá o mesmo resultado.",
+      "Validar segundo == 0 antes de dividir e exibir uma mensagem de erro; com double, 10 / 0 vira Infinity no visor.",
+      "Aprovar: String.valueOf(acumulador) converte Infinity em uma mensagem de erro amigável para o usuário no visor."
+    ],
+    "correctIndex": 2,
+    "explanation": "Com double, dividir por zero não lança exceção: o resultado é Infinity (ou NaN em 0 / 0), e String.valueOf mostraria esse texto no visor. É preciso validar o divisor antes: se segundo == 0, retorne uma mensagem como \"Erro\" e mantenha a calculadora em um estado válido. Usar int perderia os decimais e só trocaria o problema por uma exceção.",
+    "optionExplanations": [
+      "Usar int faria a calculadora perder as casas decimais e transformaria o problema em uma exceção não tratada; o certo é validar o divisor.",
+      "O == compara referências e pode falhar com Strings; equals é o correto, e o problema deste PR é outro.",
+      "Correto: checar o divisor evita Infinity ou NaN no visor e dá ao usuário uma resposta clara.",
+      "String.valueOf apenas converte para texto; ela devolve literalmente \"Infinity\", sem qualquer mensagem amigável."
+    ]
+  },
+  {
+    "conceptId": "gui-jcheckbox-e-itemlistener",
+    "prTitle": "PR #411: Taxa de embalagem para presente no checkout",
+    "codeSnippet": "public class OpcoesCheckout implements ItemListener {\n    private final JCheckBox embalagemPresente = new JCheckBox(\"Embalagem para presente\");\n    private final double subtotal = 100.0;\n    private double valorTotal = 100.0;\n\n    @Override\n    public void itemStateChanged(ItemEvent e) {\n        valorTotal += 12.5;\n        System.out.println(\"Total: \" + valorTotal);\n    }\n}",
+    "options": [
+      "Aprovar: itemStateChanged é o ouvinte adequado para o checkbox e a taxa de embalagem está sendo somada ao total corretamente.",
+      "Trocar o JCheckBox por um JButton, porque só botões conseguem disparar cálculos com valores monetários em Swing.",
+      "Bloquear: a taxa é somada em toda mudança, inclusive ao desmarcar. Teste e.getStateChange() ou isSelected() e recalcule o total.",
+      "Trocar double por int em valorTotal, pois o acúmulo de decimais é o que faz o valor mudar a cada clique no checkbox."
+    ],
+    "correctIndex": 2,
+    "explanation": "O itemStateChanged é chamado tanto ao marcar quanto ao desmarcar. Como o código soma 12.5 sem olhar o estado, cada desmarcação aumenta o total em vez de remover a taxa. A correção é consultar embalagemPresente.isSelected() (ou e.getStateChange()) e recalcular: valorTotal = subtotal + (selecionado ? 12.5 : 0).",
+    "optionExplanations": [
+      "O ouvinte é o certo, mas a lógica ignora que o evento também ocorre ao desmarcar. O total passa a crescer indevidamente.",
+      "O JCheckBox é o componente ideal para uma opção do tipo sim ou não. O problema está na lógica do ouvinte, não no componente.",
+      "Correto: o método precisa distinguir marcado de desmarcado. Recalcular a partir do subtotal evita acúmulos errados.",
+      "O tipo numérico não é a causa. O valor muda porque o ouvinte soma a taxa em toda mudança de estado, e trocar double por int perderia centavos."
+    ]
+  },
+  {
+    "conceptId": "gui-jcombobox-e-album-de-fotos",
+    "prTitle": "PR #412: Troca de fotos do álbum de produtos",
+    "codeSnippet": "public class AlbumFotos {\n    private final JComboBox<String> seletor = new JComboBox<>();\n    private final JLabel quadro = new JLabel();\n    private final ImageIcon[] fotos = new ImageIcon[3];\n\n    public AlbumFotos() {\n        seletor.addItem(\"Fachada\");\n        seletor.addItem(\"Recepção\");\n        seletor.addItem(\"Estoque\");\n    }\n\n    public void trocarFoto() {\n        ImageIcon foto = (ImageIcon) seletor.getSelectedItem();\n        quadro.setIcon(foto);\n    }\n}",
+    "options": [
+      "Bloquear: o seletor guarda Strings, então o cast de getSelectedItem() para ImageIcon lança ClassCastException. Use fotos[seletor.getSelectedIndex()].",
+      "Aprovar: getSelectedItem() devolve o item escolhido, então o cast para ImageIcon é a forma correta de obter a imagem do álbum.",
+      "Declarar o array fotos como static, pois o ImageIcon precisa ser compartilhado entre instâncias para poder ser exibido no JLabel.",
+      "Usar getSelectedIndex() e passar o int diretamente ao quadro.setIcon(), já que o número identifica a foto a ser exibida."
+    ],
+    "correctIndex": 0,
+    "explanation": "O combo foi preenchido com Strings (Fachada, Recepção, Estoque). Portanto getSelectedItem() devolve uma String, e o cast (ImageIcon) falha em execução com ClassCastException. Como as fotos estão em um array na mesma ordem dos itens, a correção é quadro.setIcon(fotos[seletor.getSelectedIndex()]).",
+    "optionExplanations": [
+      "Correto: o tipo real do item é String. Usar o índice para buscar o ImageIcon no array evita o cast inválido.",
+      "O cast compila porque getSelectedItem() retorna Object, mas em execução o objeto é uma String. Isso causa ClassCastException.",
+      "Tornar o array static não muda o tipo do item selecionado e não evita a exceção. O defeito está na conversão.",
+      "setIcon espera um Icon, não um int. Esse código nem compilaria. O número precisa ser usado como posição no array."
+    ]
+  },
+  {
+    "conceptId": "gui-jtextarea-e-jfilechooser",
+    "prTitle": "PR #413: Visor de relatórios de faturamento em texto",
+    "codeSnippet": "public class VisorRelatorio extends JPanel {\n    private final JTextArea conteudo = new JTextArea(20, 60);\n\n    public VisorRelatorio() {\n        JScrollPane rolagem = new JScrollPane(conteudo);\n        add(rolagem);\n        add(conteudo);\n    }\n\n    public void carregar(File arquivo) throws IOException {\n        conteudo.setText(Files.readString(arquivo.toPath()));\n    }\n}",
+    "options": [
+      "Manter os dois add(), pois assim a área aparece mesmo que o painel de rolagem falhe ao ser exibido em telas menores.",
+      "Trocar Files.readString por vários append(), porque o setText não suporta arquivos de faturamento que sejam muito grandes.",
+      "Aumentar as dimensões do JTextArea para (100, 200), eliminando a necessidade de barras de rolagem em relatórios longos.",
+      "Remover add(conteudo): um componente só tem um pai, e adicioná-lo ao painel o tira do JScrollPane. Adicione apenas rolagem."
+    ],
+    "correctIndex": 3,
+    "explanation": "Em Swing, um componente só pode ter um pai. Ao chamar add(conteudo) depois de add(rolagem), o JTextArea é retirado do JScrollPane e passa a ser filho direto do painel, e a rolagem fica vazia. A correção é adicionar somente o JScrollPane, que já contém a área de texto.",
+    "optionExplanations": [
+      "Não há redundância útil: o segundo add move o JTextArea para fora do JScrollPane. As barras de rolagem deixam de funcionar.",
+      "O setText aceita textos grandes sem problema. O defeito não está na leitura do arquivo, e sim na montagem dos componentes.",
+      "Uma área enorme só desloca o problema: relatórios maiores ainda ficariam cortados. O correto é manter o JTextArea dentro do JScrollPane.",
+      "Correto: só o JScrollPane deve ser adicionado ao painel. Ele contém o JTextArea e fornece as barras de rolagem."
+    ]
+  },
+  {
+    "conceptId": "gui-plugin-windowbuilder-pro-gui-designer",
+    "prTitle": "PR #414: Tela de cadastro de produtos criada no WindowBuilder",
+    "codeSnippet": "public class TelaCadastroProduto extends JFrame {\n    public TelaCadastroProduto() {\n        setSize(400, 200);\n        getContentPane().setLayout(null);\n\n        JLabel rotulo = new JLabel(\"Descrição completa do produto:\");\n        rotulo.setBounds(10, 20, 120, 20);\n        getContentPane().add(rotulo);\n\n        JTextField campo = new JTextField();\n        campo.setBounds(140, 20, 200, 20);\n        getContentPane().add(campo);\n    }\n}",
+    "options": [
+      "Aprovar: o código foi gerado pelo WindowBuilder, então o layout nulo é a prática recomendada e dispensa revisão.",
+      "Pedir um gerenciador de layout (como GridBagLayout) em vez do layout nulo: coordenadas fixas cortam o texto ao mudar fonte, idioma ou janela.",
+      "Aumentar a largura do rótulo para 300 pixels, o que resolve o problema de forma definitiva em qualquer resolução.",
+      "Mover o conteúdo do construtor para o método main, pois assim o layout se ajusta sozinho ao tamanho da tela."
+    ],
+    "correctIndex": 1,
+    "explanation": "O rótulo tem 120 pixels de largura, mas o texto Descrição completa do produto: precisa de mais espaço, então ele aparece cortado. Esse é o risco do layout absoluto: nada se ajusta a fontes, idiomas, resoluções ou ao redimensionamento. Um gerenciador de layout calcula posições e tamanhos automaticamente, e o WindowBuilder também oferece suporte visual a eles.",
+    "optionExplanations": [
+      "Código gerado por ferramenta também passa por revisão. O layout nulo é permitido, mas frágil, e o texto já está cortado.",
+      "Correto: um gerenciador de layout ajusta tamanhos e posições automaticamente e evita textos cortados.",
+      "Aumentar a largura só conserta esse caso, nesta fonte. Um texto maior ou outro idioma voltaria a cortar o rótulo.",
+      "Onde o código fica não altera o layout. O construtor continuaria usando coordenadas fixas, e o main não ajusta nada sozinho."
+    ]
+  },
+  {
+    "conceptId": "gui-conversor-de-fahrenheit-para-celsius",
+    "prTitle": "PR #415: Ouvinte do botão Converter no painel de temperatura",
+    "codeSnippet": "public class ConversorListener implements ActionListener {\n    private final JTextField entrada;\n    private final JLabel resultado;\n\n    public ConversorListener(JTextField entrada, JLabel resultado) {\n        this.entrada = entrada;\n        this.resultado = resultado;\n    }\n\n    @Override\n    public void actionPerformed(ActionEvent e) {\n        int fahrenheit = Integer.parseInt(entrada.getText());\n        int celsius = (fahrenheit - 32) * 5 / 9;\n        resultado.setText(celsius + \" °C\");\n    }\n}",
+    "options": [
+      "Aprovar: o int é mais rápido que o double, e o conversor mostra o resultado em graus de forma clara para o usuário.",
+      "Trocar * 5 / 9 por * (5 / 9) para garantir a ordem correta das operações e evitar o arredondamento do resultado.",
+      "Usar Double.parseDouble e double para o cálculo: com int, entradas como 98.6 lançam NumberFormatException e as casas decimais se perdem.",
+      "Aplicar trim() ao texto lido com getText(), pois os espaços do campo são a causa de a conversão perder as casas decimais."
+    ],
+    "correctIndex": 2,
+    "explanation": "Temperaturas costumam ter casas decimais. Integer.parseInt rejeita textos como 98.6 (NumberFormatException), e a variável int celsius descarta a parte fracionária do resultado. O correto é usar Double.parseDouble(entrada.getText()) e armazenar fahrenheit e celsius como double, formatando a saída, por exemplo, com String.format(\"%.1f\", celsius).",
+    "optionExplanations": [
+      "A diferença de desempenho é irrelevante aqui, e o int impede entradas decimais e arredonda o resultado, comprometendo a correção.",
+      "Com (5 / 9) a divisão de inteiros vale 0, e o resultado fica sempre 0. Isso piora o código em vez de corrigi-lo.",
+      "Correto: double aceita decimais na entrada e preserva a fração no resultado. Isso corrige as duas falhas do código.",
+      "O trim() remove espaços, mas não resolve a conversão: o problema é o tipo int, que não aceita decimais nem os preserva."
+    ]
+  },
+  {
+    "conceptId": "collection-list",
+    "prTitle": "PR #416: Limpeza de itens sem estoque no carrinho",
+    "codeSnippet": "public class LimpezaCarrinho {\n    public void removerSemEstoque(List<ItemCarrinho> itens) {\n        for (int i = 0; i < itens.size(); i++) {\n            ItemCarrinho item = itens.get(i);\n            if (item.getQuantidade() == 0) {\n                itens.remove(i);\n            }\n        }\n    }\n}",
+    "options": [
+      "Aprovar: o ArrayList reorganiza os índices sozinho depois de cada remoção, então o laço visita todos os itens normalmente.",
+      "Bloquear: ao remover o item i, os seguintes sobem uma posição e o próximo é pulado. Use itens.removeIf(item -> item.getQuantidade() == 0).",
+      "Trocar remove(i) por remove(item), que elimina o problema de índices e é a única alteração necessária no código.",
+      "Guardar itens.size() em uma variável antes do laço, para que o tamanho da lista não seja recalculado a cada iteração."
+    ],
+    "correctIndex": 1,
+    "explanation": "Quando o item da posição i é removido, os elementos seguintes deslocam uma posição para trás. O próximo item passa a ocupar o índice i, mas o i++ do laço o pula. Itens consecutivos com quantidade zero permanecem na lista. A correção é itens.removeIf(...) ou percorrer a lista do fim para o começo.",
+    "optionExplanations": [
+      "O ArrayList de fato reindexa, e é por isso que há um problema: o elemento que desce para a posição i é pulado pelo i++.",
+      "Correto: o deslocamento dos índices faz o laço pular itens. removeIf remove com segurança todos os que atendem à condição.",
+      "O remove(item) também desloca os elementos seguintes, então o item seguinte continua sendo pulado pelo i++.",
+      "Isso piora o código: com o tamanho fixo antigo, o laço tentaria acessar posições que já não existem e lançaria IndexOutOfBoundsException."
+    ]
+  },
+  {
+    "conceptId": "collection-utilitario-collections",
+    "prTitle": "PR #417: Verificação de códigos de pedido já processados",
+    "codeSnippet": "public class BuscaCodigos {\n    // 'codigos' chega na ordem de recebimento dos pedidos\n    public boolean jaProcessado(List<Integer> codigos, int procurado) {\n        return Collections.binarySearch(codigos, procurado) >= 0;\n    }\n}",
+    "options": [
+      "Bloquear: binarySearch exige lista ordenada e, sem isso, o resultado é imprevisível. Ordene antes com Collections.sort ou use contains.",
+      "Trocar binarySearch por Collections.max, que devolve o maior código e, portanto, indica se o código procurado já existe.",
+      "Aprovar: o binarySearch é mais rápido que o contains e funciona corretamente independentemente da ordem dos elementos da lista.",
+      "Trocar >= 0 por > 0, pois um retorno igual a zero indica que o código procurado não foi encontrado na lista."
+    ],
+    "correctIndex": 0,
+    "explanation": "O Collections.binarySearch usa busca binária, que só funciona em listas ordenadas segundo a ordem natural ou o Comparator informado. Com os códigos na ordem de chegada, o resultado é indefinido e pode dizer que um código existente não existe. A correção é ordenar a lista antes com Collections.sort, ou usar contains se ela não precisar ser ordenada.",
+    "optionExplanations": [
+      "Correto: a busca binária pressupõe lista ordenada. Ordenar antes, ou usar contains, garante um resultado confiável.",
+      "O max devolve o maior elemento e não informa se um código específico existe. Não substitui a busca.",
+      "A velocidade da busca binária vem justamente da ordenação. Em lista desordenada o resultado pode ser errado.",
+      "Um retorno 0 do binarySearch significa que o item foi encontrado na posição 0. Trocar por > 0 deixaria de reconhecer esse caso."
+    ]
+  },
+  {
+    "conceptId": "collection-queue",
+    "prTitle": "PR #418: Processamento em lote da fila de pedidos para faturamento",
+    "codeSnippet": "public class ProcessadorPedidos {\n    private final Queue<Pedido> fila = new LinkedList<>();\n\n    public void receber(Pedido pedido) {\n        fila.add(pedido);\n    }\n\n    public void processarTodos() {\n        while (true) {\n            Pedido proximo = fila.remove();\n            faturar(proximo);\n        }\n    }\n\n    private void faturar(Pedido pedido) { /* emite a nota */ }\n}",
+    "options": [
+      "Trocar LinkedList por ArrayList, pois a implementação mais simples evita exceções quando a fila fica sem elementos.",
+      "Envolver o laço em try/catch de NoSuchElementException, usando a exceção para sinalizar que a fila esvaziou.",
+      "Trocar remove() por element(), que devolve a cabeça da fila sem lançar exceção quando ela está vazia.",
+      "Bloquear: remove() lança NoSuchElementException com a fila vazia, e o laço só termina por erro. Use poll() até null ou teste isEmpty()."
+    ],
+    "correctIndex": 3,
+    "explanation": "O remove() de Queue lança NoSuchElementException quando a fila está vazia, e o while (true) não tem condição de parada, então o método só termina por erro. A correção é consumir com poll(), que devolve null se a fila está vazia: Pedido proximo; while ((proximo = fila.poll()) != null) { faturar(proximo); }. Também serve while (!fila.isEmpty()).",
+    "optionExplanations": [
+      "ArrayList não implementa Queue e não resolve o problema. O defeito é o laço sem condição de parada e o remove() em fila vazia.",
+      "Usar exceção como controle de fluxo funciona, mas é uma prática ruim. Existe poll(), que sinaliza fila vazia retornando null.",
+      "O element() também lança NoSuchElementException em fila vazia, e ainda não retira o elemento. Seria pior do que o remove().",
+      "Correto: o laço precisa de uma condição de parada. O poll() devolve null na fila vazia, o que permite sair sem exceção."
+    ]
+  },
+  {
+    "conceptId": "genericos",
+    "prTitle": "PR #712: Cache de pedidos recentes no repositório",
+    "codeSnippet": "public class RepositorioPedidos {\n    private final List cache = new ArrayList();\n\n    public void registrar(Pedido pedido) {\n        cache.add(pedido);\n    }\n\n    public Pedido buscarPrimeiro() {\n        return (Pedido) cache.get(0);\n    }\n\n    public void registrarLegado(String codigo) {\n        cache.add(codigo);\n    }\n}",
+    "options": [
+      "Aprovar, pois o cast (Pedido) em buscarPrimeiro já garante que apenas pedidos válidos sejam recuperados da lista",
+      "Declarar o campo como ArrayList em vez de List, porque a classe concreta permite que o compilador confira os tipos",
+      "Trocar o cast (Pedido) por (Object) em buscarPrimeiro, para que nunca ocorra ClassCastException nessa leitura",
+      "Parametrizar a lista como List<Pedido>: o compilador recusa o add(codigo) e o cast em buscarPrimeiro deixa de ser necessário"
+    ],
+    "correctIndex": 3,
+    "explanation": "O campo usa o tipo bruto List, sem parâmetro de tipo, então aceita qualquer objeto: registrarLegado coloca uma String na lista e o cast em buscarPrimeiro estoura com ClassCastException em produção. Com List<Pedido> o erro é detectado na compilação e o cast desaparece.",
+    "optionExplanations": [
+      "O cast só confere o tipo na hora da leitura, e falha se alguém inseriu outra coisa, como a String de registrarLegado. A proteção correta é na compilação.",
+      "ArrayList sem parâmetro de tipo continua sendo um tipo bruto e aceita qualquer objeto. O que traz a verificação é o parâmetro <Pedido>.",
+      "Isso apenas esconde o problema: o método passaria a retornar Object e quem chama teria de fazer o cast depois, com o mesmo risco.",
+      "Correto: List<Pedido> faz o compilador barrar a inserção de String e permite remover o cast, eliminando o risco de ClassCastException."
+    ]
+  },
+  {
+    "conceptId": "threads-runnable",
+    "prTitle": "PR #718: Envio assíncrono de nota fiscal por e-mail",
+    "codeSnippet": "public class EnvioNotaFiscal extends Thread {\n    private final Pedido pedido;\n    private final EmissorNota emissor;\n\n    public EnvioNotaFiscal(Pedido pedido, EmissorNota emissor) {\n        this.pedido = pedido;\n        this.emissor = emissor;\n    }\n\n    @Override\n    public void run() {\n        emissor.enviarPorEmail(pedido);\n    }\n}\n\n// Uso: new EnvioNotaFiscal(pedido, emissor).start();",
+    "options": [
+      "Implementar Runnable em EnvioNotaFiscal e passar a instância a new Thread(...).start(); a tarefa fica separada da thread e a classe pode herdar de outra",
+      "Aprovar, pois estender Thread é a única forma de definir o que uma thread executa quando o código usa campos próprios",
+      "Trocar extends Thread por extends Runnable, já que Runnable é a classe correta para representar uma tarefa",
+      "Sobrescrever start() no lugar de run() para colocar a lógica de envio, deixando run() sem implementação"
+    ],
+    "correctIndex": 0,
+    "explanation": "A classe mistura a tarefa (enviar a nota) com o mecanismo de execução (ser uma Thread) e gasta sua única herança com Thread. Implementar Runnable separa as responsabilidades, deixa a classe livre para estender outra e permite reutilizar a tarefa, por exemplo em new Thread(tarefa).start() ou em executores.",
+    "optionExplanations": [
+      "Correto: Runnable descreve só a tarefa, e a Thread cuida da execução. A classe fica livre para estender outra e a tarefa pode ser reutilizada.",
+      "Runnable também aceita campos próprios e construtor, como qualquer classe. Estender Thread não é a única opção e é a menos flexível.",
+      "Runnable é uma interface, então se usa implements, não extends. O código com extends Runnable nem compilaria.",
+      "start() é o método que cria a thread e não deve ser sobrescrito para guardar a lógica. A tarefa pertence ao run()."
+    ]
+  },
+  {
+    "conceptId": "threads-wait-e-notifyall",
+    "prTitle": "PR #724: Fila de pedidos com consumidores aguardando itens",
+    "codeSnippet": "public class FilaPedidos {\n    private final Queue<Pedido> fila = new LinkedList<>();\n\n    public synchronized Pedido proximo() throws InterruptedException {\n        if (fila.isEmpty()) {\n            wait();\n        }\n        return fila.poll();\n    }\n\n    public synchronized void adicionar(Pedido pedido) {\n        fila.add(pedido);\n        notifyAll();\n    }\n}",
+    "options": [
+      "Remover o synchronized de proximo() para que o wait() não bloqueie a fila nem impeça adicionar() de rodar",
+      "Trocar notifyAll() por notify() em adicionar(), pois acordar todos os consumidores é o que causa a falha",
+      "Trocar wait() por Thread.sleep(100), assim o consumidor volta a conferir a fila depois de um tempo",
+      "Trocar o if por um laço while em proximo(), reconferindo a condição ao acordar, pois outro consumidor pode já ter retirado o pedido"
+    ],
+    "correctIndex": 3,
+    "explanation": "Com vários consumidores, notifyAll() acorda todos, mas só um encontra o pedido. Com if, quem acorda depois segue adiante sem reconferir e poll() devolve null. Com while (fila.isEmpty()) wait();, cada thread volta a verificar a condição e só continua se houver pedido.",
+    "optionExplanations": [
+      "Sem synchronized, o wait() lança IllegalMonitorStateException, pois a thread não possui o monitor. O wait() já libera o lock enquanto espera.",
+      "notify() acordaria apenas um consumidor, o que pode deixar outros esperando sem necessidade. O defeito está em não reconferir a condição.",
+      "O sleep mantém o lock durante a pausa e bloquearia adicionar(), travando a fila. Além disso, o problema da condição continuaria.",
+      "Correto: o laço while reconfere a condição depois de cada despertar e evita retornar null quando outro consumidor já pegou o pedido."
+    ]
+  },
+  {
+    "conceptId": "garbage-collector",
+    "prTitle": "PR #731: Liberação da conexão do relatório via finalize()",
+    "codeSnippet": "public class ConexaoRelatorio {\n    private final Connection conexao;\n\n    public ConexaoRelatorio(DataSource origem) throws SQLException {\n        this.conexao = origem.getConnection();\n    }\n\n    public ResultSet consultar(String sql) throws SQLException {\n        return conexao.createStatement().executeQuery(sql);\n    }\n\n    @Override\n    protected void finalize() throws SQLException {\n        conexao.close(); // o GC fecha a conexão quando o objeto for coletado\n    }\n}",
+    "options": [
+      "Aprovar: assim que não houver mais referências ao objeto o GC o coleta e finalize() fecha a conexão imediatamente",
+      "Implementar AutoCloseable e fechar a conexão com close() explícito, em try-with-resources, sem depender do finalize()",
+      "Chamar System.gc() depois de cada relatório gerado, para garantir que o finalize() seja executado logo em seguida",
+      "Tornar finalize() público e chamá-lo manualmente no fim de cada relatório, sem alterar mais nada na classe"
+    ],
+    "correctIndex": 1,
+    "explanation": "O finalize() é obsoleto e não há garantia de quando (ou se) ele será executado: o GC pode demorar, e enquanto isso as conexões do banco ficam abertas e se esgotam. Recursos externos devem ser fechados de forma explícita, com AutoCloseable e try-with-resources, ou com close() em um bloco finally.",
+    "optionExplanations": [
+      "O GC não tem hora marcada para coletar nem para rodar finalize(), então a conexão pode ficar aberta por muito tempo e esgotar o pool.",
+      "Correto: o fechamento explícito é previsível e não depende do GC. AutoCloseable com try-with-resources garante o close() ao fim do uso.",
+      "System.gc() é só uma sugestão, e não garante que a coleta nem o finalize() ocorram. Além disso, forçá-lo a cada relatório prejudica o desempenho.",
+      "Chamar finalize() manualmente mantém o mecanismo obsoleto e pode causar fechamento duplo, quando o GC o executar de novo. O ideal é um método de fechamento próprio."
+    ]
+  },
+  {
+    "conceptId": "classes-aninhadas-e-anonimas",
+    "prTitle": "PR #737: Resumo de vendas mantido em cache por mês",
+    "codeSnippet": "public class RelatorioVendas {\n    private static final Map<String, Resumo> CACHE = new HashMap<>();\n    private final List<Venda> vendas = new ArrayList<>();\n\n    public class Resumo {\n        private final double total;\n\n        public Resumo(double total) {\n            this.total = total;\n        }\n\n        public double getTotal() {\n            return total;\n        }\n    }\n\n    public Resumo resumir(String mes) {\n        Resumo resumo = new Resumo(calcularTotal(mes));\n        CACHE.put(mes, resumo);\n        return resumo;\n    }\n}",
+    "options": [
+      "Transformar Resumo em uma classe anônima criada dentro de resumir(), que não guarda ligação com a classe externa",
+      "Declarar o campo total como public static para que o Resumo não dependa de nenhum objeto da classe externa",
+      "Aprovar, pois classes internas são estáticas por padrão e não guardam referência alguma à classe externa",
+      "Declarar Resumo como static, pois ela não usa membros da externa e a referência implícita retém a lista vendas"
+    ],
+    "correctIndex": 3,
+    "explanation": "Resumo é uma classe interna (não estática), então cada instância guarda uma referência escondida ao RelatorioVendas que a criou. Como o CACHE é estático e vive o tempo todo, ele segura essas instâncias e, com elas, toda a lista de vendas. Como Resumo só usa o próprio total, basta declará-la static.",
+    "optionExplanations": [
+      "Uma classe anônima criada em um método de instância também guarda referência à externa, e ainda não teria nome para ser usada como tipo de retorno.",
+      "Tornar o campo estático faria todos os resumos compartilharem o mesmo total, o que é um bug, e não remove a referência à classe externa.",
+      "Sem o modificador static, a classe aninhada é interna e guarda a referência implícita à externa. Esse é justamente o problema.",
+      "Correto: com static, Resumo deixa de guardar a referência à instância externa, e o cache não retém mais a lista de vendas."
+    ]
+  },
+  {
+    "conceptId": "recursividade",
+    "prTitle": "PR #743: Cálculo de combinações de kits de produtos",
+    "codeSnippet": "public class CalculadoraKits {\n\n    // Quantidade de formas de ordenar os produtos de um kit\n    public long ordenacoes(int itens) {\n        if (itens == 0) {\n            return 1;\n        }\n        return itens * ordenacoes(itens - 1);\n    }\n\n    public void exibir(int itens) {\n        System.out.println(\"Ordenações: \" + ordenacoes(itens));\n    }\n}",
+    "options": [
+      "Substituir o tipo long por int, pois um tipo menor evita que a pilha de chamadas cresça demais",
+      "Aumentar o tamanho da pilha da JVM com -Xss, assim a recursão suporta qualquer valor recebido",
+      "Aprovar, pois o método já tem um caso base e por isso a recursão termina para qualquer valor de entrada",
+      "Usar caso base itens <= 1 e rejeitar valores negativos, pois com itens negativo a chamada nunca chega a 0 e estoura a pilha"
+    ],
+    "correctIndex": 3,
+    "explanation": "O caso base itens == 0 só é alcançado para entradas não negativas. Com ordenacoes(-1), os valores seguem -2, -3, -4... e nunca atingem 0, causando StackOverflowError. A correção é validar a entrada (lançar IllegalArgumentException para negativos) e usar itens <= 1 como caso base.",
+    "optionExplanations": [
+      "O tipo do retorno não afeta a profundidade das chamadas. Trocar para int ainda reduziria o limite de valores sem corrigir o problema.",
+      "Aumentar a pilha só adia o estouro: com entrada negativa as chamadas nunca param, qualquer que seja o tamanho da pilha.",
+      "Ter um caso base não basta: ele precisa ser alcançável para todas as entradas aceitas, e valores negativos jamais chegam a 0.",
+      "Correto: validar a entrada e usar um caso base que cubra os menores valores garante que toda chamada termina."
+    ]
+  },
+  {
+    "conceptId": "organizacao-do-projeto-src-bin",
+    "prTitle": "PR #749: Nova classe de emissão de nota no pacote de faturamento",
+    "codeSnippet": "// Arquivo: src/com/devlife/faturamento/EmissorNota.java\npackage com.devlife.faturamento.nota;\n\npublic class EmissorNota {\n\n    public void emitir(Pedido pedido) {\n        System.out.println(\"Emitindo nota do pedido \" + pedido.getNumero());\n    }\n}\n\n// Build: javac -d bin src/com/devlife/faturamento/EmissorNota.java\n// Run:   java -cp bin com.devlife.faturamento.EmissorNota",
+    "options": [
+      "Remover a linha package, pois todo arquivo dentro de src já é considerado parte do mesmo pacote padrão",
+      "Mover o arquivo para dentro da pasta bin, que é onde a JVM procura as classes ao executar o programa",
+      "Alinhar o package à pasta do arquivo (com.devlife.faturamento), senão o .class sai em outro diretório e a JVM não o localiza",
+      "Renomear a classe para EmissorNotaFiscal, pois o nome da classe é que define em qual pasta ela fica"
+    ],
+    "correctIndex": 2,
+    "explanation": "O pacote declarado (com.devlife.faturamento.nota) não bate com a pasta do arquivo (com/devlife/faturamento). Com javac -d bin, o .class vai para bin/com/devlife/faturamento/nota/, e o comando java busca com.devlife.faturamento.EmissorNota em outro lugar, causando erro de classe não encontrada. Pacote e pasta devem refletir um ao outro.",
+    "optionExplanations": [
+      "Sem a linha package a classe fica no pacote padrão, e o comando java -cp bin com.devlife.faturamento.EmissorNota também deixaria de achá-la.",
+      "A pasta bin é destinada aos arquivos compilados. Colocar código-fonte lá desfaz a separação entre src e bin e não corrige o pacote.",
+      "Correto: com package e pasta alinhados, o javac -d gera o .class no caminho esperado e a JVM o localiza pelo nome completo.",
+      "O nome da classe não define a pasta: quem faz isso é a declaração package. Trocar o nome não resolve a divergência."
+    ]
+  },
+  {
+    "conceptId": "documentacao-javadoc-e-marcas",
+    "prTitle": "PR #201: Documenta a regra de cálculo de impostos do módulo de faturamento",
+    "codeSnippet": "public class CalculadoraImposto {\n\n    /*\n     * Calcula o imposto de um item de nota fiscal.\n     * @param baseCalculo valor tributável do item\n     * @param aliquota percentual de 0 a 100\n     * @return valor do imposto em reais\n     * @throws IllegalArgumentException se a alíquota for negativa\n     */\n    public double calcular(double baseCalculo, double aliquota) {\n        if (aliquota < 0) {\n            throw new IllegalArgumentException(\"Alíquota negativa\");\n        }\n        return baseCalculo * aliquota / 100;\n    }\n}",
+    "options": [
+      "Aprovar: as marcas @param, @return e @throws estão corretas, e isso é suficiente para o javadoc gerar a página do método",
+      "Remover a marca @throws, pois exceções não verificadas como IllegalArgumentException não devem ser documentadas",
+      "O bloco abre com /* e não com /**, então o javadoc o trata como comentário comum; troque a abertura para /**",
+      "Substituir o bloco por linhas // com as mesmas marcas, que são mais leves e também são lidas pelo javadoc"
+    ],
+    "correctIndex": 2,
+    "explanation": "Somente comentários iniciados por /** entram na documentação gerada. Com /* o conteúdo, mesmo com marcas corretas, é ignorado pela ferramenta javadoc, e o método aparece sem descrição na página. A correção é trocar a abertura para /**; as marcas @param, @return e @throws já estão boas.",
+    "optionExplanations": [
+      "As marcas estão certas, mas o comentário abre com /*, então o javadoc nem chega a lê-las. Aprovar deixaria o método sem documentação gerada.",
+      "Documentar exceções não verificadas com @throws é recomendado quando fazem parte do contrato do método, como aqui. A marca deve ficar.",
+      "Correto: a abertura /* não é de documentação. Com /** a ferramenta passa a gerar o HTML com descrição, parâmetros, retorno e exceção.",
+      "Comentários // não são lidos pelo javadoc, então a troca pioraria o problema. A abertura correta é /**."
+    ]
+  },
+  {
+    "conceptId": "annotations",
+    "prTitle": "PR #202: Igualdade de pedidos pelo código para evitar duplicidade na fila de faturamento",
+    "codeSnippet": "public class Pedido {\n\n    private final String codigo;\n\n    public Pedido(String codigo) {\n        this.codigo = codigo;\n    }\n\n    public boolean equals(Pedido outro) {\n        return outro != null && codigo.equals(outro.codigo);\n    }\n\n    public int hashCode() {\n        return codigo.hashCode();\n    }\n}",
+    "options": [
+      "Falta @Override: equals(Pedido) apenas sobrecarrega equals(Object); com a anotação o compilador acusaria, e o parâmetro deve ser Object",
+      "Aprovar: equals(Pedido) é mais seguro por causa do tipo, e coleções como HashSet vão usá-lo normalmente para comparar pedidos",
+      "Marcar equals com @Deprecated para sinalizar que essa comparação por código deve ser substituída em breve por outra versão",
+      "Acrescentar @SuppressWarnings na classe para o compilador parar de reclamar da assinatura do método equals da classe Pedido"
+    ],
+    "correctIndex": 0,
+    "explanation": "Com parâmetro Pedido, o método apenas sobrecarrega equals: o equals(Object) herdado continua valendo, e HashSet, List.contains e outras coleções não usam o novo. Escrever @Override faria o compilador apontar o erro. A correção é @Override public boolean equals(Object o) com verificação de tipo, por exemplo instanceof Pedido outro.",
+    "optionExplanations": [
+      "Correto: @Override denunciaria que a assinatura não sobrescreve equals(Object); o parâmetro precisa ser Object para as coleções o usarem.",
+      "Coleções chamam equals(Object). Com parâmetro Pedido, o método é só uma sobrecarga e o HashSet continua comparando por identidade.",
+      "@Deprecated apenas marca algo como obsoleto e não corrige a assinatura; o defeito seguiria presente.",
+      "@SuppressWarnings esconderia avisos sem resolver o erro de assinatura, tornando o problema ainda mais difícil de notar."
+    ]
+  },
+  {
+    "conceptId": "reflection",
+    "prTitle": "PR #203: Soma de fretes dos pedidos do carrinho com Method.invoke",
+    "codeSnippet": "public class ProcessadorPedidos {\n\n    public double somarFretes(List<Pedido> pedidos) throws Exception {\n        double total = 0;\n        for (Pedido p : pedidos) {\n            Method m = Pedido.class.getMethod(\"calcularFrete\");\n            total += (Double) m.invoke(p);\n        }\n        return total;\n    }\n}",
+    "options": [
+      "Mover a chamada getMethod para fora do laço, pois repetir a busca do método a cada pedido é o único problema do código",
+      "Evitar reflection: Pedido é conhecido na compilação, então basta chamar p.calcularFrete() diretamente, com checagem de tipos",
+      "Adicionar m.setAccessible(true) antes do invoke para garantir que o método seja encontrado em qualquer pedido da lista",
+      "Trocar getMethod por getDeclaredMethod e capturar Exception com um bloco vazio para o laço nunca ser interrompido"
+    ],
+    "correctIndex": 1,
+    "explanation": "Reflection serve quando o tipo só é conhecido em execução. Aqui Pedido já é conhecido na compilação, então a chamada reflexiva só traz desvantagens: perde a checagem de tipos (um erro no nome do método vira exceção em execução), exige cast e é mais lenta. A correção é total += p.calcularFrete();, sem throws Exception.",
+    "optionExplanations": [
+      "Tirar getMethod do laço reduziria um pouco o custo, mas manteria reflection sem necessidade e a perda de checagem de tipos.",
+      "Correto: com o tipo conhecido, a chamada direta é mais segura, mais clara e mais rápida.",
+      "setAccessible(true) serve para membros inacessíveis; calcularFrete é público e isso não resolveria o uso desnecessário de reflection.",
+      "Engolir exceções com bloco vazio esconde falhas reais, e getDeclaredMethod não muda o ponto central: reflection sem necessidade."
+    ]
+  },
+  {
+    "conceptId": "socket-e-socketserver",
+    "prTitle": "PR #204: Servidor TCP que confirma o recebimento de pedidos do e-commerce",
+    "codeSnippet": "public class ServidorPedidos {\n\n    public void atender() throws IOException {\n        try (ServerSocket servidor = new ServerSocket(5000)) {\n            while (true) {\n                Socket cliente = servidor.accept();\n                PrintWriter saida = new PrintWriter(cliente.getOutputStream(), true);\n                saida.println(\"Pedido recebido\");\n            }\n        }\n    }\n}",
+    "options": [
+      "Fechar o ServerSocket dentro do laço, depois de atender cada cliente, para liberar os recursos do pedido recebido",
+      "Trocar while (true) por um for de 1000 iterações para que o servidor encerre e libere tudo ao final do atendimento",
+      "Chamar System.gc() depois de cada println para o coletor de lixo fechar as conexões que já foram atendidas",
+      "Cada Socket aceito nunca é fechado e vaza recursos; abra-o em try-with-resources para ser fechado após o atendimento"
+    ],
+    "correctIndex": 3,
+    "explanation": "Cada accept() cria um Socket que consome um descritor de arquivo do sistema. Como ele nunca é fechado, um servidor que atende muitos clientes acaba sem descritores disponíveis e passa a falhar. A correção é try (Socket cliente = servidor.accept()) { ... }, que fecha a conexão ao fim do atendimento, mesmo com exceções.",
+    "optionExplanations": [
+      "Fechar o ServerSocket derrubaria o servidor: a próxima chamada a accept() falharia. O que precisa ser fechado é o Socket de cada cliente.",
+      "Limitar o laço só adia o problema e deixa de atender pedidos; as conexões continuariam sem ser fechadas.",
+      "O coletor de lixo não garante fechar conexões de rede nem em momento previsível; recursos devem ser fechados explicitamente.",
+      "Correto: fechar cada Socket aceito libera o recurso, e try-with-resources garante isso mesmo se ocorrer exceção."
+    ]
+  },
+  {
+    "conceptId": "socket-chat-i",
+    "prTitle": "PR #205: Cliente de chat de suporte que envia mensagens ao atendente",
+    "codeSnippet": "public class ClienteChat {\n\n    private final Socket socket;\n\n    public ClienteChat(Socket socket) {\n        this.socket = socket;\n    }\n\n    // O servidor lê cada mensagem com BufferedReader.readLine()\n    public void enviar(String mensagem) throws IOException {\n        PrintWriter saida = new PrintWriter(socket.getOutputStream(), true);\n        saida.print(mensagem);\n    }\n}",
+    "options": [
+      "Trocar o autoflush true por false, porque o flush automático é o que impede o servidor de receber a mensagem",
+      "Adicionar Thread.sleep(1000) após o print para dar tempo de a mensagem chegar ao servidor antes de continuar",
+      "Usar println em vez de print: sem o terminador de linha o readLine do servidor não completa, e o autoflush só age no println",
+      "Criar um BufferedReader no cliente para ler a resposta do servidor, pois a mensagem só é enviada após uma leitura"
+    ],
+    "correctIndex": 2,
+    "explanation": "readLine só retorna quando recebe um terminador de linha. Com print, a mensagem não termina em quebra de linha e, além disso, o autoflush do PrintWriter só é acionado por println, printf e format; assim, o servidor fica bloqueado esperando. A correção é saida.println(mensagem), que adiciona a quebra de linha e descarrega o buffer.",
+    "optionExplanations": [
+      "O autoflush ajuda a enviar; desligá-lo pioraria. O defeito é usar print, que não termina a linha nem aciona o flush.",
+      "Esperar não resolve: sem quebra de linha e sem flush, a mensagem não completa para o readLine do servidor, não importa o tempo.",
+      "Correto: println envia o terminador de linha que readLine espera e dispara o autoflush.",
+      "Ler a resposta não é pré-requisito para enviar. A mensagem só não sai por falta de println/flush."
+    ]
+  },
+  {
+    "conceptId": "socket-chat-ii",
+    "prTitle": "PR #206: Sala de chat que retransmite mensagens para todos os clientes conectados",
+    "codeSnippet": "public class SalaChat {\n\n    private final List<PrintWriter> clientes = new ArrayList<>();\n\n    public void entrar(PrintWriter cliente) {\n        clientes.add(cliente);\n    }\n\n    public void sair(PrintWriter cliente) {\n        clientes.remove(cliente);\n    }\n\n    public void transmitir(String mensagem) {\n        for (PrintWriter cliente : clientes) {\n            cliente.println(mensagem);\n        }\n    }\n}",
+    "options": [
+      "A lista é usada por várias threads sem proteção; sincronize entrar, sair e transmitir (ou use CopyOnWriteArrayList)",
+      "Trocar ArrayList por LinkedList, que remove elementos mais rápido e por isso não sofre problemas com várias threads",
+      "Capturar ConcurrentModificationException em transmitir e ignorá-la, para que o chat continue funcionando para todos",
+      "Declarar a lista como static, para que todas as threads de clientes enxerguem exatamente a mesma instância da lista"
+    ],
+    "correctIndex": 0,
+    "explanation": "Cada cliente roda em sua própria thread, e todas chamam entrar, sair e transmitir sobre a mesma ArrayList, que não é thread-safe. Um cliente saindo durante um broadcast pode causar ConcurrentModificationException ou perda de mensagens. Marque os três métodos como synchronized (ou sincronize no objeto da lista) ou use CopyOnWriteArrayList.",
+    "optionExplanations": [
+      "Correto: acesso concorrente a uma coleção compartilhada precisa ser sincronizado ou usar uma coleção concorrente.",
+      "LinkedList também não é thread-safe; trocar a estrutura só muda o desempenho, não resolve a concorrência.",
+      "Ignorar a exceção esconde o problema: mensagens podem se perder e a lista continuar inconsistente.",
+      "O problema não é quem compartilha a lista, e sim acessá-la ao mesmo tempo sem sincronização; static não resolve isso."
+    ]
+  },
+  {
+    "conceptId": "jar-classpath-e-versao",
+    "prTitle": "PR #207: Leitura das configurações da loja a partir de arquivo properties",
+    "codeSnippet": "public class ConfiguracaoLoja {\n\n    public Properties carregar() throws IOException {\n        Properties props = new Properties();\n        try (FileInputStream in =\n                new FileInputStream(\"src/main/resources/loja.properties\")) {\n            props.load(in);\n        }\n        return props;\n    }\n}",
+    "options": [
+      "Trocar o caminho relativo por um caminho absoluto da máquina de desenvolvimento, para o arquivo ser sempre encontrado",
+      "Copiar o loja.properties para a pasta src do servidor e manter o código, pois o JAR não precisa conter o arquivo",
+      "Manter o código, mas incluir a pasta src/main/resources no classpath para que o FileInputStream encontre o arquivo",
+      "Ler com getClass().getResourceAsStream(\"/loja.properties\"): dentro do JAR não há caminho de arquivo, e o recurso vem do classpath"
+    ],
+    "correctIndex": 3,
+    "explanation": "src/main/resources existe só na máquina de desenvolvimento. Quando a aplicação vira um JAR, o arquivo fica dentro dele e não existe como caminho no disco, então FileInputStream falha com FileNotFoundException. Recursos empacotados são lidos pelo classpath: getClass().getResourceAsStream(\"/loja.properties\"), de preferência em try-with-resources.",
+    "optionExplanations": [
+      "Um caminho absoluto da máquina do desenvolvedor não existe no servidor e prenderia o código a um único computador.",
+      "Isso cria dependência de um caminho fixo no servidor. O ideal é empacotar o arquivo no JAR e lê-lo pelo classpath, que funciona em qualquer ambiente.",
+      "O classpath não influencia o FileInputStream, que usa caminhos do sistema de arquivos; só getResourceAsStream consulta o classpath.",
+      "Correto: getResourceAsStream lê o arquivo de dentro do JAR (ou de uma pasta) via classpath."
+    ]
+  },
+  {
+    "conceptId": "system-runtime-properties-e-console",
+    "prTitle": "PR #208: Importação de estoque a partir de arquivo de fornecedor",
+    "codeSnippet": "public class ImportadorEstoque {\n\n    public void importar(String arquivo) {\n        try {\n            processar(arquivo);\n        } catch (IOException e) {\n            System.err.println(\"Falha na importação: \" + e.getMessage());\n            System.exit(1);\n        }\n    }\n\n    private void processar(String arquivo) throws IOException {\n        // lê o arquivo e atualiza o estoque\n    }\n}",
+    "options": [
+      "Trocar System.exit(1) por Runtime.getRuntime().halt(1), que encerra a JVM mais rápido e evita atrasos na saída",
+      "Não encerrar a JVM em código de biblioteca: propague a IOException e deixe o chamador decidir se usa System.exit",
+      "Trocar o código 1 por 0, porque exit(0) indica que o erro foi tratado e permite que o serviço continue ativo",
+      "Substituir a mensagem de System.err por e.printStackTrace(), pois o log completo já resolve o encerramento abrupto"
+    ],
+    "correctIndex": 1,
+    "explanation": "System.exit derruba toda a JVM. Se importar rodar dentro de um serviço web, uma falha em um arquivo derruba o sistema inteiro e impede o tratamento pelo chamador, além de dificultar testes. Código de biblioteca deve lançar a exceção; apenas o ponto de entrada (main) decide encerrar o programa e com qual código de saída.",
+    "optionExplanations": [
+      "halt é ainda mais abrupto: nem executa shutdown hooks. O problema é encerrar a JVM, não a velocidade.",
+      "Correto: propagar a exceção devolve o controle ao chamador, que pode tentar de novo, registrar ou encerrar.",
+      "exit(0) também encerra a JVM, e ainda indica sucesso falsamente. O processo morre do mesmo jeito.",
+      "Mudar a forma de registrar o erro não evita o encerramento; o exit continua derrubando a JVM."
+    ]
+  },
+  {
+    "conceptId": "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle",
+    "prTitle": "PR #209: Fábrica de conexões com o banco de pedidos em produção",
+    "codeSnippet": "public class FabricaConexao {\n\n    private static final String URL =\n            \"jdbc:oracle:thin:@prod-db.loja.com:1521/PEDIDOS\";\n\n    public Connection abrir() throws SQLException {\n        return DriverManager.getConnection(URL, \"admin\", \"Admin@2024\");\n    }\n}",
+    "options": [
+      "Ofuscar a senha com Base64 na própria classe, assim o valor não aparece em texto puro no código-fonte da loja",
+      "Mover o usuário e a senha para constantes private static final, de forma que fiquem agrupadas no topo da classe",
+      "Retirar as credenciais do código: ler usuário e senha de variáveis de ambiente (System.getenv) ou de configuração externa",
+      "Manter o código e apenas adicionar um comentário avisando que a senha de produção deve ser trocada periodicamente"
+    ],
+    "correctIndex": 2,
+    "explanation": "Senhas escritas no código-fonte vão para o controle de versão, ficam visíveis para quem tem acesso ao repositório e obrigam recompilar para trocá-las. Base64 é codificação, não segurança. Leia as credenciais de fora do código, como System.getenv(\"DB_USER\") e System.getenv(\"DB_PASSWORD\"), ou de um arquivo ou cofre de segredos.",
+    "optionExplanations": [
+      "Base64 é reversível por qualquer pessoa em segundos; não protege a senha, apenas a disfarça.",
+      "Constantes continuam no código-fonte e no repositório; reorganizar não retira a senha de lá.",
+      "Correto: as credenciais passam a ser fornecidas pelo ambiente, sem ficar no repositório.",
+      "Um comentário não protege nada: a senha segue exposta e o aviso não muda o risco."
+    ]
+  },
+  {
+    "conceptId": "jdbc-crud-create-read-update-e-delete",
+    "prTitle": "PR #412: Cancelamento de pedidos pelo painel de atendimento",
+    "codeSnippet": "public class PedidoDao {\n    private final DataSource dataSource;\n\n    public PedidoDao(DataSource dataSource) {\n        this.dataSource = dataSource;\n    }\n\n    public void cancelar(long pedidoId) throws SQLException {\n        String sql = \"UPDATE pedido SET status = 'CANCELADO' WHERE id = ?\";\n        try (Connection conn = dataSource.getConnection();\n             PreparedStatement ps = conn.prepareStatement(sql)) {\n            ps.setLong(1, pedidoId);\n            ps.executeUpdate();\n        }\n    }\n}",
+    "options": [
+      "Trocar executeUpdate() por executeQuery(), que costuma ser mais seguro para comandos com WHERE.",
+      "Envolver tudo em try-catch que captura SQLException e apenas registra a mensagem no log.",
+      "Trocar o PreparedStatement por Statement com o id concatenado diretamente no texto do SQL.",
+      "Usar o inteiro devolvido por executeUpdate(): se for 0, nenhum pedido foi cancelado, e o chamador precisa ser avisado."
+    ],
+    "correctIndex": 3,
+    "explanation": "executeUpdate() devolve a quantidade de linhas afetadas. Ao ignorar esse valor, o método retorna com sucesso mesmo quando o id não existe, e o atendente acredita que o pedido foi cancelado. A correção é guardar o resultado e, se for 0, lançar uma exceção de negócio ou devolver false.",
+    "optionExplanations": [
+      "executeQuery() é para SELECT e falha em comandos UPDATE; além disso, não resolve o problema de ignorar o resultado.",
+      "Registrar e engolir a exceção esconderia falhas reais, e o caso de id inexistente nem lança exceção: ele apenas retorna 0.",
+      "Concatenar o id abre espaço para SQL injection e perde a vantagem do PreparedStatement, sem corrigir o defeito.",
+      "Correto: o valor devolvido mostra quantas linhas mudaram; tratar o 0 evita informar um cancelamento que não ocorreu."
+    ]
+  },
+  {
+    "conceptId": "teste-unitario-com-junit",
+    "prTitle": "PR #418: Testes automatizados do cálculo de frete por região",
+    "codeSnippet": "class CalculadoraFreteTest {\n\n    @Test\n    void calculaFreteParaSudeste() {\n        CalculadoraFrete calculadora = new CalculadoraFrete();\n        BigDecimal frete = calculadora.calcular(\"SP\", new BigDecimal(\"2.5\"));\n        System.out.println(\"Frete calculado: \" + frete);\n    }\n\n    @Test\n    void calculaFreteParaNorte() {\n        CalculadoraFrete calculadora = new CalculadoraFrete();\n        BigDecimal frete = calculadora.calcular(\"AM\", new BigDecimal(\"2.5\"));\n        System.out.println(\"Frete calculado: \" + frete);\n    }\n}",
+    "options": [
+      "Faltam asserções, então os testes nunca falham: troque o println por assertEquals() com o frete esperado de cada região.",
+      "Mover os testes para um método main(), onde a saída impressa fica visível no console para quem executar o programa.",
+      "Adicionar @Disabled aos dois testes até que o cálculo de frete esteja concluído e validado pela equipe de logística.",
+      "Envolver as chamadas em try-catch e imprimir o erro, para que os testes nunca quebrem o build do projeto."
+    ],
+    "correctIndex": 0,
+    "explanation": "Um teste sem asserção apenas executa o código: se o cálculo retornar um valor errado, o teste continua passando, e a regressão passa despercebida. Um teste unitário precisa comparar o resultado obtido com o esperado, por exemplo assertEquals(new BigDecimal(\"18.90\"), frete), para falhar quando a regra quebrar.",
+    "optionExplanations": [
+      "Correto: sem asserção o teste passa mesmo com resultado errado; assertEquals() com o valor esperado o torna uma verificação de verdade.",
+      "Mover para main() descarta o JUnit e depende de alguém ler o console, o que não é verificação automática.",
+      "@Disabled apenas desliga os testes; eles deixam de rodar e o risco de regressão continua sem ser coberto.",
+      "Engolir erros com try-catch faz testes que deveriam falhar passarem silenciosamente, escondendo defeitos."
+    ]
+  },
+  {
+    "conceptId": "testsuite-com-junit",
+    "prTitle": "PR #427: Suíte de regressão do módulo de faturamento",
+    "codeSnippet": "// Pacote com.loja.faturamento.teste contém:\n// NotaFiscalTest, ImpostoTest, DescontoTest,\n// ParcelamentoTest e EstornoTest\n\n@Suite\n@SelectClasses({ NotaFiscalTest.class, ImpostoTest.class })\npublic class RegressaoFaturamentoSuite {\n}",
+    "options": [
+      "Adicionar um método @Test dentro de RegressaoFaturamentoSuite para que o JUnit reconheça essa classe como uma suíte válida.",
+      "Copiar os cinco testes para uma única classe grande, eliminando a necessidade de manter uma suíte separada.",
+      "Usar @SelectPackages(\"com.loja.faturamento.teste\"): a suíte inclui todas as classes do pacote, inclusive as futuras.",
+      "Aprovar, pois listar só duas classes deixa a suíte mais rápida e a regressão do módulo continua sendo completa."
+    ],
+    "correctIndex": 2,
+    "explanation": "A suíte se chama \"regressão do faturamento\", mas lista só duas das cinco classes do pacote: Desconto, Parcelamento e Estorno ficam sem cobertura na regressão. Usar @SelectPackages seleciona todas as classes de teste do pacote, e novas classes passam a entrar automaticamente, sem esquecimentos.",
+    "optionExplanations": [
+      "A suíte não precisa de @Test; o defeito é a seleção incompleta, não uma falta de método na classe.",
+      "Juntar tudo em uma classe grande perde a organização por responsabilidade e não resolve a cobertura futura.",
+      "Correto: a seleção por pacote cobre as cinco classes atuais e qualquer teste novo colocado no mesmo pacote.",
+      "Menos testes executados significa menos proteção: a suíte rápida demais mascara regressões em três classes."
+    ]
+  },
+  {
+    "conceptId": "conclusao",
+    "prTitle": "PR #433: Importação de pedidos a partir do arquivo do parceiro",
+    "codeSnippet": "public class ImportadorPedidos {\n\n    public List<String> lerPedidos(String caminho) throws IOException {\n        List<String> linhas = new ArrayList<>();\n        BufferedReader leitor = new BufferedReader(new FileReader(caminho));\n        String linha;\n        while ((linha = leitor.readLine()) != null) {\n            if (linha.isBlank()) {\n                continue;\n            }\n            linhas.add(linha.trim());\n        }\n        leitor.close();\n        return linhas;\n    }\n}",
+    "options": [
+      "Trocar ArrayList por LinkedList, já que a lista cresce a cada linha lida do arquivo.",
+      "Capturar IOException no método e retornar uma lista vazia, escondendo qualquer falha de leitura.",
+      "Mover leitor.close() para o construtor da classe, para a leitura sempre começar com o arquivo fechado.",
+      "Abrir o BufferedReader em um try-with-resources: se readLine() lançar IOException, o arquivo ainda é fechado."
+    ],
+    "correctIndex": 3,
+    "explanation": "O close() só é chamado se o laço terminar sem exceção. Se readLine() lançar IOException, o método sai antes e o arquivo permanece aberto, vazando recurso do sistema operacional. O try-with-resources garante o fechamento em qualquer saída: try (BufferedReader leitor = new BufferedReader(new FileReader(caminho))) { ... }.",
+    "optionExplanations": [
+      "Trocar a estrutura de lista não altera o vazamento do arquivo: o defeito é o fechamento do recurso, e não a coleção usada.",
+      "Engolir a exceção e devolver lista vazia esconde falhas reais, e o arquivo continuaria sem fechar em caso de erro.",
+      "Fechar no construtor não faz sentido: o leitor nem foi criado lá, e o arquivo precisa estar aberto para a leitura.",
+      "Correto: o try-with-resources fecha o leitor mesmo quando uma exceção interrompe a leitura, eliminando o vazamento."
+    ]
+  }
+]

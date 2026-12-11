@@ -2944,6 +2944,108 @@ button {
   font-size: 13px;
 }
 
+/* Study aids of the multiple-choice exercises: the hint, the letter of each option and the why of each answer. */
+.manager-glossary-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.manager-glossary-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.manager-glossary-link a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.exercise__hint {
+  margin: 0 0 12px;
+}
+
+.exercise__hint-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exercise__hint-toggle:focus-visible,
+.exercise__why summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.exercise__hint-text {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-field);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.exercise__option-letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.exercise__why {
+  margin-top: 10px;
+}
+
+.exercise__why summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.exercise__why ul {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+.exercise__why li span {
+  color: var(--text-secondary);
+}
+
+.lesson-challenge__feedback-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .exercise__feedback {
   margin-top: 14px;
   padding: 12px 14px;

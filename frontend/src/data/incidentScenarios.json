@@ -409,6 +409,18 @@
         "text": "Gerar uma nova chave a cada tentativa para aceitar todos os pagamentos.",
         "isRootCause": false,
         "explanation": "Essa abordagem não resolve o problema. Use uma chave de idempotência por operação e devolva o resultado anterior quando a mesma solicitação for repetida."
+      },
+      {
+        "id": "c",
+        "text": "Aumentar o timeout do cliente para que a resposta nunca seja perdida.",
+        "isRootCause": false,
+        "explanation": "Um timeout maior não elimina falhas de rede: a resposta ainda pode se perder e a nova tentativa criaria outra cobrança. A ideia correta é tornar a operação idempotente com uma chave, não importa quanto o cliente espere."
+      },
+      {
+        "id": "d",
+        "text": "Bloquear o botão de pagamento no aplicativo depois do primeiro clique.",
+        "isRootCause": false,
+        "explanation": "Ajuda na interface, mas não protege o servidor: o aplicativo pode ser reaberto e retentativas automáticas repetem a chamada. A garantia contra duplicidade deve estar no servidor, com Idempotency-Key."
       }
     ],
     "recommendedFix": "Exija Idempotency-Key e associe sua chave, corpo e resultado à operação de forma transacional.",
@@ -459,6 +471,18 @@
         "text": "Retornar HTTP 200 e confirmar uma reserva que não existe.",
         "isRootCause": false,
         "explanation": "Essa abordagem não resolve o problema. Informe conflitos de negócio com um código adequado e detalhe legível; não trate falta de estoque como pane inesperada."
+      },
+      {
+        "id": "c",
+        "text": "Retornar HTTP 500 com a pilha de exceção completa para o suporte diagnosticar.",
+        "isRootCause": false,
+        "explanation": "O 500 indica falha inesperada do servidor, e expor a pilha revela detalhes internos. Falta de estoque é uma regra de negócio conhecida: use 409 com um problema JSON legível, sem vazar detalhes."
+      },
+      {
+        "id": "d",
+        "text": "Capturar a exceção e retornar HTTP 200 com corpo vazio para o carrinho seguir.",
+        "isRootCause": false,
+        "explanation": "Um 200 vazio faz o cliente acreditar que a reserva funcionou e esconde o conflito. O correto é sinalizar com um código que represente a indisponibilidade e explicar o motivo no corpo da resposta."
       }
     ],
     "recommendedFix": "Mapeie a indisponibilidade para HTTP 409 application/problem+json, sem revelar detalhes internos.",
@@ -508,6 +532,18 @@
         "text": "Ignorar o canal e devolver sempre a primeira promoção encontrada.",
         "isRootCause": false,
         "explanation": "Essa abordagem não resolve o problema. Documente e valide o canal da requisição para aplicar preços e promoções compatíveis com o consumidor."
+      },
+      {
+        "id": "c",
+        "text": "Aplicar a promoção da loja física a todos os canais para manter o preço igual.",
+        "isRootCause": false,
+        "explanation": "Promoções costumam valer apenas para um canal; estender a da loja ao aplicativo pode vender abaixo da margem. O correto é receber, validar e usar o canal (X-Channel) para escolher a regra de preço."
+      },
+      {
+        "id": "d",
+        "text": "Fazer o aplicativo calcular o desconto localmente e ignorar o valor do catálogo.",
+        "isRootCause": false,
+        "explanation": "Calcular no cliente duplica a regra de negócio, diverge com facilidade e pode ser adulterado. O preço deve ser calculado no servidor, usando o canal informado na requisição."
       }
     ],
     "recommendedFix": "Documente X-Channel, valide seus valores permitidos e teste cada canal de venda.",
@@ -555,6 +591,18 @@
         "text": "Basta aumentar o timeout e permitir que cada servidor gere uma cobrança.",
         "isRootCause": false,
         "explanation": "Essa abordagem não resolve o problema. Garanta idempotência também em chamadas simultâneas com restrição única e persistência transacional."
+      },
+      {
+        "id": "c",
+        "text": "Usar synchronized no método do controlador de cada servidor para travar duplicatas.",
+        "isRootCause": false,
+        "explanation": "O synchronized só protege threads dentro da mesma JVM; com vários servidores, cada um tem o seu próprio lock. A garantia precisa ficar no armazenamento compartilhado, com restrição única."
+      },
+      {
+        "id": "d",
+        "text": "Guardar as chaves já vistas em um HashMap local e confiar nele para rejeitar repetidas.",
+        "isRootCause": false,
+        "explanation": "O mapa local existe em um único servidor e se perde em reinícios; além disso, HashMap não é seguro para acesso concorrente. Use um armazenamento compartilhado com restrição única atômica."
       }
     ],
     "recommendedFix": "Use uma restrição única para a chave e grave operação e resultado atomicamente; devolva o resultado existente.",
@@ -605,6 +653,18 @@
         "text": "Ler o saldo antes e gravar depois, sem controle de concorrência.",
         "isRootCause": false,
         "explanation": "Essa abordagem não resolve o problema. A reserva precisa verificar e atualizar o saldo de forma atômica, dentro de uma transação."
+      },
+      {
+        "id": "c",
+        "text": "Inserir um Thread.sleep curto no método de reserva para espaçar as compras.",
+        "isRootCause": false,
+        "explanation": "Pausas apenas reduzem a chance da corrida, não a eliminam, e deixam o sistema mais lento. A solução é uma operação atômica condicionada ao saldo, dentro de uma transação."
+      },
+      {
+        "id": "d",
+        "text": "Manter o saldo em uma variável int comum no servidor e atualizá-la a cada reserva.",
+        "isRootCause": false,
+        "explanation": "Uma variável comum não é segura entre threads, não é compartilhada entre servidores e não sobrevive a reinícios. O saldo deve ser atualizado de forma atômica no banco, com controle de concorrência."
       }
     ],
     "recommendedFix": "Atualize o estoque com condição de saldo e confirme a reserva na mesma transação; trate conflitos.",
@@ -654,6 +714,18 @@
         "text": "Manter o cache indefinidamente para evitar todas as consultas ao catálogo.",
         "isRootCause": false,
         "explanation": "Essa abordagem não resolve o problema. Defina validade e invalidação do cache para alterações de preço, considerando produto e canal."
+      },
+      {
+        "id": "c",
+        "text": "Reiniciar o servidor de aplicação a cada alteração de promoção para limpar o cache.",
+        "isRootCause": false,
+        "explanation": "O reinício derruba o serviço e apaga o cache de todos os produtos, não só do alterado. Prefira invalidar a entrada do produto e do canal ao publicar a mudança e definir um prazo de validade."
+      },
+      {
+        "id": "d",
+        "text": "Alterar o preço no banco e esperar que o cache perceba a diferença sozinho.",
+        "isRootCause": false,
+        "explanation": "O cache não consulta o banco por conta própria: enquanto a entrada não expirar ou for invalidada, ele continua servindo o valor antigo. Invalide ao publicar e defina um TTL."
       }
     ],
     "recommendedFix": "Invalide por produto e canal ao publicar a alteração; defina TTL e monitore a versão servida.",
@@ -1149,5 +1221,730 @@
     "relatedPlaybookModule": "jdbc",
     "relatedConceptId": "i-o-hierarquia-buffer-try-closable-interface",
     "recommendedConceptTitle": "I/O, Hierarquia, Buffer e interface Closable"
+  },
+  {
+    "id": "inc-cb-107",
+    "ticketNumber": "INC-CB-107",
+    "title": "Consulta de produto por SKU falha com Optional vazio",
+    "level": "BÁSICO",
+    "serviceName": "api-catalogo",
+    "rawLogSnippet": "2026-11-24T14:02:31.207Z ERROR [http-nio-8080-exec-7] c.c.catalogo.ProdutoController - Falha ao consultar SKU CB-9981\njava.util.NoSuchElementException: No value present\n    at java.base/java.util.Optional.get(Optional.java:143)\n    at com.casasbahia.catalogo.ProdutoService.buscarPorSku(ProdutoService.java:58)\n    at com.casasbahia.catalogo.ProdutoController.detalhe(ProdutoController.java:34)",
+    "question": "Qual é a causa raiz do HTTP 500 ao consultar um SKU que não existe?",
+    "hints": [
+      "Leia o stack trace de cima para baixo e localize a primeira linha com com.casasbahia: ela mostra onde o Optional é lido.",
+      "Optional representa um valor que pode estar ausente; chamar get() sem checar a presença lança exceção quando ele está vazio.",
+      "A mensagem 'No value present' não indica falha de rede nem de banco: a consulta funcionou e simplesmente não encontrou o SKU."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O banco de dados do catálogo está fora do ar e não consegue responder.",
+        "isRootCause": false,
+        "explanation": "Se o banco estivesse fora do ar, o log mostraria erro de conexão. Aqui a consulta rodou e voltou vazia: o SKU não existe e o código chamou Optional.get() sem tratar o caso vazio."
+      },
+      {
+        "id": "b",
+        "text": "O código chama Optional.get() sem tratar o caso em que o SKU não existe.",
+        "isRootCause": true,
+        "explanation": "Certo. Optional.get() lança NoSuchElementException quando está vazio. Use orElseThrow com uma exceção de negócio (mapeada para 404) ou orElse/ifPresent para tratar a ausência."
+      },
+      {
+        "id": "c",
+        "text": "O Optional deveria ser substituído por um retorno null, que é mais seguro para ausências.",
+        "isRootCause": false,
+        "explanation": "Retornar null apenas troca o erro por um NullPointerException mais adiante e esconde a ausência do contrato do método. O Optional é adequado; o erro é usá-lo sem tratar o vazio."
+      },
+      {
+        "id": "d",
+        "text": "A exceção é checked e basta declará-la com throws na assinatura do controlador.",
+        "isRootCause": false,
+        "explanation": "NoSuchElementException é unchecked (RuntimeException), então o throws não é obrigatório e também não resolve. O problema é a ausência não tratada; trate-a e devolva 404."
+      }
+    ],
+    "recommendedFix": "Troque Optional.get() por orElseThrow(() -> new ProdutoNaoEncontradoException(sku)) e mapeie essa exceção para HTTP 404 com um problema JSON.",
+    "relatedPlaybookModule": "exceptions",
+    "recommendedConceptTitle": "Exception, multi catch, stacktrace e throws",
+    "severity": "MEDIUM",
+    "contextDescription": "A API de Catálogo (serviço que entrega dados de produtos ao site e ao aplicativo) recebeu a consulta de um SKU (código de identificação do produto no estoque) que não existe mais. Em vez de responder que o item não foi encontrado, devolveu HTTP 500, o código de erro interno do servidor.",
+    "governanceRuleViolated": "Valores opcionais devem ter a ausência tratada explicitamente; recurso inexistente é HTTP 404, nunca erro interno 500.",
+    "culpritLine": "at com.casasbahia.catalogo.ProdutoService.buscarPorSku(ProdutoService.java:58)",
+    "relatedConceptId": "exception-multi-catch-stacktrace-e-throws",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/catalogo/produtos/CB-9981",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "cb-107",
+        "X-Channel": "APP"
+      },
+      "payload": "",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Erro interno do servidor\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-108",
+    "ticketNumber": "INC-CB-108",
+    "title": "Carnê Digital falha ao listar a última parcela",
+    "level": "BÁSICO",
+    "serviceName": "ms-carne",
+    "rawLogSnippet": "2026-11-24T14:21:07.551Z INFO  [pool-3-thread-2] c.c.carne.ParcelaService - Pedido CB-4471 com 6 parcelas; percorrendo i=0..6\n2026-11-24T14:21:07.553Z ERROR [pool-3-thread-2] c.c.carne.ParcelaService - Falha ao montar parcelas do pedido CB-4471\njava.lang.ArrayIndexOutOfBoundsException: Index 6 out of bounds for length 6\n    at com.casasbahia.carne.ParcelaService.montarLista(ParcelaService.java:41)\n    at com.casasbahia.carne.CarneController.parcelas(CarneController.java:27)",
+    "question": "Por que a listagem de parcelas lança ArrayIndexOutOfBoundsException?",
+    "hints": [
+      "Releia a mensagem da exceção: ela informa o índice acessado (6) e o tamanho do array (6).",
+      "Em um array de tamanho N, os índices válidos vão de 0 até N - 1; o limite do laço precisa respeitar isso.",
+      "Não há problema de memória nem de valor nulo aqui: a exceção é específica de índice fora do intervalo do array."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O array de parcelas é nulo porque o pedido não possui parcelamento.",
+        "isRootCause": false,
+        "explanation": "Um array nulo geraria NullPointerException, não ArrayIndexOutOfBoundsException. Aqui o array existe e tem 6 posições, mas o código tenta acessar a posição de índice 6."
+      },
+      {
+        "id": "b",
+        "text": "O servidor não tem memória suficiente para guardar seis parcelas.",
+        "isRootCause": false,
+        "explanation": "Seis valores ocupam muito pouca memória, e falta de memória geraria OutOfMemoryError. A mensagem 'Index 6 out of bounds for length 6' indica acesso a um índice inexistente."
+      },
+      {
+        "id": "c",
+        "text": "O laço usa i <= valores.length e tenta ler uma posição além da última.",
+        "isRootCause": true,
+        "explanation": "Certo. Em um array de 6 posições os índices vão de 0 a 5. Use i < valores.length ou um for-each, que percorre todos os elementos sem controlar o índice manualmente."
+      },
+      {
+        "id": "d",
+        "text": "Arrays em Java começam em 1, então o índice 0 deveria ser ignorado no laço.",
+        "isRootCause": false,
+        "explanation": "Arrays em Java começam no índice 0 e terminam em length - 1. O equívoco está no limite superior do laço, não no início: o índice 6 nunca existe em um array de tamanho 6."
+      }
+    ],
+    "recommendedFix": "Troque a condição do laço para i < valores.length ou use for-each, e cubra o caso com um teste de parcelamento em 6 vezes.",
+    "relatedPlaybookModule": "fundamentals",
+    "recommendedConceptTitle": "for",
+    "severity": "MEDIUM",
+    "contextDescription": "O Carnê Digital (boleto parcelado emitido para o cliente) mostra as parcelas de um pedido em uma lista. Ao montar a lista de um pedido com 6 parcelas, o serviço falhou ao tentar ler uma posição que não existe no array (estrutura de tamanho fixo que guarda os valores).",
+    "governanceRuleViolated": "Laços sobre arrays devem respeitar o intervalo de índices de 0 até length - 1; prefira for-each quando o índice não for necessário.",
+    "culpritLine": "at com.casasbahia.carne.ParcelaService.montarLista(ParcelaService.java:41)",
+    "relatedConceptId": "for",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/carne/pedidos/CB-4471/parcelas",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "cb-108",
+        "X-Channel": "APP"
+      },
+      "payload": "",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Erro interno do servidor\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-109",
+    "ticketNumber": "INC-CB-109",
+    "title": "Desconto de campanha sempre calculado como zero",
+    "level": "BÁSICO",
+    "serviceName": "ms-promocoes",
+    "rawLogSnippet": "2026-11-24T14:40:19.884Z INFO  [http-nio-8080-exec-3] c.c.promocoes.DescontoService - Pedido CB-5530: subtotal=1000 percentual=10\n2026-11-24T14:40:19.886Z WARN  [http-nio-8080-exec-3] c.c.promocoes.DescontoService - desconto=0 para campanha BLACK10; expressão subtotal * (percentual / 100) com operandos int\n    at com.casasbahia.promocoes.DescontoService.calcular(DescontoService.java:36)\n    at com.casasbahia.promocoes.PromocaoController.aplicar(PromocaoController.java:22)",
+    "question": "Por que um desconto de 10% sobre 1000 resulta em zero?",
+    "hints": [
+      "Compare percentual=10 e subtotal=1000 do log com o desconto=0 e observe a expressão usada no cálculo.",
+      "Em Java, a divisão entre dois inteiros devolve um inteiro e descarta a parte decimal: 10 / 100 vale 0.",
+      "A campanha está ativa e os valores chegaram corretos; descarte falhas de cadastro e de conversão de texto."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "A campanha BLACK10 está desativada no cadastro e por isso não concede desconto.",
+        "isRootCause": false,
+        "explanation": "O próprio log mostra a campanha aplicada com percentual=10. O desconto zero vem do cálculo, não do cadastro: o problema aparece mesmo com a campanha ativa."
+      },
+      {
+        "id": "b",
+        "text": "O subtotal está em formato de texto e não pode ser multiplicado.",
+        "isRootCause": false,
+        "explanation": "Texto não seria multiplicado dessa forma; o compilador nem aceitaria a conta. O subtotal é um int válido (1000) e o erro está na ordem das operações com inteiros."
+      },
+      {
+        "id": "c",
+        "text": "O percentual 10 é pequeno demais e o sistema o arredonda automaticamente para zero.",
+        "isRootCause": false,
+        "explanation": "Nenhum arredondamento automático ocorre sobre o percentual. O que zera o resultado é a divisão 10 / 100 entre inteiros, que descarta a parte fracionária antes da multiplicação."
+      },
+      {
+        "id": "d",
+        "text": "A divisão 10 / 100 entre inteiros resulta em 0 e zera todo o desconto.",
+        "isRootCause": true,
+        "explanation": "Certo. Em Java, dividir int por int descarta a parte decimal. Multiplique antes de dividir ou use BigDecimal, que é o tipo indicado para valores monetários."
+      }
+    ],
+    "recommendedFix": "Calcule com BigDecimal (subtotal.multiply(percentual).divide(CEM, 2, RoundingMode.HALF_EVEN)) em vez de dividir inteiros, e adicione teste para 10%.",
+    "relatedPlaybookModule": "fundamentals",
+    "recommendedConceptTitle": "Operadores Matemáticos",
+    "severity": "MEDIUM",
+    "contextDescription": "O serviço de Promoções (responsável por aplicar descontos de campanha ao pedido) retornou HTTP 200, mas o desconto da campanha BLACK10 veio zerado. O cálculo usa apenas números inteiros (int), o tipo que não guarda casas decimais.",
+    "governanceRuleViolated": "Cálculos de percentual e dinheiro não devem usar divisão entre inteiros; use BigDecimal e teste valores de borda.",
+    "culpritLine": "desconto=0 para campanha BLACK10; expressão subtotal * (percentual / 100) com operandos int",
+    "relatedConceptId": "operadores-matematicos",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/promocoes/aplicar",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-109",
+        "X-Channel": "SITE"
+      },
+      "payload": "{\n  \"pedido\": \"CB-5530\",\n  \"campanha\": \"BLACK10\",\n  \"subtotal\": 1000\n}",
+      "responseError": "{\n  \"pedido\": \"CB-5530\",\n  \"desconto\": 0,\n  \"total\": 1000\n}",
+      "responseStatus": 200
+    }
+  },
+  {
+    "id": "inc-cb-215",
+    "ticketNumber": "INC-CB-215",
+    "title": "Listagem de pedidos dispara centenas de consultas ao banco",
+    "level": "AVANÇADO",
+    "serviceName": "ms-pedidos",
+    "rawLogSnippet": "2026-11-24T15:03:44.102Z WARN  [http-nio-8080-exec-12] c.c.pedidos.PedidoRepository - Listagem de 200 pedidos executou 201 consultas em 4870 ms\n2026-11-24T15:03:44.103Z DEBUG [http-nio-8080-exec-12] c.c.pedidos.PedidoRepository - SELECT * FROM item_pedido WHERE pedido_id = ? (repetida 200 vezes)\n    at com.casasbahia.pedidos.PedidoRepository.carregarItens(PedidoRepository.java:77)\n    at com.casasbahia.pedidos.PedidoRepository.listar(PedidoRepository.java:52)\n    at com.casasbahia.pedidos.PedidoController.listar(PedidoController.java:31)",
+    "question": "O que explica 201 consultas para listar 200 pedidos?",
+    "hints": [
+      "Procure no log a consulta que se repete: ela aparece 200 vezes, uma para cada pedido da página.",
+      "Quando uma consulta traz a lista e outra é disparada para cada item dessa lista, tem-se o problema conhecido como N+1.",
+      "O banco responde corretamente e sem erros; descarte falta de recursos e foque em quantas vezes o código vai ao banco."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Uma consulta extra por pedido carrega os itens dentro do laço (problema N+1).",
+        "isRootCause": true,
+        "explanation": "Certo. A consulta inicial traz 200 pedidos e depois há uma por pedido. Carregue pedidos e itens com um JOIN ou com WHERE pedido_id IN (...) para reduzir as idas ao banco."
+      },
+      {
+        "id": "b",
+        "text": "O banco precisa de mais CPU e o pool deve ser ampliado para executar mais consultas.",
+        "isRootCause": false,
+        "explanation": "Mais recursos só mascaram o problema: continuariam existindo 201 idas ao banco por listagem. O ajuste correto é reduzir o número de consultas, não aumentar a capacidade."
+      },
+      {
+        "id": "c",
+        "text": "O tempo é alto porque o SELECT usa * e traz colunas demais da tabela.",
+        "isRootCause": false,
+        "explanation": "Trazer colunas desnecessárias pesa um pouco, mas não explica 201 consultas. O sinal principal é a mesma consulta repetida 200 vezes, uma por pedido."
+      },
+      {
+        "id": "d",
+        "text": "A resposta demora porque o PreparedStatement é recriado e deveria ser um Statement simples.",
+        "isRootCause": false,
+        "explanation": "Statement simples não é mais rápido e perde a proteção contra SQL Injection. O custo vem do número de consultas; reaproveitar o PreparedStatement só ajudaria depois de reduzir as idas ao banco."
+      }
+    ],
+    "recommendedFix": "Carregue os pedidos e seus itens com um único JOIN ou com uma consulta WHERE pedido_id IN (...) e agrupe o resultado em memória; meça o número de consultas por requisição.",
+    "relatedPlaybookModule": "jdbc",
+    "recommendedConceptTitle": "JDBC Select, Driver, Connection, Statement e Resultset",
+    "severity": "HIGH",
+    "contextDescription": "A tela Meus Pedidos começou a estourar o tempo limite do API Gateway (porta de entrada das APIs) após o aumento da página para 200 pedidos. O serviço usa JDBC (API Java para falar com bancos de dados) e busca os itens de cada pedido separadamente.",
+    "governanceRuleViolated": "Consultas em laço contra o banco devem ser substituídas por JOIN ou consulta em lote; monitore o número de consultas por requisição.",
+    "culpritLine": "SELECT * FROM item_pedido WHERE pedido_id = ? (repetida 200 vezes)",
+    "relatedConceptId": "jdbc-select-driver-connection-statement-e-resultset",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/pedidos?pagina=1&tamanho=200",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "cb-215",
+        "X-Channel": "APP"
+      },
+      "payload": "",
+      "responseError": "{\n  \"status\": 504,\n  \"title\": \"Tempo limite excedido no gateway (3000 ms)\"\n}",
+      "responseStatus": 504
+    }
+  },
+  {
+    "id": "inc-cb-216",
+    "ticketNumber": "INC-CB-216",
+    "title": "Conciliação diária falha com 'Too many open files'",
+    "level": "AVANÇADO",
+    "serviceName": "ms-conciliacao",
+    "rawLogSnippet": "2026-11-24T02:15:09.770Z WARN  [conciliacao-job-1] c.c.conciliacao.ConciliacaoJob - Arquivos processados: 1021; descritores abertos: 1024/1024 (ulimit -n)\n2026-11-24T02:15:09.771Z ERROR [conciliacao-job-1] c.c.conciliacao.ArquivoRetornoReader - Falha ao abrir arquivo de retorno 0418.csv\njava.nio.file.FileSystemException: /dados/retornos/0418.csv: Too many open files\n    at com.casasbahia.conciliacao.ArquivoRetornoReader.ler(ArquivoRetornoReader.java:29)\n    at com.casasbahia.conciliacao.ConciliacaoJob.executar(ConciliacaoJob.java:44)",
+    "question": "Por que o job deixa de abrir arquivos depois de processar cerca de mil retornos?",
+    "hints": [
+      "Compare os descritores abertos (1024/1024) com o número de arquivos processados (1021) no primeiro WARN do log.",
+      "Todo arquivo aberto ocupa um descritor do sistema operacional até ser fechado; try-with-resources fecha o leitor automaticamente.",
+      "O disco e o conteúdo do arquivo 0418.csv não são o problema: a falha ocorre na abertura, e o limite foi acumulado ao longo do job."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O disco do servidor está cheio e não aceita a abertura de novos arquivos.",
+        "isRootCause": false,
+        "explanation": "Disco cheio gera 'No space left on device' em gravações, não 'Too many open files'. Aqui o limite atingido é o de descritores de arquivo abertos pelo processo."
+      },
+      {
+        "id": "b",
+        "text": "Os arquivos são abertos sem fechar o leitor, esgotando os descritores do processo.",
+        "isRootCause": true,
+        "explanation": "Certo. Sem close(), cada arquivo lido continua ocupando um descritor. Use try-with-resources para que o leitor seja fechado mesmo quando ocorre exceção."
+      },
+      {
+        "id": "c",
+        "text": "O limite do sistema (ulimit -n) é baixo; basta aumentá-lo para 65535 e o job funciona.",
+        "isRootCause": false,
+        "explanation": "Aumentar o limite apenas adia a falha: se cada arquivo continua aberto, o processo esgota qualquer valor. O correto é fechar cada leitor e manter o limite como proteção."
+      },
+      {
+        "id": "d",
+        "text": "O arquivo 0418.csv está corrompido e impede a abertura dos demais.",
+        "isRootCause": false,
+        "explanation": "Um arquivo corrompido falharia na leitura do próprio conteúdo, não na abertura de outros. A contagem 1024/1024 de descritores mostra que o problema se acumulou ao longo do processamento."
+      }
+    ],
+    "recommendedFix": "Abra cada arquivo com try-with-resources (try (var reader = Files.newBufferedReader(caminho)) { ... }) e monitore o número de descritores abertos do processo.",
+    "relatedPlaybookModule": "io",
+    "recommendedConceptTitle": "I O, Hierarquia, Buffer, try, Closable Interface",
+    "severity": "HIGH",
+    "contextDescription": "O job noturno de conciliação (confere pagamentos recebidos com os pedidos) lê um arquivo CSV de retorno por parcela. Cada arquivo aberto consome um descritor (identificador que o sistema operacional entrega ao processo), e o limite por processo é de 1024.",
+    "governanceRuleViolated": "Todo recurso de I/O deve ser fechado de forma determinística, preferencialmente com try-with-resources.",
+    "culpritLine": "Arquivos processados: 1021; descritores abertos: 1024/1024 (ulimit -n)",
+    "relatedConceptId": "i-o-hierarquia-buffer-try-closable-interface",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/conciliacao/execucoes",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-216"
+      },
+      "payload": "{\n  \"data\": \"2026-11-23\",\n  \"origem\": \"retornos\"\n}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Falha na conciliação: arquivo 0418.csv não pôde ser aberto\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-217",
+    "ticketNumber": "INC-CB-217",
+    "title": "Cache de frete não reencontra a chave e consulta o provedor toda vez",
+    "level": "AVANÇADO",
+    "serviceName": "ms-frete",
+    "rawLogSnippet": "2026-11-24T15:30:12.440Z INFO  [http-nio-8080-exec-5] c.c.frete.CacheFrete - MISS chave=RotaFrete@5f2a91c3 (cepOrigem=01310100, cepDestino=30140071, pesoKg=2)\n2026-11-24T15:30:12.612Z INFO  [http-nio-8080-exec-9] c.c.frete.CacheFrete - MISS chave=RotaFrete@1b7e04d9 (cepOrigem=01310100, cepDestino=30140071, pesoKg=2)\n2026-11-24T15:30:12.613Z WARN  [http-nio-8080-exec-9] c.c.frete.CacheFrete - Mapa com 48213 entradas para 37 rotas distintas; taxa de acerto 0%\n    at com.casasbahia.frete.CacheFrete.buscar(CacheFrete.java:38)\n    at com.casasbahia.frete.FreteService.calcular(FreteService.java:61)",
+    "question": "Por que a mesma rota nunca é encontrada no cache?",
+    "hints": [
+      "Compare as duas linhas MISS: os dados da rota são idênticos, mas o identificador da chave (após o @) é diferente.",
+      "HashMap usa hashCode para achar o balde e equals para confirmar a chave; sem sobrescrevê-los, cada instância é única.",
+      "O mapa cresce sem parar porque as chaves nunca coincidem; isso é consequência, não a causa, do problema."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O HashMap não é seguro para threads e perde entradas ao receber acessos simultâneos.",
+        "isRootCause": false,
+        "explanation": "Embora HashMap não seja seguro para concorrência, o log mostra a mesma rota lógica gerando códigos diferentes e o mapa crescendo sem fim. Isso aponta para equals/hashCode, não para perda de entradas."
+      },
+      {
+        "id": "b",
+        "text": "O cache precisa de mais memória porque 48 mil entradas excedem o limite do mapa.",
+        "isRootCause": false,
+        "explanation": "O HashMap cresce conforme necessário e não tem limite fixo de entradas. O número alto de entradas é consequência de as chaves nunca coincidirem, não a causa."
+      },
+      {
+        "id": "c",
+        "text": "RotaFrete não sobrescreve equals e hashCode; chaves iguais parecem diferentes.",
+        "isRootCause": true,
+        "explanation": "Certo. Sem sobrescrever os dois métodos a partir de cepOrigem, cepDestino e pesoKg, cada instância é única para o HashMap. Um record gera equals e hashCode corretos automaticamente."
+      },
+      {
+        "id": "d",
+        "text": "O hashCode deveria ser sempre constante para que o mapa encontre qualquer chave.",
+        "isRootCause": false,
+        "explanation": "Um hashCode constante coloca todas as chaves no mesmo balde e degrada o mapa para busca linear. O contrato exige hashCode consistente com equals, calculado a partir dos mesmos campos."
+      }
+    ],
+    "recommendedFix": "Transforme RotaFrete em um record (ou implemente equals e hashCode com os mesmos campos) e valide o contrato com testes de unidade.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Collection Map",
+    "severity": "HIGH",
+    "contextDescription": "O serviço de Frete guarda cotações em um cache (memória que evita repetir consultas caras) implementado com HashMap, usando a rota como chave. Como o cache nunca acerta, cada cotação vai ao provedor externo, que passou a limitar as chamadas com HTTP 429.",
+    "governanceRuleViolated": "Objetos usados como chave de HashMap devem sobrescrever equals e hashCode de forma consistente e imutável.",
+    "culpritLine": "MISS chave=RotaFrete@1b7e04d9 (cepOrigem=01310100, cepDestino=30140071, pesoKg=2)",
+    "relatedConceptId": "collection-map",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/frete/cotacoes",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-217",
+        "X-Channel": "SITE"
+      },
+      "payload": "{\n  \"cepOrigem\": \"01310100\",\n  \"cepDestino\": \"30140071\",\n  \"pesoKg\": 2\n}",
+      "responseError": "{\n  \"status\": 429,\n  \"title\": \"Limite de consultas do provedor de frete excedido\"\n}",
+      "responseStatus": 429,
+      "responseHeaders": {
+        "Retry-After": "30"
+      }
+    }
+  },
+  {
+    "id": "inc-cb-218",
+    "ticketNumber": "INC-CB-218",
+    "title": "Datas de vencimento inconsistentes entre pedidos simultâneos",
+    "level": "AVANÇADO",
+    "serviceName": "ms-boletos",
+    "rawLogSnippet": "2026-11-24T16:05:22.310Z WARN  [http-nio-8080-exec-21] c.c.boletos.VencimentoService - Mesma instância de SimpleDateFormat usada por 21 threads (campo static, linha 18)\n2026-11-24T16:05:22.318Z ERROR [http-nio-8080-exec-21] c.c.boletos.VencimentoService - Falha ao interpretar data '2026-12-05' do pedido CB-7788\njava.lang.NumberFormatException: multiple points\n    at java.base/java.text.SimpleDateFormat.parse(SimpleDateFormat.java:2132)\n    at com.casasbahia.boletos.VencimentoService.converter(VencimentoService.java:47)\n    at com.casasbahia.boletos.BoletoController.emitir(BoletoController.java:29)",
+    "question": "Por que datas válidas falham ou saem trocadas apenas sob carga?",
+    "hints": [
+      "Observe o WARN: a mesma instância de SimpleDateFormat está em um campo static usado por 21 threads.",
+      "SimpleDateFormat guarda estado interno mutável durante parse e format, então não é seguro para uso simultâneo.",
+      "A data 2026-12-05 é válida e funciona em chamadas isoladas; o erro aparece só com concorrência."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O formato yyyy-MM-dd é inválido para datas e deve ser trocado por dd/MM/yyyy.",
+        "isRootCause": false,
+        "explanation": "O formato yyyy-MM-dd é válido e funciona em chamadas isoladas. O erro surge só com requisições simultâneas, o que indica estado compartilhado, não o padrão do texto."
+      },
+      {
+        "id": "b",
+        "text": "A data enviada pelo cliente contém ponto decimal e precisa ser validada na entrada.",
+        "isRootCause": false,
+        "explanation": "A data informada é '2026-12-05', sem pontos. A mensagem 'multiple points' vem do estado interno corrompido do formatador quando duas threads o usam ao mesmo tempo."
+      },
+      {
+        "id": "c",
+        "text": "O método converter precisa ser marcado como static para evitar conflito entre threads.",
+        "isRootCause": false,
+        "explanation": "Tornar o método static não cria isolamento: o problema é o objeto SimpleDateFormat compartilhado, e static até facilita o compartilhamento. É preciso trocar a ferramenta ou isolar a instância."
+      },
+      {
+        "id": "d",
+        "text": "O SimpleDateFormat é compartilhado em campo static e não é seguro entre threads.",
+        "isRootCause": true,
+        "explanation": "Certo. Use DateTimeFormatter, que é imutável e seguro entre threads, ou crie uma instância de SimpleDateFormat por chamada em vez de compartilhá-la."
+      }
+    ],
+    "recommendedFix": "Substitua o campo static por um DateTimeFormatter (java.time), que é imutável e thread-safe, e converta com LocalDate.parse.",
+    "relatedPlaybookModule": "threads",
+    "recommendedConceptTitle": "Date, Formatação, DateFormat, format e parse",
+    "severity": "HIGH",
+    "contextDescription": "O serviço de Boletos emite o vencimento de cada pedido a partir de um texto de data. Para ganhar desempenho, um único SimpleDateFormat (classe que converte texto em data) foi guardado em um campo static, compartilhado por todas as threads (linhas de execução paralelas) do servidor.",
+    "governanceRuleViolated": "Objetos com estado mutável não devem ser compartilhados entre threads sem sincronização; prefira classes imutáveis de java.time.",
+    "culpritLine": "at com.casasbahia.boletos.VencimentoService.converter(VencimentoService.java:47)",
+    "relatedConceptId": "date-formatacao-dateformat-format-e-parse",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/boletos",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-218"
+      },
+      "payload": "{\n  \"pedido\": \"CB-7788\",\n  \"vencimento\": \"2026-12-05\"\n}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Erro interno do servidor\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-219",
+    "ticketNumber": "INC-CB-219",
+    "title": "Busca de pedidos retorna registros de outros clientes",
+    "level": "AVANÇADO",
+    "serviceName": "ms-pedidos",
+    "rawLogSnippet": "2026-11-24T16:40:03.912Z WARN  [http-nio-8080-exec-4] c.c.pedidos.PedidoDao - SQL executado: SELECT * FROM pedido WHERE cliente_id = 'C-1042' OR '1'='1'\n2026-11-24T16:40:03.915Z WARN  [http-nio-8080-exec-4] c.c.pedidos.PedidoDao - 18344 linhas retornadas para um único cliente\n    at com.casasbahia.pedidos.PedidoDao.buscarPorCliente(PedidoDao.java:39)\n    at com.casasbahia.pedidos.PedidoController.listar(PedidoController.java:24)",
+    "question": "O que permitiu que a consulta devolvesse pedidos de todos os clientes?",
+    "hints": [
+      "Compare o SQL executado no log com o parâmetro clienteId enviado na URL: há um trecho extra na consulta.",
+      "Quando o texto digitado vira parte do comando SQL, quem envia pode alterar a lógica; PreparedStatement separa o código do dado.",
+      "Índice, permissões e tamanho da tabela não mudam o resultado lógico: a condição OR '1'='1' é sempre verdadeira."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O SQL é montado por concatenação do parâmetro, o que permite SQL Injection.",
+        "isRootCause": true,
+        "explanation": "Certo. Concatenar a entrada ao SQL deixa o usuário alterar a consulta. Use PreparedStatement com parâmetros (?) e valide o formato do identificador."
+      },
+      {
+        "id": "b",
+        "text": "Falta um índice em cliente_id, e por isso o banco devolve todas as linhas da tabela.",
+        "isRootCause": false,
+        "explanation": "Um índice afeta a velocidade, não o resultado da consulta. O banco devolveu tudo porque a condição OR '1'='1' é sempre verdadeira, injetada pela entrada do usuário."
+      },
+      {
+        "id": "c",
+        "text": "O cliente C-1042 tem permissão de administrador e por isso enxerga todos os pedidos.",
+        "isRootCause": false,
+        "explanation": "Não há indício de permissão: o SQL registrado contém um trecho extra no parâmetro. Mesmo com permissões corretas, a entrada alterou a lógica da consulta."
+      },
+      {
+        "id": "d",
+        "text": "Basta remover as aspas simples do parâmetro, escapando-as manualmente com replace.",
+        "isRootCause": false,
+        "explanation": "Escapar manualmente é frágil e costuma falhar com variações de entrada. A defesa correta é separar código e dado com PreparedStatement e parâmetros, validando também a entrada."
+      }
+    ],
+    "recommendedFix": "Troque a concatenação por PreparedStatement (SELECT * FROM pedido WHERE cliente_id = ?) com setString e valide o formato do identificador antes de consultar.",
+    "relatedPlaybookModule": "jdbc",
+    "recommendedConceptTitle": "JDBC CRUD, Create, Read, Update e Delete",
+    "severity": "CRITICAL",
+    "contextDescription": "Uma consulta a Meus Pedidos devolveu 18344 pedidos de um único cliente. O serviço monta o SQL (linguagem de consultas do banco) juntando texto, e a entrada do usuário foi tratada como parte do comando, falha conhecida como SQL Injection.",
+    "governanceRuleViolated": "Nunca concatene entrada do usuário em comandos SQL; use consultas parametrizadas com PreparedStatement.",
+    "culpritLine": "SQL executado: SELECT * FROM pedido WHERE cliente_id = 'C-1042' OR '1'='1'",
+    "relatedConceptId": "jdbc-crud-create-read-update-e-delete",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/pedidos?clienteId=C-1042'%20OR%20'1'='1",
+      "headers": {
+        "Accept": "application/json",
+        "X-Correlation-Id": "cb-219",
+        "X-Channel": "SITE"
+      },
+      "payload": "",
+      "responseError": "{\n  \"status\": 200,\n  \"total\": 18344,\n  \"alerta\": \"quantidade de pedidos incompatível com o cliente consultado\"\n}",
+      "responseStatus": 200
+    }
+  },
+  {
+    "id": "inc-cb-220",
+    "ticketNumber": "INC-CB-220",
+    "title": "Limpeza de carrinhos expirados falha no meio da varredura",
+    "level": "AVANÇADO",
+    "serviceName": "ms-carrinho",
+    "rawLogSnippet": "2026-11-24T17:10:45.224Z INFO  [scheduler-2] c.c.carrinho.LimpezaJob - carrinhos=12 expirados=3; removendo durante o for-each\n2026-11-24T17:10:45.226Z ERROR [scheduler-2] c.c.carrinho.LimpezaJob - Falha ao remover carrinhos expirados\njava.util.ConcurrentModificationException: null\n    at java.base/java.util.ArrayList$Itr.checkForComodification(ArrayList.java:1095)\n    at java.base/java.util.ArrayList$Itr.next(ArrayList.java:1049)\n    at com.casasbahia.carrinho.LimpezaJob.removerExpirados(LimpezaJob.java:33)",
+    "question": "Por que a exceção ocorre mesmo havendo uma única thread no job?",
+    "hints": [
+      "Note que o log mostra apenas a thread scheduler-2: a exceção não depende de concorrência entre threads.",
+      "O Iterator do for-each é fail-fast: se a lista mudar fora dele durante a iteração, a próxima chamada a next() falha.",
+      "Lista vazia e falta de memória não explicam o erro; o INFO diz que há 12 carrinhos e que a remoção ocorre durante o for-each."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Duas threads alteram a lista ao mesmo tempo, e basta usar synchronized no método.",
+        "isRootCause": false,
+        "explanation": "O log mostra uma única thread (scheduler-2). A exceção ocorre mesmo sem concorrência quando a lista é alterada durante a iteração; synchronized não corrige isso."
+      },
+      {
+        "id": "b",
+        "text": "O código remove itens da lista dentro do for-each que a percorre.",
+        "isRootCause": true,
+        "explanation": "Certo. Remover elementos durante o for-each invalida o Iterator, que detecta a mudança. Use Iterator.remove() ou list.removeIf(...) para remover com segurança."
+      },
+      {
+        "id": "c",
+        "text": "A lista está vazia quando o job executa, e o for-each não aceita coleções vazias.",
+        "isRootCause": false,
+        "explanation": "O for-each aceita listas vazias e simplesmente não executa o corpo. O log informa 12 carrinhos, então a lista não está vazia; o problema é modificá-la enquanto é percorrida."
+      },
+      {
+        "id": "d",
+        "text": "Trocar o ArrayList por Vector, que permite remover itens durante qualquer laço.",
+        "isRootCause": false,
+        "explanation": "O ArrayList permite remover itens; o problema é fazê-lo durante o for-each. O Vector também lança ConcurrentModificationException nessa situação, pois seu Iterator é fail-fast."
+      }
+    ],
+    "recommendedFix": "Substitua o remove dentro do for-each por carrinhos.removeIf(Carrinho::expirado) ou use Iterator.remove(), e adicione um teste com remoções consecutivas.",
+    "relatedPlaybookModule": "collections",
+    "recommendedConceptTitle": "Collection List",
+    "severity": "HIGH",
+    "contextDescription": "O job agendado de limpeza (rotina que roda sozinha em horários definidos) apaga carrinhos de compra abandonados. Durante a varredura da lista em memória, a rotina interrompeu e deixou carrinhos expirados sem remover.",
+    "governanceRuleViolated": "Coleções não devem ser modificadas enquanto são percorridas por um for-each; use removeIf ou Iterator.remove().",
+    "culpritLine": "at com.casasbahia.carrinho.LimpezaJob.removerExpirados(LimpezaJob.java:33)",
+    "relatedConceptId": "collection-list",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/carrinhos/limpeza/executar",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-220"
+      },
+      "payload": "{\n  \"origem\": \"scheduler\"\n}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Falha na limpeza de carrinhos expirados\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-221",
+    "ticketNumber": "INC-CB-221",
+    "title": "Sessão serializada grava o hash da senha em arquivo",
+    "level": "AVANÇADO",
+    "serviceName": "ms-sessao",
+    "rawLogSnippet": "2026-11-24T17:45:31.640Z WARN  [audit-scan-1] c.c.sessao.AuditoriaArquivos - Campo 'senhaHash' de com.casasbahia.sessao.SessaoUsuario (SessaoUsuario.java:14) serializado: modificador transient ausente\n2026-11-24T17:45:31.641Z WARN  [audit-scan-1] c.c.sessao.AuditoriaArquivos - 3 arquivos .ser com campo senhaHash fora do cofre, ex.: /var/sessoes/sess-88a1.ser\n    at com.casasbahia.sessao.SessaoStore.salvar(SessaoStore.java:52)\n    at com.casasbahia.sessao.SessaoFilter.doFilter(SessaoFilter.java:40)",
+    "question": "Qual é a falha que fez o hash da senha ir parar nos arquivos de sessão?",
+    "hints": [
+      "Leia o primeiro WARN da auditoria: ele cita a classe SessaoUsuario, o campo senhaHash e o que falta nele.",
+      "Ao serializar um objeto, o Java grava todos os campos não estáticos, exceto os marcados como transient.",
+      "Criptografar o disco ou mudar a visibilidade do campo não altera o que a serialização grava no arquivo."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "O arquivo .ser está sem criptografia, então o problema se resolve criptografando o disco.",
+        "isRootCause": false,
+        "explanation": "Criptografar o disco ajuda como defesa extra, mas o dado sensível continua sendo gravado em cada arquivo e lido por quem tiver acesso à aplicação. A causa é incluir o campo na serialização."
+      },
+      {
+        "id": "b",
+        "text": "A classe deveria declarar o campo como protected para impedir a serialização.",
+        "isRootCause": false,
+        "explanation": "Modificadores de acesso controlam quem acessa o campo pelo código, não o que a serialização grava. Apenas transient (ou uma serialização personalizada) exclui o campo do fluxo."
+      },
+      {
+        "id": "c",
+        "text": "O campo senhaHash não é marcado como transient e é gravado na serialização.",
+        "isRootCause": true,
+        "explanation": "Certo. Campos transient são ignorados na serialização. Marque senhaHash como transient e prefira nem guardar credenciais na sessão."
+      },
+      {
+        "id": "d",
+        "text": "SessaoUsuario não deveria implementar Serializable, e sim usar toString() para gravar.",
+        "isRootCause": false,
+        "explanation": "O toString() não é um formato de persistência confiável nem seguro, e removeria também os campos legítimos da sessão. O correto é manter a serialização e excluir apenas o campo sensível."
+      }
+    ],
+    "recommendedFix": "Marque senhaHash como transient (ou remova-o da sessão), regenere os arquivos existentes e invalide as sessões gravadas com o campo.",
+    "relatedPlaybookModule": "io",
+    "recommendedConceptTitle": "Serialização, transient",
+    "severity": "CRITICAL",
+    "contextDescription": "Uma varredura de auditoria encontrou o hash da senha (resultado de uma função que protege a senha original) dentro de arquivos de sessão. A classe SessaoUsuario usa serialização Java (conversão do objeto em bytes para gravar em arquivo) sem excluir os campos sensíveis.",
+    "governanceRuleViolated": "Dados sensíveis não devem ser gravados em arquivos ou respostas; marque-os como transient ou não os inclua no objeto serializado.",
+    "culpritLine": "Campo 'senhaHash' de com.casasbahia.sessao.SessaoUsuario (SessaoUsuario.java:14) serializado: modificador transient ausente",
+    "relatedConceptId": "serializacao-transient",
+    "httpInspection": {
+      "method": "GET",
+      "url": "/api/v1/sessoes/sess-88a1/exportar",
+      "headers": {
+        "Accept": "application/octet-stream",
+        "X-Correlation-Id": "cb-221"
+      },
+      "payload": "",
+      "responseError": "{\n  \"alerta\": \"campo senhaHash presente no arquivo exportado\"\n}",
+      "responseStatus": 200
+    }
+  },
+  {
+    "id": "inc-cb-222",
+    "ticketNumber": "INC-CB-222",
+    "title": "Consumidor de pedidos acorda e encontra a fila vazia",
+    "level": "AVANÇADO",
+    "serviceName": "ms-fila-pedidos",
+    "rawLogSnippet": "2026-11-24T18:12:08.501Z INFO  [consumidor-1] c.c.fila.FilaPedidos - retirou pedido CB-9012; fila=0\n2026-11-24T18:12:08.503Z DEBUG [consumidor-2] c.c.fila.FilaPedidos - acordou de wait() por notifyAll e seguiu sem conferir a condição: fila=0 (uso de if)\n2026-11-24T18:12:08.504Z ERROR [consumidor-2] c.c.fila.FilaPedidos - Falha ao retirar pedido\njava.util.NoSuchElementException\n    at java.base/java.util.LinkedList.removeFirst(LinkedList.java:274)\n    at com.casasbahia.fila.FilaPedidos.retirar(FilaPedidos.java:41)\n    at com.casasbahia.fila.Consumidor.run(Consumidor.java:22)",
+    "question": "Por que o consumidor tenta retirar um pedido quando a fila está vazia?",
+    "hints": [
+      "Siga o DEBUG do consumidor-2: ele acordou do wait() com a fila em zero porque o consumidor-1 retirou o pedido antes.",
+      "Entre a notificação e o retorno de wait(), outra thread pode consumir o item; por isso a condição deve ser conferida em um laço while.",
+      "O método já está sincronizado, senão haveria IllegalMonitorStateException; o defeito está em como a condição de espera é testada."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Falta synchronized em retirar(); com ele a exceção deixaria de ocorrer.",
+        "isRootCause": false,
+        "explanation": "wait() e notifyAll() já exigem o monitor, e sem synchronized lançariam IllegalMonitorStateException. O erro mostra a thread acordando e seguindo com a fila vazia."
+      },
+      {
+        "id": "b",
+        "text": "O notifyAll() deveria ser trocado por notify() para acordar apenas um consumidor.",
+        "isRootCause": false,
+        "explanation": "Acordar uma só thread reduz acordadas inúteis, mas não elimina o problema: ainda pode haver acordada espúria ou outro consumidor chegando antes. A condição deve ser conferida de novo."
+      },
+      {
+        "id": "c",
+        "text": "O consumidor deveria chamar Thread.sleep() em vez de wait() para esperar pedidos.",
+        "isRootCause": false,
+        "explanation": "O sleep() só pausa por tempo fixo, não libera o monitor e não sinaliza a chegada de itens, causando espera desperdiçada ou atraso. wait/notify é o mecanismo correto, mas com a condição em um while."
+      },
+      {
+        "id": "d",
+        "text": "A espera usa if, não while: ao acordar, a fila vazia não é conferida de novo.",
+        "isRootCause": true,
+        "explanation": "Certo. Outra thread pode retirar o item entre a notificação e o retorno de wait(), e há acordadas espúrias. Use while (fila.isEmpty()) wait(); para rechecar a condição."
+      }
+    ],
+    "recommendedFix": "Troque if (fila.isEmpty()) wait() por while (fila.isEmpty()) wait() dentro do bloco sincronizado, ou use uma BlockingQueue do java.util.concurrent.",
+    "relatedPlaybookModule": "threads",
+    "recommendedConceptTitle": "Threads, wait e notifyAll",
+    "severity": "CRITICAL",
+    "contextDescription": "O serviço de fila de pedidos tem vários consumidores (threads que retiram pedidos para processar) esperando com wait() e acordados por notifyAll(). Em picos, um consumidor segue em frente com a fila vazia e interrompe o processamento.",
+    "governanceRuleViolated": "A condição de espera com wait() deve ser reavaliada em um laço while após cada despertar; prefira filas bloqueantes de java.util.concurrent.",
+    "culpritLine": "acordou de wait() por notifyAll e seguiu sem conferir a condição: fila=0 (uso de if)",
+    "relatedConceptId": "threads-wait-e-notifyall",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/filas/pedidos/consumir",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-222"
+      },
+      "payload": "{\n  \"consumidor\": \"consumidor-2\"\n}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Falha ao retirar pedido da fila\"\n}",
+      "responseStatus": 500
+    }
+  },
+  {
+    "id": "inc-cb-223",
+    "ticketNumber": "INC-CB-223",
+    "title": "Pedido fica sem itens quando a gravação falha no meio",
+    "level": "AVANÇADO",
+    "serviceName": "ms-pedidos",
+    "rawLogSnippet": "2026-11-24T18:40:17.331Z INFO  [http-nio-8080-exec-8] c.c.pedidos.PedidoDao - INSERT pedido CB-9230 ok (autoCommit=true)\n2026-11-24T18:40:17.349Z ERROR [http-nio-8080-exec-8] c.c.pedidos.PedidoDao - Falha ao gravar item 2 de 3 do pedido CB-9230\njava.sql.SQLIntegrityConstraintViolationException: ORA-02291: integrity constraint (FK_ITEM_SKU) violated - parent key not found\n    at com.casasbahia.pedidos.PedidoDao.salvarItens(PedidoDao.java:88)\n    at com.casasbahia.pedidos.PedidoDao.salvar(PedidoDao.java:61)",
+    "question": "Por que o pedido CB-9230 permaneceu no banco depois da falha em um item?",
+    "hints": [
+      "Compare as duas primeiras linhas: o INSERT do pedido já foi confirmado (autoCommit=true) antes da falha no item 2.",
+      "Uma transação agrupa várias gravações em uma unidade: ou tudo é confirmado com commit ou tudo é desfeito com rollback.",
+      "A chave estrangeira acusou um SKU inexistente corretamente; o defeito é o pedido ter sido confirmado antes dos itens."
+    ],
+    "options": [
+      {
+        "id": "a",
+        "text": "Cada INSERT é confirmado sozinho (autoCommit); falta uma transação com rollback.",
+        "isRootCause": true,
+        "explanation": "Certo. Com setAutoCommit(false), agrupe pedido e itens, chame commit no sucesso e rollback no catch para que a gravação seja atômica."
+      },
+      {
+        "id": "b",
+        "text": "A chave estrangeira FK_ITEM_SKU deveria ser removida do banco para aceitar itens novos.",
+        "isRootCause": false,
+        "explanation": "A restrição protege a integridade e acusou corretamente um SKU inexistente. Removê-la permitiria itens órfãos; o problema é que o pedido já foi confirmado antes da falha."
+      },
+      {
+        "id": "c",
+        "text": "Basta capturar a SQLException e registrar o erro no log para o pedido ser corrigido.",
+        "isRootCause": false,
+        "explanation": "Registrar o erro não desfaz o INSERT do pedido, já confirmado. Sem rollback, o pedido continua no banco sem itens. É preciso agrupar as gravações em uma transação."
+      },
+      {
+        "id": "d",
+        "text": "O pedido deveria ser gravado depois dos itens para que a ordem evite o problema.",
+        "isRootCause": false,
+        "explanation": "Inverter a ordem violaria a chave estrangeira do item para o pedido e não resolve a atomicidade: uma falha em qualquer etapa ainda deixaria dados parciais."
+      }
+    ],
+    "recommendedFix": "Desative o autoCommit, grave pedido e itens na mesma transação, chame commit no sucesso e rollback em qualquer exceção, restaurando o autoCommit ao final.",
+    "relatedPlaybookModule": "jdbc",
+    "recommendedConceptTitle": "JDBC Transação, Commit, Rollback",
+    "severity": "CRITICAL",
+    "contextDescription": "Ao finalizar uma compra, o serviço grava o pedido e depois seus itens no banco Oracle via JDBC. Um SKU inválido fez a gravação do segundo item falhar, mas o pedido já estava confirmado e ficou sem itens, o que gera cobranças sem entrega.",
+    "governanceRuleViolated": "Gravações relacionadas devem ocorrer em uma única transação, com commit no sucesso e rollback em qualquer falha.",
+    "culpritLine": "INSERT pedido CB-9230 ok (autoCommit=true)",
+    "relatedConceptId": "jdbc-transacao-commit-rollback",
+    "httpInspection": {
+      "method": "POST",
+      "url": "/api/v1/pedidos",
+      "headers": {
+        "Accept": "application/json",
+        "Content-Type": "application/json",
+        "X-Correlation-Id": "cb-223",
+        "X-Channel": "SITE"
+      },
+      "payload": "{\n  \"pedido\": \"CB-9230\",\n  \"itens\": [\n    {\"sku\": \"CB-1001\", \"qtd\": 1},\n    {\"sku\": \"CB-XXXX\", \"qtd\": 2},\n    {\"sku\": \"CB-1003\", \"qtd\": 1}\n  ]\n}",
+      "responseError": "{\n  \"status\": 500,\n  \"title\": \"Erro ao gravar itens do pedido\"\n}",
+      "responseStatus": 500
+    }
   }
 ]

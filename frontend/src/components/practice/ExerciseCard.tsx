@@ -1,6 +1,8 @@
+import { Lightbulb } from "lucide-react";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { exerciseTypeLabels } from "../../i18n/ptBR";
+import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import { useExerciseResult } from "../../hooks/usePractice";
 import { gradeExercise } from "../../services/exerciseService";
 import { submitAnswer } from "../../services/practiceService";
@@ -25,6 +27,10 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
   );
   // An exercise already answered opens showing its last result.
   const [reviewing, setReviewing] = useState(result !== null);
+  // The options come in a different order each time the exercise is opened or retried; the answer stays the original index.
+  const [round, setRound] = useState(0);
+  const [hintOpen, setHintOpen] = useState(false);
+  const placed = useShuffledOptions(exercise.type === "multiple-choice" ? exercise.options : [], `${exercise.id}:${round}`);
   const grade =
     reviewing && result ? gradeExercise(exercise, result.lastAnswer) : null;
 
@@ -46,6 +52,7 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
     }
 
     setReviewing(false);
+    setRound((value) => value + 1);
   };
 
   const state = grade ? (grade.correct ? "correct" : "wrong") : "open";
@@ -69,10 +76,25 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
           {exercise.prompt}
         </p>
 
-        {exercise.type === "code-reading" && (
+        {(exercise.type === "code-reading" || (exercise.type === "multiple-choice" && exercise.code)) && (
           <pre className="exercise__code">
             <code>{exercise.code}</code>
           </pre>
+        )}
+
+        {exercise.hint && !reviewing && exercise.type !== "code-challenge" && (
+          <div className="exercise__hint">
+            <button
+              type="button"
+              className="exercise__hint-toggle"
+              aria-expanded={hintOpen}
+              onClick={() => setHintOpen((open) => !open)}
+            >
+              <Lightbulb size={14} aria-hidden="true" />
+              {hintOpen ? "Esconder a dica" : "Preciso de uma dica"}
+            </button>
+            {hintOpen && <p className="exercise__hint-text">{exercise.hint}</p>}
+          </div>
         )}
 
         {exercise.type === "multiple-choice" && (
@@ -81,9 +103,9 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
             aria-labelledby={`exercise-${exercise.id}-prompt`}
             disabled={reviewing}
           >
-            {exercise.options.map((option, optionIndex) => (
+            {placed.map(({ value: option, index: optionIndex }, position) => (
               <label
-                key={option}
+                key={optionIndex}
                 className={`exercise__option${answer === String(optionIndex) ? " exercise__option--selected" : ""}`}
               >
                 <input
@@ -93,6 +115,9 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
                   checked={answer === String(optionIndex)}
                   onChange={() => setAnswer(String(optionIndex))}
                 />
+                <span className="exercise__option-letter" aria-hidden="true">
+                  {String.fromCharCode(65 + position)}
+                </span>
                 <span>{option}</span>
               </label>
             ))}
@@ -166,10 +191,28 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
             <>
               <strong>Correto</strong>
               {exercise.explanation && <p>{exercise.explanation}</p>}
+              {exercise.type === "multiple-choice" && exercise.optionExplanations && (
+                <details className="exercise__why">
+                  <summary>Por que cada alternativa está certa ou errada</summary>
+                  <ul>
+                    {exercise.options.map((option, optionIndex) => (
+                      <li key={option}>
+                        <strong>{optionIndex === exercise.correctIndex ? "Certa" : "Errada"}:</strong> {option}
+                        <br />
+                        <span>{exercise.optionExplanations?.[optionIndex]}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </>
           ) : (
             <>
               <strong>Ainda não.</strong>
+              {exercise.type === "multiple-choice" && result && exercise.optionExplanations?.[Number(result.lastAnswer)] && (
+                <p>{exercise.optionExplanations[Number(result.lastAnswer)]}</p>
+              )}
+              {exercise.type === "multiple-choice" && exercise.hint && <p>Dica: {exercise.hint}</p>}
               {grade.unmet.length > 0 && (
                 <ul>
                   {grade.unmet.map((message) => (

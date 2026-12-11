@@ -156,9 +156,28 @@ with what the account holds (keeps what differs unless `--overwrite`), never del
 feeds the account's change log so every device receives it. The browser's own working copy is never touched: nothing
 is erased and nothing is imported from the wrong account.
 
-**Users.** Passwords are not migrated and the tool never reads them: the MySQL hashes are BCrypt for the Java service
-and Firebase will not take them. Plan: each person creates their Firebase account (same e-mail) or uses *Esqueci minha
-senha* to choose a password; then the administrator sets the role (first administrator: `grantRole.mjs`).
+**Users and their data from MySQL (`migrateFromMysql.mjs`).** One command moves every account of the Java/MySQL stack:
+
+```
+node scripts/firebase/migrateFromMysql.mjs --project ID          # dry run: reads MySQL, prints what would happen
+node scripts/firebase/migrateFromMysql.mjs --project ID --yes    # writes
+```
+
+* **Passwords are not read and nobody has to choose a new one.** The Java service stores BCrypt hashes (`$2a$12$…`) and
+  Firebase Authentication imports BCRYPT hashes as they are (`importUsers`), so each person signs in with the same
+  e-mail and the same password as before. A hash is not reversible: the clear password never appears.
+* **The Firebase `uid` is the MySQL user id**, so every reference (feedback → student/manager, `createdBy`) stays valid.
+  Role and status are kept (`gustavo` stays `ADMIN`, so no `grantRole.mjs` is needed for the first administrator).
+* **Progress is copied record by record with the versions MySQL has** (`sync_records`: progress, timeline, reviews,
+  practice, notes) plus the feed entries, the learning events (`learning_events`) and the manager feedback.
+  `xp` and `mastery` are derived and are recomputed by the app. Governance records stay in MySQL.
+* **It is safe to run again:** an account already in Authentication is left alone, a record already in Firestore is kept,
+  nothing is deleted.
+* Needs the `mysql` client and the same variables as the Java service (`~/.config/devlife/.env`), and your own Firebase
+  credentials (`gcloud auth application-default login` or `GOOGLE_APPLICATION_CREDENTIALS`).
+* Sign-in in Firebase mode is by **e-mail** (not username). Delete any temporary credentials file after the run.
+
+An administrator who creates the accounts by hand (no MySQL) still uses *Criar conta* in the app and `grantRole.mjs`.
 
 ## 8. Tests
 

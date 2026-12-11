@@ -49,6 +49,52 @@ service cloud.firestore {
       return value is string && value.size() <= max;
     }
 
+    function isoMoment(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\\.[0-9]{3}Z$');
+    }
+
+    function governanceKey(value) {
+      return value is string && value.matches('^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$');
+    }
+
+    function validAttempts(value) {
+      return value is int && value >= 1 && value <= 1000;
+    }
+
+    // A governance record of one of the four channels, in the document named channel__key.
+    function validGovernanceRecord(id) {
+      let data = request.resource.data;
+
+      return data.channel in ['inbox', 'incidents', 'audits', 'activities']
+        && governanceKey(data.key)
+        && id == data.channel + '__' + data.key
+        && isoMoment(data.moment)
+        && (data.channel == 'inbox'
+              ? data.keys().hasOnly(['channel', 'key', 'moment', 'status', 'attempts', 'auditorNotes'])
+                && data.status in ['APPROVED', 'CHANGES_REQUESTED']
+                && validAttempts(data.attempts)
+                && data.auditorNotes is list
+                && data.auditorNotes.size() <= 10
+              : data.channel == 'incidents'
+                ? data.keys().hasOnly(['channel', 'key', 'moment', 'selectedOption', 'isCorrect', 'attempts'])
+                  && governanceKey(data.selectedOption)
+                  && data.isCorrect is bool
+                  && validAttempts(data.attempts)
+                : data.channel == 'audits'
+                  ? data.keys().hasOnly(['channel', 'key', 'moment', 'attempts']) && validAttempts(data.attempts)
+                  : data.keys().hasOnly(['channel', 'key', 'moment']));
+    }
+
+    function validGovernanceTombstone(id) {
+      let data = request.resource.data;
+
+      return data.keys().hasOnly(['channel', 'key', 'removedAt'])
+        && data.channel in ['inbox', 'incidents', 'audits', 'activities']
+        && governanceKey(data.key)
+        && id == data.channel + '__' + data.key
+        && isoMoment(data.removedAt);
+    }
+
     // users/{uid} -------------------------------------------------------------------------------------------------
 
     match /users/{uid} {
@@ -147,6 +193,39 @@ service cloud.firestore {
         allow create, update: if owns(uid)
           && request.resource.data.eventType in ['LESSON_STARTED', 'VIDEO_MILESTONE', 'EXERCISE_SUBMITTED', 'REVIEW_PASSED', 'REVIEW_FAILED', 'NOTE_TAKEN', 'SESSION_FOCUS_TICK']
           && request.resource.data.focusSeconds is number;
+        allow delete: if false;
+      }
+
+      // Governance and War Room records (docs/governance.md) -----------------------------------------------------
+      // One document per record, written only by its owner; ADMIN and MANAGER read them (the bridge's rule). A record
+      // is only ever replaced by a copy that is not older, so a device that was offline cannot overwrite a newer
+      // decision. The browser checks the rest (it decides with the same rules as the Java bridge).
+
+      match /govRecords/{id} {
+        allow read: if owns(uid) || isLeader();
+        allow create: if owns(uid) && validGovernanceRecord(id);
+        allow update: if owns(uid) && validGovernanceRecord(id) && request.resource.data.moment >= resource.data.moment;
+        allow delete: if owns(uid);
+      }
+
+      // What was cleared on purpose, and when: it can only move forward.
+      match /govTombstones/{id} {
+        allow read: if owns(uid) || isLeader();
+        allow create: if owns(uid) && validGovernanceTombstone(id);
+        allow update: if owns(uid) && validGovernanceTombstone(id) && request.resource.data.removedAt >= resource.data.removedAt;
+        allow delete: if false;
+      }
+
+      match /govMeta/{id} {
+        allow read: if owns(uid) || isLeader();
+        allow create, update: if owns(uid) && id == 'streak'
+          && request.resource.data.keys().hasOnly(['currentStreak', 'lastDateUtc', 'updatedAt'])
+          && request.resource.data.currentStreak is int
+          && request.resource.data.currentStreak >= 1
+          && request.resource.data.currentStreak <= 3660
+          && request.resource.data.lastDateUtc is string
+          && request.resource.data.lastDateUtc.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && shortText(request.resource.data.updatedAt, 30);
         allow delete: if false;
       }
     }

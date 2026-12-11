@@ -95,6 +95,9 @@ users/{uid}/conflicts/{id}        note conflicts waiting for a person, and the o
 users/{uid}/devices/{deviceId}    what each device last said about itself (Sync Center)
 users/{uid}/history/{auto}        the Sync Center timeline
 users/{uid}/events/{eventId}      learning events (docs/events.md), idempotent by id
+users/{uid}/govRecords/{channel}__{key}     governance / War Room record: channel, key, moment (ISO ms) and its values
+users/{uid}/govTombstones/{channel}__{key}  what was cleared on purpose, and when
+users/{uid}/govMeta/streak                  the War Room's daily streak
 feedback/{id}                     manager feedback for a collaborator (and the collaborator's reply)
 ```
 
@@ -111,6 +114,17 @@ feedback/{id}                     manager feedback for a collaborator (and the c
   (one open conflict per record). A deleted note edited elsewhere is a conflict, not a loss.
 * An administrator's explicit **restore** (`saveSnapshot`) replaces sections exactly (`baseVersion = REPLACE`); records
   are never deleted, only tombstoned.
+
+### Governance and War Room records
+
+The four channels of `docs/governance.md` (`inbox`, `incidents`, `audits`, `activities`) travel through the same
+`GovernanceTransport` the Java bridge uses, with a Firestore implementation (`persistence/firestore/firestoreGovernance.ts`)
+that decides by the **same rules as `GovernanceStore.java`** (`governanceRules.ts`, tested in
+`scripts/governanceRules.test.mjs`): the same checks (an invalid record refuses the whole sync), a record is replaced only
+by a copy that is not older, a clearing deletes the copies that existed then and leaves a tombstone, and the daily streak
+is joined, never shortened. A sync is one transaction. `firestore.rules` repeats the shape checks and refuses an older
+copy on its own, a learner reads only their own records, and **ADMIN and MANAGER read a collaborator's** (as the bridge
+does). The browser's `localStorage` stays the immediate cache, as in every mode.
 
 ## 5. Offline, outages and honesty
 
@@ -131,8 +145,6 @@ feedback/{id}                     manager feedback for a collaborator (and the c
 
 Not migrated, and reported as such in the app (never faked):
 
-* **Governance records** (API inbox decisions, War Room resolutions, audits, activities): in Firebase mode they stay on
-  the device, per account (`isGovernanceSyncEnabled()` is false). They need a Firestore model of their own.
 * **Learning summary** by period (`fetchLearningSummary`): only the focus total is computed (a Firestore sum
   aggregation); the full breakdown was the bridge's aggregation.
 * **Platform pages** (summary, analytics, devices, health, ownership): MySQL/bridge statistics.
@@ -170,7 +182,9 @@ node scripts/firebase/migrateFromMysql.mjs --project ID --yes    # writes
   Role and status are kept (`gustavo` stays `ADMIN`, so no `grantRole.mjs` is needed for the first administrator).
 * **Progress is copied record by record with the versions MySQL has** (`sync_records`: progress, timeline, reviews,
   practice, notes) plus the feed entries, the learning events (`learning_events`) and the manager feedback.
-  `xp` and `mastery` are derived and are recomputed by the app. Governance records stay in MySQL.
+  `xp` and `mastery` are derived and are recomputed by the app.
+* **The governance and War Room records move too** (inbox decisions, incident resolutions with the streak, OpenAPI audits,
+  observed activities and the tombstones of what was cleared): they keep the moment they were made.
 * **It is safe to run again:** an account already in Authentication is left alone, a record already in Firestore is kept,
   nothing is deleted.
 * Needs the `mysql` client and the same variables as the Java service (`~/.config/devlife/.env`), and your own Firebase
@@ -191,3 +205,5 @@ An administrator who creates the accounts by hand (no MySQL) still uses *Criar c
     note conflicts and their resolution, rule-settled conflicts, isolation between accounts, restore, diagnostics, events.
   * `accounts.test.mjs`: the leadership screens (`users`, manager, feedback) through `api()`.
   * `importBackup.test.mjs`: the migration tool, dry run first.
+  * `governance.test.mjs`: the governance records (older copy never wins, tombstones, streak, who may read) and what the
+    MySQL migration writes, read back by the app.

@@ -1,4 +1,4 @@
-import { usesJavaBridge } from "../persistence/config";
+import { isFirebaseMode, usesJavaBridge } from "../persistence/config";
 
 // How the governance exercises and the War Room Lab reach the Java bridge (MySQL). The browser's localStorage stays
 // the immediate cache (offline first): an action is saved there first and only then sent, in the background. What
@@ -82,19 +82,32 @@ const httpTransport: GovernanceTransport = {
   },
 };
 
-let transport: GovernanceTransport = httpTransport;
+// Cloud Firestore (the Firebase mode), loaded on first use: its SDK is not part of a local or MySQL build.
+const firestoreTransport: GovernanceTransport = {
+  async push(channel, records, removed, extra) {
+    return (await import("../persistence/firestore/firestoreGovernance")).firestoreGovernanceTransport.push(channel, records, removed, extra);
+  },
+  async pull(channel, userId) {
+    return (await import("../persistence/firestore/firestoreGovernance")).firestoreGovernanceTransport.pull(channel, userId);
+  },
+};
+
+let transport: GovernanceTransport | null = null;
 let overridden = false;
 
-// Replaces how records travel (tests); without an argument the bridge is used again.
+// Replaces how records travel (tests); without an argument the mode decides again.
 export function setGovernanceTransport(custom?: GovernanceTransport): void {
-  transport = custom ?? httpTransport;
+  transport = custom ?? null;
   overridden = custom !== undefined;
 }
 
-// Without MySQL (storage.mode=local) there is nothing to send to: the browser's copy is all there is. The Firebase mode
-// does not carry governance records yet (docs/firebase.md): they stay on the device, per account.
+function currentTransport(): GovernanceTransport {
+  return transport ?? (isFirebaseMode() ? firestoreTransport : httpTransport);
+}
+
+// Without a shared copy (storage.mode=local) there is nothing to send to: the browser's copy is all there is.
 export function isGovernanceSyncEnabled(): boolean {
-  return overridden || usesJavaBridge();
+  return overridden || usesJavaBridge() || isFirebaseMode();
 }
 
 export function pushGovernanceRecords(
@@ -103,11 +116,11 @@ export function pushGovernanceRecords(
   removed: readonly PendingRemoval[],
   extra?: Record<string, unknown>,
 ): Promise<GovernanceReply> {
-  return transport.push(channel, records, removed, extra);
+  return currentTransport().push(channel, records, removed, extra);
 }
 
 export function pullGovernanceRecords(channel: GovernanceChannel, userId: string): Promise<GovernanceReply> {
-  return transport.pull(channel, userId);
+  return currentTransport().pull(channel, userId);
 }
 
 // Removals made while the bridge could not be reached ------------------------------------------------------------

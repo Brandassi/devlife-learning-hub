@@ -10,7 +10,9 @@ app start        ──► the same POST sends what the device holds and brings 
 /manager         ──► GET /api/.../{userId}  (the selected collaborator's numbers, from MySQL)
 ```
 
-Without MySQL (`storage.mode=local`) nothing is sent and the browser's copy is all there is.
+Without MySQL (`storage.mode=local`) nothing is sent and the browser's copy is all there is. In the Firebase mode
+(`docs/firebase.md`) the same records travel to Cloud Firestore (`users/{uid}/govRecords`, `govTombstones`, `govMeta`) with the
+rules described below, ported to `frontend/src/persistence/firestore/governanceRules.ts`.
 
 ## Tables (`db/schema.sql`, also created when the bridge starts)
 

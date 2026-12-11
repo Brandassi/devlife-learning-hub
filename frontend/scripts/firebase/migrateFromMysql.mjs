@@ -10,8 +10,10 @@
 //   - the profile users/{uid} (role and status as they are) and the username claim usernames/{name};
 //   - the versioned learning records (sync_records: progress, timeline, reviews, practice, notes) with their versions,
 //     and the change feed entries so every device receives them. "xp" and "mastery" are derived and are not copied;
-//   - the learning events (learning_events) and the manager feedback (manager_feedbacks).
-// What does not move: governance records (inbox, incidents, audits, activities), sessions and devices (docs/firebase.md).
+//   - the learning events (learning_events) and the manager feedback (manager_feedbacks);
+//   - the governance and War Room records (docs/governance.md): the homologation inbox, the incident resolutions with the
+//     daily streak, the OpenAPI audits, the observed activities, and the tombstones of what was cleared on purpose.
+// What does not move: sessions and devices (docs/firebase.md).
 //
 // It never deletes. Running it again is safe: an account that already exists in Authentication is left alone, and a
 // record that already exists in Firestore is kept.
@@ -55,7 +57,28 @@ export function readMysql() {
       'studentAckAt', IF(student_ack_at IS NULL, NULL, ${iso("student_ack_at")}), 'sprintTag', sprint_tag, 'feedbackType', feedback_type, 'status', status,
       'createdAt', ${iso("created_at")}, 'updatedAt', ${iso("updated_at")}) FROM manager_feedbacks ORDER BY created_at`);
 
-  return { users, records, events, feedback };
+  const governance = [
+    ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'inbox', 'key', request_id, 'moment', ${iso("decided_at")}, 'status', status, 'attempts', attempts,
+        'auditorNotes', auditor_notes) FROM user_governance_decisions`).map((row) => ({ ...row, auditorNotes: parseNotes(row.auditorNotes) })),
+    ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'incidents', 'key', incident_id, 'moment', ${iso("resolved_at")}, 'selectedOption', selected_option,
+        'isCorrect', is_correct = 1, 'attempts', attempts) FROM user_incident_resolutions`),
+    ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'audits', 'key', contract_id, 'moment', ${iso("audited_at")}, 'attempts', attempts) FROM user_openapi_audits`),
+    ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'activities', 'key', activity_id, 'moment', ${iso("observed_at")}) FROM user_engineering_activities`),
+  ];
+  const tombstones = mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', channel, 'key', record_id, 'removedAt', ${iso("removed_at")}) FROM user_governance_tombstones`);
+  const streaks = mysql(`SELECT JSON_OBJECT('userId', user_id, 'currentStreak', current_streak, 'lastDateUtc', last_date_utc, 'updatedAt', ${iso("updated_at")}) FROM user_incident_streaks`);
+
+  return { users, records, events, feedback, governance, tombstones, streaks };
+}
+
+function parseNotes(text) {
+  try {
+    const parsed = typeof text === "string" ? JSON.parse(text) : text;
+
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export function buildPlan(data) {
@@ -75,6 +98,9 @@ export function buildPlan(data) {
     records: records.get(user.id) ?? [],
     events: events.get(user.id) ?? [],
     feedback: data.feedback.filter((item) => item.studentId === user.id).map((item) => ({ ...item, managerName: names.get(item.managerId) ?? "Liderança" })),
+    governance: (data.governance ?? []).filter((item) => item.userId === user.id),
+    tombstones: (data.tombstones ?? []).filter((item) => item.userId === user.id),
+    streak: (data.streaks ?? []).find((item) => item.userId === user.id) ?? null,
   }));
 }
 
@@ -92,7 +118,7 @@ async function existsInAuth(auth, uid) {
 
 async function writeAccount({ auth, db }, entry, apply) {
   const { user } = entry;
-  const result = { email: user.email, uid: user.id, role: user.role, auth: "criar", records: entry.records.length, events: entry.events.length, feedback: entry.feedback.length };
+  const result = { email: user.email, uid: user.id, role: user.role, auth: "criar", records: entry.records.length, events: entry.events.length, feedback: entry.feedback.length, governance: entry.governance.length };
 
   if (await existsInAuth(auth, user.id)) result.auth = "já existe";
 
@@ -162,9 +188,53 @@ async function writeAccount({ auth, db }, entry, apply) {
     }
   }
 
+  await writeGovernance(db, base, entry);
+
   result.written = { records: fresh.length, events: entry.events.length, feedback: entry.feedback.length };
 
   return result;
+}
+
+// The governance records keep the moment they were made: a record already in Firestore is replaced only by a copy that
+// is not older, exactly the rule the app follows.
+export async function writeGovernance(db, base, entry) {
+  const docId = (channel, key) => `${channel}__${key}`;
+  const writes = [];
+
+  for (const item of entry.governance) {
+    const { channel, key, moment } = item;
+    const data = { ...item };
+
+    delete data.userId;
+    writes.push({ reference: base.collection("govRecords").doc(docId(channel, key)), moment, data });
+  }
+
+  for (let start = 0; start < writes.length; start += 100) {
+    await db.runTransaction(async (tx) => {
+      const current = await Promise.all(writes.slice(start, start + 100).map((write) => tx.get(write.reference)));
+
+      writes.slice(start, start + 100).forEach((write, index) => {
+        const stored = current[index].data();
+
+        if (!stored || stored.moment <= write.moment) tx.set(write.reference, write.data);
+      });
+    });
+  }
+
+  for (const item of entry.tombstones) {
+    const reference = base.collection("govTombstones").doc(docId(item.channel, item.key));
+    const stored = (await reference.get()).data();
+
+    if (!stored || stored.removedAt < item.removedAt) await reference.set({ channel: item.channel, key: item.key, removedAt: item.removedAt });
+  }
+
+  if (entry.streak) {
+    const reference = base.collection("govMeta").doc("streak");
+
+    if (!(await reference.get()).exists) {
+      await reference.set({ currentStreak: entry.streak.currentStreak, lastDateUtc: entry.streak.lastDateUtc, updatedAt: entry.streak.updatedAt });
+    }
+  }
 }
 
 function flags() {
@@ -200,7 +270,7 @@ async function main() {
   for (const entry of plan) {
     const result = await writeAccount(target, entry, apply);
 
-    console.log(`  ${result.email.padEnd(36)} ${result.role.padEnd(9)} auth: ${result.auth.padEnd(10)} registros: ${result.records} · eventos: ${result.events} · feedbacks: ${result.feedback}${result.written ? ` → gravados ${result.written.records}/${result.written.events}/${result.written.feedback}` : ""}`);
+    console.log(`  ${result.email.padEnd(36)} ${result.role.padEnd(9)} auth: ${result.auth.padEnd(10)} registros: ${result.records} · eventos: ${result.events} · feedbacks: ${result.feedback} · governança: ${result.governance}${result.written ? ` → gravados ${result.written.records}/${result.written.events}/${result.written.feedback}` : ""}`);
   }
 }
 

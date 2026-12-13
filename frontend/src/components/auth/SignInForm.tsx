@@ -9,7 +9,7 @@ import Field from "./Field";
 
 // One form for everyone: the same fields whether the person is an administrator
 // or a student. Which experience they get is decided by the server's answer.
-export default function SignInForm({ next }: { next: string | null }) {
+export default function SignInForm({ next, onForgotPassword }: { next: string | null; onForgotPassword?: () => void }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);
@@ -65,10 +65,18 @@ export default function SignInForm({ next }: { next: string | null }) {
         error={missing.password}
       />
 
-      <label className="auth-check">
-        <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-        <span>Lembrar sessão neste dispositivo</span>
-      </label>
+      <div className="auth-form__row">
+        <label className="auth-check">
+          <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+          <span>Lembrar sessão neste dispositivo</span>
+        </label>
+
+        {onForgotPassword && (
+          <Button type="button" size="sm" variant="neutral" subtle onClick={onForgotPassword}>
+            Esqueci minha senha
+          </Button>
+        )}
+      </div>
 
       {failure && (
         <p className="auth-form__error" role="alert">

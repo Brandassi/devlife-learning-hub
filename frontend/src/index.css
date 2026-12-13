@@ -6031,6 +6031,14 @@ a.learning-path__card:hover {
   accent-color: var(--accent);
 }
 
+.auth-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -6988,6 +6996,12 @@ a.learning-path__card:hover {
   color: #0038D1;
   background: rgba(0, 56, 209, 0.08);
   border-color: rgba(0, 56, 209, 0.25);
+}
+
+.chip[data-role="MANAGER"] {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 .users-status {

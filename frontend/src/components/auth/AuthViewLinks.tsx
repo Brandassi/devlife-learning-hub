@@ -2,14 +2,14 @@ import Button from "../ui/Button";
 
 export type AuthView = "signin" | "create" | "forgot";
 
-// The links under the login card. From the sign-in view: the two ways forward. From any other view: one single way
-// back, "Voltar para o login".
+// The links under the login card. On the sign-in view: the way to create an account ("Esqueci minha senha" sits inside
+// the form, by the password). On any other view: one single way back, "Voltar para o login".
 export default function AuthViewLinks({ view, onChange }: { view: AuthView; onChange: (view: AuthView) => void }) {
   return (
-    <p className="auth-card__lead" data-testid="login-firebase-links">
+    <p className="auth-card__lead" data-testid="login-view-links">
       {view === "signin" ? (
         <>
-          <Button type="button" size="sm" variant="neutral" subtle onClick={() => onChange("forgot")}>Esqueci minha senha</Button>{" "}
+          Ainda não tem conta?{" "}
           <Button type="button" size="sm" variant="neutral" subtle onClick={() => onChange("create")}>Criar conta</Button>
         </>
       ) : (

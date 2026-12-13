@@ -49,7 +49,7 @@ test("only one way back to the login is shown on the recovery view, and none on 
   assert.equal(count(forgot, "Voltar para o login"), 1);
   assert.equal(count(create, "<button"), 1);
   assert.equal(count(signin, "Voltar"), 0);
-  assert.ok(signin.includes("Esqueci minha senha") && signin.includes("Criar conta"));
+  assert.ok(signin.includes("Criar conta") && !signin.includes("Esqueci"), "Esqueci minha senha sits inside the sign-in form");
 });
 
 test("the confirmation is neutral: it does not say whether the address has an account", () => {

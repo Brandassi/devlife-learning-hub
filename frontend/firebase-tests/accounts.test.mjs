@@ -256,3 +256,29 @@ test("password recovery: what the person is told for each Firebase failure", () 
   assert.equal(failure("auth/network-request-failed").code, "NETWORK_ERROR");
   assert.match(failure("auth/network-request-failed").message, /Sem conexão/);
 });
+
+test("a role changed while the app is open restarts the page, which then starts with the new role", async () => {
+  const hugo = await person("Hugo");
+  let reloads = 0;
+  const original = globalThis.window.location.reload;
+
+  globalThis.window.location.reload = () => {
+    reloads += 1;
+  };
+
+  const stop = accounts.watchFirebaseAccount(hugo.uid, "STUDENT", () => undefined);
+
+  try {
+    await adminDb.collection("users").doc(hugo.uid).update({ role: "MANAGER" });
+
+    for (let waited = 0; reloads === 0 && waited < 8000; waited += 100) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+
+    assert.ok(reloads > 0, "the page restarts when the role changes");
+    assert.equal((await accounts.restoreFirebaseSession()).session.user.role, "MANAGER");
+  } finally {
+    stop();
+    globalThis.window.location.reload = original;
+  }
+});

@@ -282,3 +282,62 @@ test("a role changed while the app is open restarts the page, which then starts 
     globalThis.window.location.reload = original;
   }
 });
+
+const signUp = (fields) => accounts.registerWithFirebase({ firstName: "Nova", lastName: "Pessoa", phone: "", password: "senha-forte-1", ...fields });
+const authUserOf = (email) => adminAuth.getUserByEmail(email.toLowerCase()).catch((error) => (error.code === "auth/user-not-found" ? null : Promise.reject(error)));
+
+test("sign-up without a phone works (the phone is optional) and the profile keeps it empty", async () => {
+  const name = `semfone${unique()}`;
+  const email = `${name}@example.test`;
+  const session = await signUp({ username: name, email });
+
+  assert.equal(session.user.phone, "");
+  assert.equal((await adminDb.collection("users").doc(session.user.id).get()).data().phone, "");
+
+  const rules = await vite.ssrLoadModule("/src/platform/auth/formRules.ts");
+
+  assert.equal(rules.checkOptionalPhone(""), null);
+  assert.equal(rules.checkOptionalPhone("   "), null);
+  assert.equal(rules.checkOptionalPhone("11 99999-0000"), null);
+  assert.equal(rules.checkOptionalPhone("abc"), "Informe um telefone válido, com DDD.");
+});
+
+test("sign-up with an e-mail that already has an account says so at the e-mail field and leaves the first account alone", async () => {
+  const first = await person("Dup");
+
+  await accounts.signOutOfFirebase();
+  await assert.rejects(
+    () => signUp({ username: `outro${unique()}`, email: first.email }),
+    (error) => error.code === "CONFLICT" && error.field === "email" && /^Este e-mail já está cadastrado\./.test(error.message),
+  );
+  assert.equal((await adminDb.collection("users").doc(first.uid).get()).exists, true);
+  assert.equal((await signInAs(first.email)).user.id, first.uid, "the first account still signs in");
+});
+
+test("a failed profile write (taken username) removes the new Firebase account, so the e-mail can be used again", async () => {
+  const owner = await person("Dono");
+  const email = `retry${unique()}@example.test`;
+
+  await accounts.signOutOfFirebase();
+  await assert.rejects(
+    () => signUp({ username: owner.name, email }),
+    (error) => error.code === "CONFLICT" && error.field === "username" && /já está em uso/.test(error.message),
+  );
+  assert.equal(await authUserOf(email), null, "no orphan Firebase account is left behind");
+  assert.equal(firebase.getFirebase().auth.currentUser, null);
+
+  const retry = await signUp({ username: `livre${unique()}`, email });
+
+  assert.equal(retry.user.email, email);
+  assert.ok(await authUserOf(email));
+});
+
+test("fields the profile rules would refuse are rejected before any Firebase account is made", async () => {
+  const email = `longo${unique()}@example.test`;
+
+  await accounts.signOutOfFirebase();
+  await assert.rejects(() => signUp({ username: `longo${unique()}`, email, phone: "1".repeat(40) }), (error) => error.code === "VALIDATION" && error.field === "phone");
+  await assert.rejects(() => signUp({ username: "a b", email }), (error) => error.code === "VALIDATION" && error.field === "username");
+  await assert.rejects(() => signUp({ username: `longo${unique()}`, email, firstName: "N".repeat(81) }), (error) => error.field === "firstName");
+  assert.equal(await authUserOf(email), null);
+});

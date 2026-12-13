@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { checkName, checkPhone, collect, serverFieldError } from "../../platform/auth/formRules";
+import { checkName, checkOptionalPhone, collect, serverFieldError } from "../../platform/auth/formRules";
 import type { FieldErrors } from "../../platform/auth/formRules";
 import { reportUserFailure, updateUser } from "../../platform/auth/userService";
 import type { User } from "../../platform/identity/identity";
@@ -41,7 +41,7 @@ export default function UserForm({
     const problems = collect({
       firstName: checkName(values.firstName, "O nome"),
       lastName: checkName(values.lastName, "O sobrenome"),
-      phone: checkPhone(values.phone),
+      phone: checkOptionalPhone(values.phone),
     });
 
     setErrors(problems);

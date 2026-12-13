@@ -122,7 +122,7 @@ export function firebaseError(error: unknown): ApiError {
     case "auth/network-request-failed":
       return new ApiError("SERVER_UNREACHABLE", "Sem conexão com o Firebase. Verifique a internet e tente de novo.", 0);
     case "auth/email-already-in-use":
-      return new ApiError("CONFLICT", "Já existe uma conta com este e-mail.", 409, "email");
+      return new ApiError("CONFLICT", "Este e-mail já está cadastrado. Use “Entrar” ou “Esqueci minha senha”.", 409, "email");
     case "auth/weak-password":
       return new ApiError("VALIDATION", "A senha é fraca. Use pelo menos 8 caracteres.", 400, "password");
     case "auth/operation-not-allowed":
@@ -195,9 +195,52 @@ export async function signInWithFirebase(identifier: string, password: string, r
   }
 }
 
+// What the Firestore rules accept for a profile: checked before the account is made, so a rule can only refuse a
+// registration for a taken username (the one thing the browser cannot know) and no half account is made for the rest.
+export function checkRegistration(input: RegistrationFields): ApiError | null {
+  const tooLong = (value: string, max: number): boolean => value.trim().length > max;
+
+  if (tooLong(input.firstName, 80)) return new ApiError("VALIDATION", "O nome pode ter no máximo 80 caracteres.", 400, "firstName");
+  if (tooLong(input.lastName, 80)) return new ApiError("VALIDATION", "O sobrenome pode ter no máximo 80 caracteres.", 400, "lastName");
+  if (!/^[a-z0-9][a-z0-9._-]{2,31}$/.test(input.username.trim().toLowerCase())) {
+    return new ApiError("VALIDATION", "Use de 3 a 32 caracteres: letras, números, ponto, hífen ou sublinhado.", 400, "username");
+  }
+  if (tooLong(input.phone, 30)) return new ApiError("VALIDATION", "O telefone pode ter no máximo 30 caracteres.", 400, "phone");
+  if (tooLong(input.email, 200)) return new ApiError("VALIDATION", "O e-mail pode ter no máximo 200 caracteres.", 400, "email");
+
+  return null;
+}
+
+const PROFILE_WRITE_TIMEOUT_MS = 20_000;
+
+// A Firestore write waits for the connection instead of failing, so without a limit the person would wait forever.
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(Object.assign(new Error("timeout"), { code: "deadline-exceeded" })), ms);
+
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+// Signing up: the Firebase account and the profile (with the username claim) belong together. When the profile cannot
+// be written the account is deleted again, so the e-mail is free for a correct second attempt; the phone is optional.
 export async function registerWithFirebase(input: RegistrationFields): Promise<AuthSession> {
   const { auth, db } = getFirebase();
   const username = input.username.trim().toLowerCase();
+  const invalid = checkRegistration(input);
+
+  if (invalid !== null) {
+    throw invalid;
+  }
 
   try {
     await setPersistence(auth, browserSessionPersistence).catch(() => undefined);
@@ -224,16 +267,16 @@ export async function registerWithFirebase(input: RegistrationFields): Promise<A
     batch.set(doc(db, "users", credential.user.uid), profile);
 
     try {
-      await batch.commit();
+      await withTimeout(batch.commit(), PROFILE_WRITE_TIMEOUT_MS);
     } catch (error) {
       // The e-mail account was made but the profile was not: do not leave a half account behind.
       await deleteUser(credential.user).catch(() => firebaseSignOut(auth));
 
       if ((error as { code?: string } | null)?.code === "permission-denied") {
-        throw new ApiError("CONFLICT", "Este nome de usuário já está em uso.", 409, "username");
+        throw new ApiError("CONFLICT", "Este nome de usuário já está em uso. Escolha outro.", 409, "username");
       }
 
-      throw error;
+      throw new ApiError("NETWORK_ERROR", "Não foi possível concluir o cadastro agora. Verifique a conexão e tente de novo.", 0);
     }
 
     const user = profileToUser(credential.user.uid, profile);

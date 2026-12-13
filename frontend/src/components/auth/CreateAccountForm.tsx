@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { persistenceConfig } from "../../persistence/config";
 import { describeApiError } from "../../platform/auth/authClient";
 import { enterApp, registerAccount } from "../../platform/auth/authenticationService";
 import {
@@ -7,6 +8,7 @@ import {
   checkEmail,
   checkName,
   checkPassword,
+  checkOptionalPhone,
   checkPhone,
   checkUsername,
   collect,
@@ -30,6 +32,8 @@ const EMPTY = {
 // Anyone may create an account, and it is always a student's: the role is not
 // something this form can ask for, and the server would ignore it if it did.
 export default function CreateAccountForm({ next }: { next: string | null }) {
+  // On Firebase the phone is optional; the Java server still asks for it.
+  const phoneOptional = persistenceConfig.mode === "firebase";
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [busy, setBusy] = useState(false);
@@ -45,7 +49,7 @@ export default function CreateAccountForm({ next }: { next: string | null }) {
       firstName: checkName(values.firstName, "O nome"),
       lastName: checkName(values.lastName, "O sobrenome"),
       username: checkUsername(values.username),
-      phone: checkPhone(values.phone),
+      phone: phoneOptional ? checkOptionalPhone(values.phone) : checkPhone(values.phone),
       email: checkEmail(values.email),
       password: checkPassword(values.password),
       confirmPassword: checkConfirmation(values.password, values.confirmPassword),
@@ -88,10 +92,28 @@ export default function CreateAccountForm({ next }: { next: string | null }) {
           onChange={change("username")}
           error={errors.username}
         />
-        <Field label="Telefone" type="tel" autoComplete="tel" value={values.phone} onChange={change("phone")} error={errors.phone} />
+        <Field
+          label={phoneOptional ? "Telefone (opcional)" : "Telefone"}
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          value={values.phone}
+          onChange={change("phone")}
+          error={errors.phone}
+          hint={phoneOptional ? "Só se quiser ser contatado(a). Pode deixar em branco." : undefined}
+        />
       </div>
 
-      <Field label="E-mail" type="email" autoComplete="email" value={values.email} onChange={change("email")} error={errors.email} />
+      <Field
+        label="E-mail"
+        type="email"
+        autoComplete="email"
+        inputMode="email"
+        value={values.email}
+        onChange={change("email")}
+        error={errors.email}
+        hint="Este e-mail será o seu usuário de login."
+      />
 
       <div className="auth-form__pair">
         <Field

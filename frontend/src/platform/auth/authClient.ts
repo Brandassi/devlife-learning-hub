@@ -121,7 +121,9 @@ export function describeApiError(error: unknown): string {
 
   switch (error.code) {
     case "SERVER_UNREACHABLE":
-      return "O servidor da Devlife não respondeu. Verifique se a ponte Java está em execução.";
+      return persistenceConfig.mode === "firebase"
+        ? error.message
+        : "O servidor da Devlife não respondeu. Verifique se a ponte Java está em execução.";
     case "STORAGE_DISABLED":
       return "O servidor está em modo local. As contas exigem MySQL (storage.mode=hybrid ou mysql).";
     case "MISSING_SCHEMA":

@@ -175,3 +175,60 @@ test("someone changes their own password with reauthentication: a wrong current 
   await assert.rejects(() => accounts.signInWithFirebase(eve.email, spaced.trim(), false), (error) => error.code === "BAD_CREDENTIALS");
   assert.equal((await accounts.signInWithFirebase(eve.email, spaced, false)).user.id, eve.uid, "the new password is exactly what was typed");
 });
+
+const EMULATOR_AUTH = "http://127.0.0.1:9099";
+const resetCodesOf = async (email) =>
+  ((await (await fetch(`${EMULATOR_AUTH}/emulator/v1/projects/demo-devlife/oobCodes`)).json()).oobCodes ?? []).filter((code) => code.email === email.toLowerCase() && code.requestType === "PASSWORD_RESET");
+
+test("password recovery: a valid e-mail sends the reset link back to the DevLife login, and the link really resets the password", async () => {
+  const fran = await person("Fran");
+
+  await accounts.signOutOfFirebase();
+  await accounts.requestPasswordReset(`  ${fran.email}  `);
+
+  const [sent] = await resetCodesOf(fran.email);
+
+  assert.ok(sent, "the emulator recorded the reset e-mail");
+  assert.equal(new URL(sent.oobLink).searchParams.get("continueUrl"), "http://127.0.0.1:5173/login", "Continuar leads back to the DevLife login");
+
+  const applied = await fetch(`${EMULATOR_AUTH}/identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=fake`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oobCode: sent.oobCode, newPassword: "senha-recuperada-7" }),
+  });
+
+  assert.equal(applied.status, 200);
+  await assert.rejects(() => signInAs(fran.email), (error) => error.code === "BAD_CREDENTIALS");
+  assert.equal((await accounts.signInWithFirebase(fran.email, "senha-recuperada-7", false)).user.id, fran.uid);
+
+  const reused = await fetch(`${EMULATOR_AUTH}/identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=fake`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oobCode: sent.oobCode, newPassword: "outra-senha-8" }),
+  });
+
+  assert.equal(reused.status, 400, "a used link is refused");
+});
+
+test("password recovery: an unknown address gets the same neutral answer (and no e-mail), a malformed one is a validation error before anything is sent", async () => {
+  const unknown = `ninguem${unique()}@example.test`;
+
+  await accounts.requestPasswordReset(unknown);
+  assert.deepEqual(await resetCodesOf(unknown), []);
+
+  // A malformed address is stopped before asking Firebase (the form rule) and, if it got through, Firebase's own answer is a validation error.
+  const rules = await vite.ssrLoadModule("/src/platform/auth/formRules.ts");
+
+  assert.equal(rules.checkEmail("isto-nao-e-email"), "Informe um e-mail válido.");
+  assert.equal(accounts.passwordResetFailure({ code: "auth/invalid-email" }).field, "email");
+});
+
+test("password recovery: what the person is told for each Firebase failure", () => {
+  const failure = (code) => accounts.passwordResetFailure({ code });
+
+  assert.equal(failure("auth/invalid-email").message, "Informe um e-mail válido.");
+  assert.equal(failure("auth/too-many-requests").code, "TOO_MANY_REQUESTS");
+  assert.match(failure("auth/too-many-requests").message, /Muitas tentativas/);
+  assert.equal(failure("auth/network-request-failed").code, "NETWORK_ERROR");
+  assert.match(failure("auth/network-request-failed").message, /Sem conexão/);
+});

@@ -244,18 +244,37 @@ export async function registerWithFirebase(input: RegistrationFields): Promise<A
   }
 }
 
+// What the person is told when asking for the reset e-mail fails (an unknown address is not a failure: see below).
+export function passwordResetFailure(error: unknown): ApiError {
+  const code = typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : "";
+
+  switch (code) {
+    case "auth/invalid-email":
+      return new ApiError("VALIDATION", "Informe um e-mail válido.", 400, "email");
+    case "auth/too-many-requests":
+      return new ApiError("TOO_MANY_REQUESTS", "Muitas tentativas. Aguarde alguns minutos e tente de novo.", 429);
+    case "auth/network-request-failed":
+      return new ApiError("NETWORK_ERROR", "Sem conexão com o Firebase. Verifique a internet e tente de novo.", 0);
+    default:
+      return firebaseError(error);
+  }
+}
+
+// The reset e-mail's button ("Continuar") brings the person back to the DevLife login. The address must be among the
+// project's authorized domains in the Firebase console (localhost and the project's own domains already are).
 export async function requestPasswordReset(email: string): Promise<void> {
   try {
-    await sendPasswordResetEmail(getFirebase().auth, email.trim());
+    await sendPasswordResetEmail(getFirebase().auth, email.trim(), {
+      url: `${window.location.origin}/login`,
+      handleCodeInApp: false,
+    });
   } catch (error) {
-    const code = (error as { code?: string } | null)?.code;
-
     // Said the same way whether the address has an account or not: nobody learns who is registered.
-    if (code === "auth/user-not-found" || code === "auth/invalid-email") {
+    if ((error as { code?: string } | null)?.code === "auth/user-not-found") {
       return;
     }
 
-    throw firebaseError(error);
+    throw passwordResetFailure(error);
   }
 }
 

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { paths } from "../../routes";
+import { paths, routePatterns } from "../../routes";
 import Login from "./Login";
 
 // What runs before anyone is signed in: the login page and nothing else. The
@@ -13,6 +13,9 @@ export default function LoginApp() {
   return (
     <Routes>
       <Route path={paths.login} element={<Login />} />
+
+      {/* The old recovery address: nobody is signed in, so it opens the public "Esqueci minha senha". */}
+      <Route path={routePatterns.removedRecovery} element={<Navigate to={paths.forgotPassword} replace />} />
 
       <Route
         path="*"

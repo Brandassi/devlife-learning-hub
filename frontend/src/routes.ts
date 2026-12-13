@@ -60,6 +60,8 @@ export const paths = {
   session: routePatterns.session,
   login: routePatterns.login,
   accountSecurity: routePatterns.accountSecurity,
+  // The public screen of "Esqueci minha senha"; the old /recovery address leads here.
+  forgotPassword: `${routePatterns.login}?view=forgot`,
   platform: routePatterns.platform,
   platformAnalytics: routePatterns.platformAnalytics,
   users: routePatterns.users,

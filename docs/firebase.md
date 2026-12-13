@@ -58,7 +58,10 @@ a reload), caches `/assets/**` for a year and `index.html` not at all, and ignor
   rules only accept a profile with `role: STUDENT`, `status: ACTIVE`, `createdBy: null`.
 * **Sign-in** is by **e-mail** (the username is a profile field; looking up an e-mail by username would expose it).
   *Lembrar sessão* chooses `local` or `session` persistence. A wrong e-mail or password says the same thing.
-* **Password recovery** (*Esqueci minha senha*) sends Firebase's reset e-mail and never says whether the address exists.
+* **Password recovery** (*Esqueci minha senha*) sends Firebase's reset e-mail and never says whether the address exists. The
+  new password is set on Firebase's own page (the project has no custom action handler) and its *Continuar* button returns
+  to `<site>/login`; that domain must be listed under *Authentication → Settings → Authorized domains*. The old `/recovery`
+  address opens `/login?view=forgot` (or *Minha conta → Segurança* when signed in).
 * **Sign-out** ends the Firebase session, drops the cached profile and goes to `/login`.
 * **Changing accounts in one browser.** Each account's learning data is set aside under its `uid` and brought back at
   its next sign-in (`platform/ownership`), the page reloads on every sign-in/out, and another tab signing in as someone

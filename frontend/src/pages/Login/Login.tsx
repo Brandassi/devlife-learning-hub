@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import AuthShell from "../../components/auth/AuthShell";
+import AuthViewLinks from "../../components/auth/AuthViewLinks";
+import type { AuthView } from "../../components/auth/AuthViewLinks";
 import CreateAccountForm from "../../components/auth/CreateAccountForm";
 import ForgotPasswordPanel from "../../components/auth/ForgotPasswordPanel";
 import SignInForm from "../../components/auth/SignInForm";
@@ -17,7 +19,7 @@ export default function Login() {
   const [retrying, setRetrying] = useState(false);
   // Creating an account and recovering a password are offered where there is a server that can do them (Firebase).
   const firebase = persistenceConfig.mode === "firebase";
-  const [view, setView] = useState<"signin" | "create" | "forgot">("signin");
+  const [view, setView] = useState<AuthView>(firebase && params.get("view") === "forgot" ? "forgot" : "signin");
   const title = view === "create" ? "Criar conta" : view === "forgot" ? "Recuperar senha" : "Entrar";
 
   const unavailable =
@@ -79,20 +81,9 @@ export default function Login() {
 
           {view === "signin" && <SignInForm next={next} />}
           {firebase && view === "create" && <CreateAccountForm next={next} />}
-          {firebase && view === "forgot" && <ForgotPasswordPanel onDone={() => setView("signin")} />}
+          {firebase && view === "forgot" && <ForgotPasswordPanel />}
 
-          {firebase && (
-            <p className="auth-card__lead" data-testid="login-firebase-links">
-              {view === "signin" ? (
-                <>
-                  <Button type="button" size="sm" variant="neutral" subtle onClick={() => setView("forgot")}>Esqueci minha senha</Button>{" "}
-                  <Button type="button" size="sm" variant="neutral" subtle onClick={() => setView("create")}>Criar conta</Button>
-                </>
-              ) : (
-                <Button type="button" size="sm" variant="neutral" subtle onClick={() => setView("signin")}>Já tenho conta</Button>
-              )}
-            </p>
-          )}
+          {firebase && <AuthViewLinks view={view} onChange={setView} />}
 
           {persistenceConfig.mode === "local" && (
             <p className="auth-card__lead" data-testid="login-local-hint">

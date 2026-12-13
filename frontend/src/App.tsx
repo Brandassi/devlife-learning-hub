@@ -44,9 +44,12 @@ export default function App() {
         />
 
         {/* Pages that no longer exist (the data lives in Firebase): old bookmarks go to the Platform. */}
-        {[routePatterns.removedBackup, routePatterns.removedDevices, routePatterns.removedRecovery, routePatterns.removedSync].map((path) => (
+        {[routePatterns.removedBackup, routePatterns.removedDevices, routePatterns.removedSync].map((path) => (
           <Route key={path} path={path} element={<Navigate to={paths.platform} replace />} />
         ))}
+
+        {/* Somebody signed in who opens the old recovery address changes the password in Minha conta. */}
+        <Route path={routePatterns.removedRecovery} element={<Navigate to={paths.accountSecurity} replace />} />
 
         <Route
           path={routePatterns.graph}

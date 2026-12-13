@@ -11,7 +11,7 @@ Registro do andamento de cada passo. Atualizar **no mesmo commit** do passo.
 
 | Passo | Descrição | Status | Commit Hash | Nota de Validação |
 |-------|-----------|--------|-------------|-------------------|
-| 1 | P0 · Alterar minha senha - Mover botão de Visão de Gestão para Minha conta -> Segurança. Usar reautenticação e updatePassword do Firebase. | Pendente | — | — |
+| 1 | P0 · Alterar minha senha - Mover botão de Visão de Gestão para Minha conta -> Segurança. Usar reautenticação e updatePassword do Firebase. | Concluído | 94e16b98 | Nova página Minha conta → Segurança (/account/security, todos os perfis; link no menu da conta). Removidos botão/modal da Visão de Gestão (agora só um link). Validado: tsc, eslint e vite build OK; test:contract 278/278; test:rules (emuladores Auth+Firestore) 47/47, incluindo teste novo (senha atual errada recusada, senha fraca, outra conta recusada, espaços preservados, login com a nova senha). Não validado: teste manual no navegador. |
 | 2 | P0 · Esqueci minha senha - Testar com e-mail controlado, unificar caminhos de volta e usar fluxo custom custom-email-handler se personalizado. | Pendente | — | — |
 | 3 | P0 · Administração de contas - Substituir criação/exclusão administrativa por autocadastro e desativação no plano gratuito. | Pendente | — | — |
 | 4 | P0 · Papéis e configuração - Alinhar matriz de acessos (Aluno, Moderador, Gestor, Admin), rotas e Firestore rules. | Pendente | — | — |

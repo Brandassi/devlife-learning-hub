@@ -1,6 +1,6 @@
 import type { PlatformSession, UserRole } from "../identity/identity";
-import { LOGIN_PATH } from "../identity/identity";
 import { canAccessRoute } from "../identity/permissions";
+import { safeInternalPath } from "../auth/postLoginRedirect";
 
 // The experience a person gets once they are in. There is one app and one login;
 // the role decides what the app shows:
@@ -43,10 +43,10 @@ export function startingPointFor(mode: ExperienceMode): string {
 // After signing in: the page the person was trying to reach, when it is one of
 // this app's own and their role allows it; otherwise the mode's starting point.
 export function destinationAfterSignIn(session: Pick<PlatformSession, "role" | "permissions">, next: string | null): string {
-  const internal = next !== null && next.startsWith("/") && !next.startsWith("//") && !next.startsWith(LOGIN_PATH);
+  const internal = safeInternalPath(next);
 
-  if (internal && next !== "/" && canAccessRoute(session, next.split(/[?#]/)[0])) {
-    return next;
+  if (internal !== null && internal !== "/" && canAccessRoute(session, internal.split(/[?#]/)[0])) {
+    return internal;
   }
 
   return startingPointFor(experienceModeFor(session.role));

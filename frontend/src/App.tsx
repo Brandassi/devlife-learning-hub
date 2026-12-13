@@ -1,10 +1,10 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
 import NotFound from "./components/ui/NotFound";
 import RouteGuard from "./components/auth/RouteGuard";
 import { useAuth } from "./hooks/useAuth";
-import { startingPointFor } from "./platform/experience/experienceMode";
+import { destinationAfterSignIn } from "./platform/experience/experienceMode";
 import { paths, routePatterns } from "./routes";
 
 import AccountSecurity from "./pages/Account/AccountSecurity";
@@ -31,7 +31,8 @@ import StudyNotesView from "./pages/StudyNotes/StudyNotesView";
 import DrillCardsView from "./pages/DrillCards/DrillCardsView";
 
 export default function App() {
-  const { mode } = useAuth();
+  const { session } = useAuth();
+  const location = useLocation();
 
   return (
     <MainLayout>
@@ -40,7 +41,7 @@ export default function App() {
         {/* Somebody already signed in has no use for the login page. */}
         <Route
           path={routePatterns.login}
-          element={<Navigate to={mode ? startingPointFor(mode) : paths.home} replace />}
+          element={<Navigate to={destinationAfterSignIn(session, new URLSearchParams(location.search).get("next"))} replace />}
         />
 
         {/* Pages that no longer exist (the data lives in Firebase): old bookmarks go to the Platform. */}

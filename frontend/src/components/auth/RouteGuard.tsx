@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { canAccessRoute, isManager } from "../../platform/identity/permissions";
+import { fullPathOf, loginAddressFor } from "../../platform/auth/postLoginRedirect";
 import { paths } from "../../routes";
 import Forbidden from "./Forbidden";
 
@@ -15,9 +16,7 @@ export default function RouteGuard() {
   const location = useLocation();
 
   if (!signedIn) {
-    const next = encodeURIComponent(`${location.pathname}${location.search}`);
-
-    return <Navigate to={`${paths.login}?next=${next}`} replace />;
+    return <Navigate to={loginAddressFor(fullPathOf(location))} replace />;
   }
 
   if (isManager(session) && !canAccessRoute(session, location.pathname)) {

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { fullPathOf, loginAddressFor } from "../../platform/auth/postLoginRedirect";
 import { paths, routePatterns } from "../../routes";
 import Login from "./Login";
 
@@ -8,7 +9,6 @@ import Login from "./Login";
 // server has accepted a session.
 export default function LoginApp() {
   const location = useLocation();
-  const next = `${location.pathname}${location.search}`;
 
   return (
     <Routes>
@@ -17,15 +17,8 @@ export default function LoginApp() {
       {/* The old recovery address: nobody is signed in, so it opens the public "Esqueci minha senha". */}
       <Route path={routePatterns.removedRecovery} element={<Navigate to={paths.forgotPassword} replace />} />
 
-      <Route
-        path="*"
-        element={
-          <Navigate
-            to={next === "/" ? paths.login : `${paths.login}?next=${encodeURIComponent(next)}`}
-            replace
-          />
-        }
-      />
+      {/* Any other address: the login, remembering the whole of it (path, query and hash) to come back to. */}
+      <Route path="*" element={<Navigate to={loginAddressFor(fullPathOf(location))} replace />} />
     </Routes>
   );
 }

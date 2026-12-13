@@ -29,6 +29,8 @@ export const routePatterns = {
   timeline: "/timeline",
   session: "/session",
   login: "/login",
+  // Minha conta → Segurança: every signed-in person.
+  accountSecurity: "/account/security",
   // The Platform Control Center (administrators only).
   platform: "/platform",
   platformAnalytics: "/platform/analytics",
@@ -57,6 +59,7 @@ export const paths = {
   timeline: routePatterns.timeline,
   session: routePatterns.session,
   login: routePatterns.login,
+  accountSecurity: routePatterns.accountSecurity,
   platform: routePatterns.platform,
   platformAnalytics: routePatterns.platformAnalytics,
   users: routePatterns.users,

@@ -3,11 +3,14 @@ import {
   browserSessionPersistence,
   createUserWithEmailAndPassword,
   deleteUser,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
+  updatePassword,
 } from "firebase/auth";
 import type { User as FirebaseUser } from "firebase/auth";
 import { doc, getDoc, onSnapshot, setDoc, updateDoc, writeBatch } from "firebase/firestore";
@@ -253,6 +256,48 @@ export async function requestPasswordReset(email: string): Promise<void> {
     }
 
     throw firebaseError(error);
+  }
+}
+
+// What the person is told when changing their own password fails.
+function passwordChangeError(error: unknown): ApiError {
+  const code = typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : "";
+
+  switch (code) {
+    case "auth/wrong-password":
+    case "auth/invalid-credential":
+      return new ApiError("BAD_CREDENTIALS", "A senha atual está incorreta.", 401, "currentPassword");
+    case "auth/weak-password":
+      return new ApiError("VALIDATION", "A nova senha é fraca. Use pelo menos 8 caracteres.", 400, "password");
+    case "auth/too-many-requests":
+      return new ApiError("TOO_MANY_REQUESTS", "Muitas tentativas. Aguarde alguns minutos e tente de novo.", 429);
+    case "auth/network-request-failed":
+      return new ApiError("NETWORK_ERROR", "Sem conexão com o Firebase. Verifique a internet e tente de novo.", 0);
+    case "auth/requires-recent-login":
+      return new ApiError("REAUTH_REQUIRED", "Por segurança, saia e entre de novo na sua conta antes de trocar a senha.", 401);
+    default:
+      return firebaseError(error);
+  }
+}
+
+// The signed-in person changes their own password: the current one is checked again first (reauthentication), and the
+// passwords are used exactly as typed, spaces included.
+export async function changeOwnFirebasePassword(currentPassword: string, newPassword: string): Promise<void> {
+  const user = getFirebase().auth.currentUser;
+
+  if (user === null || !user.email) {
+    throw new ApiError("UNAUTHENTICATED", "Entre novamente para continuar.", 401);
+  }
+
+  if (currentPassword === "") {
+    throw new ApiError("VALIDATION", "Informe a senha atual.", 400, "currentPassword");
+  }
+
+  try {
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, currentPassword));
+    await updatePassword(user, newPassword);
+  } catch (error) {
+    throw passwordChangeError(error);
   }
 }
 

@@ -80,7 +80,14 @@ const ADMIN_ROUTES: readonly string[] = [
 
 const isUnder = (path: string, root: string): boolean => path === root || path.startsWith(`${root}/`);
 
+// Minha conta: open to every signed-in role, the manager included.
+export const isAccountRoute = (path: string): boolean => isUnder(path, routePatterns.accountSecurity);
+
 export function canAccessRoute(session: RoleHolder, path: string): boolean {
+  if (isAccountRoute(path)) {
+    return true;
+  }
+
   if (isManager(session)) {
     return isUnder(path, routePatterns.manager) || path === routePatterns.glossary;
   }

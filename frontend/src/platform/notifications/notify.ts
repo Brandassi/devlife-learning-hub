@@ -93,7 +93,7 @@ export const notify = {
 
   passwordUpdated() {
     toast.success("Senha atualizada", {
-      description: "Sua nova senha foi salva com segurança no banco de dados.",
+      description: "Sua senha foi alterada com sucesso.",
       duration: SHORT,
     });
   },

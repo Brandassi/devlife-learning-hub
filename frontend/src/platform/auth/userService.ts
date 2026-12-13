@@ -1,4 +1,5 @@
-import { api } from "./authClient";
+import { api, ApiError } from "./authClient";
+import { isFirebaseMode } from "../../persistence/config";
 import { fullName } from "../identity/identity";
 import type { User, UserRole } from "../identity/identity";
 import { notify } from "../notifications/notify";
@@ -175,17 +176,30 @@ export type {
   SaveManagerFeedbackInput,
 } from "../../services/managerService";
 
+// The signed-in person's own password. On Firebase it is reauthenticated with the current password and changed by the
+// SDK (never through the administrative "users/{id}" call); the other modes keep asking the server.
 export async function updateOwnPassword(
   userId: string,
+  currentPassword: string,
   newPassword: string,
   confirmPassword: string,
-): Promise<User> {
-  const { user } = await api<{ user: User }>(`users/${encodeURIComponent(userId)}`, {
-    method: "PUT",
-    body: { password: newPassword, confirmPassword },
-  });
+): Promise<void> {
+  if (isFirebaseMode()) {
+    const { getFirebase } = await import("../firebase/firebaseApp");
+
+    if (getFirebase().auth.currentUser?.uid !== userId) {
+      throw new ApiError("FORBIDDEN", "Só é possível trocar a senha da própria conta.", 403);
+    }
+
+    await (await import("./firebaseAuthService")).changeOwnFirebasePassword(currentPassword, newPassword);
+  } else {
+    await api<{ user: User }>(`users/${encodeURIComponent(userId)}`, {
+      method: "PUT",
+      body: { password: newPassword, confirmPassword },
+    });
+  }
+
   notify.passwordUpdated();
-  return user;
 }
 
 export function reportUserFailure(error: unknown): string {

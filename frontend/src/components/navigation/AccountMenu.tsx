@@ -1,8 +1,10 @@
-import { LogOut } from "lucide-react";
+import { KeyRound, LogOut } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { signOut } from "../../platform/auth/sessionService";
 import { fullName } from "../../platform/identity/identity";
+import { paths } from "../../routes";
 import { getActiveCourse, subscribeActiveCourse } from "../../services/courseService";
 import { roleLabels } from "../platform/permissionLabels";
 
@@ -41,6 +43,15 @@ export default function AccountMenu() {
             {roleLabels[session.role]} · {activeCourseTitle}
           </span>
         </div>
+
+        <Link
+          to={paths.accountSecurity}
+          className="account__signout"
+          aria-label="Minha conta: segurança"
+          title="Minha conta: segurança"
+        >
+          <KeyRound size={16} strokeWidth={1.6} aria-hidden="true" />
+        </Link>
 
         <button type="button" className="account__signout" onClick={() => void signOut()} aria-label="Sair" title="Sair">
           <LogOut size={16} strokeWidth={1.6} aria-hidden="true" />

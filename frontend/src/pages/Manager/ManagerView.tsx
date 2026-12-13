@@ -7,8 +7,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
-  Eye,
-  EyeOff,
   FileCheck2,
   GraduationCap,
   History,
@@ -21,7 +19,6 @@ import {
   ShieldCheck,
   Target,
   Users,
-  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -46,7 +43,6 @@ import {
   reportUserFailure,
   saveManagerFeedback,
   updateFeedbackStatus,
-  updateOwnPassword,
 } from "../../platform/auth/userService";
 import type { ManagerFeedbackRecord, RemoteUserProgress } from "../../platform/auth/userService";
 import { fullName } from "../../platform/identity/identity";
@@ -314,14 +310,6 @@ export default function ManagerView() {
   const [savingFeedback, setSavingFeedback] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
 
-  // Password Change Modal state
-  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [savingPassword, setSavingPassword] = useState(false);
   const [challengeRevision, setChallengeRevision] = useState(0);
 
   useEffect(() => {
@@ -504,53 +492,6 @@ export default function ManagerView() {
       await refreshFeedbackForSelected();
     } catch (error) {
       reportUserFailure(error);
-    }
-  }
-
-  const canSavePassword =
-    newPassword.trim().length >= 8 &&
-    confirmPassword.trim().length >= 8 &&
-    newPassword === confirmPassword;
-
-  function closePasswordModal() {
-    setPasswordModalOpen(false);
-    setNewPassword("");
-    setConfirmPassword("");
-    setShowNewPassword(false);
-    setShowConfirmPassword(false);
-    setPasswordError(null);
-  }
-
-  async function handleUpdatePassword(event: FormEvent) {
-    event.preventDefault();
-    setPasswordError(null);
-
-    const trimmedNew = newPassword.trim();
-    const trimmedConfirm = confirmPassword.trim();
-
-    if (!trimmedNew || !trimmedConfirm) {
-      setPasswordError("Preencha a nova senha e a confirmação antes de salvar.");
-      return;
-    }
-
-    if (trimmedNew.length < 8) {
-      setPasswordError("A nova senha deve ter pelo menos 8 caracteres.");
-      return;
-    }
-
-    if (trimmedNew !== trimmedConfirm) {
-      setPasswordError("A confirmação de senha não confere com a nova senha.");
-      return;
-    }
-
-    setSavingPassword(true);
-    try {
-      await updateOwnPassword(session.userId, trimmedNew, trimmedConfirm);
-      closePasswordModal();
-    } catch (error) {
-      setPasswordError(reportUserFailure(error));
-    } finally {
-      setSavingPassword(false);
     }
   }
 
@@ -741,18 +682,9 @@ export default function ManagerView() {
                 {trainingStatus}
               </span>
 
-              <Button
-                variant="neutral"
-                onClick={() => {
-                  setPasswordError(null);
-                  setNewPassword("");
-                  setConfirmPassword("");
-                  setPasswordModalOpen(true);
-                }}
-                className="manager-password-btn"
-              >
+              <Button to={paths.accountSecurity} variant="neutral" className="manager-password-btn">
                 <KeyRound size={16} strokeWidth={1.8} aria-hidden="true" />
-                Alterar Minha Senha
+                Minha conta · Segurança
               </Button>
 
               <Button
@@ -1189,148 +1121,6 @@ export default function ManagerView() {
         </section>
       </div>
 
-      {passwordModalOpen && (
-        <div className="course-modal-overlay" role="presentation">
-          <button
-            type="button"
-            className="course-modal-backdrop"
-            aria-label="Fechar modal de senha"
-            onClick={closePasswordModal}
-          />
-          <div
-            className="course-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="manager-password-modal-title"
-          >
-            <header className="course-modal__header">
-              <div>
-                <span className="eyebrow">Segurança da Conta</span>
-                <h2 id="manager-password-modal-title" className="course-modal__title">
-                  Alterar Minha Senha
-                </h2>
-              </div>
-
-              <button
-                type="button"
-                className="course-modal__close"
-                onClick={closePasswordModal}
-                aria-label="Fechar"
-              >
-                <X size={18} strokeWidth={1.8} aria-hidden="true" />
-              </button>
-            </header>
-
-            <form
-              className="course-modal__form"
-              onSubmit={handleUpdatePassword}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && !canSavePassword) {
-                  event.preventDefault();
-                }
-              }}
-              noValidate
-            >
-              <div className="field">
-                <label className="field__label" htmlFor="manager-new-password">
-                  Nova Senha
-                </label>
-                <div className="field__control">
-                  <input
-                    id="manager-new-password"
-                    className="field__input"
-                    type={showNewPassword ? "text" : "password"}
-                    autoComplete="off"
-                    placeholder="Pelo menos 8 caracteres"
-                    value={newPassword}
-                    onChange={(event) => setNewPassword(event.target.value)}
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    className="field__toggle"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setShowNewPassword((v) => !v);
-                    }}
-                    aria-label={showNewPassword ? "Ocultar senha" : "Mostrar senha"}
-                    aria-pressed={showNewPassword}
-                  >
-                    {showNewPassword ? (
-                      <EyeOff size={16} strokeWidth={1.6} />
-                    ) : (
-                      <Eye size={16} strokeWidth={1.6} />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="field">
-                <label className="field__label" htmlFor="manager-confirm-password">
-                  Confirmar Nova Senha
-                </label>
-                <div className="field__control">
-                  <input
-                    id="manager-confirm-password"
-                    className="field__input"
-                    type={showConfirmPassword ? "text" : "password"}
-                    autoComplete="off"
-                    placeholder="Repita a nova senha para habilitar o salvamento"
-                    value={confirmPassword}
-                    onChange={(event) => setConfirmPassword(event.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="field__toggle"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      setShowConfirmPassword((v) => !v);
-                    }}
-                    aria-label={showConfirmPassword ? "Ocultar confirmação" : "Mostrar confirmação"}
-                    aria-pressed={showConfirmPassword}
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff size={16} strokeWidth={1.6} />
-                    ) : (
-                      <Eye size={16} strokeWidth={1.6} />
-                    )}
-                  </button>
-                </div>
-                {newPassword.length > 0 && confirmPassword.length > 0 && newPassword !== confirmPassword && (
-                  <p className="field__error" role="alert">
-                    As senhas digitadas ainda não conferem.
-                  </p>
-                )}
-              </div>
-
-              {passwordError && (
-                <p className="auth-form__error" role="alert">
-                  {passwordError}
-                </p>
-              )}
-
-              <div className="course-modal__actions">
-                <Button
-                  type="button"
-                  variant="neutral"
-                  onClick={closePasswordModal}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  disabled={savingPassword || !canSavePassword}
-                >
-                  {savingPassword ? "Atualizando…" : "Salvar e Confirmar Senha"}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
       {reportData && <ExecutiveReport data={reportData} />}
     </main>
   );

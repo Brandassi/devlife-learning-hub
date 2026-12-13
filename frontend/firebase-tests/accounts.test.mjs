@@ -158,3 +158,20 @@ test("a manager follows collaborators, writes feedback, and the collaborator ack
   assert.equal(acknowledged.studentReply, "Tenho uma dúvida sobre Spring");
   await assert.rejects(() => manager.saveManagerFeedback({ studentId: alice.uid, goal: "Auto-direção" }), (error) => error.code === "FORBIDDEN");
 });
+
+test("someone changes their own password with reauthentication: a wrong current password is refused and spaces are kept", async () => {
+  const eve = await person("Eva");
+  const spaced = " nova senha 2 ";
+
+  await assert.rejects(() => users.updateOwnPassword(eve.uid, "senha-errada-9", "outra-senha-3", "outra-senha-3"), (error) => error.code === "BAD_CREDENTIALS" && error.field === "currentPassword");
+  await assert.rejects(() => users.updateOwnPassword(eve.uid, "", "outra-senha-3", "outra-senha-3"), (error) => error.field === "currentPassword");
+  await assert.rejects(() => users.updateOwnPassword(eve.uid, "senha-forte-1", "123", "123"), (error) => error.code === "VALIDATION" && error.field === "password");
+  await assert.rejects(() => users.updateOwnPassword("outro-uid", "senha-forte-1", "outra-senha-3", "outra-senha-3"), (error) => error.code === "FORBIDDEN");
+
+  await users.updateOwnPassword(eve.uid, "senha-forte-1", spaced, spaced);
+  await accounts.signOutOfFirebase();
+
+  await assert.rejects(() => signInAs(eve.email), (error) => error.code === "BAD_CREDENTIALS");
+  await assert.rejects(() => accounts.signInWithFirebase(eve.email, spaced.trim(), false), (error) => error.code === "BAD_CREDENTIALS");
+  assert.equal((await accounts.signInWithFirebase(eve.email, spaced, false)).user.id, eve.uid, "the new password is exactly what was typed");
+});

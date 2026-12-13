@@ -7,6 +7,7 @@ import { useAuth } from "./hooks/useAuth";
 import { startingPointFor } from "./platform/experience/experienceMode";
 import { paths, routePatterns } from "./routes";
 
+import AccountSecurity from "./pages/Account/AccountSecurity";
 import Home from "./pages/Home/Home";
 import Courses from "./pages/Courses/Courses";
 import Journey from "./pages/Journey/Journey";
@@ -129,6 +130,11 @@ export default function App() {
           <Route
             path={routePatterns.drillCards}
             element={<DrillCardsView />}
+          />
+
+          <Route
+            path={routePatterns.accountSecurity}
+            element={<AccountSecurity />}
           />
 
           <Route

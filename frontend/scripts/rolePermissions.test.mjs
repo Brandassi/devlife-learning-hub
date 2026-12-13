@@ -191,3 +191,9 @@ test("every role gets its own experience and starting point, and a student is no
   assert.equal(experience.destinationAfterSignIn(student, "/playbook"), "/playbook");
   assert.equal(experience.destinationAfterSignIn(sessionOf("ADMIN"), "/users"), "/users");
 });
+
+test("Minha conta → Segurança is open to every signed-in role, the manager included", () => {
+  for (const role of ["STUDENT", "MODERATOR", "MANAGER", "ADMIN"]) {
+    assert.equal(permissions.canAccessRoute(sessionOf(role), "/account/security"), true, role);
+  }
+});

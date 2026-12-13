@@ -5778,6 +5778,29 @@ a.learning-path__card:hover {
   color: var(--text-primary);
 }
 
+.account-security__form {
+  max-width: 440px;
+}
+
+.account-security__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.account-security__success {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 /* Forbidden */
 .forbidden {
   display: flex;

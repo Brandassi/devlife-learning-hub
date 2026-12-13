@@ -5968,6 +5968,12 @@ a.learning-path__card:hover {
   line-height: 1.5;
 }
 
+.auth-note--success {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--text-primary);
+}
+
 .auth-banner {
   display: flex;
   flex-wrap: wrap;
@@ -6037,6 +6043,49 @@ a.learning-path__card:hover {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
+}
+
+/* A text link for the secondary moves of the login card (no box, no border). */
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.auth-back {
+  margin-bottom: 16px;
+}
+
+.auth-card__footer {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-tertiary);
+  font-size: 15px;
+  text-align: center;
+}
+
+.auth-card__footer .auth-link {
+  font-size: 15px;
 }
 
 .field {

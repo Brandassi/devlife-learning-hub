@@ -68,13 +68,13 @@ export default function SignInForm({ next, onForgotPassword }: { next: string | 
       <div className="auth-form__row">
         <label className="auth-check">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-          <span>Lembrar sessão neste dispositivo</span>
+          <span>Lembrar sessão</span>
         </label>
 
         {onForgotPassword && (
-          <Button type="button" size="sm" variant="neutral" subtle onClick={onForgotPassword}>
+          <button type="button" className="auth-link" onClick={onForgotPassword}>
             Esqueci minha senha
-          </Button>
+          </button>
         )}
       </div>
 

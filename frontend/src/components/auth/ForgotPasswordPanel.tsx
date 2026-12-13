@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import { describeApiError } from "../../platform/auth/authClient";
+import { ApiError, describeApiError } from "../../platform/auth/authClient";
 import { checkEmail } from "../../platform/auth/formRules";
 import { PASSWORD_RECOVERY_AVAILABLE, PASSWORD_RECOVERY_MESSAGE, PASSWORD_RECOVERY_SENT_MESSAGE, passwordRecovery } from "../../platform/auth/passwordRecovery";
 import Button from "../ui/Button";
@@ -12,12 +12,15 @@ import Field from "./Field";
 export default function ForgotPasswordPanel() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [failure, setFailure] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSent(false);
+    setFailure(null);
+
     const problem = checkEmail(email);
 
     setError(problem);
@@ -31,8 +34,13 @@ export default function ForgotPasswordPanel() {
     try {
       await passwordRecovery.request(email);
       setSent(true);
-    } catch (failure) {
-      setError(describeApiError(failure));
+    } catch (caught) {
+      // A problem with the address is shown at the field; anything else (no connection, too many tries) above the button.
+      if (caught instanceof ApiError && caught.field === "email") {
+        setError(caught.message);
+      } else {
+        setFailure(describeApiError(caught));
+      }
     } finally {
       setBusy(false);
     }
@@ -40,9 +48,11 @@ export default function ForgotPasswordPanel() {
 
   return (
     <form className="auth-form" onSubmit={submit} noValidate>
-      <p className="auth-note" role="status">
-        {sent ? PASSWORD_RECOVERY_SENT_MESSAGE : PASSWORD_RECOVERY_MESSAGE}
-      </p>
+      {(sent || !PASSWORD_RECOVERY_AVAILABLE) && (
+        <p className={sent ? "auth-note auth-note--success" : "auth-note"} role="status">
+          {sent ? PASSWORD_RECOVERY_SENT_MESSAGE : PASSWORD_RECOVERY_MESSAGE}
+        </p>
+      )}
 
       <Field
         label="E-mail"
@@ -56,7 +66,13 @@ export default function ForgotPasswordPanel() {
         disabled={!PASSWORD_RECOVERY_AVAILABLE}
       />
 
-      <Button type="submit" variant="neutral" fullWidth disabled={!PASSWORD_RECOVERY_AVAILABLE || busy}>
+      {failure && (
+        <p className="auth-form__error" role="alert">
+          {failure}
+        </p>
+      )}
+
+      <Button type="submit" variant="primary" fullWidth disabled={!PASSWORD_RECOVERY_AVAILABLE || busy}>
         {busy ? "Enviando…" : "Enviar instruções"}
       </Button>
     </form>

@@ -64,7 +64,7 @@ test("the recovery view of the old /recovery address has one way back, and the l
 
     const chosen = [];
     const tree = links({ view: "signin", onChange: (view) => chosen.push(view) });
-    const button = tree.props.children.props.children[2];
+    const button = tree.props.children[2];
 
     button.props.onClick();
     assert.deepEqual(chosen, ["create"]);

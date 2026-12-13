@@ -12,6 +12,7 @@ import { useRuntimeHealth } from "../../hooks/useRuntimeHealth";
 import { persistenceConfig } from "../../persistence/config";
 import { restoreSession } from "../../platform/auth/sessionService";
 import { readToken } from "../../platform/auth/tokenStore";
+import { PASSWORD_RECOVERY_AVAILABLE } from "../../platform/auth/passwordRecovery";
 
 export default function Login() {
   const [params] = useSearchParams();
@@ -55,8 +56,18 @@ export default function Login() {
     <AuthShell>
       <div className="auth-card">
         <div id="auth-panel" className="auth-card__body">
+          {view !== "signin" && <AuthViewLinks view={view} onChange={setView} />}
+
           <h2 className="auth-card__title">{title}</h2>
-          <p className="auth-card__lead">{view === "create" ? "Sua conta começa como colaborador." : "Use sua conta da Devlife."}</p>
+          <p className="auth-card__lead">
+            {view === "create"
+              ? "Sua conta começa como colaborador."
+              : view === "forgot"
+                ? PASSWORD_RECOVERY_AVAILABLE
+                  ? "Informe o e-mail da conta e enviaremos um link para criar uma nova senha."
+                  : "A recuperação de senha ainda não está disponível neste ambiente."
+                : "Use sua conta da Devlife."}
+          </p>
 
           {unavailable && (
             <div className="auth-banner" role="alert" data-testid="login-unavailable">
@@ -85,7 +96,7 @@ export default function Login() {
           {view === "create" && (local ? <LocalSignUpNotice /> : <CreateAccountForm next={next} />)}
           {view === "forgot" && <ForgotPasswordPanel />}
 
-          <AuthViewLinks view={view} onChange={setView} />
+          {view === "signin" && <AuthViewLinks view={view} onChange={setView} />}
 
           {persistenceConfig.mode === "local" && (
             <p className="auth-card__lead" data-testid="login-local-hint">

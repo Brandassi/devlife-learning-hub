@@ -4,50 +4,73 @@ Registro do andamento de cada passo. Atualizar **no mesmo commit** do passo.
 
 - Status permitido: `Pendente`, `Em Progresso`, `Concluído`.
 - Só marcar `Concluído` com o hash do commit e uma nota de validação (o que foi rodado e o resultado).
-- As descrições serão preenchidas conforme cada Sprint for detalhada (a lista oficial dos passos ainda não foi recebida).
+- Prioridades: **P0** (crítico), **P1** (importante), **P2** (acabamento).
+- Agrupamento: a Sprint 1 (passos 1–8) é a definida pela gestão; a divisão das Sprints 2 a 5 é uma proposta inicial, a confirmar com a gestora.
+
+## Sprint 1 — Conta, acesso e papéis (passos 1–8)
 
 | Passo | Descrição | Status | Commit Hash | Nota de Validação |
 |-------|-----------|--------|-------------|-------------------|
-| 1 | A definir (Sprint 1) | Pendente | — | — |
-| 2 | A definir (Sprint 1) | Pendente | — | — |
-| 3 | A definir (Sprint 1) | Pendente | — | — |
-| 4 | A definir (Sprint 1) | Pendente | — | — |
-| 5 | A definir (Sprint 1) | Pendente | — | — |
-| 6 | A definir (Sprint 1) | Pendente | — | — |
-| 7 | A definir (Sprint 1) | Pendente | — | — |
-| 8 | A definir (Sprint 1) | Pendente | — | — |
-| 9 | A definir | Pendente | — | — |
-| 10 | A definir | Pendente | — | — |
-| 11 | A definir | Pendente | — | — |
-| 12 | A definir | Pendente | — | — |
-| 13 | A definir | Pendente | — | — |
-| 14 | A definir | Pendente | — | — |
-| 15 | A definir | Pendente | — | — |
-| 16 | A definir | Pendente | — | — |
-| 17 | A definir | Pendente | — | — |
-| 18 | A definir | Pendente | — | — |
-| 19 | A definir | Pendente | — | — |
-| 20 | A definir | Pendente | — | — |
-| 21 | A definir | Pendente | — | — |
-| 22 | A definir | Pendente | — | — |
-| 23 | A definir | Pendente | — | — |
-| 24 | A definir | Pendente | — | — |
-| 25 | A definir | Pendente | — | — |
-| 26 | A definir | Pendente | — | — |
-| 27 | A definir | Pendente | — | — |
-| 28 | A definir | Pendente | — | — |
-| 29 | A definir | Pendente | — | — |
-| 30 | A definir | Pendente | — | — |
-| 31 | A definir | Pendente | — | — |
-| 32 | A definir | Pendente | — | — |
-| 33 | A definir | Pendente | — | — |
-| 34 | A definir | Pendente | — | — |
-| 35 | A definir | Pendente | — | — |
-| 36 | A definir | Pendente | — | — |
-| 37 | A definir | Pendente | — | — |
-| 38 | A definir | Pendente | — | — |
-| 39 | A definir | Pendente | — | — |
-| 40 | A definir | Pendente | — | — |
-| 41 | A definir | Pendente | — | — |
-| 42 | A definir | Pendente | — | — |
-| 43 | A definir | Pendente | — | — |
+| 1 | P0 · Alterar minha senha - Mover botão de Visão de Gestão para Minha conta -> Segurança. Usar reautenticação e updatePassword do Firebase. | Pendente | — | — |
+| 2 | P0 · Esqueci minha senha - Testar com e-mail controlado, unificar caminhos de volta e usar fluxo custom custom-email-handler se personalizado. | Pendente | — | — |
+| 3 | P0 · Administração de contas - Substituir criação/exclusão administrativa por autocadastro e desativação no plano gratuito. | Pendente | — | — |
+| 4 | P0 · Papéis e configuração - Alinhar matriz de acessos (Aluno, Moderador, Gestor, Admin), rotas e Firestore rules. | Pendente | — | — |
+| 5 | P1 · Cadastro - Explicar telefone ou torná-lo opcional, melhorar mensagens de erro e validar fluxo de e-mail duplicado. | Pendente | — | — |
+| 6 | P1 · Login e sessão - Simplificar painel de entrada, aproximar "Criar conta" e "Esqueci senha", e ajustar persistência de sessão. | Pendente | — | — |
+| 7 | P1 · Formulários de conta no celular - Otimizar teclado para e-mails, gerenciadores de senhas e garantir visualização correta de inputs. | Pendente | — | — |
+| 8 | P1 · Retorno depois do login - Preservar caminhos, query e âncora após login; redirecionar legado /recovery para local público. | Pendente | — | — |
+
+## Sprint 2 — Mobile, acessibilidade e navegação (passos 9–17)
+
+| Passo | Descrição | Status | Commit Hash | Nota de Validação |
+|-------|-----------|--------|-------------|-------------------|
+| 9 | P1 · Aula longa demais para navegar (Mobile) - Criar atalhos fixos de seção sem cobrir cabeçalho. | Pendente | — | — |
+| 10 | P1 · Conclusão e aula seguinte (Mobile) - Unificar ação de conclusão, evitar toque duplo e posicionar barra de forma não obstrutiva. | Pendente | — | — |
+| 11 | P1 · Menu feito para polegar (Mobile) - Criar navegação inferior (Início/Jornada/Praticar/Mais) e remover atalhos físicos no toque. | Pendente | — | — |
+| 12 | P1 · Menu e modais com foco (Acessibilidade) - Garantir armadilha de foco (focus trap) e retorno correto ao controle de origem. | Pendente | — | — |
+| 13 | P1 · Estouro escondido em telas de 320px (CSS/Layout) - Empilhar componentes e tabelas impedindo cortes horizontais. | Pendente | — | — |
+| 14 | P1 · Áreas de toque (Acessibilidade) - Garantir tamanho mínimo de alvo de 44x44px em ações frequentes (WCAG). | Pendente | — | — |
+| 15 | P1 · Contraste, leitura e código - Ajustar contraste de texto, status do Diário e permitir foco e rolagem por teclado nos blocos de código. | Pendente | — | — |
+| 16 | P1 · Estrutura das páginas - Resolver main duplicados, atualizar títulos dinâmicos de abas e arrumar redirecionamentos antigos. | Pendente | — | — |
+| 17 | P1 · Busca global - Indexar termos, siglas e seções da aula; implementar estados de "nenhum resultado" e fechamento por Esc. | Pendente | — | — |
+
+## Sprint 3 — Cursos, aulas e estudo (passos 18–27)
+
+| Passo | Descrição | Status | Commit Hash | Nota de Validação |
+|-------|-----------|--------|-------------|-------------------|
+| 18 | P2 · Telas grandes demais - Paginar ou usar carregamento sob demanda no Glossário, Auditoria de APIs e Playbook. | Pendente | — | — |
+| 19 | P0 · Troca de curso - Corrigir bug do curso React abrindo Java; ocultar formações sem conteúdo sustentado. | Pendente | — | — |
+| 20 | P1 · Início/Cursos - Exibir progresso real e última aula no bloco principal; isolar histórico por estudante. | Pendente | — | — |
+| 21 | P1 · Jornada, Conhecimento e índices - Organizar links e agrupar conceitos em blocos recolhíveis para evitar rolagem infinita. | Pendente | — | — |
+| 22 | P0 · Vídeo: separar mapeamento - Validar incorporação (embed) dos 116 vídeos e tratar fallback de bloqueio com link externo. | Pendente | — | — |
+| 23 | P1 · Verificação de progresso por tempo assistido - Validar se disparo automático de 98% está ativo e monitorar progresso real. | Pendente | — | — |
+| 24 | P1 · Aula e conteúdo - Esclarecer fluxos de estudo (assistir/revisar/praticar), ajustar referências antigas de Java. | Pendente | — | — |
+| 25 | P1 · Prática e Code Review - Testar persistência de respostas, feedbacks sem saltar tela e indicar que prática não conclui aula. | Pendente | — | — |
+| 26 | P1 · Notas da aula e Diário - Criar confirmação ou recurso de "desfazer" ao limpar notas e tratar concorrência de salvamento. | Pendente | — | — |
+| 27 | P1 · Fichas de Treino e Glossário - Permitir retomar do último ponto e otimizar interações por toque/hover nos tooltips. | Pendente | — | — |
+
+## Sprint 4 — Ferramentas, gestão e métricas (passos 28–36)
+
+| Passo | Descrição | Status | Commit Hash | Nota de Validação |
+|-------|-----------|--------|-------------|-------------------|
+| 28 | P1 · Sessão guiada, Coach e Linha do tempo - Tratar recarregamentos na sessão de foco e inicializar gráficos de histórico vazio. | Pendente | — | — |
+| 29 | P1 · Playbook Técnico - Organizar por temas, adicionar busca e renomear botão para "Simular saída" evitando confusão com execução real. | Pendente | — | — |
+| 30 | P1 · Simulador de Incidentes - Separar lista e detalhes no mobile, preservar filtros ao voltar e ajustar fuso UTC do Chamado do Dia. | Pendente | — | — |
+| 31 | P1 · Auditoria OpenAPI - Diferenciar simulação de Spectral de validação real e exibir contadores de checklist pendentes. | Pendente | — | — |
+| 32 | P1 · Guia, Estúdio de Gateway, tráfego e Inbox - Testar abas com deep link, rascunhos salvos e rotular simulações de tráfego. | Pendente | — | — |
+| 33 | P1 · Playground Java - Informar limitações da execução simulada, tratar erros de sintaxe e melhorar edição mobile. | Pendente | — | — |
+| 34 | P1 · Visão de Gestão e 1:1 - Testar ciclo Gestor-Aluno entre dispositivos e otimizar impressão de relatórios sem notas pessoais. | Pendente | — | — |
+| 35 | P1 · Usuários, Papéis e Plataforma no mobile - Ajustar tabelas para formatos expansíveis e manter filtros na navegação. | Pendente | — | — |
+| 36 | P1 · Métricas pessoais e do sistema - Implementar paginação/agregação para evitar queries caras no Firestore e tratar fuso horário. | Pendente | — | — |
+
+## Sprint 5 — Robustez, publicação e acabamento (passos 37–43)
+
+| Passo | Descrição | Status | Commit Hash | Nota de Validação |
+|-------|-----------|--------|-------------|-------------------|
+| 37 | P0 · Tratamento de erro do Diário - Impedir mensagem de "Salvo" se a gravação local falhar; criar tabela de status de sincronização. | Pendente | — | — |
+| 38 | P0 · Offline e volta da internet - Conciliar dados ao reconectar, evitar duplicações e alertar o usuário sobre dados pendentes. | Pendente | — | — |
+| 39 | P1 · Carregamento inicial - Otimizar code-splitting e carregar bundles pesados de gestão e laboratórios sob demanda. | Pendente | — | — |
+| 40 | P1 · Erros e espera - Padronizar layouts de erro de rede e permissão sem quebrar a renderização da aula por falhas parciais. | Pendente | — | — |
+| 41 | P1 · Fonte de verdade e publicação - Exibir a versão/commit em uso no rodapé técnico e testar recarregamento de caminhos profundos. | Pendente | — | — |
+| 42 | P1 · Regressão automatizada - Configurar verificações básicas de lint/build e usar dados conhecidos nos emuladores locais. | Pendente | — | — |
+| 43 | P2 · Acabamento visual - Padronizar termos, espaçamentos, rótulos e botões principais de navegação nos dois temas (claro/escuro). | Pendente | — | — |

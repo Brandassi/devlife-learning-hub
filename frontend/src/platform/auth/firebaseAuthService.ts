@@ -310,7 +310,7 @@ export function passwordResetFailure(error: unknown): ApiError {
 export async function requestPasswordReset(email: string): Promise<void> {
   try {
     await sendPasswordResetEmail(getFirebase().auth, email.trim(), {
-      url: `${window.location.origin}/login`,
+      url: `${window.location.origin}/login?reset=1`,
       handleCodeInApp: false,
     });
   } catch (error) {

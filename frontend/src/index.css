@@ -5957,6 +5957,45 @@ a.learning-path__card:hover {
   line-height: 1.45;
 }
 
+.auth-alert {
+  --tone: var(--danger);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.auth-alert > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--tone);
+}
+
+.auth-alert[data-kind="blocked"] {
+  --tone: var(--warning);
+}
+
+.auth-alert[data-kind="offline"] {
+  --tone: var(--text-tertiary);
+}
+
+.auth-alert__title {
+  display: block;
+  color: var(--tone);
+  font-weight: 600;
+}
+
+.auth-alert__message {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+}
+
 .auth-note {
   margin: 0;
   padding: 12px 14px;

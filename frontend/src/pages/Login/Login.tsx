@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import AuthShell from "../../components/auth/AuthShell";
 import AuthViewLinks from "../../components/auth/AuthViewLinks";
-import type { AuthView } from "../../components/auth/AuthViewLinks";
+import { searchForView, viewFromSearch } from "../../components/auth/authView";
+import type { AuthView } from "../../components/auth/authView";
 import LocalSignUpNotice from "../../components/auth/LocalSignUpNotice";
 import CreateAccountForm from "../../components/auth/CreateAccountForm";
 import ForgotPasswordPanel from "../../components/auth/ForgotPasswordPanel";
@@ -11,18 +12,29 @@ import Button from "../../components/ui/Button";
 import { useRuntimeHealth } from "../../hooks/useRuntimeHealth";
 import { persistenceConfig } from "../../persistence/config";
 import { restoreSession } from "../../platform/auth/sessionService";
+import { notify } from "../../platform/notifications/notify";
 import { readToken } from "../../platform/auth/tokenStore";
 import { PASSWORD_RECOVERY_AVAILABLE } from "../../platform/auth/passwordRecovery";
 
 export default function Login() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const next = params.get("next");
   const runtime = useRuntimeHealth();
   const [retrying, setRetrying] = useState(false);
   // "Criar conta" and "Esqueci minha senha" are always offered; where a mode cannot do them (the local demo accounts) the
   // screen says so instead of hiding the way in.
   const local = persistenceConfig.mode === "local";
-  const [view, setView] = useState<AuthView>(params.get("view") === "forgot" ? "forgot" : "signin");
+  // The view lives in the address (/login?view=forgot): Back returns to the previous view and a reload stays put.
+  const view = viewFromSearch(params);
+  const setView = (target: AuthView) => setParams(searchForView(params, target));
+  // The password was just reset on Firebase's page and its "Continuar" brought the person back here.
+  const justReset = view === "signin" && params.get("reset") === "1";
+
+  useEffect(() => {
+    if (justReset) {
+      notify.passwordResetDone();
+    }
+  }, [justReset]);
   const title = view === "create" ? "Criar conta" : view === "forgot" ? "Recuperar senha" : "Entrar";
 
   const unavailable =
@@ -90,6 +102,12 @@ export default function Login() {
                     : `${runtime.url}`}
               </p>
             </div>
+          )}
+
+          {justReset && (
+            <p className="auth-note auth-note--success" role="status" data-testid="login-password-reset">
+              Senha redefinida. Entre com a nova senha.
+            </p>
           )}
 
           {view === "signin" && <SignInForm next={next} onForgotPassword={() => setView("forgot")} />}

@@ -213,7 +213,7 @@ test("password recovery: a valid e-mail sends the reset link back to the DevLife
   const [sent] = await resetCodesOf(fran.email);
 
   assert.ok(sent, "the emulator recorded the reset e-mail");
-  assert.equal(new URL(sent.oobLink).searchParams.get("continueUrl"), "http://127.0.0.1:5173/login", "Continuar leads back to the DevLife login");
+  assert.equal(new URL(sent.oobLink).searchParams.get("continueUrl"), "http://127.0.0.1:5173/login?reset=1", "Continuar leads back to the DevLife login, which says the password was reset");
 
   const applied = await fetch(`${EMULATOR_AUTH}/identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=fake`, {
     method: "POST",
@@ -340,4 +340,32 @@ test("fields the profile rules would refuse are rejected before any Firebase acc
   await assert.rejects(() => signUp({ username: "a b", email }), (error) => error.code === "VALIDATION" && error.field === "username");
   await assert.rejects(() => signUp({ username: `longo${unique()}`, email, firstName: "N".repeat(81) }), (error) => error.field === "firstName");
   assert.equal(await authUserOf(email), null);
+});
+
+test("signing out leaves none of the person's progress or notes in the browser's active keys, and the next person sees none of it", async () => {
+  const sessionService = await vite.ssrLoadModule("/src/platform/auth/sessionService.ts");
+  const ownership = await vite.ssrLoadModule("/src/platform/ownership/localOwnership.ts");
+  const ana = await person("Ana");
+  const store = globalThis.window.localStorage;
+
+  ownership.bindLocalDataToUser({ id: ana.uid, role: "STUDENT", createdBy: null }, store);
+  store.setItem("devlife.progress.v2", '{"tag":"ana"}');
+  store.setItem("notes:java-vars", "nota da ana");
+  await signInAs(ana.email);
+  await sessionService.restoreSession();
+  await sessionService.signOut();
+
+  assert.equal(store.getItem("devlife.progress.v2"), null);
+  assert.equal(store.getItem("notes:java-vars"), null);
+  assert.equal(firebase.getFirebase().auth.currentUser, null);
+
+  const bruno = await person("Bruno");
+
+  assert.equal(ownership.bindLocalDataToUser({ id: bruno.uid, role: "STUDENT", createdBy: null }, store).result, "fresh");
+  assert.equal(store.getItem("devlife.progress.v2"), null, "the next person starts with nothing of the first one's");
+  assert.equal(store.getItem("notes:java-vars"), null);
+
+  ownership.setAsideLocalData(store, null);
+  ownership.bindLocalDataToUser({ id: ana.uid, role: "STUDENT", createdBy: null }, store);
+  assert.equal(store.getItem("notes:java-vars"), "nota da ana", "and the first person finds their own data again");
 });

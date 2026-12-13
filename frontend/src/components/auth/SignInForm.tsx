@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { persistenceConfig } from "../../persistence/config";
-import { describeApiError } from "../../platform/auth/authClient";
+import { ApiError, describeApiError } from "../../platform/auth/authClient";
 import { enterApp, signIn } from "../../platform/auth/authenticationService";
-import { notify } from "../../platform/notifications/notify";
 import Button from "../ui/Button";
+import AuthAlert from "./AuthAlert";
+import { classifyAuthFailure } from "./authFailure";
+import type { AuthFailureKind } from "./authFailure";
 import Field from "./Field";
 
 // One form for everyone: the same fields whether the person is an administrator
@@ -12,9 +14,10 @@ import Field from "./Field";
 export default function SignInForm({ next, onForgotPassword }: { next: string | null; onForgotPassword?: () => void }) {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(true);
+  // Staying signed in on a device is something the person chooses: the box starts unchecked.
+  const [remember, setRemember] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [failure, setFailure] = useState<string | null>(null);
+  const [failure, setFailure] = useState<{ kind: AuthFailureKind; message: string } | null>(null);
   const [missing, setMissing] = useState<{ identifier?: string; password?: string }>({});
 
   async function submit(event: FormEvent) {
@@ -37,10 +40,7 @@ export default function SignInForm({ next, onForgotPassword }: { next: string | 
     try {
       enterApp(await signIn({ identifier: identifier.trim(), password, remember }), next);
     } catch (error) {
-      const message = describeApiError(error);
-
-      setFailure(message);
-      notify.loginFailure(message);
+      setFailure({ kind: classifyAuthFailure(error instanceof ApiError ? error.code : undefined), message: describeApiError(error) });
       setBusy(false);
     }
   }
@@ -78,11 +78,7 @@ export default function SignInForm({ next, onForgotPassword }: { next: string | 
         )}
       </div>
 
-      {failure && (
-        <p className="auth-form__error" role="alert">
-          {failure}
-        </p>
-      )}
+      {failure && <AuthAlert kind={failure.kind} message={failure.message} />}
 
       <Button type="submit" variant="primary" fullWidth disabled={busy}>
         {busy ? "Entrando…" : "Entrar"}

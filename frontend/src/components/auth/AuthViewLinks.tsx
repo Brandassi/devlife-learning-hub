@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
+import type { AuthView } from "./authView";
 
-export type AuthView = "signin" | "create" | "forgot";
+export type { AuthView } from "./authView";
 
 // The way between the three views of the login page, as plain text links (not boxed buttons):
 //   sign-in view     "Ainda não tem conta? Criar conta", under the form ("Esqueci minha senha" sits inside the form, by the password)

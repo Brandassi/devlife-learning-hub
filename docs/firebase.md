@@ -60,7 +60,7 @@ a reload), caches `/assets/**` for a year and `index.html` not at all, and ignor
   *Lembrar sessão* chooses `local` or `session` persistence. A wrong e-mail or password says the same thing.
 * **Password recovery** (*Esqueci minha senha*) sends Firebase's reset e-mail and never says whether the address exists. The
   new password is set on Firebase's own page (the project has no custom action handler) and its *Continuar* button returns
-  to `<site>/login`; that domain must be listed under *Authentication → Settings → Authorized domains*. The old `/recovery`
+  to `<site>/login?reset=1` (the login then says the password was reset); that domain must be listed under *Authentication → Settings → Authorized domains*. The old `/recovery`
   address opens `/login?view=forgot` (or *Minha conta → Segurança* when signed in).
 * **Sign-out** ends the Firebase session, drops the cached profile and goes to `/login`.
 * **Changing accounts in one browser.** Each account's learning data is set aside under its `uid` and brought back at

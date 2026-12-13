@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ApiError, describeApiError } from "../../platform/auth/authClient";
 import { checkEmail } from "../../platform/auth/formRules";
+import { notify } from "../../platform/notifications/notify";
 import { PASSWORD_RECOVERY_AVAILABLE, PASSWORD_RECOVERY_MESSAGE, PASSWORD_RECOVERY_SENT_MESSAGE, passwordRecovery } from "../../platform/auth/passwordRecovery";
 import Button from "../ui/Button";
 import Field from "./Field";
@@ -34,6 +35,7 @@ export default function ForgotPasswordPanel() {
     try {
       await passwordRecovery.request(email);
       setSent(true);
+      notify.passwordResetSent();
     } catch (caught) {
       // A problem with the address is shown at the field; anything else (no connection, too many tries) above the button.
       if (caught instanceof ApiError && caught.field === "email") {

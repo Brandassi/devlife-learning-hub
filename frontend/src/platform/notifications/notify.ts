@@ -80,6 +80,22 @@ export const notify = {
     });
   },
 
+  passwordResetSent() {
+    toast.success("Verifique seu e-mail", {
+      id: "password-reset-sent",
+      description: "Se o e-mail estiver cadastrado, o link para criar uma nova senha já está a caminho.",
+      duration: LONG,
+    });
+  },
+
+  passwordResetDone() {
+    toast.success("Senha redefinida", {
+      id: "password-reset-done",
+      description: "Entre com a sua nova senha.",
+      duration: SHORT,
+    });
+  },
+
   feedbackSaved() {
     toast.success("Direcionamento salvo", {
       description: "A meta e as observações da sprint já estão disponíveis para o colaborador.",

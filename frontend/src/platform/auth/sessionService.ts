@@ -7,6 +7,7 @@ import { asSessionId, asUserId } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
 import { setSessionProvider } from "../identity/session";
 import { queueFlash } from "../notifications/notify";
+import { setAsideLocalData } from "../ownership/localOwnership";
 import { ApiError, api, deviceHeaders, setSessionRejectionHandler } from "./authClient";
 import type { AuthSession, AuthState, SessionBody } from "./authTypes";
 import { findLocalAccount } from "./localAccounts";
@@ -85,6 +86,7 @@ export async function restoreSession(): Promise<AuthState> {
         set({ status: "authenticated", session: outcome.session });
         break;
       case "disabled":
+        setAsideLocalData();
         queueFlash({ kind: "account-disabled" });
         set({ status: "anonymous", expired: true });
         break;
@@ -190,6 +192,8 @@ export function adoptSession(body: SessionBody & { token: string }, remember: bo
 // Leaving --------------------------------------------------------------------------------
 
 function goToLogin(): void {
+  // Whoever was signed in leaves nothing of their learning data in the browser's active keys for the next person.
+  setAsideLocalData();
   window.location.assign("/login");
 }
 

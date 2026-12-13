@@ -6208,6 +6208,46 @@ a.learning-path__card:hover {
   color: var(--text-primary);
 }
 
+/* Phones and tablets, in the account forms: 16px keeps iOS from zooming the page on focus, the controls reach a
+   comfortable touch size, and what the page scrolls to is not left under the on-screen keyboard. */
+@media (pointer: coarse) {
+  .auth .field__input,
+  .account-security .field__input {
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .auth .field__toggle,
+  .account-security .field__toggle {
+    width: 44px;
+    height: 44px;
+    right: 1px;
+  }
+
+  .auth .field__control:has(.field__toggle) .field__input,
+  .account-security .field__control:has(.field__toggle) .field__input {
+    padding-right: 50px;
+  }
+
+  .auth-link,
+  .auth-check {
+    min-height: 44px;
+  }
+}
+
+.auth .field__input,
+.auth .auth-alert,
+.auth .auth-form__error,
+.account-security .field__input,
+.account-security .auth-alert,
+.account-security .auth-form__error {
+  scroll-margin-block: 96px 45vh;
+}
+
+.auth-card__body {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
 .field__hint,
 .field__error {
   margin: 0;

@@ -1,7 +1,8 @@
 import { KeyRound } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Field from "../../components/auth/Field";
+import { useFocusOnFailure } from "../../components/auth/focusFirstProblem";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import { useAuth } from "../../hooks/useAuth";
@@ -15,6 +16,8 @@ import { paths } from "../../routes";
 // Passwords are used exactly as typed (no trimming).
 export default function AccountSecurity() {
   const { session } = useAuth();
+  const form = useRef<HTMLFormElement>(null);
+  const [attempt, setAttempt] = useState(0);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -22,6 +25,8 @@ export default function AccountSecurity() {
   const [formError, setFormError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useFocusOnFailure(form, attempt);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -41,6 +46,8 @@ export default function AccountSecurity() {
     setErrors(found);
 
     if (Object.keys(found).length > 0) {
+      setAttempt((value) => value + 1);
+
       return;
     }
 
@@ -60,6 +67,8 @@ export default function AccountSecurity() {
       if (Object.keys(onField).length === 0) {
         setFormError(describeApiError(error));
       }
+
+      setAttempt((value) => value + 1);
     } finally {
       setBusy(false);
     }
@@ -74,11 +83,23 @@ export default function AccountSecurity() {
       </h1>
       <p className="page-subtitle">Segurança: altere a senha de acesso da sua conta.</p>
 
-      <form className="auth-form account-security__form" onSubmit={(event) => void submit(event)} noValidate>
+      <form ref={form} className="auth-form account-security__form" onSubmit={(event) => void submit(event)} noValidate>
         <h2 className="account-security__heading">
           <KeyRound size={18} strokeWidth={1.8} aria-hidden="true" />
           Alterar minha senha
         </h2>
+
+        {/* The account's login, for password managers: they save the new password against it. */}
+        <input
+          className="visually-hidden"
+          type="text"
+          name="username"
+          autoComplete="username"
+          value={session.user?.email ?? ""}
+          readOnly
+          tabIndex={-1}
+          aria-hidden="true"
+        />
 
         <Field
           label="Senha atual"

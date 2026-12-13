@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { persistenceConfig } from "../../persistence/config";
 import { ApiError, describeApiError } from "../../platform/auth/authClient";
@@ -8,10 +8,13 @@ import AuthAlert from "./AuthAlert";
 import { classifyAuthFailure } from "./authFailure";
 import type { AuthFailureKind } from "./authFailure";
 import Field from "./Field";
+import { isTouchDevice, useFocusOnFailure } from "./focusFirstProblem";
 
 // One form for everyone: the same fields whether the person is an administrator
 // or a student. Which experience they get is decided by the server's answer.
 export default function SignInForm({ next, onForgotPassword }: { next: string | null; onForgotPassword?: () => void }) {
+  const form = useRef<HTMLFormElement>(null);
+  const [attempt, setAttempt] = useState(0);
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   // Staying signed in on a device is something the person chooses: the box starts unchecked.
@@ -19,12 +22,16 @@ export default function SignInForm({ next, onForgotPassword }: { next: string | 
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<{ kind: AuthFailureKind; message: string } | null>(null);
   const [missing, setMissing] = useState<{ identifier?: string; password?: string }>({});
+  // On Firebase the login is the e-mail; the other modes also accept a username.
+  const emailOnly = persistenceConfig.mode === "firebase";
+
+  useFocusOnFailure(form, attempt);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
 
     const problems = {
-      identifier: identifier.trim() ? undefined : persistenceConfig.mode === "firebase" ? "Informe seu e-mail." : "Informe seu e-mail ou usuário.",
+      identifier: identifier.trim() ? undefined : emailOnly ? "Informe seu e-mail." : "Informe seu e-mail ou usuário.",
       password: password ? undefined : "Informe sua senha.",
     };
 
@@ -32,6 +39,8 @@ export default function SignInForm({ next, onForgotPassword }: { next: string | 
     setFailure(null);
 
     if (problems.identifier || problems.password) {
+      setAttempt((value) => value + 1);
+
       return;
     }
 
@@ -41,16 +50,22 @@ export default function SignInForm({ next, onForgotPassword }: { next: string | 
       enterApp(await signIn({ identifier: identifier.trim(), password, remember }), next);
     } catch (error) {
       setFailure({ kind: classifyAuthFailure(error instanceof ApiError ? error.code : undefined), message: describeApiError(error) });
+      setAttempt((value) => value + 1);
       setBusy(false);
     }
   }
 
   return (
-    <form className="auth-form" onSubmit={submit} noValidate>
+    <form ref={form} className="auth-form" onSubmit={submit} noValidate>
       <Field
-        label={persistenceConfig.mode === "firebase" ? "E-mail" : "E-mail ou usuário"}
+        label={emailOnly ? "E-mail" : "E-mail ou usuário"}
+        type={emailOnly ? "email" : "text"}
+        inputMode={emailOnly ? "email" : "text"}
         autoComplete="username"
-        autoFocus
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        autoFocus={!isTouchDevice()}
         value={identifier}
         onChange={(event) => setIdentifier(event.target.value)}
         error={missing.identifier}

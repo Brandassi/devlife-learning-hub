@@ -86,31 +86,55 @@ test("an administrator lists accounts, changes roles and status; a student canno
   assert.equal(promoted.role, "MANAGER");
   assert.equal(promoted.firstName, "Aluna");
 
-  assert.equal((await users.disableUser(bystander.uid)).status, "DISABLED");
-  assert.equal((await users.activateUser(bystander.uid)).status, "ACTIVE");
+  assert.equal((await users.deactivateUser(bystander.uid)).status, "DISABLED");
+  assert.equal((await users.reactivateUser(bystander.uid)).status, "ACTIVE");
 
   await assert.rejects(() => users.updateUser(student.uid, { password: "nova-senha-1", confirmPassword: "nova-senha-1" }), (error) => error.code === "NOT_SUPPORTED");
   await assert.rejects(() => users.updateUser(student.uid, { email: "outro@example.test" }), (error) => error.code === "NOT_SUPPORTED");
-  await assert.rejects(() => users.createUser({ firstName: "x", lastName: "y", username: "xy", phone: "", email: "x@y.test", password: "12345678", confirmPassword: "12345678", role: "STUDENT" }), (error) => error.code === "NOT_SUPPORTED");
-  await assert.rejects(() => users.deleteUser(student.uid), (error) => error.code === "NOT_SUPPORTED");
+  assert.equal(users.createUser, undefined, "the service has no way to create somebody else's account");
+  assert.equal(users.deleteUser, undefined, "the service has no way to delete an account");
+  await assert.rejects(() => apiModule.api("users", { method: "POST", body: { email: "x@y.test" } }), (error) => error.code === "NOT_SUPPORTED");
+  await assert.rejects(() => apiModule.api(`users/${student.uid}`, { method: "DELETE" }), (error) => error.code === "NOT_SUPPORTED");
+  await assert.rejects(() => apiModule.api(`users/${student.uid}/delete`, { method: "POST" }), (error) => error.code === "NOT_SUPPORTED");
   assert.equal((await apiModule.api("platform/summary")).users.total >= 1, true, "the platform statistics are counted from Firestore now");
   await assert.rejects(() => apiModule.api("platform/devices"), (error) => error.code === "NOT_FOUND");
   const matrix = await apiModule.api("platform/roles");
   assert.ok(matrix.roles.MANAGER.includes("leadership:view") && !matrix.roles.STUDENT.includes("leadership:view"));
 
-  // The disabled account is turned away at sign-in, and stays out of the data.
-  await users.disableUser(bystander.uid);
+  // Nobody deactivates their own account; the answer says why.
+  await assert.rejects(() => users.deactivateUser(admin1.uid), (error) => error.code === "FORBIDDEN" && /própria conta/.test(error.message));
+  assert.equal((await adminDb.collection("users").doc(admin1.uid).get()).data().status, "ACTIVE");
+
+  // The disabled account is turned away at sign-in, with the clear message, and stays out of the data.
+  await users.deactivateUser(bystander.uid);
   await accounts.signOutOfFirebase();
-  await assert.rejects(() => signInAs(bystander.email), (error) => error.code === "ACCOUNT_DISABLED");
+  await assert.rejects(
+    () => signInAs(bystander.email),
+    (error) => error.code === "ACCOUNT_DISABLED" && error.message === "Esta conta foi desativada. Entre em contato com a administração.",
+  );
   assert.equal(firebase.getFirebase().auth.currentUser, null);
 
   // A student asking for any of it is refused by the rules.
   await signInAs(admin1.email);
-  await users.activateUser(bystander.uid);
+  await users.reactivateUser(bystander.uid);
   await accounts.signOutOfFirebase();
   await signInAs(bystander.email);
   await assert.rejects(() => users.listUsers(), (error) => error.code === "FORBIDDEN");
-  await assert.rejects(() => users.disableUser(student.uid), (error) => error.code === "FORBIDDEN");
+  await assert.rejects(() => users.deactivateUser(student.uid), (error) => error.code === "FORBIDDEN");
+});
+
+test("an account that is deactivated while its session is open is let out at once", async () => {
+  const gina = await person("Gina");
+  const out = new Promise((resolve) => {
+    const stop = accounts.watchFirebaseAccount(gina.uid, "STUDENT", () => {
+      stop();
+      resolve("disabled");
+    });
+  });
+
+  await adminDb.collection("users").doc(gina.uid).update({ status: "DISABLED" });
+  assert.equal(await Promise.race([out, new Promise((resolve) => setTimeout(() => resolve("still open"), 8000))]), "disabled");
+  await adminDb.collection("users").doc(gina.uid).update({ status: "ACTIVE" });
 });
 
 test("a manager follows collaborators, writes feedback, and the collaborator acknowledges and answers", async () => {

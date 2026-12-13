@@ -79,9 +79,9 @@ a reload), caches `/assets/**` for a year and `index.html` not at all, and ignor
 
 | Function | Why | What the app does |
 |---|---|---|
-| Create **another person's** account from the Users page | needs the Admin SDK (a server) | says it is not possible; people use *Criar conta*, the administrator then sets the role |
-| Change someone else's **password** or **e-mail** | same | says so; use *Esqueci minha senha* |
-| **Delete** an account | accounts are never deleted: disable them | says so |
+| Create **another person's** account from the Users page | needs the Admin SDK (a server) | no "Novo usuário" button: the page says people use *Criar conta*, the administrator then sets the role |
+| Change someone else's **password** or **e-mail** | same | the edit form has neither field; use *Minha conta → Segurança* / *Esqueci minha senha* |
+| **Delete** an account | accounts are never deleted: disable them | no delete button: *Desativar* (with a confirmation) and *Reativar*; nobody deactivates their own account |
 | Custom claims for roles | needs the Admin SDK | the role is in `users/{uid}` and checked by the rules |
 
 ## 4. Data model

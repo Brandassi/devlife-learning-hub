@@ -1,49 +1,32 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
-import {
-  checkConfirmation,
-  checkEmail,
-  checkName,
-  checkPassword,
-  checkPhone,
-  checkUsername,
-  collect,
-  serverFieldError,
-} from "../../platform/auth/formRules";
+import { checkName, checkPhone, collect, serverFieldError } from "../../platform/auth/formRules";
 import type { FieldErrors } from "../../platform/auth/formRules";
-import { createUser, reportUserFailure, updateUser } from "../../platform/auth/userService";
-import type { User, UserRole } from "../../platform/identity/identity";
-import { DEFAULT_COURSE_ID, getCourses, getUserCourseId } from "../../services/courseService";
+import { reportUserFailure, updateUser } from "../../platform/auth/userService";
+import type { User } from "../../platform/identity/identity";
+import { getCourses, getUserCourseId } from "../../services/courseService";
 import Field from "../auth/Field";
 import Button from "../ui/Button";
 import { roleLabels } from "./permissionLabels";
 
+// Edits an existing account: name, phone, role and track. There is no way to create an account here (people sign
+// themselves up) and the e-mail and the password are not changed by anybody else (see docs/firebase.md).
 export default function UserForm({
   editing,
   onDone,
   onCancel,
 }: {
-  editing: User | null;
-  canCreateAdministrator?: boolean;
+  editing: User;
   onDone: (user: User) => void;
   onCancel: () => void;
 }) {
-  const initialRole: UserRole = editing?.role ?? "STUDENT";
   const availableCourses = getCourses();
-  const initialCourseId = editing
-    ? getUserCourseId(editing.id, editing.courseId)
-    : DEFAULT_COURSE_ID;
-
   const [values, setValues] = useState({
-    firstName: editing?.firstName ?? "",
-    lastName: editing?.lastName ?? "",
-    username: editing?.username ?? "",
-    phone: editing?.phone ?? "",
-    email: editing?.email ?? "",
-    role: initialRole,
-    courseId: initialCourseId,
-    password: "",
-    confirmPassword: "",
+    firstName: editing.firstName,
+    lastName: editing.lastName,
+    phone: editing.phone,
+    role: editing.role,
+    courseId: getUserCourseId(editing.id, editing.courseId),
   });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [failure, setFailure] = useState<string | null>(null);
@@ -55,15 +38,10 @@ export default function UserForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
 
-    const changingPassword = editing === null || values.password.trim() !== "" || values.confirmPassword.trim() !== "";
     const problems = collect({
       firstName: checkName(values.firstName, "O nome"),
       lastName: checkName(values.lastName, "O sobrenome"),
-      username: editing ? null : checkUsername(values.username),
       phone: checkPhone(values.phone),
-      email: checkEmail(values.email),
-      password: changingPassword ? checkPassword(values.password) : null,
-      confirmPassword: changingPassword ? checkConfirmation(values.password, values.confirmPassword) : null,
     });
 
     setErrors(problems);
@@ -76,21 +54,7 @@ export default function UserForm({
     setBusy(true);
 
     try {
-      const saved = editing
-        ? await updateUser(editing.id, {
-            firstName: values.firstName,
-            lastName: values.lastName,
-            phone: values.phone,
-            email: values.email,
-            courseId: values.courseId,
-            role: values.role,
-            ...(changingPassword && values.password === values.confirmPassword
-              ? { password: values.password, confirmPassword: values.confirmPassword }
-              : {}),
-          })
-        : await createUser({ ...values, role: values.role, courseId: values.courseId });
-
-      onDone(saved);
+      onDone(await updateUser(editing.id, values));
     } catch (error) {
       setErrors(serverFieldError(error));
       setFailure(reportUserFailure(error));
@@ -99,35 +63,21 @@ export default function UserForm({
   }
 
   return (
-    <form className="user-form" onSubmit={submit} noValidate aria-label={editing ? "Editar usuário" : "Novo usuário"}>
-      <h3 className="card-title">{editing ? `Editar ${editing.firstName}` : "Novo usuário"}</h3>
+    <form className="user-form" onSubmit={submit} noValidate aria-label="Editar usuário">
+      <h3 className="card-title">Editar {editing.firstName}</h3>
 
       <div className="user-form__grid">
         <Field label="Nome" value={values.firstName} onChange={change("firstName")} error={errors.firstName} />
         <Field label="Sobrenome" value={values.lastName} onChange={change("lastName")} error={errors.lastName} />
-        <Field
-          label="Nome de usuário"
-          autoCapitalize="none"
-          autoComplete="off"
-          value={values.username}
-          onChange={change("username")}
-          error={errors.username}
-          disabled={editing !== null}
-          hint={editing ? "O nome de usuário não muda." : undefined}
-        />
+        <Field label="Nome de usuário" value={editing.username} disabled readOnly hint="O nome de usuário não muda." />
         <Field label="Telefone" type="tel" autoComplete="off" value={values.phone} onChange={change("phone")} error={errors.phone} />
-        <Field label="E-mail" type="email" autoComplete="off" value={values.email} onChange={change("email")} error={errors.email} />
+        <Field label="E-mail" type="email" value={editing.email} disabled readOnly hint="O e-mail é o login da conta e não muda aqui." />
 
         <div className="field">
           <label className="field__label" htmlFor="user-role">
             Papel / Perfil de Acesso
           </label>
-          <select
-            id="user-role"
-            className="field__input field__select"
-            value={values.role}
-            onChange={change("role")}
-          >
+          <select id="user-role" className="field__input field__select" value={values.role} onChange={change("role")}>
             <option value="STUDENT">{roleLabels.STUDENT}</option>
             <option value="MODERATOR">{roleLabels.MODERATOR}</option>
             <option value="MANAGER">{roleLabels.MANAGER}</option>
@@ -139,12 +89,7 @@ export default function UserForm({
           <label className="field__label" htmlFor="user-course">
             Trilha de Formação
           </label>
-          <select
-            id="user-course"
-            className="field__input field__select"
-            value={values.courseId}
-            onChange={change("courseId")}
-          >
+          <select id="user-course" className="field__input field__select" value={values.courseId} onChange={change("courseId")}>
             {availableCourses.map((course) => (
               <option key={course.id} value={course.id}>
                 {course.title}
@@ -152,25 +97,9 @@ export default function UserForm({
             ))}
           </select>
         </div>
-
-        <Field
-          label={editing ? "Nova senha (opcional)" : "Senha"}
-          type="password"
-          autoComplete="new-password"
-          value={values.password}
-          onChange={change("password")}
-          error={errors.password}
-          hint={editing ? "Deixe em branco para manter. Trocar a senha encerra as sessões da pessoa." : "Pelo menos 8 caracteres."}
-        />
-        <Field
-          label="Confirmar senha"
-          type="password"
-          autoComplete="new-password"
-          value={values.confirmPassword}
-          onChange={change("confirmPassword")}
-          error={errors.confirmPassword}
-        />
       </div>
+
+      <p className="field__hint">A senha de cada pessoa é trocada por ela mesma em Minha conta → Segurança ou em “Esqueci minha senha”.</p>
 
       {failure && Object.keys(errors).length === 0 && (
         <p className="auth-form__error" role="alert">
@@ -180,7 +109,7 @@ export default function UserForm({
 
       <div className="user-form__actions">
         <Button type="submit" variant="primary" disabled={busy}>
-          {busy ? "Salvando…" : editing ? "Salvar alterações" : "Criar usuário"}
+          {busy ? "Salvando…" : "Salvar alterações"}
         </Button>
         <Button type="button" onClick={onCancel} disabled={busy}>
           Cancelar

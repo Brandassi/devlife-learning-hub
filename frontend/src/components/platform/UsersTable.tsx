@@ -1,4 +1,3 @@
-import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
@@ -7,6 +6,8 @@ import { getUserCourse } from "../../services/courseService";
 import Button from "../ui/Button";
 import { roleLabels } from "./permissionLabels";
 
+// The accounts of the platform. An account is never deleted: it is deactivated (after a confirmation that names the
+// person and the e-mail) and can be reactivated. Nobody can deactivate their own account.
 export default function UsersTable({
   users,
   currentUserId,
@@ -15,7 +16,6 @@ export default function UsersTable({
   onEdit,
   onDisable,
   onActivate,
-  onDelete,
 }: {
   users: User[];
   currentUserId: string;
@@ -24,10 +24,8 @@ export default function UsersTable({
   onEdit: (user: User) => void;
   onDisable: (user: User) => void;
   onActivate: (user: User) => void;
-  onDelete: (user: User) => void;
 }) {
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const [deletingUser, setDeletingUser] = useState<User | null>(null);
+  const [deactivating, setDeactivating] = useState<User | null>(null);
 
   return (
     <>
@@ -50,7 +48,6 @@ export default function UsersTable({
             {users.map((user) => {
               const self = user.id === currentUserId;
               const disabled = user.status === "DISABLED";
-              const displayRole = user.role;
 
               return (
                 <tr key={user.id} data-disabled={disabled ? "true" : undefined}>
@@ -65,8 +62,8 @@ export default function UsersTable({
                   </td>
 
                   <td data-label="Papel">
-                    <span className="chip" data-role={displayRole}>
-                      {roleLabels[displayRole]}
+                    <span className="chip" data-role={user.role}>
+                      {roleLabels[user.role]}
                     </span>
                   </td>
 
@@ -100,42 +97,11 @@ export default function UsersTable({
                           <Button size="sm" onClick={() => onActivate(user)} disabled={busyId === user.id}>
                             Reativar
                           </Button>
-                        ) : confirming === user.id ? (
-                          <>
-                            <Button
-                              size="sm"
-                              variant="danger"
-                              disabled={busyId === user.id}
-                              onClick={() => {
-                                setConfirming(null);
-                                onDisable(user);
-                              }}
-                            >
-                              Confirmar
-                            </Button>
-                            <Button size="sm" onClick={() => setConfirming(null)}>
-                              Cancelar
-                            </Button>
-                          </>
                         ) : (
-                          <Button size="sm" onClick={() => setConfirming(user.id)} disabled={busyId === user.id}>
+                          <Button size="sm" onClick={() => setDeactivating(user)} disabled={busyId === user.id}>
                             Desativar
                           </Button>
                         ))}
-
-                      {!self && (
-                        <Button
-                          size="sm"
-                          variant="danger"
-                          disabled={busyId === user.id}
-                          aria-label={`Excluir ${fullName(user)}`}
-                          title={`Excluir ${fullName(user)}`}
-                          onClick={() => setDeletingUser(user)}
-                        >
-                          <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" />
-                          Excluir
-                        </Button>
-                      )}
                     </div>
                   </td>
                 </tr>
@@ -145,49 +111,45 @@ export default function UsersTable({
         </table>
       </div>
 
-      {deletingUser && (
+      {deactivating && (
         <div className="course-modal-overlay" role="presentation">
           <button
             type="button"
             className="course-modal-backdrop"
             aria-label="Fechar confirmação"
-            onClick={() => setDeletingUser(null)}
+            onClick={() => setDeactivating(null)}
           />
-          <div
-            className="course-modal"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-user-dialog-title"
-          >
+          <div className="course-modal" role="dialog" aria-modal="true" aria-labelledby="deactivate-user-dialog-title">
             <header className="course-modal__header">
               <div>
-                <span className="eyebrow">Confirmação de Exclusão</span>
-                <h2 id="delete-user-dialog-title" className="course-modal__title">
-                  Excluir usuário
+                <span className="eyebrow">Confirmação</span>
+                <h2 id="deactivate-user-dialog-title" className="course-modal__title">
+                  Desativar usuário
                 </h2>
               </div>
             </header>
 
             <p className="page-subtitle" style={{ marginBottom: "20px", fontSize: "15px" }}>
-              Tem certeza que deseja excluir o usuário <strong>{fullName(deletingUser)}</strong>? Esta ação não pode ser desfeita.
+              Desativar <strong>{fullName(deactivating)}</strong> ({deactivating.email})? A pessoa deixa de conseguir entrar e, se
+              estiver com a sessão aberta, é desconectada. Os dados são mantidos e a conta pode ser reativada depois.
             </p>
 
             <div className="course-modal__actions">
-              <Button type="button" variant="neutral" onClick={() => setDeletingUser(null)}>
+              <Button type="button" variant="neutral" onClick={() => setDeactivating(null)}>
                 Cancelar
               </Button>
               <Button
                 type="button"
                 variant="danger"
-                disabled={busyId === deletingUser.id}
+                disabled={busyId === deactivating.id}
                 onClick={() => {
-                  const target = deletingUser;
-                  setDeletingUser(null);
-                  onDelete(target);
+                  const target = deactivating;
+
+                  setDeactivating(null);
+                  onDisable(target);
                 }}
               >
-                <Trash2 size={15} strokeWidth={1.8} aria-hidden="true" />
-                Confirmar exclusão
+                Desativar conta
               </Button>
             </div>
           </div>

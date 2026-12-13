@@ -35,6 +35,8 @@ import type { AuthSession } from "./authTypes";
 const PROFILE_CACHE_KEY = "devlife.auth.firebase-profile.v1";
 const ROLES: readonly UserRole[] = ["ADMIN", "MANAGER", "MODERATOR", "STUDENT"];
 
+export const ACCOUNT_DISABLED_MESSAGE = "Esta conta foi desativada. Entre em contato com a administração.";
+
 export interface RegistrationFields {
   firstName: string;
   lastName: string;
@@ -114,7 +116,7 @@ export function firebaseError(error: unknown): ApiError {
     case "auth/invalid-email":
       return new ApiError("BAD_CREDENTIALS", "E-mail ou senha incorretos.", 401);
     case "auth/user-disabled":
-      return new ApiError("ACCOUNT_DISABLED", "Esta conta está desativada. Fale com a liderança.", 403);
+      return new ApiError("ACCOUNT_DISABLED", ACCOUNT_DISABLED_MESSAGE, 403);
     case "auth/too-many-requests":
       return new ApiError("TOO_MANY_REQUESTS", "Muitas tentativas. Aguarde alguns minutos e tente de novo.", 429);
     case "auth/network-request-failed":
@@ -181,7 +183,7 @@ export async function signInWithFirebase(identifier: string, password: string, r
 
     if (user.status === "DISABLED") {
       await firebaseSignOut(auth);
-      throw new ApiError("ACCOUNT_DISABLED", "Esta conta está desativada. Fale com a liderança.", 403);
+      throw new ApiError("ACCOUNT_DISABLED", ACCOUNT_DISABLED_MESSAGE, 403);
     }
 
     await updateDoc(doc(db, "users", user.id), { lastLoginAt: new Date().toISOString() }).catch(() => undefined);

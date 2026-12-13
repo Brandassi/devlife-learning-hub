@@ -119,6 +119,11 @@ async function changeUser(id: string, changes: Json): Promise<{ user: User }> {
 
 async function setStatus(id: string, status: "ACTIVE" | "DISABLED"): Promise<{ user: User }> {
   const { db } = getFirebase();
+
+  if (status === "DISABLED" && id === who()) {
+    throw new ApiError("FORBIDDEN", "Você não pode desativar a própria conta. Peça a outro administrador.", 403);
+  }
+
   const reference = doc(db, "users", id);
   const updatedAt = new Date().toISOString();
 

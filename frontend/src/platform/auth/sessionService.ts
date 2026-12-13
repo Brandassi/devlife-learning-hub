@@ -85,7 +85,7 @@ export async function restoreSession(): Promise<AuthState> {
         set({ status: "authenticated", session: outcome.session });
         break;
       case "disabled":
-        queueFlash({ kind: "session-expired" });
+        queueFlash({ kind: "account-disabled" });
         set({ status: "anonymous", expired: true });
         break;
       case "unreachable":
@@ -260,7 +260,7 @@ export function startSessionWatch(): void {
 
       void import("./firebaseAuthService").then(({ watchFirebaseAccount }) =>
         watchFirebaseAccount(id, role, () => {
-          queueFlash({ kind: "session-expired" });
+          queueFlash({ kind: "account-disabled" });
           void signOut();
         }),
       );

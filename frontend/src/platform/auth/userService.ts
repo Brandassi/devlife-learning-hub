@@ -7,8 +7,9 @@ import { describeApiError } from "./authClient";
 import { getUserCourseId, setUserCourse } from "../../services/courseService";
 
 // The platform's accounts, for administrators. Everything is checked again by the
-// server, which refuses these calls to anyone else. Accounts are never deleted: a
-// user is disabled (cannot sign in, sessions end) or activated again.
+// server, which refuses these calls to anyone else. Accounts are neither created
+// nor deleted here: people sign themselves up, and an account is deactivated (cannot
+// sign in, the open session ends) or reactivated again.
 
 export interface UserFilters {
   search?: string;
@@ -17,22 +18,7 @@ export interface UserFilters {
   courseId?: string;
 }
 
-export interface NewUserInput {
-  firstName: string;
-  lastName: string;
-  username: string;
-  phone: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-  role: UserRole;
-  courseId?: string;
-}
-
-export type UserChanges = Partial<Pick<User, "firstName" | "lastName" | "phone" | "email" | "role" | "courseId">> & {
-  password?: string;
-  confirmPassword?: string;
-};
+export type UserChanges = Partial<Pick<User, "firstName" | "lastName" | "phone" | "email" | "role" | "courseId">>;
 
 function attachCourse(user: User): User {
   return {
@@ -72,22 +58,6 @@ export async function listUsers(filters: UserFilters = {}): Promise<User[]> {
   return users;
 }
 
-export async function createUser(input: NewUserInput): Promise<User> {
-  const { user } = await api<{ user: User }>("users", {
-    method: "POST",
-    body: input,
-  });
-
-  if (input.courseId) {
-    setUserCourse(user.id, input.courseId);
-  }
-
-  const enriched = attachCourse(user);
-  notify.userCreated(fullName(enriched), enriched.role);
-
-  return enriched;
-}
-
 export async function updateUser(id: string, changes: UserChanges): Promise<User> {
   const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}`, {
     method: "PUT",
@@ -104,7 +74,7 @@ export async function updateUser(id: string, changes: UserChanges): Promise<User
   return enriched;
 }
 
-export async function disableUser(id: string): Promise<User> {
+export async function deactivateUser(id: string): Promise<User> {
   const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}/disable`, { method: "POST" });
 
   notify.userDisabled(fullName(user));
@@ -112,22 +82,12 @@ export async function disableUser(id: string): Promise<User> {
   return user;
 }
 
-export async function activateUser(id: string): Promise<User> {
+export async function reactivateUser(id: string): Promise<User> {
   const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}/activate`, { method: "POST" });
 
   notify.userActivated(fullName(user));
 
   return user;
-}
-
-export async function deleteUser(id: string, fallbackName = "Usuário"): Promise<void> {
-  try {
-    const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}`, { method: "DELETE" });
-    notify.userDeleted(fullName(user));
-  } catch {
-    const { user } = await api<{ user: User }>(`users/${encodeURIComponent(id)}/delete`, { method: "POST" });
-    notify.userDeleted(fullName(user) || fallbackName);
-  }
 }
 
 export interface RemoteExerciseAttempt {

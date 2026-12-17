@@ -4,12 +4,13 @@ import {
   Circle,
   PlayCircle,
 } from "lucide-react";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import ConceptInspectionPanel from "../../components/journey/ConceptInspectionPanel";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { paths } from "../../routes";
 import { getConcepts, getKnowledgeAreas } from "../../services/knowledgeService";
 import { startLesson } from "../../services/progressService";
@@ -64,6 +65,8 @@ export default function Journey() {
   const [selectedConceptId, setSelectedConceptId] = useState<string | null>(
     null,
   );
+  const inspectionRef = useRef<HTMLElement>(null);
+  useDialogFocus(inspectionRef, () => setSelectedConceptId(null), selectedConceptId !== null);
   const { data: concepts } = useAsyncData(getConcepts);
   const { data: areas } = useAsyncData(getKnowledgeAreas);
 
@@ -285,10 +288,12 @@ export default function Journey() {
               onClick={() => setSelectedConceptId(null)}
             />
             <aside
+              ref={inspectionRef}
               className="journey-exec__inspection"
               role="dialog"
               aria-modal="true"
               aria-label={`Inspeção da aula: ${selectedConcept.title}`}
+              tabIndex={-1}
             >
               <ConceptInspectionPanel
                 key={selectedConcept.id}

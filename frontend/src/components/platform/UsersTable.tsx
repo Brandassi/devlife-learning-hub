@@ -1,5 +1,6 @@
 import { Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { formatDay, formatRelative } from "../../platform/sync/format";
@@ -28,6 +29,8 @@ export default function UsersTable({
 }) {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [deletingUser, setDeletingUser] = useState<User | null>(null);
+  const deleteDialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(deleteDialogRef, () => setDeletingUser(null), deletingUser !== null);
 
   return (
     <>
@@ -154,10 +157,12 @@ export default function UsersTable({
             onClick={() => setDeletingUser(null)}
           />
           <div
+            ref={deleteDialogRef}
             className="course-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-user-dialog-title"
+            tabIndex={-1}
           >
             <header className="course-modal__header">
               <div>

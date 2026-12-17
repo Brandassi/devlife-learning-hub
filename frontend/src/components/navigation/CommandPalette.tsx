@@ -7,8 +7,9 @@ import {
   Search,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -46,6 +47,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const { session, mode } = useAuth();
   const corporateTheme = useThemePreview();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const baseId = useId();
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -99,9 +101,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const selected = Math.min(activeIndex, Math.max(flat.length - 1, 0));
   const optionId = (index: number) => `${baseId}-option-${index}`;
 
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+  useDialogFocus(dialogRef, onClose, true, inputRef);
 
   useEffect(() => {
     document.getElementById(`${baseId}-option-${selected}`)?.scrollIntoView({ block: "nearest" });
@@ -139,10 +139,12 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   return (
     <div className="command-palette-backdrop" onMouseDown={onClose}>
       <div
+        ref={dialogRef}
         className="command-palette-modal"
         role="dialog"
         aria-modal="true"
         aria-label="Paleta de comandos"
+        tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
         onKeyDown={onKeyDown}
       >
@@ -228,8 +230,6 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
 export default function CommandPalette() {
   const { isOpen, open, close } = useCommandBar();
   const { signedIn } = useAuth();
-  const returnFocusTo = useRef<HTMLElement | null>(null);
-  const wasOpen = useRef(false);
 
   useEffect(() => {
     if (!signedIn) return undefined;
@@ -247,19 +247,6 @@ export default function CommandPalette() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [signedIn, isOpen, open, close]);
-
-  // Focus goes back to whatever had it before the palette opened. A layout effect runs before the
-  // dialog's own effect moves the focus into the input.
-  useLayoutEffect(() => {
-    if (isOpen && !wasOpen.current) {
-      returnFocusTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    } else if (!isOpen && wasOpen.current) {
-      returnFocusTo.current?.focus();
-      returnFocusTo.current = null;
-    }
-
-    wasOpen.current = isOpen;
-  }, [isOpen]);
 
   return signedIn && isOpen ? <PaletteDialog onClose={close} /> : null;
 }

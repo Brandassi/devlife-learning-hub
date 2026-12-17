@@ -14,9 +14,10 @@ export default function MainLayout({
   return (
     <CommandBarProvider>
     <div className="main-layout" style={{ background: colors.canvas, color: colors.textPrimary }}>
+      <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
       <Sidebar />
 
-      <main className="main-layout__content">
+      <main id="main-content" tabIndex={-1} className="main-layout__content">
         <div className="main-layout__inner">
           {children}
         </div>

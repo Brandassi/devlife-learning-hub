@@ -1,6 +1,7 @@
 import { MessageSquarePlus, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useId, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { paths } from "../../routes";
 import { saveMeetingDraft, type MeetingDraft } from "../../services/studyNotesBridge";
 import { showBridgeToast } from "./bridgeToast";
@@ -10,26 +11,19 @@ interface AddToMeetingModalProps {
   onClose: () => void;
 }
 
-const FOCUSABLE = "input, textarea, button:not([disabled])";
-
 export default function AddToMeetingModal({ draft, onClose }: AddToMeetingModalProps) {
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
-  // Whoever opened the dialog gets the focus back when it closes.
-  const openerRef = useRef<HTMLElement | null>(document.activeElement instanceof HTMLElement ? document.activeElement : null);
   const [title, setTitle] = useState(draft.title);
   const [context, setContext] = useState(draft.context);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    const opener = openerRef.current;
+  useDialogFocus(dialogRef, onClose, true, titleInputRef);
 
-    titleInputRef.current?.focus();
+  useLayoutEffect(() => {
     titleInputRef.current?.select();
-
-    return () => opener?.focus();
   }, []);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -53,32 +47,6 @@ export default function AddToMeetingModal({ draft, onClose }: AddToMeetingModalP
     }
   };
 
-  // Escape closes; Tab stays inside the dialog. Nothing typed here reaches the page behind it.
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    event.stopPropagation();
-
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
-
-    if (event.key !== "Tab") return;
-
-    const items = [...(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-    const first = items[0];
-    const last = items[items.length - 1];
-
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   // Portal: the opener can sit inside a transformed card, where a fixed backdrop would not cover the screen.
   return createPortal(
     <div
@@ -89,7 +57,7 @@ export default function AddToMeetingModal({ draft, onClose }: AddToMeetingModalP
       }}
       onClick={(event) => event.stopPropagation()}
     >
-      <div ref={dialogRef} className="bridge-1on1-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={onKeyDown}>
+      <div ref={dialogRef} className="bridge-1on1-modal" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <header className="bridge-1on1-modal__header">
           <h2 id={titleId}>Levar para a Pauta de 1:1</h2>
           <button type="button" className="bridge-1on1-modal__close" onClick={onClose} aria-label="Fechar">

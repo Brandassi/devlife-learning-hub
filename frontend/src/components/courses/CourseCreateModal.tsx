@@ -1,6 +1,7 @@
 import { Film, Link2, Plus, Sparkles, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import {
   createCourse,
   extractYouTubePlaylistId,
@@ -38,6 +39,7 @@ interface CourseCreateModalProps {
 }
 
 export default function CourseCreateModal({ open, onClose, onCreated }: CourseCreateModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const localAssets = useMemo(() => getLocalVideoAssets(), []);
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<CourseCategory>("Backend");
@@ -66,21 +68,7 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
 
   const [errors, setErrors] = useState<{ title?: string; description?: string; slug?: string }>({});
 
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        onClose();
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
+  useDialogFocus(dialogRef, onClose, open);
 
   if (!open) {
     return null;
@@ -274,10 +262,12 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
       />
 
       <div
+        ref={dialogRef}
         className="course-modal course-modal--wide"
         role="dialog"
         aria-modal="true"
         aria-labelledby="course-create-modal-title"
+        tabIndex={-1}
       >
         <header className="course-modal__header">
           <div>
@@ -310,7 +300,6 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}
               aria-invalid={errors.title ? "true" : undefined}
-              autoFocus
             />
             {errors.title && (
               <span className="field__error" role="alert">

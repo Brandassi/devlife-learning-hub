@@ -1,5 +1,6 @@
 import { Plus, X } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { addCustomTerm, isTermDuplicate } from "../../services/apprenticeGlossaryService";
 import type { GlossaryTerm } from "../../types/glossary";
 
@@ -14,8 +15,6 @@ interface AddTermModalProps {
 type FieldName = "term" | "category" | "simpleDefinition" | "everydayAnalogy" | "technicalContext";
 type Errors = Partial<Record<FieldName | "form", string>>;
 
-const FOCUSABLE = "input, select, textarea, button:not([disabled])";
-
 export default function AddTermModal({ categories, onClose, onCreated }: AddTermModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
@@ -28,9 +27,7 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
   const [codeSnippet, setCodeSnippet] = useState("");
   const [errors, setErrors] = useState<Errors>({});
 
-  useEffect(() => {
-    firstInputRef.current?.focus();
-  }, []);
+  useDialogFocus(dialogRef, onClose, true, firstInputRef);
 
   const category = categoryChoice === NEW_CATEGORY ? newCategory : categoryChoice;
   const duplicate = term.trim() !== "" && isTermDuplicate(term);
@@ -66,29 +63,6 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
     }
   };
 
-  // Escape closes; Tab stays inside the dialog.
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
-      event.stopPropagation();
-      onClose();
-      return;
-    }
-
-    if (event.key !== "Tab") return;
-    const items = [...(dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
-    const first = items[0];
-    const last = items[items.length - 1];
-
-    if (!first || !last) return;
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
-  };
-
   const termError = errors.term ?? (duplicate ? "Já existe um conceito com esse nome." : undefined);
   const describedBy = (name: FieldName) => (errors[name] || (name === "term" && termError) ? `glossary-${name}-error` : undefined);
 
@@ -105,7 +79,7 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
         role="dialog"
         aria-modal="true"
         aria-labelledby="glossary-modal-title"
-        onKeyDown={onKeyDown}
+        tabIndex={-1}
       >
         <header className="glossary-modal__header">
           <h2 id="glossary-modal-title">Novo conceito autoral</h2>

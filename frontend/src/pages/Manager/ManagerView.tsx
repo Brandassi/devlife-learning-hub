@@ -23,7 +23,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { flushSync } from "react-dom";
 import type { FormEvent } from "react";
@@ -38,6 +38,7 @@ import { GOVERNANCE_AUDITS_STORAGE_KEY } from "../../services/apiGovernanceServi
 import { loadGovernanceMetrics } from "../../services/governanceMetrics";
 import type { GovernanceMetrics } from "../../services/governanceMetrics";
 import { useAuth } from "../../hooks/useAuth";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import {
   getManagerFeedback,
   getManagerFeedbackHistory,
@@ -316,6 +317,8 @@ export default function ManagerView() {
 
   // Password Change Modal state
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const passwordDialogRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(passwordDialogRef, closePasswordModal, passwordModalOpen);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -1198,10 +1201,12 @@ export default function ManagerView() {
             onClick={closePasswordModal}
           />
           <div
+            ref={passwordDialogRef}
             className="course-modal"
             role="dialog"
             aria-modal="true"
             aria-labelledby="manager-password-modal-title"
+            tabIndex={-1}
           >
             <header className="course-modal__header">
               <div>
@@ -1244,7 +1249,6 @@ export default function ManagerView() {
                     placeholder="Pelo menos 8 caracteres"
                     value={newPassword}
                     onChange={(event) => setNewPassword(event.target.value)}
-                    autoFocus
                   />
                   <button
                     type="button"

@@ -1,5 +1,6 @@
 import { Award, CheckCircle2, Share2, Sparkles, Trophy, X } from "lucide-react";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { notify } from "../../platform/notifications/notify";
 import {
   closeCourseCompletedModal,
@@ -23,25 +24,12 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
     isCourseCompletedModalOpen,
   );
   const [sharedFeedback, setSharedFeedback] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const isOpen = open ?? storeOpen;
   const handleClose = onClose ?? closeCourseCompletedModal;
 
-  useEffect(() => {
-    if (!isOpen) {
-      return undefined;
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        handleClose();
-      }
-    }
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, handleClose]);
+  useDialogFocus(dialogRef, handleClose, isOpen);
 
   if (!isOpen) {
     return null;
@@ -69,10 +57,12 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
 
   return (
     <div
+      ref={dialogRef}
       className="course-modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="course-completed-modal-title"
+      tabIndex={-1}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           handleClose();

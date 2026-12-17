@@ -1,7 +1,13 @@
 import { ExternalLink, VideoOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLearningFocus } from "../../hooks/useLearningFocus";
-import { flushProgress, getYouTubeCoverage, getYouTubeResume, recordYouTubeCheckpoint } from "../../services/progressService";
+import {
+  flushProgress,
+  getYouTubeCoverage,
+  getYouTubeResume,
+  recordYouTubeCheckpoint,
+  recordYouTubePosition,
+} from "../../services/progressService";
 import { CoverageTracker } from "../../services/videoCoverage";
 import { describePlayerError, loadYouTubeIframeApi, PlayerState } from "../../services/youtubeIframeApi";
 import type { YouTubePlayer } from "../../services/youtubeIframeApi";
@@ -10,9 +16,8 @@ import { youtubeTrackingEnabled, youtubeWatchUrl } from "../../services/youtubeV
 // The official YouTube player (IFrame Player API) with its own controls, for a lesson whose video is on YouTube. Only
 // the video of the lesson that is open is created, through the privacy-enhanced host (youtube-nocookie.com).
 //
-// With the tracking flag OFF (the default) it is only a player: nothing about the viewing is saved or counted. With it ON
-// the stretches that play while the player is PLAYING are counted (services/videoCoverage.ts) and saved at checkpoints
-// (pause, every few seconds of playing, leaving) as the lesson's progress; the lesson completes at 98% covered.
+// The playback position is saved for resuming. With the tracking flag OFF (the default), watched stretches are not
+// counted. With it ON, stretches that play while PLAYING are counted (services/videoCoverage.ts) and saved as progress.
 // If the embed fails, the lesson is never marked as watched: the message and the link to the video are shown instead.
 
 interface YouTubeLessonProps {
@@ -57,14 +62,19 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
     const rate = (): number => (player ? player.getPlaybackRate() : 1);
 
     const checkpoint = () => {
-      if (tracker === null || player === null) {
+      if (player === null) {
         return;
       }
 
       const duration = player.getDuration();
 
       if (duration > 0) {
-        recordYouTubeCheckpoint(conceptId, { videoId, position: position(), duration, coverage: tracker.coverage });
+        const currentPosition = position();
+        recordYouTubePosition(conceptId, videoId, currentPosition, duration);
+
+        if (tracker !== null) {
+          recordYouTubeCheckpoint(conceptId, { videoId, position: currentPosition, duration, coverage: tracker.coverage });
+        }
       }
 
       lastCheckpoint = Date.now();
@@ -85,7 +95,7 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
         if (Date.now() - lastCheckpoint >= CHECKPOINT_EVERY_MS) {
           checkpoint();
         }
-      }, POLL_MS);
+      }, tracker === null ? CHECKPOINT_EVERY_MS : POLL_MS);
     };
 
     // Nothing is being watched any more: the last stretch is counted and the lesson saved.
@@ -99,13 +109,14 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
     const onHidden = () => {
       if (document.visibilityState === "hidden") {
         settle();
+      } else if (player?.getPlayerState() === PlayerState.PLAYING) {
+        tracker?.play(position(), Date.now());
+        startPolling();
       }
     };
 
-    if (tracker !== null) {
-      document.addEventListener("visibilitychange", onHidden);
-      window.addEventListener("pagehide", settle);
-    }
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", settle);
 
     loadYouTubeIframeApi()
       .then((api) => {
@@ -113,7 +124,7 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
           return;
         }
 
-        const resume = tracking ? getYouTubeResume(conceptId, videoId) : 0;
+        const resume = getYouTubeResume(conceptId, videoId);
 
         player = new api.Player(mount, {
           videoId,
@@ -129,16 +140,19 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
           },
           events: {
             onStateChange: ({ data }) => {
-              if (tracker === null) {
-                return;
-              }
-
               if (data === PlayerState.PLAYING) {
-                tracker.play(position(), Date.now());
-                focusRef.current.onPlay();
+                tracker?.play(position(), Date.now());
+
+                if (tracker !== null) {
+                  focusRef.current.onPlay();
+                }
+
                 startPolling();
               } else if (data === PlayerState.PAUSED || data === PlayerState.ENDED || data === PlayerState.BUFFERING) {
-                focusRef.current.onPause();
+                if (tracker !== null) {
+                  focusRef.current.onPause();
+                }
+
                 settle();
               }
             },
@@ -158,10 +172,11 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
     return () => {
       disposed = true;
 
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", settle);
+      settle();
+
       if (tracker !== null) {
-        document.removeEventListener("visibilitychange", onHidden);
-        window.removeEventListener("pagehide", settle);
-        settle();
         focusRef.current.onPause();
       }
 

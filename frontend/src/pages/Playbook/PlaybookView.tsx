@@ -237,7 +237,7 @@ export default function PlaybookView() {
                                 <div className="playbook-diff-pane__head">
                                   <span>✗ O que o aprendiz faz</span>
                                 </div>
-                                <pre className="playbook-diff-pane__code">
+                                <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código incorreto">
                                   <code>{trap.badExample}</code>
                                 </pre>
                               </div>
@@ -246,7 +246,7 @@ export default function PlaybookView() {
                                 <div className="playbook-diff-pane__head">
                                   <span>✓ Como o time sênior recomenda</span>
                                 </div>
-                                <pre className="playbook-diff-pane__code">
+                                <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código recomendado">
                                   <code>{trap.goodExample}</code>
                                 </pre>
                               </div>
@@ -329,7 +329,7 @@ export default function PlaybookView() {
                           <span className="lesson-challenge__lang-tag">Java 21</span>
                         </div>
 
-                        <div className="lesson-challenge__code-body">
+                        <div className="lesson-challenge__code-body" role="region" aria-label={`Snippet de produção ${chapter.productionSnippet.fileName}`} tabIndex={0}>
                           <div className="lesson-challenge__gutter" aria-hidden="true">
                             {codeLines.map((_, idx) => (
                               <span

@@ -548,7 +548,7 @@ export default function IncidentLabView() {
                 <div className="incident-payload__exchange">
                   <section className="incident-payload__block">
                     <h4>Requisição · Headers</h4>
-                    <pre>
+                    <pre tabIndex={0} aria-label="Body JSON da resposta">
                       <code>
                         {JSON.stringify(activeScenario.payloadSnippet.headers, null, 2)}
                       </code>
@@ -608,7 +608,7 @@ export default function IncidentLabView() {
               <span className="lesson-challenge__lang-tag">Stack Trace · JVM</span>
             </div>
 
-            <div className="incident-log-lines" role="region" aria-label="Linhas do log de erro">
+            <div className="incident-log-lines" role="region" aria-label="Linhas do log de erro" tabIndex={0}>
               {logLines.map((line, idx) => {
                 const isCulprit = line.includes(activeScenario.culpritLineFragment);
                 return (
@@ -805,7 +805,7 @@ export default function IncidentLabView() {
                   </div>
                 </div>
 
-                <pre className="playbook-diff-pane__code incident-hotfix-box__code">
+                <pre className="playbook-diff-pane__code incident-hotfix-box__code" tabIndex={0} aria-label="Código do hotfix recomendado">
                   <code>{activeScenario.recommendedFix}</code>
                 </pre>
               </div>

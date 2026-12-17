@@ -197,6 +197,8 @@ button {
   flex: 0 0 var(--sidebar-width);
   flex-direction: column;
   justify-content: space-between;
+  min-width: 0;
+  max-width: 100%;
   align-self: flex-start;
   width: var(--sidebar-width);
   height: 100vh;
@@ -956,6 +958,8 @@ button {
   color: var(--text-tertiary);
   font-size: 11px;
   font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: normal;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1035,6 +1039,7 @@ button {
   color: var(--text-secondary);
   font: inherit;
   font-size: 11px;
+  overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1325,6 +1330,7 @@ button {
   display: inline-flex;
   align-items: center;
   max-width: 100%;
+  min-width: 0;
   margin: 0 0 6px;
   padding: 4px 14px;
   color: #FFFFFF !important;
@@ -4476,6 +4482,8 @@ a.learning-path__card:hover {
 /* The chart and the list differ in height: each card keeps its own. */
 .timeline-activity {
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .timeline-chart {
@@ -4483,6 +4491,8 @@ a.learning-path__card:hover {
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   align-items: end;
+  min-width: 0;
+  max-width: 100%;
   gap: 4px;
   height: 112px;
   margin: 20px 0 6px;
@@ -6343,14 +6353,16 @@ a.learning-path__card:hover {
 
 .roles-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 16px;
+  min-width: 0;
 }
 
 .role-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .role-card__header {
@@ -6376,6 +6388,7 @@ a.learning-path__card:hover {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .role-card__title {
@@ -6383,6 +6396,7 @@ a.learning-path__card:hover {
   color: var(--text-primary);
   font-size: 17px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .role-card__summary {
@@ -6390,6 +6404,7 @@ a.learning-path__card:hover {
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .role-card__list {
@@ -6408,6 +6423,11 @@ a.learning-path__card:hover {
   color: var(--text-tertiary);
   font-size: 13px;
   line-height: 1.45;
+}
+
+.role-card__list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .role-card__list svg {
@@ -6794,6 +6814,7 @@ a.learning-path__card:hover {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .course-card__category[data-category="Backend"] {
@@ -6888,9 +6909,12 @@ a.learning-path__card:hover {
 }
 
 .users-scroll {
+  max-width: 100%;
+  min-width: 0;
   max-height: 320px;
   overflow-y: auto;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   border: 1px solid var(--border-subtle, #1a1a1f);
   border-radius: 16px;
   background: var(--bg-surface, #131316);
@@ -6901,6 +6925,10 @@ a.learning-path__card:hover {
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+}
+
+.roles-table {
+  min-width: 560px;
 }
 
 .users-table thead th,
@@ -7039,6 +7067,7 @@ a.learning-path__card:hover {
   display: block;
   color: var(--text-primary);
   font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .roles-table__detail {
@@ -7047,6 +7076,7 @@ a.learning-path__card:hover {
   color: var(--text-tertiary);
   font-size: 13px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .roles-table thead th:not(:first-child),
@@ -13299,6 +13329,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: #6CB4FF;
   font-size: 11.5px;
   font-weight: 700;
+  overflow-wrap: anywhere;
+  white-space: normal;
   letter-spacing: 0.03em;
 }
 
@@ -13367,6 +13399,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .lesson-challenge__code-window {
+  min-width: 0;
+  max-width: 100%;
   border-radius: 12px;
   background: #0F0F12;
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -13437,7 +13471,10 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 13px;
   line-height: 1.65;
@@ -13463,6 +13500,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .lesson-challenge__code-pre {
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 12px 16px;
   color: #F5F5F7;
@@ -13612,9 +13651,18 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 .playbook-page {
   display: grid;
   gap: 24px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playbook-page > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-hero {
+  min-width: 0;
+  max-width: 100%;
   padding: 24px;
   border-radius: 20px;
   background: #131316;
@@ -13627,6 +13675,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   align-items: flex-start;
   justify-content: space-between;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-hero__title-block {
@@ -13637,7 +13687,9 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 .playbook-hero__counter {
   display: grid;
   gap: 8px;
-  min-width: 260px;
+  width: min(100%, 340px);
+  min-width: 0;
+  max-width: 100%;
   padding: 16px 18px;
   border-radius: 16px;
   background: #0F0F12;
@@ -13646,26 +13698,34 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .playbook-hero__counter-badge {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   color: #30D158;
   font-size: 14px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .playbook-hero__counter-sub {
   color: #9A9AA2;
   font-size: 12.5px;
+  overflow-wrap: anywhere;
 }
 
 .playbook-chapters {
   display: grid;
   gap: 18px;
+  min-width: 0;
 }
 
 .playbook-chapter {
   display: grid;
   gap: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-chapter__header {
@@ -13674,6 +13734,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-chapter__meta {
@@ -13681,6 +13743,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   gap: 6px;
   flex: 1 1 380px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-chapter__badges {
@@ -13691,6 +13754,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .playbook-chapter__module-tag {
+  max-width: 100%;
   padding: 3px 10px;
   border-radius: 999px;
   background: rgba(10, 132, 255, 0.14);
@@ -13724,6 +13788,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .playbook-chapter__title {
   margin-top: 2px;
+  overflow-wrap: anywhere;
 }
 
 .playbook-chapter__subtitle {
@@ -13731,11 +13796,14 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: #B4B4BC;
   font-size: 14px;
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .playbook-chapter__body {
   display: grid;
   gap: 20px;
+  min-width: 0;
+  max-width: 100%;
   padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
@@ -13743,12 +13811,17 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 .playbook-section {
   display: grid;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-section__title {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   color: #F5F5F7;
   font-size: 15px;
@@ -13791,11 +13864,15 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 .playbook-traps-list {
   display: grid;
   gap: 16px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-trap-card {
   display: grid;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
   padding: 18px 20px;
   border-radius: 14px;
   background: rgba(255, 159, 10, 0.06);
@@ -13841,6 +13918,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   font-size: 16.5px;
   font-weight: 700;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .playbook-trap-card__analogy {
@@ -13872,6 +13950,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 .playbook-solution-box {
   display: grid;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
   padding: 14px 16px;
   border-radius: 12px;
   background: rgba(48, 209, 88, 0.1);
@@ -13880,10 +13960,14 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .playbook-solution-box__head {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   color: #8BE5A4;
   font-size: 13.5px;
+  overflow-wrap: anywhere;
 }
 
 .playbook-solution-box__text {
@@ -13895,11 +13979,15 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .playbook-diff-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-diff-pane {
+  min-width: 0;
+  max-width: 100%;
   border-radius: 12px;
   overflow: hidden;
   background: #0F0F12;
@@ -13918,6 +14006,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   padding: 8px 12px;
   font-size: 12px;
   font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .playbook-diff-pane--bad .playbook-diff-pane__head {
@@ -13931,6 +14020,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .playbook-diff-pane__code {
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   padding: 12px 14px;
   color: #F5F5F7;
@@ -13938,6 +14029,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   font-size: 12.5px;
   line-height: 1.55;
   overflow-x: auto;
+  overscroll-behavior-inline: contain;
 }
 
 .playbook-snippet-head {
@@ -13946,6 +14038,13 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playbook-snippet-head > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .playbook-chapter__footer {
@@ -13955,10 +14054,12 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .playbook-chapter__area-link {
+  max-width: 100%;
   color: #6CB4FF;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .playbook-chapter__area-link:hover {
@@ -14392,11 +14493,13 @@ textarea.gateway-editor__input { resize: vertical; }
 .incident-lab-page {
   display: grid;
   gap: 24px;
+  min-width: 0;
+  max-width: 100%;
 }
 
-.incident-master-detail { display: grid; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr); gap: 18px; align-items: start; }
-.incident-master-detail > * { min-width: 0; align-self: start; }
-.incident-sidebar { display: grid; gap: 12px; align-items: start; }
+.incident-master-detail { display: grid; grid-template-columns: minmax(220px, 310px) minmax(0, 1fr); gap: 18px; align-items: start; min-width: 0; max-width: 100%; }
+.incident-master-detail > * { min-width: 0; max-width: 100%; align-self: start; }
+.incident-sidebar { display: grid; gap: 12px; align-items: start; min-width: 0; max-width: 100%; }
 .incident-filter--sidebar { display: grid; align-items: start; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-quiet); }
 .incident-filter--sidebar label { color: var(--text-secondary); font-size: 13px; font-weight: 700; }
 .incident-sidebar__input { width: 100%; min-width: 0; padding: 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-field); color: var(--text-primary); font: inherit; }
@@ -14412,9 +14515,11 @@ textarea.gateway-editor__input { resize: vertical; }
 
 .incident-tickets-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 12px;
   align-items: start;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .incident-ticket-btn {
@@ -14435,6 +14540,7 @@ textarea.gateway-editor__input { resize: vertical; }
     background-color 160ms ease,
     border-color 160ms ease,
     transform 120ms ease;
+  overflow-wrap: anywhere;
 }
 
 .incident-ticket-btn:hover {
@@ -14450,9 +14556,11 @@ textarea.gateway-editor__input { resize: vertical; }
 
 .incident-ticket-btn__top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .incident-ticket-btn__number {
@@ -14465,6 +14573,7 @@ textarea.gateway-editor__input { resize: vertical; }
 .incident-severity {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   padding: 2px 8px;
   border-radius: 999px;
   font-size: 10.5px;
@@ -14492,14 +14601,17 @@ textarea.gateway-editor__input { resize: vertical; }
 }
 
 .incident-ticket-btn__title {
+  min-width: 0;
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
   color: #F5F5F7;
+  overflow-wrap: anywhere;
 }
 
 .incident-level {
   align-self: flex-start;
+  max-width: 100%;
   padding: 3px 8px;
   border: 1px solid rgba(108, 180, 255, 0.24);
   border-radius: 999px;
@@ -14566,6 +14678,7 @@ textarea.gateway-editor__input { resize: vertical; }
 
 .incident-ticket-btn__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -14574,6 +14687,7 @@ textarea.gateway-editor__input { resize: vertical; }
 }
 
 .incident-ticket-btn__service {
+  min-width: 0;
   color: #8A8A93;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 11px;
@@ -14598,6 +14712,8 @@ textarea.gateway-editor__input { resize: vertical; }
 .incident-workspace {
   display: grid;
   gap: 18px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .incident-hints {
@@ -14651,6 +14767,8 @@ textarea.gateway-editor__input { resize: vertical; }
 }
 
 .incident-workspace__context {
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   color: #B4B4BC;
   font-size: 14.5px;
@@ -14660,6 +14778,8 @@ textarea.gateway-editor__input { resize: vertical; }
 .incident-governance {
   display: grid;
   gap: 7px;
+  min-width: 0;
+  max-width: 100%;
   padding: 14px 16px;
   border: 1px solid rgba(48, 209, 88, 0.3);
   border-radius: 12px;
@@ -14809,6 +14929,8 @@ textarea.gateway-editor__input { resize: vertical; }
   align-items: center;
   justify-content: space-between;
   gap: 18px;
+  min-width: 0;
+  max-width: 100%;
   padding: 16px;
   border: 1px solid rgba(191, 90, 242, 0.32);
   border-radius: 14px;
@@ -14818,18 +14940,23 @@ textarea.gateway-editor__input { resize: vertical; }
 .incident-ai-card__content {
   display: grid;
   gap: 7px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .incident-ai-card__title {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   color: #D7A5F5;
 }
 
 .incident-ai-card__title h3 {
   margin: 0;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .incident-ai-card p {
@@ -14850,6 +14977,9 @@ textarea.gateway-editor__input { resize: vertical; }
   flex-direction: column;
   padding: 10px 0;
   overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  overscroll-behavior-inline: contain;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12.5px;
   line-height: 1.65;
@@ -14907,6 +15037,8 @@ textarea.gateway-editor__input { resize: vertical; }
 .incident-hotfix-box {
   display: grid;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
   padding: 14px 16px;
   border-radius: 14px;
   background: #0F0F12;
@@ -14917,11 +15049,16 @@ textarea.gateway-editor__input { resize: vertical; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
+  max-width: 100%;
   color: #8BE5A4;
   font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .incident-hotfix-box__code {
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
   padding: 10px 12px;
   border-radius: 10px;
   background: #17171B;

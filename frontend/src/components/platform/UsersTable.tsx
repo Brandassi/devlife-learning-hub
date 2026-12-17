@@ -34,7 +34,7 @@ export default function UsersTable({
 
   return (
     <>
-      <div className="users-scroll">
+      <div className="users-scroll" role="region" aria-label="Tabela de usuários com rolagem horizontal" tabIndex={0}>
         <table className="users-table">
           <thead>
             <tr>

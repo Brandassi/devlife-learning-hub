@@ -6,7 +6,7 @@ import {
   statusFromWatchedPercent,
 } from "../utils/status";
 import { concepts as generatedConcepts } from "./generatedData";
-import { parseTrackedVideo } from "./videoCoverage";
+import { isVideoId, parseTrackedVideo } from "./videoCoverage";
 import { applyYouTubeCheckpoint, coverageOf, resumeSeconds } from "./youtubeProgress";
 import type { Checkpoint } from "./youtubeProgress";
 import { crossedMilestone, recordLearningEvent } from "../persistence/learningEventDispatcher";
@@ -27,7 +27,9 @@ import {
 
 const STORAGE_KEY = "devlife.progress.v2";
 const LEGACY_STORAGE_KEY = "devlife.progress.v1";
+const YOUTUBE_RESUME_STORAGE_KEY = "devlife.youtubeResume.v1";
 const STORAGE_VERSION = 2;
+const YOUTUBE_RESUME_VERSION = 1;
 
 // Playback fires many updates per second; the store is written at most this often.
 const WRITE_INTERVAL_MS = 4000;
@@ -37,6 +39,17 @@ interface StoredProgress {
   concepts: Record<string, VideoProgress>;
   lastConceptId: string | null;
   updatedAt: string;
+}
+
+interface YouTubeResumePosition {
+  videoId: string;
+  position: number;
+  duration: number;
+}
+
+interface StoredYouTubeResume {
+  version: typeof YOUTUBE_RESUME_VERSION;
+  concepts: Record<string, YouTubeResumePosition>;
 }
 
 export interface ProgressSnapshot {
@@ -65,6 +78,7 @@ const revisionListeners = new Set<() => void>();
 const videoListeners = new Map<string, Set<() => void>>();
 
 let records: Map<string, VideoProgress> | null = null;
+let youtubeResumeRecords: Map<string, YouTubeResumePosition> | null = null;
 let lastConceptId: string | null = null;
 let revision = 0;
 let snapshot: ProgressSnapshot | null = null;
@@ -165,6 +179,79 @@ function readStored(): Map<string, VideoProgress> | null {
   } catch {
     // Unavailable storage or corrupted JSON: behave as if nothing was saved.
     return null;
+  }
+}
+
+function readYouTubeResumeRecords(): Map<string, YouTubeResumePosition> {
+  if (typeof window === "undefined") {
+    return new Map();
+  }
+
+  try {
+    const raw = window.localStorage.getItem(YOUTUBE_RESUME_STORAGE_KEY);
+
+    if (raw === null) {
+      return new Map();
+    }
+
+    const stored: Partial<StoredYouTubeResume> = JSON.parse(raw);
+
+    if (
+      stored.version !== YOUTUBE_RESUME_VERSION ||
+      typeof stored.concepts !== "object" ||
+      stored.concepts === null
+    ) {
+      return new Map();
+    }
+
+    return new Map(
+      Object.entries(stored.concepts).flatMap(([conceptId, value]) => {
+        const entry = value as Partial<YouTubeResumePosition>;
+
+        if (
+          !knownIds.has(conceptId) ||
+          !isVideoId(entry.videoId) ||
+          !isFiniteNumber(entry.position) ||
+          !isFiniteNumber(entry.duration) ||
+          entry.duration <= 0 ||
+          entry.position < 0 ||
+          entry.position > entry.duration
+        ) {
+          return [];
+        }
+
+        return [[conceptId, { videoId: entry.videoId, position: entry.position, duration: entry.duration }]];
+      }),
+    );
+  } catch {
+    return new Map();
+  }
+}
+
+function getYouTubeResumeRecords(): Map<string, YouTubeResumePosition> {
+  youtubeResumeRecords ??= readYouTubeResumeRecords();
+  return youtubeResumeRecords;
+}
+
+function writeYouTubeResumeRecords(): void {
+  if (typeof window === "undefined") {
+    return;
+  }
+
+  const stored: StoredYouTubeResume = {
+    version: YOUTUBE_RESUME_VERSION,
+    concepts: Object.fromEntries(
+      pathIds.flatMap((id) => {
+        const record = getYouTubeResumeRecords().get(id);
+        return record ? [[id, record]] : [];
+      }),
+    ),
+  };
+
+  try {
+    window.localStorage.setItem(YOUTUBE_RESUME_STORAGE_KEY, JSON.stringify(stored));
+  } catch {
+    // Resume continues to work in memory for this session when storage is unavailable.
   }
 }
 
@@ -311,6 +398,10 @@ export function getVideoProgress(conceptId: string): VideoProgress | null {
 if (typeof window !== "undefined") {
   // Keeps several open tabs in sync.
   window.addEventListener("storage", (event) => {
+    if (event.key === YOUTUBE_RESUME_STORAGE_KEY || event.key === null) {
+      youtubeResumeRecords = null;
+    }
+
     if (event.key === STORAGE_KEY || event.key === null) {
       records = null;
       lastConceptId = null;
@@ -495,7 +586,48 @@ export function recordYouTubeCheckpoint(conceptId: string, checkpoint: Checkpoin
 }
 
 // Where a YouTube lesson resumes, and what it already covered of THAT video.
-export const getYouTubeResume = (conceptId: string, videoId: string): number => resumeSeconds(getRecords().get(conceptId), videoId);
+export function recordYouTubePosition(
+  conceptId: string,
+  videoId: string,
+  position: number,
+  duration: number,
+): void {
+  if (
+    !knownIds.has(conceptId) ||
+    !isVideoId(videoId) ||
+    !isFiniteNumber(position) ||
+    !isFiniteNumber(duration) ||
+    duration <= 0
+  ) {
+    return;
+  }
+
+  getYouTubeResumeRecords().set(conceptId, {
+    videoId,
+    position: Math.min(Math.max(position, 0), duration),
+    duration,
+  });
+  writeYouTubeResumeRecords();
+}
+
+export function getYouTubeResume(conceptId: string, videoId: string): number {
+  const progress = getRecords().get(conceptId);
+
+  if (progress?.status === "COMPLETED") {
+    return 0;
+  }
+
+  const saved = getYouTubeResumeRecords().get(conceptId);
+
+  if (saved?.videoId === videoId) {
+    return saved.position > 0 && saved.position < saved.duration - 1
+      ? Math.floor(saved.position)
+      : 0;
+  }
+
+  return resumeSeconds(progress, videoId);
+}
+
 export const getYouTubeCoverage = (conceptId: string, videoId: string) => coverageOf(getRecords().get(conceptId), videoId);
 
 export function calculatePercentage(done: number, total: number): number {

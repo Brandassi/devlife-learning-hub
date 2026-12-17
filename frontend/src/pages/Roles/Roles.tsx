@@ -115,7 +115,7 @@ export default function Roles() {
       </div>
 
       {data && (
-        <div className="users-scroll">
+        <div className="users-scroll" role="region" aria-label="Matriz de permissões com rolagem horizontal" tabIndex={0}>
           <table className="roles-table">
             <thead>
               <tr>

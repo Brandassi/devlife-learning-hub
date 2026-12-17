@@ -162,7 +162,7 @@ export default function LessonChallengeCard({
               <span className="lesson-challenge__lang-tag">Java 21</span>
             </div>
 
-            <div className="lesson-challenge__code-body" role="region" aria-label="Snippet de código Java para revisão">
+            <div className="lesson-challenge__code-body" role="region" aria-label="Snippet de código Java para revisão" tabIndex={0}>
               <div className="lesson-challenge__gutter" aria-hidden="true">
                 {lines.map((_, i) => (
                   <span key={`${conceptId}-ln-${i + 1}`} className="lesson-challenge__line-num">

@@ -3,3 +3,4 @@
 | Passo | Entrega | Status | Nota de Validação | Commit |
 |---|---|---|---|---|
 | 12 | Focus trap nos diálogos e link “Pular para o conteúdo” | Concluído | `npm run lint` e `npx tsc -b` aprovados; `npm run test:contract`: 276 aprovados, 3 ignorados, 0 falhas; `npm run test:rules`: 46 aprovados, 0 falhas. | `2bde567` |
+| 13 | Elimina estouro em 320 px e retoma progresso de vídeos do YouTube | Concluído | `npm run lint` e `npx tsc -b` aprovados; `npm run test:contract`: 282 aprovados, 3 ignorados por Maven ausente, 0 falhas; `npm run test:rules`: 46 aprovados, 0 falhas; testes focados: 6 aprovados. | `6c0f8e5` |

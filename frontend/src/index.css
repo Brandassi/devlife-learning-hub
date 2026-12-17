@@ -11229,8 +11229,8 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   .mobile-topbar__menu-btn {
     display: inline-grid;
     place-items: center;
-    width: 38px;
-    height: 38px;
+    width: 44px;
+    height: 44px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: #17171B;
@@ -11242,7 +11242,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    height: 38px;
+    min-height: 44px;
     padding: 0 10px;
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
@@ -15394,5 +15394,84 @@ textarea.gateway-editor__input { resize: vertical; }
 
   .notes-textarea {
     min-height: 260px;
+  }
+}
+
+/* Touch controls meet WCAG 2.2's 44px target size without enlarging desktop controls. */
+@media (max-width: 820px), (pointer: coarse) {
+  button,
+  [role="button"],
+  .btn,
+  summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .mobile-topbar {
+    gap: 8px;
+  }
+
+  .mobile-topbar__menu-btn,
+  .mobile-topbar__search,
+  .search-trigger,
+  .theme-toggle,
+  .btn--icon,
+  .course-modal__close,
+  .glossary-modal__close,
+  .bridge-1on1-modal__close,
+  .conflict-drawer__close,
+  .concept-inspection__close,
+  .bridge-toast__close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .playbook-chapter__area-link {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-block: 8px;
+  }
+
+  .journey-exec__module-pill,
+  .sidebar__link,
+  .governance-rule__choices label,
+  .gateway-chip-option {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .incident-filter__button,
+  .incident-filter__clear,
+  .openapi-lab__contract,
+  .plan-length__option,
+  .journey-exec__focus .btn--primary,
+  .metro-filter,
+  .analytics-lesson__action,
+  .glossary-filter,
+  .drill-cards-button,
+  .drill-cards-chip,
+  .java-console__button,
+  .bridge-1on1-btn,
+  .bridge-1on1-form__cancel,
+  .bridge-1on1-form__submit {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .course-ingestion__inline-input,
+  .course-ingestion__inline-select,
+  .gateway-editor__input {
+    min-height: 44px;
+  }
+
+  .playbook-chapter__header-actions,
+  .users-table__buttons,
+  .incident-filter__controls,
+  .openapi-lab__list,
+  .gateway-chip-options,
+  .governance-rule__choices {
+    gap: 8px;
   }
 }

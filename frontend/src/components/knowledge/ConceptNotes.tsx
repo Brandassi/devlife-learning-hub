@@ -1,76 +1,231 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   clearNotes,
+  clearDraftNotes,
+  loadDraftNotes,
   loadNotes,
+  saveDraftNotes,
   saveNotes,
+  subscribeToNoteChanges,
 } from "../../services/conceptNotesService";
 import { conceptSectionIds } from "../../routes";
+import { useSyncStatus } from "../../hooks/useSyncStatus";
 import Button from "../ui/Button";
 
 interface ConceptNotesProps {
   conceptId: string;
 }
 
-type SaveState = "idle" | "saving" | "saved";
+type SaveState = "idle" | "saving" | "saved" | "error" | "conflict";
 
 const AUTOSAVE_DELAY_MS = 600;
 
 const saveLabels: Record<SaveState, string> = {
-  idle: "",
-  saving: "Salvando…",
-  saved: "Salvo",
+  idle: "Salvo neste navegador",
+  saving: "Salvando neste navegador…",
+  saved: "Salvo neste navegador",
+  error: "Não foi possível acessar ou salvar neste navegador. O texto desta tela foi preservado; tente novamente.",
+  conflict: "Outra aba atualizou esta nota. Escolha qual versão manter.",
 };
 
 // Mount with key={conceptId}: each concept gets its own notes state.
 export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
-  const [notes, setNotes] = useState(() => loadNotes(conceptId));
-  const [saveState, setSaveState] = useState<SaveState>("idle");
+  const [initialState] = useState(() => {
+    try {
+      const current = loadNotes(conceptId);
+      const draft = loadDraftNotes(conceptId);
+      return {
+        notes: draft ?? current,
+        remoteVersion: draft === null ? null : current,
+        error: false,
+      };
+    } catch {
+      return { notes: "", remoteVersion: null, error: true };
+    }
+  });
+  const [notes, setNotes] = useState(initialState.notes);
+  const [saveState, setSaveState] = useState<SaveState>(
+    initialState.error
+      ? "error"
+      : initialState.remoteVersion === null
+        ? "idle"
+        : "conflict",
+  );
+  const [remoteVersion, setRemoteVersion] = useState<string | null>(initialState.remoteVersion);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [lastLocalSaveAt, setLastLocalSaveAt] = useState(0);
   const latest = useRef(notes);
   const timer = useRef<number | undefined>(undefined);
-  const dirty = useRef(false);
+  const dirty = useRef(initialState.remoteVersion !== null);
+  const remoteVersionRef = useRef<string | null>(remoteVersion);
+  const syncStatus = useSyncStatus();
 
-  // Writes pending edits right away, so leaving the page never loses notes.
+  const persistCurrentNote = useCallback((updateUi = true) => {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+
+    if (!dirty.current) {
+      return true;
+    }
+
+    if (remoteVersionRef.current !== null) {
+      const saved = saveDraftNotes(conceptId, latest.current);
+      if (updateUi) setSaveState(saved ? "conflict" : "error");
+      return false;
+    }
+
+    if (!saveNotes(conceptId, latest.current)) {
+      if (updateUi) setSaveState("error");
+      return false;
+    }
+
+    if (!clearDraftNotes(conceptId)) {
+      if (updateUi) setSaveState("error");
+      return false;
+    }
+
+    dirty.current = false;
+    setLastLocalSaveAt(Date.now());
+    if (updateUi) setSaveState("saved");
+    return true;
+  }, [conceptId]);
+
   useEffect(() => {
     const flush = () => {
-      window.clearTimeout(timer.current);
-      timer.current = undefined;
-
-      if (dirty.current) {
-        dirty.current = false;
-        saveNotes(conceptId, latest.current);
-      }
+      persistCurrentNote();
     };
 
     window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
 
     return () => {
       window.removeEventListener("pagehide", flush);
-      flush();
+      window.removeEventListener("beforeunload", flush);
+      persistCurrentNote(false);
     };
-  }, [conceptId]);
+  }, [persistCurrentNote]);
+
+  useEffect(
+    () =>
+      subscribeToNoteChanges(conceptId, (changedConceptId, changedNotes) => {
+        if (changedConceptId !== conceptId) return;
+        if (changedNotes === null) {
+          setSaveState("error");
+          return;
+        }
+        if (changedNotes === latest.current) return;
+
+        if (dirty.current) {
+          window.clearTimeout(timer.current);
+          timer.current = undefined;
+          remoteVersionRef.current = changedNotes;
+          const draftSaved = saveDraftNotes(conceptId, latest.current);
+          setRemoteVersion(changedNotes);
+          setSaveState(draftSaved ? "conflict" : "error");
+          return;
+        }
+
+        latest.current = changedNotes;
+        setNotes(changedNotes);
+        setLastLocalSaveAt(Date.now());
+        setSaveState("saved");
+      }),
+    [conceptId],
+  );
 
   const handleChange = (value: string) => {
     latest.current = value;
     dirty.current = true;
     setNotes(value);
-    setSaveState("saving");
+    const hasConflict = remoteVersionRef.current !== null;
+    const draftSaved = hasConflict ? saveDraftNotes(conceptId, value) : true;
+    setSaveState(hasConflict ? (draftSaved ? "conflict" : "error") : "saving");
 
     window.clearTimeout(timer.current);
+    if (hasConflict) {
+      timer.current = undefined;
+      return;
+    }
+
     timer.current = window.setTimeout(() => {
-      dirty.current = false;
-      saveNotes(conceptId, latest.current);
-      setSaveState("saved");
+      persistCurrentNote();
     }, AUTOSAVE_DELAY_MS);
   };
 
-  const handleClear = () => {
+  const keepLocalVersion = () => {
+    remoteVersionRef.current = null;
+    setRemoteVersion(null);
+    if (!persistCurrentNote()) {
+      remoteVersionRef.current = remoteVersion;
+      setRemoteVersion(remoteVersion);
+      setSaveState("conflict");
+    }
+  };
+
+  const useOtherVersion = () => {
+    if (remoteVersion === null) return;
     window.clearTimeout(timer.current);
+    timer.current = undefined;
+    remoteVersionRef.current = null;
+    dirty.current = false;
+    latest.current = remoteVersion;
+    setNotes(remoteVersion);
+    setRemoteVersion(null);
+    clearDraftNotes(conceptId);
+    setLastLocalSaveAt(Date.now());
+    setSaveState("saved");
+  };
+
+  const handleClear = () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
+    }
+
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    if (!clearNotes(conceptId)) {
+      setSaveState("error");
+      setConfirmClear(false);
+      return;
+    }
+    if (!clearDraftNotes(conceptId)) {
+      setSaveState("error");
+      setConfirmClear(false);
+      return;
+    }
+
     dirty.current = false;
     latest.current = "";
-    clearNotes(conceptId);
     setNotes("");
-    setSaveState("idle");
+    remoteVersionRef.current = null;
+    setRemoteVersion(null);
+    setSaveState("saved");
+    setLastLocalSaveAt(Date.now());
+    setConfirmClear(false);
   };
+
+  const remoteSyncLabel = (() => {
+    if (syncStatus.mode === "local") return "Sincronização remota desativada.";
+    if (syncStatus.state === "offline" || syncStatus.state === "error") {
+      return `Sincronização pendente: ${syncStatus.error?.title ?? "serviço indisponível"}.`;
+    }
+    if (syncStatus.state === "conflict") return "Sincronização pendente: há um conflito para resolver.";
+
+    const lastSyncedAt = syncStatus.lastSyncedAt ? Date.parse(syncStatus.lastSyncedAt) : 0;
+    if (
+      saveState === "saving" ||
+      saveState === "error" ||
+      syncStatus.state === "pending" ||
+      syncStatus.state === "syncing" ||
+      syncStatus.state === "connecting" ||
+      (lastLocalSaveAt > 0 && lastSyncedAt < lastLocalSaveAt)
+    ) {
+      return "Sincronização pendente.";
+    }
+
+    return "Sincronizado.";
+  })();
 
   return (
     <div className="notes" id={conceptSectionIds.notes}>
@@ -79,10 +234,24 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
           Notas pessoais
         </label>
 
-        <span className="notes__state" aria-live="polite">
+        <span className="notes__state" role="status" aria-live="polite">
           {saveLabels[saveState]}
         </span>
       </div>
+
+      <p className="notes__sync-state" role="status" aria-live="polite">
+        {remoteSyncLabel}
+      </p>
+
+      {remoteVersion !== null && (
+        <div className="notes__conflict" role="status">
+          <p>Uma versão diferente desta nota chegou de outra aba. Seu texto atual foi preservado.</p>
+          <div className="notes__conflict-actions">
+            <Button type="button" size="sm" onClick={keepLocalVersion}>Manter esta versão</Button>
+            <Button type="button" variant="neutral" size="sm" onClick={useOtherVersion}>Usar a versão da outra aba</Button>
+          </div>
+        </div>
+      )}
 
       <textarea
         id={`notes-${conceptId}`}
@@ -94,15 +263,23 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
       />
 
       {notes !== "" && (
-        <Button
-          variant="danger"
-          size="sm"
-          subtle
-          className="notes__clear"
-          onClick={handleClear}
-        >
-          Limpar notas
-        </Button>
+        <div className="notes__clear-actions">
+          <Button
+            type="button"
+            variant="danger"
+            size="sm"
+            subtle
+            className="notes__clear"
+            onClick={handleClear}
+          >
+            {confirmClear ? "Confirmar limpeza" : "Limpar notas"}
+          </Button>
+          {confirmClear && (
+            <Button type="button" variant="neutral" size="sm" onClick={() => setConfirmClear(false)}>
+              Cancelar
+            </Button>
+          )}
+        </div>
       )}
     </div>
   );

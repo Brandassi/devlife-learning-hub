@@ -25,6 +25,8 @@ config/storage.properties    storage.mode=hybrid        (or DEVLIFE_STORAGE_MODE
 
 > The stores of the app (progress, practice, review, notes) are synchronous and keep their working copy in the browser. That is why `mysql` and `hybrid` share the same working copy and differ in what they promise: in `hybrid` the browser holds a complete durable copy and a MySQL failure is just "pending"; in `mysql` MySQL is the store of record and a failure is reported as an error.
 
+Concept notes (`notes:<conceptId>`) participate in the notes sync section. If two tabs edit the same note, the editor keeps the unsaved draft under `notes:draft:<conceptId>` and asks which version to keep; draft keys are owner-scoped browser data, excluded from search and sync. The Study Notes diary (`devlife.study_notes.v1`), including its questions, remains browser-only and is not synchronized to the account; a temporary diary conflict draft is also kept locally and is owner-scoped.
+
 The governance exercises and the War Room Lab follow the same offline-first rule, with their own tables and endpoints: see [governance.md](governance.md).
 
 ## 2. Architecture

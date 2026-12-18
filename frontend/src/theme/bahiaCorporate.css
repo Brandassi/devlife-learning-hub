@@ -1455,6 +1455,33 @@ html[data-theme-preview="bahia-corporate"] .glossary-filter--active {
   color: var(--accent-text);
 }
 
+html[data-theme-preview="bahia-corporate"] .glossary-card__header .glossary-badge--custom {
+  border: 1px solid #a7dfbd;
+  background: #e8f6ee;
+  color: #146c43;
+}
+
+html[data-theme-preview="bahia-corporate"] .glossary-card__toggle {
+  border-color: var(--border-subtle);
+  background: #f3f6fc;
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .glossary-card__toggle:hover,
+html[data-theme-preview="bahia-corporate"] .glossary-card__toggle[aria-expanded="true"] {
+  border-color: var(--brand-primary);
+  background: #eaf0fd;
+  color: var(--accent-text);
+}
+
+html[data-theme-preview="bahia-corporate"] .glossary-card__header button:focus-visible,
+html[data-theme-preview="bahia-corporate"] .glossary-filter:focus-visible,
+html[data-theme-preview="bahia-corporate"] .glossary-index button:focus-visible,
+html[data-theme-preview="bahia-corporate"] .glossary-show-more:focus-visible,
+html[data-theme-preview="bahia-corporate"] .glossary-add-button:focus-visible {
+  outline-color: #0038d1;
+}
+
 html[data-theme-preview="bahia-corporate"] .glossary-card__analogy {
   border-color: #f5df8b;
   background: #fffbea;
@@ -2069,6 +2096,8 @@ html[data-theme-preview="bahia-corporate"] .study-notes-form input:focus-visible
 html[data-theme-preview="bahia-corporate"] .study-notes-form textarea:focus-visible,
 html[data-theme-preview="bahia-corporate"] .notes-textarea:focus-visible,
 html[data-theme-preview="bahia-corporate"] .question-card__actions button:focus-visible,
+html[data-theme-preview="bahia-corporate"] .study-notes-confirm button:focus-visible,
+html[data-theme-preview="bahia-corporate"] .study-notes-conflict button:focus-visible,
 html[data-theme-preview="bahia-corporate"] .study-notes-primary:focus-visible {
   outline-color: var(--brand-primary);
 }
@@ -2080,4 +2109,17 @@ html[data-theme-preview="bahia-corporate"] .question-card__actions button {
 
 html[data-theme-preview="bahia-corporate"] .question-card__danger {
   color: #b42318 !important;
+}
+
+html[data-theme-preview="bahia-corporate"] .study-notes-confirm,
+html[data-theme-preview="bahia-corporate"] .study-notes-conflict {
+  border-color: var(--border-subtle);
+  background: #f7f9fd;
+}
+
+html[data-theme-preview="bahia-corporate"] .study-notes-confirm button,
+html[data-theme-preview="bahia-corporate"] .study-notes-conflict button {
+  border-color: var(--border-subtle);
+  background: #fff;
+  color: var(--text-primary);
 }

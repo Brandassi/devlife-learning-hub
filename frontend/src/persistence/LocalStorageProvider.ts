@@ -144,7 +144,11 @@ function noteKeys(): string[] {
   for (let index = 0; index < store.length; index += 1) {
     const key = store.key(index);
 
-    if (key !== null && key.startsWith(LOCAL_KEYS.notesPrefix)) {
+    if (
+      key !== null &&
+      key.startsWith(LOCAL_KEYS.notesPrefix) &&
+      !key.startsWith(`${LOCAL_KEYS.notesPrefix}draft:`)
+    ) {
       keys.push(key);
     }
   }

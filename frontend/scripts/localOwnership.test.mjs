@@ -71,6 +71,21 @@ test("two people on one browser never see each other's data, and nothing is lost
   assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"ana"}');
 });
 
+test("note conflict drafts stay isolated with their owner, like the notes they protect", () => {
+  const s = new MemoryStorage(); shared(s);
+  own.bindLocalDataToUser(ADMIN, s);
+  s.setItem("notes:draft:java-vars", "rascunho do administrador");
+  s.setItem("devlife.study_notes.draft.v1", "rascunho do Diário");
+
+  own.bindLocalDataToUser(ANA, s);
+  assert.equal(s.getItem("notes:draft:java-vars"), null);
+  assert.equal(s.getItem("devlife.study_notes.draft.v1"), null);
+
+  own.bindLocalDataToUser(ADMIN, s);
+  assert.equal(s.getItem("notes:draft:java-vars"), "rascunho do administrador");
+  assert.equal(s.getItem("devlife.study_notes.draft.v1"), "rascunho do Diário");
+});
+
 test("the credential and the device registry stay put whoever signs in", () => {
   const s = new MemoryStorage(); shared(s); learner(s, "admin");
   own.bindLocalDataToUser(ANA, s);

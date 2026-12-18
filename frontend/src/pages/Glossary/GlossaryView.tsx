@@ -233,7 +233,7 @@ export default function GlossaryView() {
                   {expanded ? "Recolher detalhes" : "Ver detalhes"}
                 </button>
               </header>
-              <div id={`glossary-details-${item.id}`} hidden={!expanded}>
+              <div className="glossary-card__details" id={`glossary-details-${item.id}`} hidden={!expanded}>
                 {expanded && <>
               <div className="glossary-card__section">
                 <h3>Em palavras simples</h3>

@@ -6,9 +6,14 @@ import { recordLearningEvent } from "../persistence/learningEventDispatcher";
 // changed through getNotesRevision.
 
 const KEY_PREFIX = "notes:";
+const DRAFT_KEY_PREFIX = `${KEY_PREFIX}draft:`;
 
 // Counts every change, so a consumer can tell whether what it read is stale.
 let revision = 0;
+const noteListeners = new Set<{
+  conceptId: string;
+  listener: (conceptId: string, notes: string | null) => void;
+}>();
 
 function storageKey(conceptId: string): string {
   return `${KEY_PREFIX}${conceptId}`;
@@ -24,14 +29,69 @@ if (typeof window !== "undefined") {
     if (event.key === null || event.key.startsWith(KEY_PREFIX)) {
       revision += 1;
     }
+
+    if (event.key === null) {
+      noteListeners.forEach(({ conceptId, listener }) => {
+        try {
+          listener(conceptId, loadNotes(conceptId));
+        } catch {
+          listener(conceptId, null);
+        }
+      });
+    } else if (event.key.startsWith(KEY_PREFIX) && !event.key.startsWith(DRAFT_KEY_PREFIX)) {
+      const conceptId = event.key.slice(KEY_PREFIX.length);
+      noteListeners.forEach((subscription) => {
+        if (subscription.conceptId === conceptId) {
+          subscription.listener(conceptId, event.newValue ?? "");
+        }
+      });
+    }
   });
+}
+
+export function subscribeToNoteChanges(
+  conceptId: string,
+  listener: (conceptId: string, notes: string | null) => void,
+): () => void {
+  const subscription = { conceptId, listener };
+  noteListeners.add(subscription);
+
+  return () => noteListeners.delete(subscription);
 }
 
 export function loadNotes(conceptId: string): string {
   try {
     return window.localStorage.getItem(storageKey(conceptId)) ?? "";
   } catch {
-    return "";
+    throw new Error("Não foi possível ler as notas neste navegador.");
+  }
+}
+
+export function loadDraftNotes(conceptId: string): string | null {
+  try {
+    return window.localStorage.getItem(`${DRAFT_KEY_PREFIX}${conceptId}`);
+  } catch {
+    throw new Error("Não foi possível ler o rascunho das notas neste navegador.");
+  }
+}
+
+export function saveDraftNotes(conceptId: string, notes: string): boolean {
+  try {
+    window.localStorage.setItem(`${DRAFT_KEY_PREFIX}${conceptId}`, notes);
+    revision += 1;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearDraftNotes(conceptId: string): boolean {
+  try {
+    window.localStorage.removeItem(`${DRAFT_KEY_PREFIX}${conceptId}`);
+    revision += 1;
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -50,7 +110,7 @@ export function listNotes(): ConceptNote[] {
     for (let index = 0; index < localStorage.length; index += 1) {
       const key = localStorage.key(index);
 
-      if (key === null || !key.startsWith(KEY_PREFIX)) {
+      if (key === null || !key.startsWith(KEY_PREFIX) || key.startsWith(DRAFT_KEY_PREFIX)) {
         continue;
       }
 
@@ -68,10 +128,9 @@ export function listNotes(): ConceptNote[] {
 }
 
 // Empty notes are removed instead of stored.
-export function saveNotes(conceptId: string, notes: string): void {
+export function saveNotes(conceptId: string, notes: string): boolean {
   if (notes.trim() === "") {
-    clearNotes(conceptId);
-    return;
+    return clearNotes(conceptId);
   }
 
   try {
@@ -80,8 +139,9 @@ export function saveNotes(conceptId: string, notes: string): void {
     window.localStorage.setItem(storageKey(conceptId), notes);
     revision += 1;
     announce(conceptId, previous, notes);
+    return true;
   } catch {
-    // Quota or privacy mode: the notes stay editable but are not persisted.
+    return false;
   }
 }
 
@@ -106,11 +166,12 @@ function announce(conceptId: string, previous: string | null, notes: string): vo
   recordLearningEvent({ eventType: "NOTE_TAKEN", conceptId, payload: { action: created ? "created" : "edited", length: notes.length } });
 }
 
-export function clearNotes(conceptId: string): void {
+export function clearNotes(conceptId: string): boolean {
   try {
     window.localStorage.removeItem(storageKey(conceptId));
     revision += 1;
+    return true;
   } catch {
-    // Nothing to clear when storage is unavailable.
+    return false;
   }
 }

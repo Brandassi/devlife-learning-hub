@@ -1,4 +1,5 @@
 export const STUDY_NOTES_STORAGE_KEY = "devlife.study_notes.v1";
+export const STUDY_NOTES_DRAFT_STORAGE_KEY = "devlife.study_notes.draft.v1";
 
 export interface MeetingQuestion {
   id: string;
@@ -20,8 +21,6 @@ interface StudyNotesState {
   note: StudyNote;
 }
 
-const emptyState = (): StudyNotesState => ({ questions: [], note: { content: "", lastUpdated: "" } });
-
 function read(): StudyNotesState {
   try {
     const raw = window.localStorage.getItem(STUDY_NOTES_STORAGE_KEY);
@@ -35,7 +34,7 @@ function read(): StudyNotesState {
       },
     };
   } catch {
-    return emptyState();
+    throw new Error("Não foi possível ler o Diário neste navegador.");
   }
 }
 
@@ -43,7 +42,7 @@ function write(state: StudyNotesState): void {
   try {
     window.localStorage.setItem(STUDY_NOTES_STORAGE_KEY, JSON.stringify(state));
   } catch {
-    // Storage full or blocked: the in-memory flow of the page keeps working.
+    throw new Error("Não foi possível salvar o Diário neste navegador.");
   }
 }
 
@@ -158,4 +157,28 @@ export async function saveNote(content: string): Promise<StudyNote> {
   write({ ...state, note });
 
   return note;
+}
+
+export async function getDraftNote(): Promise<string | null> {
+  try {
+    return window.localStorage.getItem(STUDY_NOTES_DRAFT_STORAGE_KEY);
+  } catch {
+    throw new Error("Não foi possível ler o rascunho do Diário neste navegador.");
+  }
+}
+
+export async function saveDraftNote(content: string): Promise<void> {
+  try {
+    window.localStorage.setItem(STUDY_NOTES_DRAFT_STORAGE_KEY, content);
+  } catch {
+    throw new Error("Não foi possível preservar o rascunho do Diário neste navegador.");
+  }
+}
+
+export async function clearDraftNote(): Promise<void> {
+  try {
+    window.localStorage.removeItem(STUDY_NOTES_DRAFT_STORAGE_KEY);
+  } catch {
+    throw new Error("Não foi possível limpar o rascunho anterior do Diário.");
+  }
 }

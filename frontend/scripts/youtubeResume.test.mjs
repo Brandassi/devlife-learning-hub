@@ -33,6 +33,11 @@ function createTestServer() {
 
 const vite = await createTestServer();
 const progress = await vite.ssrLoadModule("/src/services/progressService.ts");
+const platformSession = await vite.ssrLoadModule("/src/platform/identity/session.ts");
+platformSession.setSessionProvider({
+  current: () => ({ userId: "local" }),
+  subscribe: () => () => {},
+});
 const generated = await vite.ssrLoadModule("/src/services/generatedData.ts");
 test.after(() => vite.close());
 
@@ -46,13 +51,19 @@ test("YouTube position is persisted per concept and video without counting watch
   assert.equal(progress.getYouTubeResume(conceptId, "OTHERVIDEO1"), 0);
   assert.equal(progress.getVideoProgress(conceptId), null, "saving a resume point does not mark the lesson watched");
 
-  const saved = JSON.parse(storage.get("devlife.youtubeResume.v1"));
+  const resumeKey = "devlife.youtubeResume.v1:local:java-se-completo";
+  const saved = JSON.parse(storage.get(resumeKey));
   assert.deepEqual(saved.concepts[conceptId], { videoId, position: 312.75, duration: 1000 });
 
   const reloadedVite = await createTestServer();
 
   try {
     const reloadedProgress = await reloadedVite.ssrLoadModule("/src/services/progressService.ts");
+    const reloadedSession = await reloadedVite.ssrLoadModule("/src/platform/identity/session.ts");
+    reloadedSession.setSessionProvider({
+      current: () => ({ userId: "local" }),
+      subscribe: () => () => {},
+    });
     assert.equal(reloadedProgress.getYouTubeResume(conceptId, videoId), 312, "the saved position survives a module reload");
   } finally {
     await reloadedVite.close();
@@ -61,13 +72,13 @@ test("YouTube position is persisted per concept and video without counting watch
 
 test("invalid concepts, video IDs, and times are not persisted", () => {
   const conceptId = generated.concepts[0].id;
-  const savedBefore = storage.get("devlife.youtubeResume.v1");
+  const savedBefore = storage.get("devlife.youtubeResume.v1:local:java-se-completo");
 
   progress.recordYouTubePosition("unknown-concept", "NZDzuve7kho", 12, 100);
   progress.recordYouTubePosition(conceptId, "bad-id", 12, 100);
   progress.recordYouTubePosition(conceptId, "NZDzuve7kho", Number.NaN, 100);
 
-  assert.equal(storage.get("devlife.youtubeResume.v1"), savedBefore);
+  assert.equal(storage.get("devlife.youtubeResume.v1:local:java-se-completo"), savedBefore);
 });
 
 test("the YouTube player saves periodic checkpoints and uses the saved start position", async () => {

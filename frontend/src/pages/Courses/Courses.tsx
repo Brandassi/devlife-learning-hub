@@ -23,6 +23,7 @@ import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { paths } from "../../routes";
 import {
   getCourses,
+  hasUsefulCourseDescription,
   setActiveCourse,
   subscribeActiveCourse,
   isLearningPathAvailable,
@@ -142,7 +143,9 @@ export default function Courses() {
 
               <div className="course-card__body">
                 <h2 className="course-card__title">{course.title}</h2>
-                <p className="course-card__description">{course.description}</p>
+                {hasUsefulCourseDescription(course.description) && (
+                  <p className="course-card__description">{course.description.trim()}</p>
+                )}
               </div>
 
               {isAvailable && (

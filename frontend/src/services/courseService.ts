@@ -1,7 +1,7 @@
 import { concepts, knowledgeAreas } from "./generatedData";
 import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
-import { calculatePercentage, getProgressSnapshot } from "./progressService";
+import { calculatePercentage, getProgressSnapshot, setProgressCourseId } from "./progressService";
 import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import type { Course, CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
@@ -66,6 +66,33 @@ export function slugifyCourseTitle(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+export function hasUsefulCourseDescription(value: unknown): value is string {
+  if (typeof value !== "string") {
+    return false;
+  }
+
+  const normalized = value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase();
+  const placeholder = normalized.replace(/[.!?…]+$/g, "").trim();
+
+  return (
+    placeholder !== "" &&
+    ![
+      "descricao",
+      "descricao do curso",
+      "description",
+      "course description",
+      "sem descricao",
+      "tbd",
+      "n/a",
+      "nao informado",
+    ].includes(placeholder)
+  );
 }
 
 export function isLearningPathAvailable(
@@ -392,6 +419,8 @@ export function setActiveCourse(courseId: string): Course | null {
   const target = getCourseById(courseId);
   if (!isLearningPathAvailable(target)) return null;
 
+  setProgressCourseId(target.id);
+
   if (typeof window !== "undefined") {
     try {
       window.localStorage.setItem(ACTIVE_COURSE_STORAGE_KEY, target.id);
@@ -406,15 +435,25 @@ export function setActiveCourse(courseId: string): Course | null {
 
 export function subscribeActiveCourse(listener: () => void): () => void {
   listeners.add(listener);
-  if (typeof window !== "undefined") {
-    window.addEventListener("storage", listener);
-  }
   return () => {
     listeners.delete(listener);
-    if (typeof window !== "undefined") {
-      window.removeEventListener("storage", listener);
-    }
   };
+}
+
+function handleCourseStorage(event: StorageEvent): void {
+  if (
+    event.key !== ACTIVE_COURSE_STORAGE_KEY &&
+    event.key !== USER_ENROLLMENTS_STORAGE_KEY &&
+    event.key !== null
+  ) {
+    return;
+  }
+
+  if (event.key === ACTIVE_COURSE_STORAGE_KEY || event.key === null) {
+    setProgressCourseId(readActiveCourseIdFromStorage());
+  }
+
+  listeners.forEach((listener) => listener());
 }
 
 function readUserEnrollmentsMap(): Record<string, string> {
@@ -466,3 +505,9 @@ export function setUserCourse(userId: string, courseId: string): Course | null {
   listeners.forEach((listener) => listener());
   return target;
 }
+
+if (typeof window !== "undefined") {
+  window.addEventListener("storage", handleCourseStorage);
+}
+
+setProgressCourseId(readActiveCourseIdFromStorage());

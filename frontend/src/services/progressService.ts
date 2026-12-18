@@ -11,6 +11,8 @@ import { applyYouTubeCheckpoint, coverageOf, resumeSeconds } from "./youtubeProg
 import type { Checkpoint } from "./youtubeProgress";
 import { crossedMilestone, recordLearningEvent } from "../persistence/learningEventDispatcher";
 import { DEFAULT_COURSE_ID } from "./courseIdentity";
+import { getPlatformSession, subscribeToPlatformSession } from "../platform/identity/session";
+import { getLocalDataOwner } from "../platform/ownership/localOwnership";
 import {
   hasCelebratedCourseCompletion,
   markCourseCompletionCelebrated,
@@ -40,6 +42,8 @@ interface StoredProgress {
   concepts: Record<string, VideoProgress>;
   lastConceptId: string | null;
   updatedAt: string;
+  userId?: string;
+  courseId?: string;
 }
 
 interface YouTubeResumePosition {
@@ -51,9 +55,12 @@ interface YouTubeResumePosition {
 interface StoredYouTubeResume {
   version: typeof YOUTUBE_RESUME_VERSION;
   concepts: Record<string, YouTubeResumePosition>;
+  userId?: string;
+  courseId?: string;
 }
 
 export interface ProgressSnapshot {
+  userId: string;
   courseId: string;
   revision: number;
   statusById: ReadonlyMap<string, ConceptStatus>;
@@ -85,6 +92,138 @@ let lastConceptId: string | null = null;
 let revision = 0;
 let snapshot: ProgressSnapshot | null = null;
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
+let progressCourseId = DEFAULT_COURSE_ID;
+
+interface ProgressScope {
+  userId: string;
+  courseId: string;
+  key: string;
+  progressStorageKey: string;
+  youtubeStorageKey: string;
+}
+
+let activeScope: ProgressScope | null = null;
+
+function scopedStorageKey(base: string, userId: string, courseId: string): string {
+  return `${base}:${encodeURIComponent(userId)}:${encodeURIComponent(courseId)}`;
+}
+
+function requestedScope(): ProgressScope {
+  const userId = String(getPlatformSession().userId);
+  const courseId = progressCourseId;
+
+  return {
+    userId,
+    courseId,
+    key: `${userId}\u0000${courseId}`,
+    progressStorageKey: scopedStorageKey(STORAGE_KEY, userId, courseId),
+    youtubeStorageKey: scopedStorageKey(YOUTUBE_RESUME_STORAGE_KEY, userId, courseId),
+  };
+}
+
+function writeStoredForScope(scope: ProgressScope): void {
+  if (typeof window === "undefined" || records === null) {
+    return;
+  }
+
+  const stored: StoredProgress = {
+    version: STORAGE_VERSION,
+    userId: scope.userId,
+    courseId: scope.courseId,
+    concepts: Object.fromEntries(
+      pathIds.flatMap((id) => {
+        const record = records?.get(id);
+
+        return record ? [[id, record]] : [];
+      }),
+    ),
+    lastConceptId,
+    updatedAt: new Date().toISOString(),
+  };
+
+  try {
+    window.localStorage.setItem(scope.progressStorageKey, JSON.stringify(stored));
+  } catch {
+    // Quota or privacy mode: progress still works for this session in memory.
+  }
+}
+
+function writeYouTubeResumeRecordsForScope(scope: ProgressScope): void {
+  if (typeof window === "undefined" || youtubeResumeRecords === null) {
+    return;
+  }
+
+  const stored: StoredYouTubeResume = {
+    version: YOUTUBE_RESUME_VERSION,
+    userId: scope.userId,
+    courseId: scope.courseId,
+    concepts: Object.fromEntries(
+      pathIds.flatMap((id) => {
+        const record = youtubeResumeRecords?.get(id);
+        return record ? [[id, record]] : [];
+      }),
+    ),
+  };
+
+  try {
+    window.localStorage.setItem(scope.youtubeStorageKey, JSON.stringify(stored));
+  } catch {
+    // Resume continues to work in memory for this session when storage is unavailable.
+  }
+}
+
+function synchronizeScope(): boolean {
+  const next = requestedScope();
+
+  if (activeScope?.key === next.key) {
+    return false;
+  }
+
+  if (activeScope !== null) {
+    if (writeTimer !== null) {
+      clearTimeout(writeTimer);
+      writeTimer = null;
+    }
+
+    writeStoredForScope(activeScope);
+    writeYouTubeResumeRecordsForScope(activeScope);
+  }
+
+  activeScope = next;
+  records = null;
+  youtubeResumeRecords = null;
+  lastConceptId = null;
+  snapshot = null;
+  revision += 1;
+  return true;
+}
+
+function ensureScope(): ProgressScope {
+  synchronizeScope();
+  return activeScope!;
+}
+
+function notifyScopeChanged(): void {
+  revisionListeners.forEach((listener) => listener());
+  videoListeners.forEach((_, conceptId) => notifyVideo(conceptId));
+}
+
+export function setProgressCourseId(courseId: string): void {
+  if (progressCourseId === courseId) {
+    return;
+  }
+
+  progressCourseId = courseId;
+  if (activeScope !== null && synchronizeScope()) {
+    notifyScopeChanged();
+  }
+}
+
+subscribeToPlatformSession(() => {
+  if (synchronizeScope()) {
+    notifyScopeChanged();
+  }
+});
 
 function isFiniteNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value);
@@ -143,9 +282,14 @@ function sanitize(value: unknown): VideoProgress | null {
   };
 }
 
-function readStored(): Map<string, VideoProgress> | null {
+function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(scope.progressStorageKey) ??
+      (scope.courseId === DEFAULT_COURSE_ID &&
+      getLocalDataOwner() === scope.userId
+        ? window.localStorage.getItem(STORAGE_KEY)
+        : null);
 
     if (raw === null) {
       return null;
@@ -156,7 +300,9 @@ function readStored(): Map<string, VideoProgress> | null {
     if (
       stored.version !== STORAGE_VERSION ||
       typeof stored.concepts !== "object" ||
-      stored.concepts === null
+      stored.concepts === null ||
+      (stored.userId !== undefined && stored.userId !== scope.userId) ||
+      (stored.courseId !== undefined && stored.courseId !== scope.courseId)
     ) {
       return null;
     }
@@ -184,13 +330,18 @@ function readStored(): Map<string, VideoProgress> | null {
   }
 }
 
-function readYouTubeResumeRecords(): Map<string, YouTubeResumePosition> {
+function readYouTubeResumeRecords(scope: ProgressScope): Map<string, YouTubeResumePosition> {
   if (typeof window === "undefined") {
     return new Map();
   }
 
   try {
-    const raw = window.localStorage.getItem(YOUTUBE_RESUME_STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(scope.youtubeStorageKey) ??
+      (scope.courseId === DEFAULT_COURSE_ID &&
+      getLocalDataOwner() === scope.userId
+        ? window.localStorage.getItem(YOUTUBE_RESUME_STORAGE_KEY)
+        : null);
 
     if (raw === null) {
       return new Map();
@@ -201,7 +352,9 @@ function readYouTubeResumeRecords(): Map<string, YouTubeResumePosition> {
     if (
       stored.version !== YOUTUBE_RESUME_VERSION ||
       typeof stored.concepts !== "object" ||
-      stored.concepts === null
+      stored.concepts === null ||
+      (stored.userId !== undefined && stored.userId !== scope.userId) ||
+      (stored.courseId !== undefined && stored.courseId !== scope.courseId)
     ) {
       return new Map();
     }
@@ -231,35 +384,24 @@ function readYouTubeResumeRecords(): Map<string, YouTubeResumePosition> {
 }
 
 function getYouTubeResumeRecords(): Map<string, YouTubeResumePosition> {
-  youtubeResumeRecords ??= readYouTubeResumeRecords();
+  youtubeResumeRecords ??= readYouTubeResumeRecords(ensureScope());
   return youtubeResumeRecords;
 }
 
 function writeYouTubeResumeRecords(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  const stored: StoredYouTubeResume = {
-    version: YOUTUBE_RESUME_VERSION,
-    concepts: Object.fromEntries(
-      pathIds.flatMap((id) => {
-        const record = getYouTubeResumeRecords().get(id);
-        return record ? [[id, record]] : [];
-      }),
-    ),
-  };
-
-  try {
-    window.localStorage.setItem(YOUTUBE_RESUME_STORAGE_KEY, JSON.stringify(stored));
-  } catch {
-    // Resume continues to work in memory for this session when storage is unavailable.
-  }
+  writeYouTubeResumeRecordsForScope(ensureScope());
 }
 
 // Migration: the previous version stored only the set of completed concepts.
-function readLegacyCompleted(): string[] | null {
+function readLegacyCompleted(scope: ProgressScope): string[] | null {
   try {
+    if (
+      scope.courseId !== DEFAULT_COURSE_ID ||
+      getLocalDataOwner() !== scope.userId
+    ) {
+      return null;
+    }
+
     const raw = window.localStorage.getItem(LEGACY_STORAGE_KEY);
 
     if (raw === null) {
@@ -278,8 +420,8 @@ function readLegacyCompleted(): string[] | null {
   }
 }
 
-function seedRecords(): Map<string, VideoProgress> {
-  const completed = readLegacyCompleted() ?? [];
+function seedRecords(scope: ProgressScope): Map<string, VideoProgress> {
+  const completed = readLegacyCompleted(scope) ?? [];
 
   return new Map(
     completed.map((id) => [
@@ -290,30 +432,14 @@ function seedRecords(): Map<string, VideoProgress> {
 }
 
 function getRecords(): Map<string, VideoProgress> {
-  records ??= readStored() ?? seedRecords();
+  const scope = ensureScope();
+  records ??= readStored(scope) ?? seedRecords(scope);
 
   return records;
 }
 
 function writeStored(): void {
-  const stored: StoredProgress = {
-    version: STORAGE_VERSION,
-    concepts: Object.fromEntries(
-      pathIds.flatMap((id) => {
-        const record = getRecords().get(id);
-
-        return record ? [[id, record]] : [];
-      }),
-    ),
-    lastConceptId,
-    updatedAt: new Date().toISOString(),
-  };
-
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
-  } catch {
-    // Quota or privacy mode: progress still works for this session in memory.
-  }
+  writeStoredForScope(ensureScope());
 }
 
 function writeNow(): void {
@@ -375,6 +501,7 @@ export function subscribeToProgress(listener: () => void): () => void {
 // Changes when a concept changes status, not on every playback tick; lets React
 // re-read derived data without re-rendering while a video plays.
 export function getProgressRevision(): number {
+  ensureScope();
   return revision;
 }
 
@@ -400,11 +527,13 @@ export function getVideoProgress(conceptId: string): VideoProgress | null {
 if (typeof window !== "undefined") {
   // Keeps several open tabs in sync.
   window.addEventListener("storage", (event) => {
-    if (event.key === YOUTUBE_RESUME_STORAGE_KEY || event.key === null) {
+    const scope = ensureScope();
+
+    if (event.key === scope.youtubeStorageKey || event.key === null) {
       youtubeResumeRecords = null;
     }
 
-    if (event.key === STORAGE_KEY || event.key === null) {
+    if (event.key === scope.progressStorageKey || event.key === null) {
       records = null;
       lastConceptId = null;
       publish();
@@ -643,6 +772,8 @@ export function calculatePercentage(done: number, total: number): number {
 // The current concept is the one being watched, otherwise the first of the path
 // not completed yet. The next one is the first not completed after it.
 export function getProgressSnapshot(): ProgressSnapshot {
+  const scope = ensureScope();
+
   if (snapshot) {
     return snapshot;
   }
@@ -663,7 +794,8 @@ export function getProgressSnapshot(): ProgressSnapshot {
     currentConceptId === null ? 0 : pathIds.indexOf(currentConceptId) + 1;
 
   snapshot = {
-    courseId: DEFAULT_COURSE_ID,
+    userId: scope.userId,
+    courseId: scope.courseId,
     revision,
     statusById,
     completedIds,

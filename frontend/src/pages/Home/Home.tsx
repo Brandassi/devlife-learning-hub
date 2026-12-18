@@ -369,7 +369,7 @@ export default function Home() {
           </span>
           {activeLesson && (
             <span className="home-hero__module">
-              {areaById.get(activeLesson.areaId) ?? activeCourse.title}
+              MÓDULO ATUAL · {areaById.get(activeLesson.areaId) ?? activeCourse.title}
             </span>
           )}
           <h2>{activeLesson?.title ?? "Parabéns pela jornada concluída"}</h2>
@@ -405,7 +405,7 @@ export default function Home() {
 
         <div className="home-hero__progress">
           <div className="home-hero__progress-heading">
-            <span>{activeCourse.title.toUpperCase()}</span>
+            <span>CURSO ATIVO · {activeCourse.title.toUpperCase()}</span>
             <BookOpenCheck size={20} aria-hidden="true" />
           </div>
           <strong>

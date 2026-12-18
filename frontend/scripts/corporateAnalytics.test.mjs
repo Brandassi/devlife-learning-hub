@@ -5,7 +5,7 @@ import { createServer } from "vite";
 process.env.VITE_STORAGE_MODE = "hybrid";
 process.env.VITE_STORAGE_API_URL = "http://analytics-test.invalid";
 
-const storage = new Map();
+const storage = new Map([["devlife.owner.v1", "local"]]);
 globalThis.window = {
   localStorage: {
     getItem: (key) => storage.get(key) ?? null,
@@ -32,6 +32,11 @@ const { concepts } = await vite.ssrLoadModule("/src/services/generatedData.ts");
 const { getCorporateAnalytics } = await vite.ssrLoadModule(
   "/src/services/corporateAnalyticsService.ts",
 );
+const platformSession = await vite.ssrLoadModule("/src/platform/identity/session.ts");
+platformSession.setSessionProvider({
+  current: () => ({ userId: "local" }),
+  subscribe: () => () => {},
+});
 
 test.after(() => vite.close());
 

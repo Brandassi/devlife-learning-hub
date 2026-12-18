@@ -5,6 +5,7 @@ import { createServer } from "vite";
 process.env.VITE_STORAGE_MODE = "local";
 
 const storage = new Map([
+  ["devlife.owner.v1", "local"],
   [
     "devlife.progress.v2",
     JSON.stringify({ version: 2, concepts: {}, lastConceptId: null }),
@@ -31,6 +32,11 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 const progress = await vite.ssrLoadModule("/src/services/progressService.ts");
+const session = await vite.ssrLoadModule("/src/platform/identity/session.ts");
+session.setSessionProvider({
+  current: () => ({ userId: "local" }),
+  subscribe: () => () => {},
+});
 const generated = await vite.ssrLoadModule("/src/services/generatedData.ts");
 const { statusFromWatchedPercent } = await vite.ssrLoadModule(
   "/src/utils/status.ts",

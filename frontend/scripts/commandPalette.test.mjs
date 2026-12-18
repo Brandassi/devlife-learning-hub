@@ -29,6 +29,11 @@ const model = await vite.ssrLoadModule("/src/components/navigation/commandPalett
 const glossary = await vite.ssrLoadModule("/src/services/apprenticeGlossaryService.ts");
 const { searchKnowledge } = await vite.ssrLoadModule("/src/services/searchService.ts");
 const navigation = await vite.ssrLoadModule("/src/platform/experience/navigation.ts");
+const platformSession = await vite.ssrLoadModule("/src/platform/identity/session.ts");
+platformSession.setSessionProvider({
+  current: () => ({ userId: "local" }),
+  subscribe: () => () => {},
+});
 test.after(() => vite.close());
 test.beforeEach(() => storage.clear());
 

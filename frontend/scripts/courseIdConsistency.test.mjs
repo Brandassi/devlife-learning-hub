@@ -40,6 +40,11 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 
+const platformSession = await vite.ssrLoadModule("/src/platform/identity/session.ts");
+platformSession.setSessionProvider({
+  current: () => ({ userId: "local" }),
+  subscribe: () => () => {},
+});
 const courses = await vite.ssrLoadModule("/src/services/courseService.ts");
 const { concepts, courses: generatedCourses } = await vite.ssrLoadModule(
   "/src/services/generatedData.ts",

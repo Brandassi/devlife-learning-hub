@@ -77,6 +77,14 @@ function personalKeys(storage: Storage): string[] {
   return keys;
 }
 
+export function getLocalDataOwner(storage: Storage = window.localStorage): string | null {
+  try {
+    return storage.getItem(OWNER_KEY);
+  } catch {
+    return null;
+  }
+}
+
 // Moves keys from one namespace to another: copies them all first and only then
 // removes the originals, so an interruption can duplicate but never lose.
 function move(storage: Storage, keys: string[], to: (key: string) => string): void {

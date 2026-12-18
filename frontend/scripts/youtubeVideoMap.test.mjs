@@ -92,6 +92,16 @@ test("progress tracking of YouTube videos is off unless the flag says otherwise,
   assert.equal(videos.youtubeTrackingEnabled(), false);
 });
 
+test("progress UI mode follows the actual coverage capability of each player", () => {
+  const mode = videoService.lessonProgressMode;
+
+  assert.equal(mode({ kind: "youtube", videoId: "NZDzuve7kho" }, false), "manual");
+  assert.equal(mode({ kind: "youtube", videoId: "NZDzuve7kho" }, true), "coverage");
+  assert.equal(mode({ kind: "file", url: "/videos/introducao.mp4" }, false), "position");
+  assert.equal(mode({ kind: "file", url: "https://youtube.com/embed/NZDzuve7kho" }, true), "manual");
+  assert.equal(mode(null, true), "manual");
+});
+
 test("an embed that cannot play says why and never reads as watched", () => {
   assert.match(iframeApi.describePlayerError(101), /não permite/);
   assert.match(iframeApi.describePlayerError(150), /não permite/);
@@ -116,6 +126,9 @@ test("the YouTube player offers an accessible fallback on errors/timeouts withou
   assert.match(player, /role="alert"/);
   assert.match(player, /Abrir no YouTube/);
   assert.match(player, /target="_blank" rel="noopener noreferrer"/);
+  const fallbackAnchor = player.match(/<a className="learning-video__fallback"[\s\S]*?<\/a>/)?.[0];
+  assert.ok(fallbackAnchor, "the failed-player fallback link exists");
+  assert.doesNotMatch(fallbackAnchor, /onClick|recordYouTubeCheckpoint/);
   assert.match(player, /learning-video__youtube[\s\S]*?learning-video__alternative[\s\S]*?Abrir no YouTube/);
   assert.match(resourceCard, /<YouTubeLesson[\s\S]*?showDetails && resource/);
   assert.match(conceptPage, /<StudyGuide/);

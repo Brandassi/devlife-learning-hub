@@ -41,6 +41,10 @@ assistida**, medida em `services/videoCoverage.ts`:
 - uma aula **já concluída nunca é alterada**; um vídeo diferente (ou um MP4 visto antes) **não reaproveita a porcentagem**: começa
   vazio. Abrir a aula, bufferizar ou arrastar sem assistir não grava nem substitui nada.
 
+O bloco de progresso deixa o modo explícito: com o rastreamento YouTube desligado, informa que a conclusão é manual e não mostra um
+percentual de cobertura; com ele ligado, mostra a cobertura efetiva e o limite de conclusão. Os vídeos MP4 mantêm o progresso legado
+baseado na posição do player, identificado como posição e não como cobertura assistida.
+
 O registro de progresso da aula (`progress/<conceptId>`) ganha o campo `video: { source, id, coverage }` — por conta (uid),
 conceito e vídeo. Os checkpoints são gravados na pausa, a cada ~10 s tocando, ao sair da aba/página e ao trocar de aula, nunca a
 cada leitura do player; seguem pela sincronização e pelas regras do Firestore já existentes (nada novo foi aberto). Dois aparelhos que

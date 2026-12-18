@@ -1,10 +1,12 @@
 import { useVideoProgress } from "../../hooks/useVideoProgress";
 import { notify } from "../../platform/notifications/notify";
 import { triggerLessonConfetti } from "../../services/celebrationService";
+import { getLessonProgressMode } from "../../services/videoService";
 import { colors } from "../../theme";
 import type { ConceptStatus } from "../../types/Concept";
-import { COMPLETION_THRESHOLD, conceptStatusMeta } from "../../utils/status";
+import { conceptStatusMeta } from "../../utils/status";
 import { completeLesson } from "../../services/progressService";
+import { getStudyProgressHint } from "./studyProgressText";
 import Button from "../ui/Button";
 import ProgressBar from "../ui/ProgressBar";
 import StatusDot from "../ui/StatusDot";
@@ -16,25 +18,6 @@ interface StudyProgressBlockProps {
   hasVideo: boolean;
 }
 
-function getHint(
-  status: ConceptStatus,
-  watchedPercent: number,
-  hasVideo: boolean,
-): string {
-  if (!hasVideo && status !== "COMPLETED") {
-    return "O progresso é acompanhado pelo vídeo da aula, que ainda não está disponível.";
-  }
-
-  switch (status) {
-    case "COMPLETED":
-      return "Concluído com sucesso.";
-    case "IN_PROGRESS":
-      return `Assistido: ${Math.floor(watchedPercent)}% · conclui em ${COMPLETION_THRESHOLD}%.`;
-    default:
-      return "Reproduza o vídeo da aula para começar. O progresso é salvo automaticamente.";
-  }
-}
-
 // Presents the video-driven progress; it owns no progress logic of its own.
 export default function StudyProgressBlock({
   conceptId,
@@ -43,6 +26,7 @@ export default function StudyProgressBlock({
 }: StudyProgressBlockProps) {
   const progress = useVideoProgress(conceptId);
   const status = progress?.status ?? initialStatus;
+  const mode = getLessonProgressMode(conceptId);
   const watchedPercent =
     progress?.watchedPercent ?? (status === "COMPLETED" ? 100 : 0);
   const { label, color } = conceptStatusMeta[status];
@@ -66,13 +50,16 @@ export default function StudyProgressBlock({
           className="study-progress__hint"
           style={{ color: colors.textSecondary }}
         >
-          {getHint(status, watchedPercent, hasVideo)}
+          {getStudyProgressHint(status, watchedPercent, hasVideo, mode)}
         </p>
       </div>
 
-      {status !== "NOT_STARTED" && (
+      {status !== "NOT_STARTED" && mode !== "manual" && (
         <div className="study-progress__bar">
-          <ProgressBar value={watchedPercent} label="Aula assistida" />
+          <ProgressBar
+            value={watchedPercent}
+            label={mode === "coverage" ? "Cobertura assistida" : "Posição do vídeo"}
+          />
         </div>
       )}
 
@@ -87,7 +74,7 @@ export default function StudyProgressBlock({
               notify.lessonCompleted();
             }}
           >
-            {status === "IN_PROGRESS"
+            {mode !== "manual" && status === "IN_PROGRESS"
               ? "Concluir aula"
               : "Marcar como concluída manualmente"}
           </Button>

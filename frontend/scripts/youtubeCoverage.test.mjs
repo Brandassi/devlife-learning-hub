@@ -8,6 +8,7 @@ import { createServer } from "vite";
 const vite = await createServer({ root: new URL("..", import.meta.url).pathname, configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
 const coverage = await vite.ssrLoadModule("/src/services/videoCoverage.ts");
 const checkpoints = await vite.ssrLoadModule("/src/services/youtubeProgress.ts");
+const studyProgress = await vite.ssrLoadModule("/src/components/knowledge/studyProgressText.ts");
 const merge = await vite.ssrLoadModule("/src/persistence/firestore/mergeRules.ts");
 const sanitize = await vite.ssrLoadModule("/src/persistence/sanitize.ts");
 test.after(() => vite.close());
@@ -145,6 +146,35 @@ test("a half-speed viewing counts too, and a faster-than-possible advance does n
   }
 
   assert.equal(coveredSeconds(cheat.coverage), 0);
+});
+
+test("pause, seek while paused, playback-rate changes and resume preserve only played stretches", () => {
+  const tracker = new CoverageTracker();
+
+  tracker.play(0, 0);
+  tracker.tick(10, 10_000, 1);
+  tracker.tick(30, 20_000, 2);
+  tracker.stop(30, 20_000, 2);
+
+  tracker.play(100, 40_000);
+  tracker.tick(120, 50_000, 2);
+  tracker.stop(120, 50_000, 2);
+
+  assert.deepEqual(tracker.coverage, [[0, 30], [100, 120]]);
+  assert.equal(coveredSeconds(tracker.coverage), 50);
+  assert.equal(checkpoint(undefined, tracker, 120).status, "IN_PROGRESS");
+});
+
+test("progress copy distinguishes manual mode from measured effective coverage", () => {
+  const hint = studyProgress.getStudyProgressHint;
+  const manual = hint("IN_PROGRESS", 82, true, "manual");
+  const tracked = hint("IN_PROGRESS", 82.4, true, "coverage");
+
+  assert.match(manual, /Conclusão manual/);
+  assert.doesNotMatch(manual, /98%/);
+  assert.match(tracked, /Cobertura assistida: 82%/);
+  assert.match(tracked, /98% de reprodução efetiva/);
+  assert.doesNotMatch(hint("IN_PROGRESS", 82, true, "position"), /98%/);
 });
 
 test("closing and resuming keeps the coverage and the position of THAT video, and adds to it", () => {

@@ -1,7 +1,7 @@
 import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
 import { findCourseLessonVideo } from "./courseService";
-import { getYouTubeVideoId, youtubeEmbedEnabled } from "./youtubeVideos";
+import { getYouTubeVideoId, youtubeEmbedEnabled, youtubeTrackingEnabled } from "./youtubeVideos";
 
 // Keys are concept IDs with a matching <conceptId>.mp4 in public/videos.
 const manifest: Record<string, { file: string }> = videoManifest;
@@ -33,6 +33,8 @@ export type LessonVideo =
   | { kind: "youtube"; videoId: string }
   | { kind: "file"; url: string };
 
+export type LessonProgressMode = "coverage" | "position" | "manual";
+
 interface LessonVideoSources {
   custom: string | null;
   youtubeId: string | null;
@@ -58,6 +60,22 @@ export function getLessonVideo(conceptId: string): LessonVideo | null {
   const fileUrl = Object.hasOwn(manifest, conceptId) ? videoAssetUrl(`${conceptId}.mp4`) : null;
 
   return pickLessonVideo({ custom, youtubeId: getYouTubeVideoId(conceptId), fileUrl, embed: youtubeEmbedEnabled() });
+}
+
+export function lessonProgressMode(lesson: LessonVideo | null, trackingEnabled: boolean): LessonProgressMode {
+  if (lesson === null) {
+    return "manual";
+  }
+
+  if (lesson.kind === "youtube") {
+    return trackingEnabled ? "coverage" : "manual";
+  }
+
+  return isYouTubeEmbedUrl(lesson.url) ? "manual" : "position";
+}
+
+export function getLessonProgressMode(conceptId: string): LessonProgressMode {
+  return lessonProgressMode(getLessonVideo(conceptId), youtubeTrackingEnabled());
 }
 
 export const hasLessonVideo = (conceptId: string): boolean => getLessonVideo(conceptId) !== null;

@@ -28,6 +28,7 @@ interface YouTubeLessonProps {
 
 const POLL_MS = 250;
 const CHECKPOINT_EVERY_MS = 10_000;
+const PLAYER_READY_TIMEOUT_MS = 15_000;
 const PRIVACY_HOST = "https://www.youtube-nocookie.com";
 
 export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLessonProps) {
@@ -55,7 +56,9 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
     const tracker = tracking ? new CoverageTracker(getYouTubeCoverage(conceptId, videoId)) : null;
     let player: YouTubePlayer | null = null;
     let disposed = false;
+    let playerFailed = false;
     let pollTimer: number | undefined;
+    let playerReadyTimer: number | undefined;
     let lastCheckpoint = Date.now();
 
     const position = (): number => (player ? player.getCurrentTime() : 0);
@@ -85,6 +88,18 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
         window.clearInterval(pollTimer);
         pollTimer = undefined;
       }
+    };
+
+    const showFailure = (message: string) => {
+      playerFailed = true;
+      stopPolling();
+      if (playerReadyTimer !== undefined) {
+        window.clearTimeout(playerReadyTimer);
+        playerReadyTimer = undefined;
+      }
+      focusRef.current.onPause();
+      flushProgress();
+      setFailure({ videoId, message });
     };
 
     const startPolling = () => {
@@ -126,6 +141,12 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
 
         const resume = getYouTubeResume(conceptId, videoId);
 
+        playerReadyTimer = window.setTimeout(() => {
+          if (!disposed) {
+            showFailure("O player do YouTube demorou para carregar.");
+          }
+        }, PLAYER_READY_TIMEOUT_MS);
+
         player = new api.Player(mount, {
           videoId,
           host: PRIVACY_HOST,
@@ -139,6 +160,12 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
             ...(resume > 0 ? { start: resume } : {}),
           },
           events: {
+            onReady: () => {
+              if (playerReadyTimer !== undefined) {
+                window.clearTimeout(playerReadyTimer);
+                playerReadyTimer = undefined;
+              }
+            },
             onStateChange: ({ data }) => {
               if (data === PlayerState.PLAYING) {
                 tracker?.play(position(), Date.now());
@@ -157,24 +184,32 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
               }
             },
             onError: ({ data }) => {
-              settle();
-              setFailure({ videoId, message: describePlayerError(data) });
+              if (!disposed) {
+                showFailure(describePlayerError(data));
+              }
             },
           },
         });
       })
       .catch((error: unknown) => {
         if (!disposed) {
-          setFailure({ videoId, message: error instanceof Error ? error.message : "O vídeo não pôde ser carregado." });
+          showFailure(error instanceof Error ? error.message : "O vídeo não pôde ser carregado.");
         }
       });
 
     return () => {
       disposed = true;
 
+      if (playerReadyTimer !== undefined) {
+        window.clearTimeout(playerReadyTimer);
+      }
       document.removeEventListener("visibilitychange", onHidden);
       window.removeEventListener("pagehide", settle);
-      settle();
+      if (playerFailed) {
+        stopPolling();
+      } else {
+        settle();
+      }
 
       if (tracker !== null) {
         focusRef.current.onPause();
@@ -187,11 +222,11 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
 
   if (failure?.videoId === videoId) {
     return (
-      <div className="learning-video learning-video--poster" role="status">
+      <div className="learning-video learning-video--poster" role="alert">
         <VideoOff size={32} aria-hidden="true" />
         <span>{failure.message}</span>
         <a className="learning-video__fallback" href={youtubeWatchUrl(videoId)} target="_blank" rel="noopener noreferrer">
-          Assistir no YouTube
+          Abrir no YouTube
           <ExternalLink size={14} aria-hidden="true" />
         </a>
       </div>
@@ -201,6 +236,13 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
   return (
     <div className="learning-video learning-video--embed">
       <div className="learning-video__youtube" ref={holder} role="region" aria-label={`Vídeo da aula: ${title}`} />
+      <p className="learning-video__alternative">
+        Problemas com o player?{" "}
+        <a href={youtubeWatchUrl(videoId)} target="_blank" rel="noopener noreferrer">
+          Abrir no YouTube
+          <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      </p>
     </div>
   );
 }

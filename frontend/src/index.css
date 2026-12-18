@@ -6774,6 +6774,31 @@ a.learning-path__card:hover {
   outline-offset: 3px;
 }
 
+.learning-video__alternative {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  margin: 8px 2px 0;
+  color: var(--text-tertiary);
+  font-size: 11px;
+}
+
+.learning-video__alternative a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.learning-video__alternative a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .learning-video__embed-bar {
   display: flex;
   flex-wrap: wrap;

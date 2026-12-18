@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createServer } from "vite";
 
@@ -35,6 +36,7 @@ test("every video id is a valid, unique YouTube id", () => {
 
 test("every concept exists in the catalog, in lesson order, with the same title", () => {
   const byId = new Map(concepts.map((concept) => [concept.id, concept]));
+  const listed = videos.listYouTubeVideos();
 
   for (const [conceptId, entry] of Object.entries(map)) {
     const concept = byId.get(conceptId);
@@ -42,8 +44,11 @@ test("every concept exists in the catalog, in lesson order, with the same title"
     assert.ok(concept, `${entry.aula}: ${conceptId} is not in the catalog`);
     assert.equal(normalize(concept.title), normalize(entry.titulo), `${entry.aula}: title`);
     assert.equal(concepts.indexOf(concept) + 1, Number(entry.aula), `${entry.aula}: position in the catalog`);
+    assert.equal(videos.getYouTubeVideoId(conceptId), entry.videoId, `${entry.aula}: playback service mapping`);
   }
 
+  assert.deepEqual(listed.map(({ conceptId }) => conceptId), concepts.map(({ id }) => id));
+  assert.deepEqual(listed.map(({ aula }) => aula), Array.from({ length: 116 }, (_, index) => String(index + 1).padStart(3, "0")));
   assert.deepEqual(concepts.map((concept) => concept.id).filter((id) => !(id in map)), [], "a lesson of the catalog has no video");
 });
 
@@ -96,4 +101,25 @@ test("an embed that cannot play says why and never reads as watched", () => {
   assert.match(iframeApi.describePlayerError(999), /não pôde ser exibido/);
   // The player's states that are not PLAYING never add to the coverage: see youtubeCoverage.test.mjs.
   assert.deepEqual(iframeApi.PlayerState, { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 });
+});
+
+test("the YouTube player offers an accessible fallback on errors/timeouts without blocking lesson content", async () => {
+  const [player, resourceCard, conceptPage] = await Promise.all([
+    readFile(new URL("../src/components/knowledge/YouTubeLesson.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/knowledge/LearningResourceCard.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/pages/Concept/Concept.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(player, /onError:\s*\(\{\s*data\s*\}\)\s*=>[\s\S]*?showFailure\(describePlayerError\(data\)\)/);
+  assert.match(player, /PLAYER_READY_TIMEOUT_MS/);
+  assert.match(player, /O player do YouTube demorou para carregar/);
+  assert.match(player, /role="alert"/);
+  assert.match(player, /Abrir no YouTube/);
+  assert.match(player, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(player, /learning-video__youtube[\s\S]*?learning-video__alternative[\s\S]*?Abrir no YouTube/);
+  assert.match(resourceCard, /<YouTubeLesson[\s\S]*?showDetails && resource/);
+  assert.match(conceptPage, /<StudyGuide/);
+  assert.match(conceptPage, /<StudyWorkspace/);
+  assert.match(conceptPage, /<PracticeSection/);
+  assert.match(conceptPage, /Concluir aula/);
 });

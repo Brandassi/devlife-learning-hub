@@ -17,7 +17,8 @@ export default function Knowledge() {
       </h1>
 
       <p className="page-subtitle" style={{ marginBottom: "24px" }}>
-        Explore seus módulos e áreas didáticas de aprendizado.
+        Consulte conceitos por tema e área de conhecimento; para saber o que
+        estudar agora e seguir a próxima aula, use a Jornada.
       </p>
 
       <div

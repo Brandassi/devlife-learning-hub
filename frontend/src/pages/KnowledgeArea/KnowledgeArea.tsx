@@ -32,6 +32,11 @@ export default function KnowledgeArea() {
               {area.title}
             </h1>
 
+            <p className="page-subtitle">
+              Consulta por tema: explore os conceitos desta área e suas
+              relações com outros assuntos.
+            </p>
+
             <div className="area-summary">
               <span>
                 {area.learnedConcepts} de {area.totalConcepts} conceitos

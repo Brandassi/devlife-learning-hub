@@ -371,7 +371,9 @@ html[data-theme-preview="bahia-corporate"] .journey-exec__hero,
 html[data-theme-preview="bahia-corporate"] .journey-exec__area,
 html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill,
 html[data-theme-preview="bahia-corporate"] .journey-exec__lesson,
-html[data-theme-preview="bahia-corporate"] .journey-exec__inspection {
+html[data-theme-preview="bahia-corporate"] .journey-exec__inspection,
+html[data-theme-preview="bahia-corporate"] .journey-exec__filters select,
+html[data-theme-preview="bahia-corporate"] .journey-exec__show-more {
   color: var(--text-primary);
   background-color: var(--bg-surface);
   border-color: var(--border-subtle);
@@ -382,6 +384,18 @@ html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:hover,
 html[data-theme-preview="bahia-corporate"] .journey-exec__module-pill:focus-visible,
 html[data-theme-preview="bahia-corporate"] .journey-exec__area-percent {
   color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__filters label,
+html[data-theme-preview="bahia-corporate"] .journey-exec__focus-badge,
+html[data-theme-preview="bahia-corporate"] .journey-exec__show-more {
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .journey-exec__area[data-focus="current"],
+html[data-theme-preview="bahia-corporate"] .journey-exec__area[data-focus="next"],
+html[data-theme-preview="bahia-corporate"] .journey-exec__lesson--focus {
+  border-color: var(--brand-primary);
 }
 
 html[data-theme-preview="bahia-corporate"] .journey-exec__area-toggle {

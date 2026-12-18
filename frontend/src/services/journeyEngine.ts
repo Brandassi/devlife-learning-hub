@@ -4,6 +4,20 @@ import type { KnowledgeArea } from "../types/KnowledgeArea";
 import type { MasteryStatus } from "../types/Mastery";
 import { isLearned } from "../utils/status";
 
+export type JourneyStatusFilter = "ALL" | ConceptStatus;
+
+export function filterJourneyConcepts(
+  concepts: readonly Concept[],
+  moduleId: string | null,
+  status: JourneyStatusFilter,
+): Concept[] {
+  return concepts.filter(
+    (concept) =>
+      (moduleId === null || concept.areaId === moduleId) &&
+      (status === "ALL" || concept.status === status),
+  );
+}
+
 // The journey's decisions, as pure functions. They only arrange what the
 // progress, mastery and knowledge services already measured: the status of a
 // concept still comes from progressService (and the review engine), and

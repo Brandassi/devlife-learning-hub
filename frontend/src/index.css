@@ -8614,6 +8614,38 @@ a.learning-path__card:hover {
   font-size: 12px;
 }
 
+.journey-exec__filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.journey-exec__filters label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.journey-exec__filters select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: #0F172A;
+  font: inherit;
+  background: #FFFFFF;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+}
+
+.journey-exec__filters select:focus-visible {
+  border-color: #0038D1;
+  outline: 2px solid rgba(0, 56, 209, 0.2);
+  outline-offset: 2px;
+}
+
 .journey-exec__module-nav {
   display: flex;
   gap: 9px;
@@ -8664,6 +8696,15 @@ a.learning-path__card:hover {
   display: grid;
   gap: 18px;
   min-width: 0;
+}
+
+.journey-exec__empty {
+  margin: 0;
+  padding: 18px;
+  color: #64748B;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
 }
 
 .journey-exec__workspace {
@@ -8935,6 +8976,15 @@ a.learning-path__card:hover {
   border-radius: 20px;
 }
 
+.journey-exec__area[data-focus="current"] {
+  border-color: #0038D1;
+  box-shadow: 0 0 0 2px rgba(0, 56, 209, 0.08);
+}
+
+.journey-exec__area[data-focus="next"] {
+  border-color: rgba(0, 56, 209, 0.45);
+}
+
 .journey-exec__area-header {
   display: flex;
   align-items: flex-end;
@@ -8945,6 +8995,15 @@ a.learning-path__card:hover {
 
 .journey-exec__area-title {
   min-width: 0;
+}
+
+.journey-exec__focus-badge {
+  display: inline-flex;
+  margin-top: 6px;
+  color: #0038D1;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .journey-exec__area-toggle {
@@ -9070,6 +9129,35 @@ a.learning-path__card:hover {
 .journey-exec__lesson--selected {
   border-color: #0038D1;
   box-shadow: 0 0 0 2px rgba(0, 56, 209, 0.12);
+}
+
+.journey-exec__lesson--focus[data-focus="current"] {
+  border-color: #0038D1;
+  box-shadow: inset 3px 0 #0038D1;
+}
+
+.journey-exec__lesson--focus[data-focus="next"] {
+  border-color: rgba(0, 56, 209, 0.45);
+}
+
+.journey-exec__show-more {
+  grid-column: 1 / -1;
+  min-height: 40px;
+  padding: 8px 12px;
+  color: #0038D1;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  background: #F8FAFD;
+  border: 1px solid #CBD5E1;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.journey-exec__show-more:hover,
+.journey-exec__show-more:focus-visible {
+  background: #EFF6FF;
+  border-color: #0038D1;
 }
 
 .journey-exec__lesson:focus-visible,
@@ -10035,6 +10123,8 @@ html:not([data-theme-preview="bahia-corporate"]) .metro-filter {
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__focus,
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__lesson-position,
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__status,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__filters select,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__show-more,
 html:not([data-theme-preview="bahia-corporate"]) .analytics-module__status,
 html:not([data-theme-preview="bahia-corporate"]) .concept-inspection__close,
 html:not([data-theme-preview="bahia-corporate"]) .concept-inspection__connection,
@@ -10043,6 +10133,30 @@ html:not([data-theme-preview="bahia-corporate"]) .metro-preview__svg {
   background: #17171B;
   border-color: rgba(255, 255, 255, 0.08);
   color: #B4B4BC;
+}
+
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__filters label,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__focus-badge,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__show-more {
+  color: #6CB4FF;
+}
+
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__area[data-focus="current"],
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__area[data-focus="next"],
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__lesson--focus {
+  border-color: rgba(108, 180, 255, 0.55);
+}
+
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__filters select,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__show-more {
+  background: #17171B;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__show-more:hover,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__show-more:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: #6CB4FF;
 }
 
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__summary h2,
@@ -10065,6 +10179,7 @@ html:not([data-theme-preview="bahia-corporate"]) .metro-page__detail-heading str
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__summary-percent,
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__focus-copy > span:last-child,
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__area-progress > span,
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__empty,
 html:not([data-theme-preview="bahia-corporate"]) .concept-inspection__summary,
 html:not([data-theme-preview="bahia-corporate"]) .concept-inspection__module,
 html:not([data-theme-preview="bahia-corporate"]) .analytics-kpi__label,
@@ -10073,6 +10188,11 @@ html:not([data-theme-preview="bahia-corporate"]) .analytics-module__metrics,
 html:not([data-theme-preview="bahia-corporate"]) .metro-preview__header p,
 html:not([data-theme-preview="bahia-corporate"]) .metro-map__hint {
   color: #B4B4BC;
+}
+
+html:not([data-theme-preview="bahia-corporate"]) .journey-exec__empty {
+  background: #131316;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 html:not([data-theme-preview="bahia-corporate"]) .journey-exec__lesson:hover,

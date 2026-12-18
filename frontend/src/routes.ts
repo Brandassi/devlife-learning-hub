@@ -3,6 +3,7 @@ import type { ConceptSection, SearchTarget } from "./types/Search";
 // The id of each block of the concept page a search result can open.
 export const conceptSectionIds: Record<ConceptSection, string> = {
   "study-guide": "guia-de-estudo",
+  practice: "pratica",
   notes: "notas",
   resources: "recursos",
 };

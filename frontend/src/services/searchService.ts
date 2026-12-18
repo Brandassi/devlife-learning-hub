@@ -157,7 +157,7 @@ function toResult(
     const id = document.target.conceptId;
     const own = context.concepts.get(id);
     const areaId = context.conceptAreas.get(id);
-    const field = document.fields[0];
+    const field = pickField(document, terms) ?? document.fields[0];
 
     return {
       ...base,

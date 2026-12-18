@@ -13,26 +13,27 @@ import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
-import { searchTypeLabels } from "../../i18n/ptBR";
 import { navigationFor } from "../../platform/experience/navigation";
 import { isManager } from "../../platform/identity/permissions";
 import { toggleThemePreview, useThemePreview } from "../../platform/theme/themePreview";
-import { getSearchTargetPath, paths } from "../../routes";
+import { paths } from "../../routes";
 import { getAllTerms } from "../../services/apprenticeGlossaryService";
 import { searchKnowledge } from "../../services/searchService";
+import type { ExcerptPart } from "../../types/Search";
 import { useCommandBar } from "../search/commandBarContext";
 import {
   buildActionItems,
   buildGlossaryItems,
+  buildKnowledgeItems,
   buildNavigationItems,
   filterPaletteItems,
   flattenSections,
+  highlightQuery,
   moveSelection,
   type PaletteGroupId,
   type PaletteItem,
 } from "./commandPaletteModel";
 
-const CONTENT_LIMIT = 5;
 const RESULTS_ID = "command-palette-results";
 
 const GROUP_ICONS: Record<PaletteGroupId, LucideIcon> = {
@@ -41,6 +42,26 @@ const GROUP_ICONS: Record<PaletteGroupId, LucideIcon> = {
   content: FileText,
   actions: Palette,
 };
+
+function HighlightedText({ text, query }: { text: string; query: string }) {
+  return (
+    <>
+      {highlightQuery(text, query).map((part, index) =>
+        part.match ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>,
+      )}
+    </>
+  );
+}
+
+function HighlightedExcerpt({ parts }: { parts: ExcerptPart[] }) {
+  return (
+    <>
+      {parts.map((part, index) =>
+        part.match ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>,
+      )}
+    </>
+  );
+}
 
 function PaletteDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate();
@@ -74,22 +95,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const typed = useDebouncedValue(query.trim());
   const { data: knowledge } = useAsyncData(searchKnowledge, learner ? typed : "");
   const contentItems = useMemo<PaletteItem[]>(
-    () =>
-      (knowledge?.groups ?? [])
-        .filter((group) => group.type === "concept" || group.type === "area")
-        .flatMap((group) => group.results)
-        .slice(0, CONTENT_LIMIT)
-        .map((result) => {
-          const path = getSearchTargetPath(result.target);
-
-          return {
-            id: `content:${result.key}`,
-            group: "content",
-            label: result.title,
-            hint: searchTypeLabels[result.type],
-            target: result.target.kind === "external" ? { kind: "external", url: path } : { kind: "route", to: path },
-          };
-        }),
+    () => buildKnowledgeItems(knowledge?.groups ?? []),
     [knowledge],
   );
 
@@ -196,7 +202,21 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
                       onClick={() => run(item)}
                     >
                       <ItemIcon size={16} aria-hidden="true" />
-                      <span className="command-palette-item__label">{item.label}</span>
+                      <span className="command-palette-item__body">
+                        <span className="command-palette-item__label">
+                          <HighlightedText text={item.label} query={typed} />
+                        </span>
+                        {item.excerpt ? (
+                          <span className="command-palette-item__excerpt">
+                            <HighlightedExcerpt parts={item.excerpt} />
+                          </span>
+                        ) : item.description ? (
+                          <span className="command-palette-item__excerpt">
+                            <HighlightedText text={item.description} query={typed} />
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="command-palette-item__type">{item.typeLabel}</span>
                       {item.hint ? <span className="command-palette-item__hint">{item.hint}</span> : null}
                       {active ? <CornerDownLeft size={14} aria-hidden="true" /> : null}
                     </div>
@@ -207,7 +227,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
           })}
           {flat.length === 0 ? (
             <p className="command-palette-empty" role="status">
-              Nenhum resultado para “{query.trim()}”.
+              Não encontrei resultados para “{query.trim()}”. Tente buscar por outro termo.
             </p>
           ) : null}
         </div>

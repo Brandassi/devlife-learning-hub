@@ -1,5 +1,7 @@
-import { paths } from "../../routes";
+import { getSearchTargetPath, paths } from "../../routes";
 import type { GlossaryTerm } from "../../types/glossary";
+import type { ExcerptPart, SearchGroup, SearchResultType } from "../../types/Search";
+import { buildExcerpt } from "../../utils/excerpt";
 
 export type PaletteGroupId = "navigation" | "glossary" | "content" | "actions";
 export type PaletteActionId = "toggle-theme" | "toggle-bahia-corporate";
@@ -13,7 +15,10 @@ export interface PaletteItem {
   id: string;
   group: PaletteGroupId;
   label: string;
+  typeLabel: string;
   hint?: string;
+  description?: string;
+  excerpt?: ExcerptPart[];
   keywords?: readonly string[];
   target: PaletteTarget;
 }
@@ -35,6 +40,24 @@ export const GROUP_LABELS: Record<PaletteGroupId, string> = {
 
 // Terms listed per search; the glossary has dozens and would bury the pages otherwise.
 const GLOSSARY_LIMIT = 6;
+const CONTENT_LIMIT_PER_TYPE = 5;
+
+const KNOWLEDGE_TYPE_LABELS: Record<SearchResultType, string> = {
+  concept: "Aula",
+  area: "Área",
+  note: "Nota",
+  content: "Seção",
+  reference: "Referência",
+  resource: "Recurso",
+};
+
+const NAVIGATION_TYPE_LABELS: Readonly<Record<string, string>> = {
+  [paths.playbook]: "Playbook",
+  [paths.incidents]: "Incidentes",
+  [paths.apiGovernance]: "OpenAPI",
+  [paths.glossary]: "Glossário",
+  [paths.studyNotes]: "Notas",
+};
 
 export function normalizeQuery(value: string): string {
   return value
@@ -63,9 +86,31 @@ export function buildNavigationItems(entries: ReadonlyArray<{ label: string; to:
     id: `navigation:${entry.to}`,
     group: "navigation",
     label: entry.label,
+    typeLabel: NAVIGATION_TYPE_LABELS[entry.to] ?? "Página",
     keywords: NAVIGATION_ALIASES[entry.to],
     target: { kind: "route", to: entry.to },
   }));
+}
+
+export function buildKnowledgeItems(groups: readonly SearchGroup[]): PaletteItem[] {
+  return groups.flatMap((group) =>
+    group.results.slice(0, CONTENT_LIMIT_PER_TYPE).map((result) => {
+      const path = getSearchTargetPath(result.target);
+
+      return {
+        id: `content:${result.key}`,
+        group: "content" as const,
+        label: result.title,
+        typeLabel: KNOWLEDGE_TYPE_LABELS[result.type],
+        hint: result.concept?.title ?? result.source,
+        excerpt: result.excerpt,
+        target:
+          result.target.kind === "external"
+            ? { kind: "external" as const, url: path }
+            : { kind: "route" as const, to: path },
+      };
+    }),
+  );
 }
 
 export function buildGlossaryItems(terms: readonly GlossaryTerm[], glossaryPath: string): PaletteItem[] {
@@ -73,8 +118,17 @@ export function buildGlossaryItems(terms: readonly GlossaryTerm[], glossaryPath:
     id: `glossary:${term.id}`,
     group: "glossary",
     label: term.term,
+    typeLabel: "Glossário",
     hint: term.isCustom ? `${term.category} · Autoral` : term.category,
-    keywords: [term.category, ...(term.tags ?? [])],
+    description: term.simpleDefinition,
+    keywords: [
+      term.category,
+      ...(term.tags ?? []),
+      term.simpleDefinition,
+      term.everydayAnalogy,
+      term.technicalContext,
+      term.codeSnippet ?? "",
+    ],
     target: { kind: "route", to: `${glossaryPath}?q=${encodeURIComponent(term.term)}` },
   }));
 }
@@ -85,6 +139,7 @@ export function buildActionItems(corporateThemeOn: boolean): PaletteItem[] {
       id: "actions:toggle-theme",
       group: "actions",
       label: "Alternar Tema (Claro / Escuro)",
+      typeLabel: "Ação",
       hint: corporateThemeOn ? "Hoje: claro" : "Hoje: escuro",
       keywords: ["tema", "claro", "escuro", "dark", "light", "modo"],
       target: { kind: "action", actionId: "toggle-theme" },
@@ -93,11 +148,20 @@ export function buildActionItems(corporateThemeOn: boolean): PaletteItem[] {
       id: "actions:toggle-bahia-corporate",
       group: "actions",
       label: corporateThemeOn ? "Desativar tema Bahia Corporate" : "Ver tema Bahia Corporate",
+      typeLabel: "Ação",
       hint: corporateThemeOn ? "Volta ao tema escuro original" : "Ativa o tema corporativo",
       keywords: ["tema", "bahia", "corporate", "corporativo", "preview"],
       target: { kind: "action", actionId: "toggle-bahia-corporate" },
     },
   ];
+}
+
+export function highlightQuery(text: string, query: string): ExcerptPart[] {
+  if (!text) return [];
+
+  const terms = normalizeQuery(query).split(" ").filter(Boolean);
+
+  return buildExcerpt(text, terms, text.length);
 }
 
 // 0 = the label starts with the token, 1 = a word of the label does, 2 = the label contains it,

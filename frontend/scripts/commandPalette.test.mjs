@@ -1,14 +1,20 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { createServer } from "vite";
 
 const storage = new Map();
 globalThis.window = {
+  addEventListener() {},
   localStorage: {
     getItem: (key) => storage.get(key) ?? null,
     setItem: (key, value) => storage.set(key, value),
     removeItem: (key) => storage.delete(key),
   },
+};
+globalThis.document = {
+  addEventListener() {},
+  visibilityState: "visible",
 };
 
 const vite = await createServer({
@@ -21,6 +27,7 @@ const vite = await createServer({
 });
 const model = await vite.ssrLoadModule("/src/components/navigation/commandPaletteModel.ts");
 const glossary = await vite.ssrLoadModule("/src/services/apprenticeGlossaryService.ts");
+const { searchKnowledge } = await vite.ssrLoadModule("/src/services/searchService.ts");
 const navigation = await vite.ssrLoadModule("/src/platform/experience/navigation.ts");
 test.after(() => vite.close());
 test.beforeEach(() => storage.clear());
@@ -59,6 +66,92 @@ test("partial text finds pages and glossary terms, ignoring case and accents", (
   assert.deepEqual(model.filterPaletteItems(items(), "zzzxyz"), []);
 });
 
+test("the knowledge search finds Garbage Collector by English and Portuguese synonyms", async () => {
+  const english = await searchKnowledge("garbage collector");
+  const acronym = await searchKnowledge("GC");
+  const portuguese = await searchKnowledge("coletor de lixo");
+  const garbageCollector = (response) =>
+    response.groups.flatMap((group) => group.results).some(
+      (result) =>
+        result.target.kind === "concept" &&
+        result.target.conceptId === "garbage-collector",
+    );
+
+  assert.ok(garbageCollector(english), "the existing English title remains searchable");
+  assert.ok(garbageCollector(acronym), "the GC acronym reaches the lesson");
+  assert.ok(garbageCollector(portuguese), "the translated synonym reaches the lesson");
+  const aliasResult = portuguese.groups
+    .flatMap((group) => group.results)
+    .find((result) => result.target.kind === "concept" && result.target.conceptId === "garbage-collector");
+  assert.ok(aliasResult?.excerpt?.some((part) => part.match));
+
+  const globalPaletteResults = model.buildKnowledgeItems(english.groups);
+  assert.ok(
+    model.flattenSections(
+      model.filterPaletteItems(items(), "garbage collector", globalPaletteResults),
+    ).some(
+      (item) =>
+        item.typeLabel === "Aula" &&
+        item.target.kind === "route" &&
+        item.target.to === "/concept/garbage-collector",
+    ),
+    "the global palette exposes the matching lesson",
+  );
+});
+
+test("glossary definitions and technical context are searchable without accents", () => {
+  const found = labels(
+    model.filterPaletteItems(items(), "guarda objetos criados"),
+    "glossary",
+  );
+
+  assert.ok(found.includes("Heap Memory"));
+  assert.ok(
+    labels(model.filterPaletteItems(items(), "memoria"), "glossary").includes("Heap Memory"),
+  );
+});
+
+test("knowledge results preserve type labels and navigate to the matching lesson section", async () => {
+  const practice = model.buildKnowledgeItems(
+    (await searchKnowledge("Prática")).groups,
+  );
+  const practiceResult = practice.find(
+    (item) =>
+      item.typeLabel === "Seção" &&
+      item.target.kind === "route" &&
+      item.target.to.endsWith("#pratica"),
+  );
+
+  assert.ok(practiceResult, "practice results open the exact practice anchor");
+  const lesson = model.buildKnowledgeItems(
+    (await searchKnowledge("Garbage Collector")).groups,
+  );
+  assert.ok(lesson.some((item) => item.typeLabel === "Aula"));
+
+  const studyGuide = model.buildKnowledgeItems(
+    (await searchKnowledge("guia de estudo")).groups,
+  );
+  assert.ok(
+    studyGuide.some(
+      (item) =>
+        item.typeLabel === "Seção" &&
+        item.target.kind === "route" &&
+        item.target.to.endsWith("#guia-de-estudo"),
+    ),
+  );
+});
+
+test("navigation tools have clear result types and matched text is highlighted", () => {
+  const api = model.flattenSections(model.filterPaletteItems(items(), "openapi"));
+  const playbook = model.flattenSections(model.filterPaletteItems(items(), "playbook"));
+
+  assert.ok(api.some((item) => item.typeLabel === "OpenAPI"));
+  assert.ok(playbook.some((item) => item.typeLabel === "Playbook"));
+  assert.deepEqual(model.highlightQuery("Idempotência", "idempotencia"), [
+    { text: "Idempotência", match: true },
+  ]);
+});
+
 test("a prefix beats a contained word, and several words must all match", () => {
   const found = labels(model.filterPaletteItems(items(), "pipe"), "glossary");
   assert.equal(found[0], "Pipeline CI/CD");
@@ -71,7 +164,7 @@ test("results come grouped in order: Navegação, Glossário, Conteúdo, Ações
   const content = [{ id: "content:x", group: "content", label: "Aula de reflexão", target: { kind: "route", to: "/concept/reflection" } }];
   const sections = model.filterPaletteItems(items(), "tema", content);
 
-  assert.deepEqual(sections.map((section) => section.group), ["content", "actions"]);
+  assert.deepEqual(sections.map((section) => section.group), ["glossary", "content", "actions"]);
   assert.deepEqual(model.GROUP_ORDER, ["navigation", "glossary", "content", "actions"]);
 
   const mixed = model.filterPaletteItems(items(), "t", content);
@@ -137,4 +230,23 @@ test("arrow-key selection stops at the first and the last item", () => {
   let index = 0;
   for (let step = 0; step < flat.length + 10; step += 1) index = model.moveSelection(index, 1, flat.length);
   assert.equal(index, flat.length - 1);
+});
+
+test("the palette announces empty searches, highlights typed results, closes on Escape, and opens on mobile", async () => {
+  const [palette, sidebar, focusTrap] = await Promise.all([
+    readFile(new URL("../src/components/navigation/CommandPalette.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/navigation/Sidebar.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/hooks/useDialogFocus.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.deepEqual(
+    model.filterPaletteItems(items(), "zzxyz", model.buildKnowledgeItems((await searchKnowledge("zzxyz")).groups)),
+    [],
+  );
+  assert.match(palette, /Não encontrei resultados para/);
+  assert.match(palette, /command-palette-item__type/);
+  assert.match(palette, /<mark key=\{index\}>/);
+  assert.match(palette, /useDialogFocus\(dialogRef, onClose, true, inputRef\)/);
+  assert.match(focusTrap, /if \(event\.key === "Escape"\)[\s\S]*?onClose\(\)/);
+  assert.match(sidebar, /aria-label="Abrir paleta de comandos"[\s\S]*?onClick=\{openPalette\}/);
 });

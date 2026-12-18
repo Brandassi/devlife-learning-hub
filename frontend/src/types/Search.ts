@@ -10,7 +10,7 @@ export type SearchResultType =
   | "resource";
 
 // The blocks of the concept page a result can open.
-export type ConceptSection = "study-guide" | "notes" | "resources";
+export type ConceptSection = "study-guide" | "practice" | "notes" | "resources";
 
 // Where the action of a result leads.
 export type SearchTarget =

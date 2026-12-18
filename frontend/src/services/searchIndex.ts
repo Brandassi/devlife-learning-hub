@@ -9,6 +9,7 @@ import { normalizeText } from "../utils/text";
 import { getConceptContent } from "./contentService";
 import { getConceptResources } from "./conceptResourcesService";
 import { getNotesRevision, listNotes } from "./conceptNotesService";
+import { getExercisesByConceptId } from "./exerciseService";
 import { concepts, knowledgeAreas } from "./generatedData";
 
 // The unified search source. Every searchable dataset becomes the same kind of
@@ -78,6 +79,21 @@ const SOURCE_ALIASES: Partial<Record<ReferenceType, string>> = {
   "dev-java": "dev java",
 };
 
+const CONCEPT_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "introducao-ao-garbage-collector": [
+    "GC",
+    "garbage collection",
+    "coletor de lixo",
+    "coleta de lixo",
+  ],
+  "garbage-collector": [
+    "GC",
+    "garbage collection",
+    "coletor de lixo",
+    "coleta de lixo",
+  ],
+};
+
 function field(
   label: string,
   text: string,
@@ -136,8 +152,10 @@ function toHint(url: string): string {
 // Static documents ------------------------------------------------------------
 
 function buildConceptDocuments(areaTitleById: Map<string, string>): IndexDocument[] {
-  return concepts.map((concept) =>
-    toDocument({
+  return concepts.map((concept) => {
+    const aliases = CONCEPT_ALIASES[concept.id] ?? [];
+
+    return toDocument({
       key: `concept:${concept.id}`,
       type: "concept",
       title: concept.title,
@@ -151,9 +169,12 @@ function buildConceptDocuments(areaTitleById: Map<string, string>): IndexDocumen
           WEIGHT.description,
           true,
         ),
+        ...(aliases.length > 0
+          ? [field("Sinônimos", aliases.join(" · "), WEIGHT.topics)]
+          : []),
       ],
-    }),
-  );
+    });
+  });
 }
 
 function buildAreaDocuments(): IndexDocument[] {
@@ -196,10 +217,40 @@ function buildContentDocuments(): IndexDocument[] {
         conceptIds: [concept.id],
         target: { kind: "concept", conceptId: concept.id, section: "study-guide" },
         fields: [
+          field("Guia de estudo", "Guia de estudo", WEIGHT.topics),
           field("Tópicos principais", content.topics.join(" · "), WEIGHT.topics),
           field("Resumo de estudo", content.summary, WEIGHT.summary),
           field("Objetivos de aprendizado", content.objectives.join(" "), WEIGHT.objectives),
           field("Lições práticas", content.takeaways.join(" "), WEIGHT.takeaways),
+        ],
+      }),
+    ];
+  });
+}
+
+function buildPracticeDocuments(): IndexDocument[] {
+  return concepts.flatMap((concept) => {
+    const exercises = getExercisesByConceptId(concept.id);
+
+    if (exercises.length === 0) {
+      return [];
+    }
+
+    const prompts = exercises
+      .flatMap(({ prompt, hint }) => [prompt, hint ?? ""])
+      .join(" ");
+
+    return [
+      toDocument({
+        key: `practice:${concept.id}`,
+        type: "content",
+        title: "Prática",
+        hasTitle: false,
+        conceptIds: [concept.id],
+        target: { kind: "concept", conceptId: concept.id, section: "practice" },
+        fields: [
+          field("Prática", "Prática", WEIGHT.topics),
+          field("Exercícios", prompts, WEIGHT.summary),
         ],
       }),
     ];
@@ -292,6 +343,7 @@ function buildStaticDocuments(): IndexDocument[] {
     ...buildConceptDocuments(areaTitleById),
     ...buildAreaDocuments(),
     ...buildContentDocuments(),
+    ...buildPracticeDocuments(),
     ...buildResourceDocuments(),
   ]);
 }

@@ -18,7 +18,7 @@ export default function AuthShell({ children }: { children: ReactNode }) {
           />
 
           <div className="auth__lockup">
-            <h1 className="auth__headline">Devlife</h1>
+            <div className="auth__headline">Devlife</div>
             <p className="auth__product">Guia de Capacitação Técnica</p>
           </div>
         </div>

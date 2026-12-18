@@ -219,9 +219,12 @@ export default function Home() {
     : paths.knowledge;
 
   return (
-    <main className="home-executive">
+    <section className="home-executive">
       <header className="home-executive__header">
-        <span className="eyebrow">{activeCourseTitle}</span>
+        <div>
+          <span className="eyebrow">{activeCourseTitle}</span>
+          <h1 className="page-title">Início</h1>
+        </div>
         <div className="home-executive__search">
           <SearchTrigger label="Buscar aulas, notas e conteúdo" />
         </div>
@@ -582,6 +585,6 @@ export default function Home() {
           )}
         </Card>
       </section>
-    </main>
+    </section>
   );
 }

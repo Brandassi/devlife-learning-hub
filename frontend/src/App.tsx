@@ -42,14 +42,30 @@ export default function App() {
           element={<Navigate to={mode ? startingPointFor(mode) : paths.home} replace />}
         />
 
-        {/* Pages that no longer exist (the data lives in Firebase): old bookmarks go to the Platform. */}
+        {/* Old bookmarks redirect to the Platform, where this information now lives in Firebase. */}
         {[routePatterns.removedBackup, routePatterns.removedDevices, routePatterns.removedRecovery, routePatterns.removedSync].map((path) => (
-          <Route key={path} path={path} element={<Navigate to={paths.platform} replace />} />
+          <Route
+            key={path}
+            path={path}
+            element={
+              <Navigate
+                to={paths.platform}
+                replace
+                state={{ redirectNotice: "Esta página foi descontinuada e seus dados agora ficam no Firebase. Você foi levado ao Centro de Controle da Plataforma." }}
+              />
+            }
+          />
         ))}
 
         <Route
           path={routePatterns.graph}
-          element={<Navigate to={paths.journey} replace />}
+          element={
+            <Navigate
+              to={paths.journey}
+              replace
+              state={{ redirectNotice: "A visualização do mapa foi incorporada à Jornada. Você foi levado à Jornada de aprendizagem." }}
+            />
+          }
         />
 
         {/* Every other route needs a session; the ones that need more say so in

@@ -122,7 +122,7 @@ export default function Sidebar() {
       >
         <div className="sidebar__top">
           <div className="sidebar__brand-block">
-            <h1 className="sidebar__brand">Devlife</h1>
+            <div className="sidebar__brand">Devlife</div>
             {signedIn && (
               <button
                 type="button"

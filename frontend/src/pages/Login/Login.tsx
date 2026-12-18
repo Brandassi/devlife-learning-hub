@@ -51,7 +51,7 @@ export default function Login() {
     <AuthShell>
       <div className="auth-card">
         <div id="auth-panel" className="auth-card__body">
-          <h2 className="auth-card__title">{title}</h2>
+          <h1 className="auth-card__title">{title}</h1>
           <p className="auth-card__lead">{view === "create" ? "Sua conta começa como colaborador." : "Use sua conta da Devlife."}</p>
 
           {unavailable && (

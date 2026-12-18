@@ -1,8 +1,11 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import ConflictDrawer from "../components/conflicts/ConflictDrawer";
 import BridgeToastHost from "../components/mentorship/BridgeToastHost";
 import CourseCompletedModal from "../components/courses/CourseCompletedModal";
 import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
+import usePageTitle from "../hooks/usePageTitle";
 import {colors} from "../theme";
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -11,6 +14,22 @@ interface MainLayoutProps {
 export default function MainLayout({
   children,
 }: MainLayoutProps) {
+  const location = useLocation();
+  usePageTitle();
+
+  useEffect(() => {
+    document.getElementById("main-content")?.focus();
+  }, [location.pathname]);
+
+  const navigationState: unknown = location.state;
+  const redirectNotice =
+    typeof navigationState === "object" &&
+    navigationState !== null &&
+    "redirectNotice" in navigationState &&
+    typeof navigationState.redirectNotice === "string"
+      ? navigationState.redirectNotice
+      : null;
+
   return (
     <CommandBarProvider>
     <div className="main-layout" style={{ background: colors.canvas, color: colors.textPrimary }}>
@@ -19,6 +38,7 @@ export default function MainLayout({
 
       <main id="main-content" tabIndex={-1} className="main-layout__content">
         <div className="main-layout__inner">
+          {redirectNotice && <p className="route-redirect-notice" role="status">{redirectNotice}</p>}
           {children}
         </div>
       </main>

@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import usePageTitle from "../../hooks/usePageTitle";
 import { paths } from "../../routes";
 import Login from "./Login";
 
@@ -8,6 +9,7 @@ import Login from "./Login";
 // server has accepted a session.
 export default function LoginApp() {
   const location = useLocation();
+  usePageTitle();
   const next = `${location.pathname}${location.search}`;
 
   return (

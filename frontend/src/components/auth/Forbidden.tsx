@@ -13,11 +13,11 @@ export default function Forbidden() {
       <p className="eyebrow">Acesso restrito</p>
 
       <h1 className="page-title" id="forbidden-title">
-        Esta área é só para administradores
+        Você não tem acesso a esta área
       </h1>
 
       <p className="page-subtitle">
-        Sua conta não tem permissão para ver esta página. Se você precisa de acesso, fale com um administrador.
+        O acesso depende das permissões do seu perfil. Se você acredita que deveria acessar esta página, fale com um administrador.
       </p>
 
       <Button to={mode ? startingPointFor(mode) : paths.home}>Voltar ao início</Button>

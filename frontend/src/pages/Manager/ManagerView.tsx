@@ -655,7 +655,7 @@ export default function ManagerView() {
   ];
 
   return (
-    <main className="manager-page">
+    <section className="manager-page">
       {session.role !== "MANAGER" && (
         <Breadcrumb
           items={[
@@ -1336,6 +1336,6 @@ export default function ManagerView() {
         </div>
       )}
       {reportData && <ExecutiveReport data={reportData} />}
-    </main>
+    </section>
   );
 }

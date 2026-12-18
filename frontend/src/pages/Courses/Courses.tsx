@@ -66,7 +66,7 @@ export default function Courses() {
   }
 
   return (
-    <main className="courses-page">
+    <section className="courses-page">
       <Breadcrumb
         items={[
           { label: "Início", to: paths.home },
@@ -179,6 +179,6 @@ export default function Courses() {
           );
         })}
       </section>
-    </main>
+    </section>
   );
 }

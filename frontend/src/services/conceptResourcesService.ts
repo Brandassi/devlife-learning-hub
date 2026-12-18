@@ -12,7 +12,7 @@ import type {
 // invalid one is dropped instead of breaking the concept page, and only
 // https links are ever rendered.
 
-const REFERENCE_TYPES: readonly ReferenceType[] = ["oracle", "dev-java", "javadoc"];
+const REFERENCE_TYPES: readonly ReferenceType[] = ["oracle", "dev-java", "javadoc", "junit"];
 const RESOURCE_TYPES: readonly ResourceType[] = [
   "project",
   "hackerrank",
@@ -29,6 +29,10 @@ function isRecord(value: unknown): value is RawRecord {
 
 function isString(value: unknown): value is string {
   return typeof value === "string" && value.trim() !== "";
+}
+
+function isContentLanguage(value: unknown): value is "en" | "pt" {
+  return value === "en" || value === "pt";
 }
 
 function isHttpsUrl(value: unknown): value is string {
@@ -48,12 +52,18 @@ function toReference(raw: unknown): StudyReference | null {
     !isRecord(raw) ||
     !REFERENCE_TYPES.includes(raw.type as ReferenceType) ||
     !isString(raw.title) ||
-    !isHttpsUrl(raw.url)
+    !isHttpsUrl(raw.url) ||
+    !isContentLanguage(raw.language)
   ) {
     return null;
   }
 
-  return { type: raw.type as ReferenceType, title: raw.title, url: raw.url };
+  return {
+    type: raw.type as ReferenceType,
+    title: raw.title,
+    url: raw.url,
+    language: raw.language,
+  };
 }
 
 function toResource(raw: unknown): StudyResource | null {
@@ -68,9 +78,10 @@ function toResource(raw: unknown): StudyResource | null {
 
   const type = raw.type as ResourceType;
   const hasUrl = raw.url !== null && raw.url !== undefined;
+  const language = isContentLanguage(raw.language) ? raw.language : null;
 
   // Only a project may go without a link; any link given must be valid.
-  if ((type !== "project" || hasUrl) && !isHttpsUrl(raw.url)) {
+  if ((type !== "project" || hasUrl) && (!isHttpsUrl(raw.url) || language === null)) {
     return null;
   }
 
@@ -79,6 +90,7 @@ function toResource(raw: unknown): StudyResource | null {
     title: raw.title,
     description: raw.description,
     url: hasUrl ? (raw.url as string) : null,
+    ...(language === null ? {} : { language }),
   };
 }
 

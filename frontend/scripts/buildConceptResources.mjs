@@ -11,7 +11,7 @@
 //
 // Usage: node scripts/buildConceptResources.mjs [--check] [--check-links]
 // --check        exits non-zero when the file is stale or a concept is not covered.
-// --check-links  also requests the Oracle, Dev.java, HackerRank and Exercism links
+// --check-links  also requests the Oracle, Dev.java, JUnit, HackerRank and Exercism links
 //                (needs network; Beecrowd and LeetCode answer with a login redirect or
 //                a blanket redirect, so they cannot be probed).
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -29,9 +29,10 @@ const DEV_JAVA = 'https://dev.java/learn'
 
 // References ----------------------------------------------------------------------
 
-const oracle = (title, path) => ({ type: 'oracle', title, url: `${TUTORIAL}/${path}` })
-const oracleDoc = (title, url) => ({ type: 'oracle', title, url })
-const dev = (title, path) => ({ type: 'dev-java', title, url: `${DEV_JAVA}/${path}` })
+const oracle = (title, path) => ({ type: 'oracle', title, url: `${TUTORIAL}/${path}`, language: 'en' })
+const oracleDoc = (title, url) => ({ type: 'oracle', title, url, language: 'en' })
+const dev = (title, path) => ({ type: 'dev-java', title, url: `${DEV_JAVA}/${path}`, language: 'en' })
+const junit = (title) => ({ type: 'junit', title, url: 'https://junit.org/junit5/docs/current/user-guide/', language: 'en' })
 
 // "java.base/java/util/Scanner.html" -> "java.util.Scanner"
 const javadoc = (path) => {
@@ -41,6 +42,7 @@ const javadoc = (path) => {
     type: 'javadoc',
     title: name.endsWith('.package-summary') ? name.replace('.package-summary', ' package') : name,
     url: `${JAVADOC}/${path}`,
+    language: 'en',
   }
 }
 
@@ -48,16 +50,16 @@ const javadoc = (path) => {
 
 const project = (title, description) => ({ type: 'project', title, description, url: null })
 const hackerrank = (slug, title, description) => ({
-  type: 'hackerrank', title, description, url: `https://www.hackerrank.com/challenges/${slug}/problem`,
+  type: 'hackerrank', title, description, url: `https://www.hackerrank.com/challenges/${slug}/problem`, language: 'en',
 })
 const beecrowd = (id, title, description) => ({
-  type: 'beecrowd', title, description, url: `https://judge.beecrowd.com/en/problems/view/${id}`,
+  type: 'beecrowd', title, description, url: `https://judge.beecrowd.com/en/problems/view/${id}`, language: 'en',
 })
 const exercism = (slug, title, description) => ({
-  type: 'exercism', title, description, url: `https://exercism.org/tracks/java/concepts/${slug}`,
+  type: 'exercism', title, description, url: `https://exercism.org/tracks/java/concepts/${slug}`, language: 'en',
 })
 const leetcode = (tag, title, description) => ({
-  type: 'leetcode', title, description, url: `https://leetcode.com/tag/${tag}/`,
+  type: 'leetcode', title, description, url: `https://leetcode.com/tag/${tag}/`, language: 'en',
 })
 
 // Topics --------------------------------------------------------------------------
@@ -302,7 +304,7 @@ const topics = [
   },
   {
     concepts: ['teste-unitario-com-junit', 'testsuite-com-junit'],
-    references: [],
+    references: [junit('JUnit User Guide')],
     resources: [
       project('Testes de uma calculadora', 'Escreva testes unitários para as quatro operações de uma calculadora, incluindo a divisão por zero.'),
       project('Suíte de testes', 'Reúna os testes de várias classes em uma suíte única e execute todos de uma vez.'),
@@ -764,7 +766,10 @@ const topics = [
   },
   {
     concepts: ['recursividade'],
-    references: [],
+    references: [
+      oracle('Defining Methods', 'java/javaOO/methods.html'),
+      javadoc('java.base/java/lang/StackOverflowError.html'),
+    ],
     resources: [
       project('Fatorial e potência', 'Calcule fatorial e potência com recursão, definindo o caso base e o passo recursivo.'),
       leetcode('recursion', 'Problemas de recursão', 'Problemas que se resolvem dividindo o trabalho em chamadas menores.'),
@@ -1212,7 +1217,7 @@ async function probe(url, attempts = 3) {
 }
 
 if (checkLinks) {
-  const probed = urls.filter((url) => /^https:\/\/(docs\.oracle\.com|dev\.java|www\.hackerrank\.com|exercism\.org)\//.test(url))
+  const probed = urls.filter((url) => /^https:\/\/(docs\.oracle\.com|dev\.java|junit\.org|www\.hackerrank\.com|exercism\.org)\//.test(url))
   const queue = [...probed]
   const failed = []
   const worker = async () => {

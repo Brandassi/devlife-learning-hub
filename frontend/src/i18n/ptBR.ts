@@ -62,6 +62,7 @@ export const referenceTypeLabels: Record<ReferenceType, string> = {
   oracle: "Documentação Oracle",
   "dev-java": "Dev.java",
   javadoc: "Javadoc",
+  junit: "JUnit",
 };
 
 export const resourceTypeLabels: Record<ResourceType, string> = {

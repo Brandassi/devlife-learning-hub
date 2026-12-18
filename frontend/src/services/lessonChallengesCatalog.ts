@@ -14,7 +14,7 @@ export interface LessonPrReviewChallenge {
 }
 
 const DEFAULT_PR_QUESTION =
-  "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?";
+  "O que você observaria neste código antes de aceitar a mudança?";
 
 export const AUTHORED_PR_CHALLENGES: readonly LessonPrReviewChallenge[] = [
   // 1. Fundamentos & Tipos

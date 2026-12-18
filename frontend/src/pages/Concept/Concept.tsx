@@ -42,6 +42,18 @@ export default function Concept() {
       {(concept) => {
         const status = conceptStatusMeta[concept.status];
         const resource = getResourceByConceptId(concept.id);
+        const hasVideo = hasLessonVideo(concept.id);
+        const lessonSteps = hasVideo
+          ? [
+              { title: "Assistir ao vídeo", description: "Comece pela explicação e pelos exemplos da aula." },
+              { title: "Revisar o guia", description: "Leia os pontos-chave antes de seguir para a prática." },
+              { title: "Praticar e anotar", description: "Faça o Code Review e os exercícios; registre dúvidas nas notas." },
+            ]
+          : [
+              { title: "Começar pelo guia", description: "Leia a explicação e os exemplos do conceito." },
+              { title: "Revisar o Code Review", description: "Observe o comportamento do código antes de escolher uma resposta." },
+              { title: "Praticar e anotar", description: "Faça os exercícios e registre dúvidas nas notas." },
+            ];
 
         const handleCompleteLesson = () => {
           completeLesson(concept.id);
@@ -81,6 +93,29 @@ export default function Concept() {
               {concept.description}
             </section>
 
+            <section
+              className="concept-lesson-flow"
+              aria-labelledby={`lesson-flow-heading-${concept.id}`}
+            >
+              <div className="concept-lesson-flow__heading">
+                <span className="eyebrow">Roteiro da aula</span>
+                <h2 id={`lesson-flow-heading-${concept.id}`}>Siga estas etapas</h2>
+              </div>
+              <ol className="concept-lesson-flow__steps">
+                {lessonSteps.map((step, index) => (
+                  <li key={step.title} className="concept-lesson-flow__step">
+                    <span className="concept-lesson-flow__number" aria-hidden="true">
+                      {index + 1}
+                    </span>
+                    <div>
+                      <h3>{step.title}</h3>
+                      <p>{step.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
             {concept.status === "COMPLETED" && (
               <div className="celebrate-pop">
                 <MascotSpotlight
@@ -100,6 +135,11 @@ export default function Concept() {
                 showDetails={false}
               />
 
+              <StudyGuide
+                key={`guide:${concept.id}`}
+                content={getConceptContent(concept.id)}
+              />
+
               <LessonChallengeCard
                 key={`challenge:${concept.id}`}
                 conceptId={concept.id}
@@ -107,20 +147,15 @@ export default function Concept() {
                 areaId={concept.area.id}
               />
 
-              <StudyGuide
-                key={`guide:${concept.id}`}
-                content={getConceptContent(concept.id)}
+              <PracticeSection
+                key={`practice:${concept.id}`}
+                conceptId={concept.id}
               />
 
               <StudyWorkspace
                 conceptId={concept.id}
                 status={concept.status}
-                hasVideo={hasLessonVideo(concept.id)}
-              />
-
-              <PracticeSection
-                key={`practice:${concept.id}`}
-                conceptId={concept.id}
+                hasVideo={hasVideo}
               />
 
               <SourceBlock origin={concept.origin} />

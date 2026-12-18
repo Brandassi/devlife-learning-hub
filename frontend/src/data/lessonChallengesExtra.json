@@ -3,7 +3,7 @@
     "conceptId": "hardware-e-software",
     "prTitle": "PR #205: Script de inicialização do motor de faturamento no servidor",
     "codeSnippet": "public class IniciarFaturamento {\n    public static void main(String[] args) throws Exception {\n        // executado a cada reinício do servidor de produção\n        new ProcessBuilder(\"javac\", \"Faturamento.java\")\n                .inheritIO().start().waitFor();\n        new ProcessBuilder(\"java\", \"Faturamento\")\n                .inheritIO().start().waitFor();\n    }\n}",
-    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "question": "O que você observaria neste código antes de aceitar a mudança?",
     "options": [
       "Trocar o primeiro comando por java, pois ele também gera o .class a partir do código-fonte.",
       "Aprovar, pois recompilar a cada reinício garante que o bytecode combine com o hardware do servidor.",
@@ -23,7 +23,7 @@
     "conceptId": "instalacao-e-configuracao",
     "prTitle": "PR #214: Verificador de ambiente do pipeline de build do catálogo",
     "codeSnippet": "public class VerificadorAmbiente {\n    private static final String JAVA_HOME =\n            \"C:\\\\Program Files\\\\Java\\\\jdk-17\";\n\n    public static void main(String[] args) {\n        String javac = JAVA_HOME + \"\\\\bin\\\\javac.exe\";\n        System.out.println(\"Usando compilador: \" + javac);\n    }\n}",
-    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "question": "O que você observaria neste código antes de aceitar a mudança?",
     "options": [
       "Aprovar, pois um caminho absoluto é mais seguro do que depender de uma variável de ambiente que pode faltar.",
       "Trocar a pasta bin por lib, já que o javac.exe fica na pasta de bibliotecas do JDK instalado na máquina.",
@@ -43,7 +43,7 @@
     "conceptId": "hello-world",
     "prTitle": "PR #227: Relatório diário de pedidos impresso no console",
     "codeSnippet": "public class RelatorioDiario {\n    public static void main(String[] args) {\n        System.out.print(\"Pedidos processados: 120\");\n        System.out.print(\"Pedidos com erro: 3\");\n        System.out.print(\"Faturamento: R$ 15.400,00\");\n    }\n}",
-    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "question": "O que você observaria neste código antes de aceitar a mudança?",
     "options": [
       "Aprovar, pois print é mais rápido que println e por isso é recomendado em relatórios de produção.",
       "Trocar print por println, para cada indicador sair em uma linha própria e o log ficar legível.",
@@ -63,7 +63,7 @@
     "conceptId": "fundamentos-java",
     "prTitle": "PR #233: Resumo textual da fatura com subtotal e frete",
     "codeSnippet": "public class ResumoFatura {\n    public String linhaTotal(int subtotal, int frete) {\n        return \"Total da fatura: R$ \" + subtotal + frete;\n    }\n\n    public String linhaItens(int quantidade) {\n        return \"Itens: \" + quantidade;\n    }\n}",
-    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "question": "O que você observaria neste código antes de aceitar a mudança?",
     "options": [
       "Aprovar, pois o operador + soma os dois inteiros antes de juntar o resultado ao texto.",
       "Colocar a soma entre parênteses: \"...R$ \" + (subtotal + frete). Sem eles, subtotal 100 e frete 15 geram \"10015\".",
@@ -83,7 +83,7 @@
     "conceptId": "introducao-ao-garbage-collector",
     "prTitle": "PR #241: Histórico em memória dos pedidos confirmados do e-commerce",
     "codeSnippet": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class HistoricoPedidos {\n    private static final List<Pedido> HISTORICO = new ArrayList<>();\n\n    public void processar(Pedido pedido) {\n        HISTORICO.add(pedido);\n        pedido.confirmar();\n    }\n}",
-    "question": "Como Tech Lead revisor deste código, qual apontamento técnico você deve fazer antes de aprovar?",
+    "question": "O que você observaria neste código antes de aceitar a mudança?",
     "options": [
       "Chamar System.gc() ao final de processar para forçar a liberação dos pedidos já confirmados.",
       "Trocar a lista por um array de tamanho fixo, para que o GC consiga liberar os elementos antigos.",

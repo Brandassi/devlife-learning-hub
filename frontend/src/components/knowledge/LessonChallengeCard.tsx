@@ -57,6 +57,7 @@ export default function LessonChallengeCard({
   const [selectedOptionId, setSelectedOptionId] = useState<string>(
     () => storedResult?.selectedOptionId ?? "",
   );
+  const [showHint, setShowHint] = useState(false);
   const [validatedOption, setValidatedOption] = useState<CodeChallengeOption | null>(() => {
     if (!storedResult?.correct) {
       return null;
@@ -100,11 +101,13 @@ export default function LessonChallengeCard({
   function handleRetry() {
     setValidatedOption(null);
     setSelectedOptionId("");
+    setShowHint(false);
     setRound((value) => value + 1);
   }
 
   const isCorrect = validatedOption?.isCorrect === true;
   const isWrong = validatedOption !== null && !validatedOption.isCorrect;
+  const hintId = `lesson-challenge-hint-${conceptId}`;
 
   return (
     <section aria-labelledby={`challenge-heading-${conceptId}`} className="lesson-challenge-section">
@@ -179,7 +182,25 @@ export default function LessonChallengeCard({
             </AccessibleCodeBlock>
           </div>
 
-          <p className="lesson-challenge__question">{challenge.question}</p>
+          <div className="lesson-challenge__prompt">
+            <p className="lesson-challenge__context">
+              Contexto: este trecho faz parte de uma mudança proposta em um Pull Request. Compare o objetivo da mudança com o que o código realmente faz.
+            </p>
+            <p className="lesson-challenge__question">{challenge.question}</p>
+            <Button
+              type="button"
+              variant="neutral"
+              size="sm"
+              aria-expanded={showHint}
+              aria-controls={hintId}
+              onClick={() => setShowHint((visible) => !visible)}
+            >
+              {showHint ? "Ocultar dica" : "Ver dica"}
+            </Button>
+            <p id={hintId} className="lesson-challenge__hint" role="note" hidden={!showHint}>
+              Siga os valores do começo ao fim; confira tipos, escopo, limites e o que acontece quando uma entrada ou operação falha.
+            </p>
+          </div>
 
           <div className="lesson-challenge__options" role="radiogroup" aria-label="Pareceres técnicos do Code Review">
             {placed.map(({ value: option }, index) => {
@@ -240,7 +261,7 @@ export default function LessonChallengeCard({
                 {isCorrect ? (
                   <>
                     <CheckCircle2 size={16} aria-hidden="true" />
-                    <strong>[PR Aprovado com Sucesso] · Parecer do Tech Lead:</strong>
+                    <strong>[PR Aprovado com Sucesso] · Feedback da revisão:</strong>
                   </>
                 ) : (
                   <>

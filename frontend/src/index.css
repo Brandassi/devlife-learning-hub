@@ -739,6 +739,64 @@ button {
   line-height: 1.55;
 }
 
+.concept-lesson-flow {
+  margin: 0 0 24px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-quiet);
+}
+
+.concept-lesson-flow__heading h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+}
+
+.concept-lesson-flow__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.concept-lesson-flow__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-field);
+}
+
+.concept-lesson-flow__number {
+  display: grid;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-chip);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.concept-lesson-flow__step h3 {
+  margin: 2px 0 4px;
+  font-size: 14px;
+}
+
+.concept-lesson-flow__step p {
+  margin: 0;
+  color: var(--text-tertiary);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
 .concept-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3224,6 +3282,12 @@ a.resource-item:hover .resource-item__head {
   font-weight: 600;
   letter-spacing: -0.01em;
   overflow-wrap: anywhere;
+}
+
+.resource-item__language {
+  color: var(--text-quiet);
+  font-size: 12px;
+  font-style: italic;
 }
 
 .resource-item__desc {
@@ -13763,6 +13827,30 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: #F5F5F7;
   font-size: 16px;
   font-weight: 600;
+  line-height: 1.5;
+}
+
+.lesson-challenge__prompt {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.lesson-challenge__context {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.lesson-challenge__hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px 10px 10px 4px;
+  background: var(--surface-quiet);
+  color: var(--text-secondary);
+  font-size: 14px;
   line-height: 1.5;
 }
 

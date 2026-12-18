@@ -1,5 +1,5 @@
 import { BookMarked, Lightbulb, Plus, Search, Trash2 } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
@@ -10,6 +10,8 @@ import {
 } from "../../services/apprenticeGlossaryService";
 import type { GlossaryTerm } from "../../types/glossary";
 import AddTermModal from "./AddTermModal";
+
+const GLOSSARY_PAGE_SIZE = 6;
 
 function normalize(value: string): string {
   return value
@@ -35,10 +37,10 @@ function matches(item: GlossaryTerm, query: string, category: string | null): bo
 }
 
 export default function GlossaryView() {
-  const [searchParams] = useSearchParams();
-  // "Ver no Glossário" links from the tooltips arrive with ?q=<term>.
-  const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+  const selectedCategory = searchParams.get("categoria");
+  const selectedTermId = searchParams.get("termo");
   const [allTerms, setAllTerms] = useState<GlossaryTerm[]>(() => getAllTerms());
   const [modalOpen, setModalOpen] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -49,6 +51,65 @@ export default function GlossaryView() {
     () => allTerms.filter((item) => matches(item, normalize(query), selectedCategory)),
     [allTerms, query, selectedCategory],
   );
+  const selectedTermIndex = terms.findIndex((item) => item.id === selectedTermId);
+  const requestedLimit = Number.parseInt(searchParams.get("limite") ?? "", 10);
+  const visibleCount = Math.max(
+    GLOSSARY_PAGE_SIZE,
+    Number.isSafeInteger(requestedLimit) && requestedLimit > 0
+      ? requestedLimit
+      : GLOSSARY_PAGE_SIZE,
+    selectedTermIndex + 1,
+  );
+  const visibleTerms = terms.slice(0, visibleCount);
+
+  function updateSearchParams(
+    update: (params: URLSearchParams) => void,
+    replace = true,
+  ) {
+    const next = new URLSearchParams(searchParams);
+    update(next);
+    setSearchParams(next, { replace });
+  }
+
+  function changeQuery(value: string) {
+    updateSearchParams((next) => {
+      if (value) next.set("q", value);
+      else next.delete("q");
+      next.delete("termo");
+      next.delete("limite");
+    });
+  }
+
+  function changeCategory(category: string | null) {
+    updateSearchParams((next) => {
+      if (category) next.set("categoria", category);
+      else next.delete("categoria");
+      next.delete("termo");
+      next.delete("limite");
+    });
+  }
+
+  function toggleTerm(id: string) {
+    updateSearchParams(
+      (next) => {
+        if (next.get("termo") === id) next.delete("termo");
+        else next.set("termo", id);
+      },
+      false,
+    );
+  }
+
+  function showMoreTerms() {
+    updateSearchParams((next) => {
+      next.set("limite", String(Math.min(terms.length, visibleCount + GLOSSARY_PAGE_SIZE)));
+    });
+  }
+
+  useEffect(() => {
+    if (selectedTermId) {
+      document.getElementById(`glossary-term-${selectedTermId}`)?.scrollIntoView({ block: "start" });
+    }
+  }, [selectedTermId]);
 
   const closeModal = () => {
     setModalOpen(false);
@@ -57,8 +118,12 @@ export default function GlossaryView() {
 
   const handleCreated = (created: GlossaryTerm) => {
     setAllTerms(getAllTerms());
-    setQuery("");
-    setSelectedCategory(null);
+    updateSearchParams((next) => {
+      next.delete("q");
+      next.delete("categoria");
+      next.delete("termo");
+      next.delete("limite");
+    });
     setAnnouncement(`Conceito "${created.term}" cadastrado com sucesso.`);
     closeModal();
   };
@@ -70,7 +135,13 @@ export default function GlossaryView() {
     }
 
     setAllTerms(getAllTerms());
-    setSelectedCategory((current) => (current && getAllTerms().some((term) => term.category === current) ? current : null));
+    const remaining = getAllTerms();
+    updateSearchParams((next) => {
+      if (next.get("termo") === item.id) next.delete("termo");
+      if (next.get("categoria") && !remaining.some((term) => term.category === next.get("categoria"))) {
+        next.delete("categoria");
+      }
+    });
     setAnnouncement(`Conceito "${item.term}" excluído.`);
   };
 
@@ -94,7 +165,7 @@ export default function GlossaryView() {
             <input
               type="search"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => changeQuery(event.target.value)}
               placeholder="Buscar um termo ou palavra-chave…"
             />
           </label>
@@ -105,24 +176,41 @@ export default function GlossaryView() {
         </div>
         <div className="glossary-filters" role="group" aria-label="Filtrar por categoria">
           <button type="button" className={`glossary-filter${selectedCategory === null ? " glossary-filter--active" : ""}`}
-            aria-pressed={selectedCategory === null} onClick={() => setSelectedCategory(null)}>Todas</button>
+            aria-pressed={selectedCategory === null} onClick={() => changeCategory(null)}>Todas</button>
           {categories.map((category) => (
             <button type="button" key={category}
               className={`glossary-filter${selectedCategory === category ? " glossary-filter--active" : ""}`}
               aria-pressed={selectedCategory === category}
-              onClick={() => setSelectedCategory((current) => current === category ? null : category)}>{category}</button>
+              onClick={() => changeCategory(selectedCategory === category ? null : category)}>{category}</button>
           ))}
         </div>
         <p className="glossary-result-count" aria-live="polite">
-          Exibindo {terms.length} de {allTerms.length} termos
+          Exibindo {visibleTerms.length} de {terms.length} termos encontrados
         </p>
+        {visibleTerms.length > 0 && (
+          <nav className="glossary-index" aria-label="Índice dos termos exibidos">
+            {visibleTerms.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                aria-pressed={selectedTermId === item.id}
+                onClick={() => toggleTerm(item.id)}
+              >
+                {item.term}
+              </button>
+            ))}
+          </nav>
+        )}
         <p className="visually-hidden" role="status" aria-live="polite">{announcement}</p>
       </section>
 
       {terms.length ? (
         <div className="glossary-grid">
-          {terms.map((item) => (
-            <article className="glossary-card" key={item.id}>
+          {visibleTerms.map((item) => {
+            const expanded = selectedTermId === item.id;
+
+            return (
+            <article className="glossary-card" id={`glossary-term-${item.id}`} key={item.id}>
               <header className="glossary-card__header">
                 <h2>{item.term}</h2>
                 <div className="glossary-card__badges">
@@ -135,7 +223,18 @@ export default function GlossaryView() {
                     <Trash2 size={16} aria-hidden="true" />
                   </button>
                 ) : null}
+                <button
+                  type="button"
+                  className="glossary-card__toggle"
+                  aria-expanded={expanded}
+                  aria-controls={`glossary-details-${item.id}`}
+                  onClick={() => toggleTerm(item.id)}
+                >
+                  {expanded ? "Recolher detalhes" : "Ver detalhes"}
+                </button>
               </header>
+              <div id={`glossary-details-${item.id}`} hidden={!expanded}>
+                {expanded && <>
               <div className="glossary-card__section">
                 <h3>Em palavras simples</h3>
                 <p>{item.simpleDefinition}</p>
@@ -160,15 +259,35 @@ export default function GlossaryView() {
                   {item.tags.map((tag) => <li key={tag}>{tag}</li>)}
                 </ul>
               ) : null}
+                </>}
+              </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="glossary-empty" role="status">
           <h2>Nenhum termo encontrado</h2>
           <p>Tente outra palavra ou escolha uma categoria diferente.</p>
-          <button type="button" className="glossary-filter" onClick={() => { setQuery(""); setSelectedCategory(null); }}>Limpar filtros</button>
+          <button
+            type="button"
+            className="glossary-filter"
+            onClick={() => updateSearchParams((next) => {
+              next.delete("q");
+              next.delete("categoria");
+              next.delete("termo");
+              next.delete("limite");
+            })}
+          >
+            Limpar filtros
+          </button>
         </div>
+      )}
+
+      {visibleTerms.length < terms.length && (
+        <button type="button" className="glossary-show-more" onClick={showMoreTerms}>
+          Mostrar mais {Math.min(GLOSSARY_PAGE_SIZE, terms.length - visibleTerms.length)} termos
+        </button>
       )}
 
       {modalOpen ? <AddTermModal categories={categories} onClose={closeModal} onCreated={handleCreated} /> : null}

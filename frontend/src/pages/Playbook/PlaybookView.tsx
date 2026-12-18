@@ -11,8 +11,8 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useEffect, useMemo } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
@@ -25,8 +25,21 @@ import { paths } from "../../routes";
 import { GATEWAY_PLAYBOOK_CHAPTER, getPlaybookChaptersWithStatus } from "../../services/architecturePlaybookService";
 import { buildTrapDraft } from "../../services/studyNotesBridge";
 
+const PLAYBOOK_PAGE_SIZE = 4;
+
+function normalizeSearch(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("pt-BR")
+    .trim();
+}
+
 export default function PlaybookView() {
   const { hash } = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+  const selectedModuleId = searchParams.get("modulo");
   useEffect(() => {
     if (hash === `#${GATEWAY_PLAYBOOK_CHAPTER.id}`) document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id)?.scrollIntoView();
   }, [hash]);
@@ -39,19 +52,62 @@ export default function PlaybookView() {
     [revision],
   );
 
-  const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>(() => {
-    const initial: Record<string, boolean> = {};
-    const firstUnlocked = chapters.find((c) => c.unlocked) ?? chapters[0];
-    if (firstUnlocked) {
-      initial[firstUnlocked.moduleId] = true;
+  const filteredChapters = useMemo(() => {
+    const normalizedQuery = normalizeSearch(query);
+    if (!normalizedQuery) return chapters;
+    return chapters.filter((chapter) =>
+      normalizeSearch(`${chapter.title} ${chapter.subtitle} ${chapter.badgeLabel} ${chapter.moduleId}`)
+        .includes(normalizedQuery),
+    );
+  }, [chapters, query]);
+  const selectedIndex = filteredChapters.findIndex((chapter) => chapter.moduleId === selectedModuleId);
+  const requestedLimit = Number.parseInt(searchParams.get("limite") ?? "", 10);
+  const visibleCount = Math.max(
+    PLAYBOOK_PAGE_SIZE,
+    Number.isSafeInteger(requestedLimit) && requestedLimit > 0
+      ? requestedLimit
+      : PLAYBOOK_PAGE_SIZE,
+    selectedIndex + 1,
+  );
+  const visibleChapters = filteredChapters.slice(0, visibleCount);
+
+  useEffect(() => {
+    if (selectedModuleId) {
+      document.getElementById(`playbook-chapter-${selectedModuleId}`)?.scrollIntoView({ block: "start" });
     }
-    return initial;
-  });
+  }, [selectedModuleId]);
+
+  function updateSearchParams(update: (params: URLSearchParams) => void, replace = true) {
+    const next = new URLSearchParams(searchParams);
+    update(next);
+    setSearchParams(next, { replace });
+  }
+  function changeQuery(value: string) {
+    const normalizedQuery = normalizeSearch(value);
+    const firstMatch = normalizedQuery
+      ? chapters.find((chapter) =>
+        normalizeSearch(`${chapter.title} ${chapter.subtitle} ${chapter.badgeLabel} ${chapter.moduleId}`)
+          .includes(normalizedQuery),
+      )
+      : undefined;
+    updateSearchParams((next) => {
+      if (value) next.set("q", value);
+      else next.delete("q");
+      if (firstMatch) next.set("modulo", firstMatch.moduleId);
+      else next.delete("modulo");
+      next.delete("limite");
+    });
+  }
   function toggleChapter(moduleId: string) {
-    setExpandedModules((prev) => ({
-      ...prev,
-      [moduleId]: !prev[moduleId],
-    }));
+    updateSearchParams((next) => {
+      if (next.get("modulo") === moduleId) next.delete("modulo");
+      else next.set("modulo", moduleId);
+    }, false);
+  }
+  function showMoreChapters() {
+    updateSearchParams((next) => {
+      next.set("limite", String(Math.min(filteredChapters.length, visibleCount + PLAYBOOK_PAGE_SIZE)));
+    });
   }
 
   const overallPercent =
@@ -91,14 +147,12 @@ export default function PlaybookView() {
             />
           </div>
           <Card>
-            <article className="playbook-chapter playbook-chapter--unlocked" id={GATEWAY_PLAYBOOK_CHAPTER.id}>
-              <div className="playbook-chapter__header">
-                <div className="playbook-chapter__meta">
-                  <span className="playbook-chapter__module-tag">Referência · Governança de APIs</span>
-                  <h2 className="card-title playbook-chapter__title">{GATEWAY_PLAYBOOK_CHAPTER.title}</h2>
-                  <p className="playbook-chapter__subtitle"><GlossaryHighlighter text="Checklist didático para corrigir solicitações antes de reenviar à homologação." /></p>
-                </div>
-              </div>
+            <details className="playbook-reference" id={GATEWAY_PLAYBOOK_CHAPTER.id}>
+              <summary className="playbook-chapter__header">
+                <span className="playbook-chapter__module-tag">Referência · Governança de APIs</span>
+                <h2 className="card-title playbook-chapter__title">{GATEWAY_PLAYBOOK_CHAPTER.title}</h2>
+                <span className="playbook-chapter__subtitle">Checklist didático para corrigir solicitações antes de reenviar à homologação.</span>
+              </summary>
               <div className="playbook-chapter__body">
                 <section className="playbook-section">
                   <h3 className="playbook-section__title">Regras de configuração e segurança</h3>
@@ -111,20 +165,42 @@ export default function PlaybookView() {
                   <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir o Estúdio e a Fila de Governança →</Link>
                 </section>
               </div>
-            </article>
+            </details>
           </Card>
         </div>
       </header>
 
+      <section className="playbook-index" aria-label="Busca e índice do Playbook">
+        <label className="playbook-index__search">
+          <span className="visually-hidden">Buscar módulo do Playbook</span>
+          <input type="search" value={query} onChange={(event) => changeQuery(event.target.value)} placeholder="Buscar módulo..." />
+        </label>
+        <nav className="playbook-index__links" aria-label="Índice de capítulos">
+          <button type="button" onClick={() => document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id)?.scrollIntoView({ block: "start" })}>
+            Referência · Governança de APIs
+          </button>
+          {visibleChapters.map((chapter) => (
+            <button key={chapter.moduleId} type="button" onClick={() => toggleChapter(chapter.moduleId)}>
+              {chapter.badgeLabel}: {chapter.title}
+            </button>
+          ))}
+        </nav>
+        {filteredChapters.length === 0 && <p className="playbook-index__empty" role="status">Nenhum capítulo corresponde à busca.</p>}
+        {visibleChapters.length < filteredChapters.length && (
+          <Button type="button" variant="neutral" subtle onClick={showMoreChapters}>Mostrar mais capítulos</Button>
+        )}
+      </section>
+
       <div className="playbook-chapters">
-        {chapters.map((chapter) => {
-          const isExpanded = Boolean(expandedModules[chapter.moduleId]);
+        {visibleChapters.map((chapter) => {
+          const isExpanded = selectedModuleId === chapter.moduleId;
 
           const codeLines = chapter.productionSnippet.code.trim().split("\n");
 
           return (
             <Card key={chapter.moduleId}>
               <article
+                id={`playbook-chapter-${chapter.moduleId}`}
                 className={`playbook-chapter${
                   chapter.unlocked ? " playbook-chapter--unlocked" : " playbook-chapter--locked"
                 }`}
@@ -157,6 +233,7 @@ export default function PlaybookView() {
                       variant="neutral"
                       size="sm"
                       aria-expanded={isExpanded}
+                      aria-controls={`playbook-content-${chapter.moduleId}`}
                       onClick={() => toggleChapter(chapter.moduleId)}
                     >
                       {isExpanded ? (
@@ -175,7 +252,7 @@ export default function PlaybookView() {
                 </div>
 
                 {isExpanded && (
-                  <div className="playbook-chapter__body">
+                  <div className="playbook-chapter__body" id={`playbook-content-${chapter.moduleId}`}>
                     <section
                       className="playbook-section"
                       aria-label="Armadilhas Comuns e Como Escapar Delas"

@@ -7,6 +7,7 @@ import { useExerciseResult } from "../../hooks/usePractice";
 import { gradeExercise } from "../../services/exerciseService";
 import { submitAnswer } from "../../services/practiceService";
 import type { Exercise } from "../../types/Exercise";
+import AccessibleCodeBlock from "../code/AccessibleCodeBlock";
 import Button from "../ui/Button";
 import CodeCompletionField from "./CodeCompletionField";
 
@@ -77,9 +78,11 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
         </p>
 
         {(exercise.type === "code-reading" || (exercise.type === "multiple-choice" && exercise.code)) && (
-          <pre className="exercise__code">
-            <code>{exercise.code}</code>
-          </pre>
+          <AccessibleCodeBlock codeText={exercise.code ?? ""} label={`Código do exercício ${index + 1}`}>
+            <pre className="exercise__code" tabIndex={0} aria-label={`Código do exercício ${index + 1}`}>
+              <code>{exercise.code}</code>
+            </pre>
+          </AccessibleCodeBlock>
         )}
 
         {exercise.hint && !reviewing && exercise.type !== "code-challenge" && (
@@ -228,9 +231,11 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
       {reviewing && exercise.type === "code-challenge" && (
         <details className="exercise__solution">
           <summary>Mostrar uma solução</summary>
-          <pre className="exercise__code">
-            <code>{exercise.solution}</code>
-          </pre>
+          <AccessibleCodeBlock codeText={exercise.solution} label={`Solução do exercício ${index + 1}`}>
+            <pre className="exercise__code" tabIndex={0} aria-label={`Solução do exercício ${index + 1}`}>
+              <code>{exercise.solution}</code>
+            </pre>
+          </AccessibleCodeBlock>
         </details>
       )}
     </article>

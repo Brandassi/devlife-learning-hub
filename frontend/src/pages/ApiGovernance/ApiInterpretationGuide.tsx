@@ -1,4 +1,5 @@
 import { API_REVIEW_CHECKS, API_STUDY_CASES } from "../../services/apiInterpretationGuide";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import { ApiGuideTopics } from "./ApiGuideTopics";
 export { GatewayStudio as InternalGovernanceGuide } from "./GatewayStudio";
 
@@ -41,8 +42,18 @@ export function ApiInterpretationGuide() {
                 <code>{item.endpoint}</code>
               </div>
               <div className="api-guide__exchange">
-                <div className="api-guide__code"><h4>Requisição</h4><pre tabIndex={0}><code>{item.request}</code></pre></div>
-                <div className="api-guide__code"><h4>Resposta</h4><pre tabIndex={0}><code>{item.response}</code></pre></div>
+                <div className="api-guide__code">
+                  <h4>Requisição</h4>
+                  <AccessibleCodeBlock codeText={item.request} label={`Requisição HTTP do caso ${item.level}`}>
+                    <pre tabIndex={0} aria-label={`Requisição HTTP do caso ${item.level}`}><code>{item.request}</code></pre>
+                  </AccessibleCodeBlock>
+                </div>
+                <div className="api-guide__code">
+                  <h4>Resposta</h4>
+                  <AccessibleCodeBlock codeText={item.response} label={`Resposta HTTP do caso ${item.level}`}>
+                    <pre tabIndex={0} aria-label={`Resposta HTTP do caso ${item.level}`}><code>{item.response}</code></pre>
+                  </AccessibleCodeBlock>
+                </div>
               </div>
               <h4>Como interpretar</h4>
               <ul>{item.interpretation.map((line) => <li key={line}>{line}</li>)}</ul>

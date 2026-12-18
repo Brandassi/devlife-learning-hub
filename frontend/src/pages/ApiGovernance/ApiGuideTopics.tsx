@@ -2,6 +2,7 @@ import { Check, Code2, FileCheck2, Gauge, ShieldAlert, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import {
   API_GUIDE_TOPICS,
   DEFAULT_API_GUIDE_TOPIC,
@@ -149,13 +150,20 @@ function ProblemDetailsDetail() {
       </div>
       <div className="api-guide__code api-guide-snippet">
         <h4>Resposta 422 comentada</h4>
-        <pre tabIndex={0}><code>{guide.snippet.map((line) => (
-          <span className="api-guide-snippet__line" key={line.code}>
-            <span>{line.code}</span>
-            {line.comment && <span className="api-guide-snippet__comment">{`  // ${line.comment}`}</span>}
-            {"\n"}
-          </span>
-        ))}</code></pre>
+        <AccessibleCodeBlock
+          codeText={guide.snippet.map((line) => `${line.code}${line.comment ? `  // ${line.comment}` : ""}`).join("\n")}
+          label="Resposta 422 comentada"
+        >
+          <pre tabIndex={0} aria-label="Resposta HTTP 422 comentada">
+            <code>{guide.snippet.map((line) => (
+              <span className="api-guide-snippet__line" key={line.code}>
+                <span>{line.code}</span>
+                {line.comment && <span className="api-guide-snippet__comment">{`  // ${line.comment}`}</span>}
+                {"\n"}
+              </span>
+            ))}</code>
+          </pre>
+        </AccessibleCodeBlock>
       </div>
       <div className="api-guide-rule" role="note">
         <ShieldAlert size={18} aria-hidden="true" />

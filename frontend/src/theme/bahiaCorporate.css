@@ -34,6 +34,7 @@ html[data-theme-preview="bahia-corporate"] {
   --bg-hover: #EDF2FA;
   /* Blue as text: darker than the fill so it keeps its contrast on white and on tinted backgrounds. */
   --accent-text: #0033B8;
+  --brand-accent-text: #B10F1B;
 
   /* The app's own tokens, pointed at the palette. */
   --text-tertiary: #566478;
@@ -1793,7 +1794,7 @@ html[data-theme-preview="bahia-corporate"] .incident-filter__button--active {
 html[data-theme-preview="bahia-corporate"] .incident-severity--critical {
   background: rgba(229, 30, 43, 0.12);
   border-color: rgba(229, 30, 43, 0.32);
-  color: var(--brand-accent);
+  color: var(--brand-accent-text);
 }
 
 html[data-theme-preview="bahia-corporate"] .incident-severity--high {

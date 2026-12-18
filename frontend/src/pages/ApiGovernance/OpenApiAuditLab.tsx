@@ -1,5 +1,6 @@
 import { CheckCircle2, FileCode2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import Button from "../../components/ui/Button";
 import { triggerLessonConfetti } from "../../services/celebrationService";
 import {
@@ -23,7 +24,6 @@ export default function OpenApiAuditLab() {
   const [audits, setAudits] = useState<Record<string, StoredContractAudit>>(loadAuditedContracts);
   const [linterRun, setLinterRun] = useState(false);
   const [saveError, setSaveError] = useState("");
-  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
   const contract = API_GOVERNANCE_CONTRACTS.find((item) => item.id === selectedId) ?? API_GOVERNANCE_CONTRACTS[0];
   const evaluation = decision ? evaluateGovernanceAudit(contract, answers, decision) : null;
   const lint = lintGovernanceContract(contract);
@@ -37,7 +37,7 @@ export default function OpenApiAuditLab() {
   }, []);
 
   function selectContract(id: string) {
-    setSelectedId(id); setAnswers({}); setDecision(null); setLinterRun(false); setCopyState("idle"); setSaveError("");
+    setSelectedId(id); setAnswers({}); setDecision(null); setLinterRun(false); setSaveError("");
   }
   function runLinter() {
     setLinterRun(true);
@@ -67,17 +67,6 @@ export default function OpenApiAuditLab() {
       triggerLessonConfetti();
     }
   }
-  async function copyReport() {
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error("Área de transferência indisponível.");
-      await navigator.clipboard.writeText(buildContractAuditReport(contract));
-      setCopyState("copied");
-    } catch (error) {
-      console.error("[devlife] Falha ao copiar o laudo:", error);
-      setCopyState("error");
-    }
-  }
-
   return <section className="openapi-lab" aria-labelledby="openapi-lab-title">
     <header className="openapi-lab__intro">
       <h2 id="openapi-lab-title">Central de Auditoria OpenAPI</h2>
@@ -106,15 +95,17 @@ export default function OpenApiAuditLab() {
         </div>}
         <section className="governance-editor" aria-label={`Contrato OpenAPI de ${contract.title}`}>
           <div className="governance-editor__bar"><FileCode2 size={16} aria-hidden="true" /><span>{contract.id}.openapi.yaml</span><span>OpenAPI {contract.version}</span></div>
-          <div className="openapi-yaml" tabIndex={0} aria-label="Código YAML com numeração de linhas">
-            {contract.yaml.replace(/\n$/, "").split("\n").map((line, index) => {
-              const findings = linterRun ? lint.findings.filter((item) => !item.compliant && item.line === index + 1) : [];
-              return <div key={index} className={`openapi-yaml__line${findings.length ? " openapi-yaml__line--error" : ""}`}>
-                <span className="openapi-yaml__number" aria-hidden="true">{index + 1}</span><code><YamlText line={line} /></code>
-                {findings.map((item) => <span className="openapi-yaml__finding" key={item.id}>{item.label}: {item.notes}</span>)}
-              </div>;
-            })}
-          </div>
+          <AccessibleCodeBlock codeText={contract.yaml} label={`Contrato YAML ${contract.id}`}>
+            <div className="openapi-yaml" role="region" tabIndex={0} aria-label={`Código YAML de ${contract.title}, com numeração de linhas`}>
+              {contract.yaml.replace(/\n$/, "").split("\n").map((line, index) => {
+                const findings = linterRun ? lint.findings.filter((item) => !item.compliant && item.line === index + 1) : [];
+                return <div key={index} className={`openapi-yaml__line${findings.length ? " openapi-yaml__line--error" : ""}`}>
+                  <span className="openapi-yaml__number" aria-hidden="true">{index + 1}</span><code><YamlText line={line} /></code>
+                  {findings.map((item) => <span className="openapi-yaml__finding" key={item.id}>{item.label}: {item.notes}</span>)}
+                </div>;
+              })}
+            </div>
+          </AccessibleCodeBlock>
         </section>
         <section className="governance-checklist" aria-labelledby="governance-checklist-title">
           <h2 id="governance-checklist-title">Checklist de Governança</h2>
@@ -140,10 +131,14 @@ export default function OpenApiAuditLab() {
             </>}
           </div>}
           {(evaluation?.correct || audits[contract.id]) && <div>
-            <Button type="button" variant="neutral" onClick={() => void copyReport()}>{copyState === "copied" ? "Copiado!" : "Copiar Laudo de Auditoria de Contrato"}</Button>
-            {copyState === "copied" && <p role="status">Laudo copiado.</p>}
-            {copyState === "error" && <p className="daily-incident__error" role="alert">Não foi possível copiar o laudo. Verifique a permissão da área de transferência.</p>}
-            <details className="openapi-lab__report"><summary>Visualizar laudo e sugestão YAML</summary><pre>{buildContractAuditReport(contract)}</pre></details>
+            <details className="openapi-lab__report">
+              <summary>Visualizar laudo e sugestão YAML</summary>
+              <AccessibleCodeBlock codeText={buildContractAuditReport(contract)} label="Laudo e sugestão YAML da auditoria">
+                <pre tabIndex={0} aria-label="Laudo e sugestão YAML da auditoria">
+                  {buildContractAuditReport(contract)}
+                </pre>
+              </AccessibleCodeBlock>
+            </details>
           </div>}
         </section>
       </div>

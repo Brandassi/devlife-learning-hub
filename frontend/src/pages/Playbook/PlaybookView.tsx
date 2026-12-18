@@ -1,11 +1,9 @@
 import {
   AlertTriangle,
   BookOpenCheck,
-  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Copy,
   FileCode2,
   Flame,
   Lightbulb,
@@ -16,6 +14,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
@@ -48,27 +47,11 @@ export default function PlaybookView() {
     }
     return initial;
   });
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-
   function toggleChapter(moduleId: string) {
     setExpandedModules((prev) => ({
       ...prev,
       [moduleId]: !prev[moduleId],
     }));
-  }
-
-  async function handleCopyCode(snippetId: string, code: string) {
-    try {
-      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(code);
-      }
-    } catch {
-      // Fallback caso clipboard não esteja disponível
-    }
-    setCopiedId(snippetId);
-    window.setTimeout(() => {
-      setCopiedId((current) => (current === snippetId ? null : current));
-    }, 2200);
   }
 
   const overallPercent =
@@ -136,8 +119,7 @@ export default function PlaybookView() {
       <div className="playbook-chapters">
         {chapters.map((chapter) => {
           const isExpanded = Boolean(expandedModules[chapter.moduleId]);
-          const snippetKey = `prod-${chapter.moduleId}`;
-          const isCopied = copiedId === snippetKey;
+
           const codeLines = chapter.productionSnippet.code.trim().split("\n");
 
           return (
@@ -237,18 +219,22 @@ export default function PlaybookView() {
                                 <div className="playbook-diff-pane__head">
                                   <span>✗ O que o aprendiz faz</span>
                                 </div>
-                                <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código incorreto">
-                                  <code>{trap.badExample}</code>
-                                </pre>
+                                <AccessibleCodeBlock codeText={trap.badExample} label="Exemplo de código incorreto">
+                                  <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código incorreto">
+                                    <code>{trap.badExample}</code>
+                                  </pre>
+                                </AccessibleCodeBlock>
                               </div>
 
                               <div className="playbook-diff-pane playbook-diff-pane--good">
                                 <div className="playbook-diff-pane__head">
                                   <span>✓ Como o time sênior recomenda</span>
                                 </div>
-                                <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código recomendado">
-                                  <code>{trap.goodExample}</code>
-                                </pre>
+                                <AccessibleCodeBlock codeText={trap.goodExample} label="Exemplo de código recomendado">
+                                  <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código recomendado">
+                                    <code>{trap.goodExample}</code>
+                                  </pre>
+                                </AccessibleCodeBlock>
                               </div>
                             </div>
 
@@ -294,26 +280,6 @@ export default function PlaybookView() {
                           </p>
                         </div>
 
-                        <Button
-                          type="button"
-                          variant={isCopied ? "primary" : "neutral"}
-                          size="sm"
-                          onClick={() =>
-                            void handleCopyCode(snippetKey, chapter.productionSnippet.code)
-                          }
-                        >
-                          {isCopied ? (
-                            <>
-                              <Check size={14} strokeWidth={2.2} aria-hidden="true" />
-                              Copiado!
-                            </>
-                          ) : (
-                            <>
-                              <Copy size={14} strokeWidth={1.8} aria-hidden="true" />
-                              Copiar snippet
-                            </>
-                          )}
-                        </Button>
                       </div>
 
                       <div className="lesson-challenge__code-window">
@@ -329,21 +295,28 @@ export default function PlaybookView() {
                           <span className="lesson-challenge__lang-tag">Java 21</span>
                         </div>
 
-                        <div className="lesson-challenge__code-body" role="region" aria-label={`Snippet de produção ${chapter.productionSnippet.fileName}`} tabIndex={0}>
-                          <div className="lesson-challenge__gutter" aria-hidden="true">
-                            {codeLines.map((_, idx) => (
-                              <span
-                                key={`${chapter.moduleId}-ln-${idx + 1}`}
-                                className="lesson-challenge__line-num"
-                              >
-                                {idx + 1}
-                              </span>
-                            ))}
+                        <AccessibleCodeBlock
+                          codeText={chapter.productionSnippet.code.trim()}
+                          label={`Snippet de produção ${chapter.productionSnippet.fileName}`}
+                        >
+                          <div className="lesson-challenge__code-body" role="region" aria-label={`Snippet de produção ${chapter.productionSnippet.fileName}`} tabIndex={0}>
+                            <div className="lesson-challenge__gutter" aria-hidden="true">
+                              {codeLines.map((_, idx) => (
+                                <span
+                                  key={`${chapter.moduleId}-ln-${idx + 1}`}
+                                  className="lesson-challenge__line-num"
+                                >
+                                  {idx + 1}
+                                </span>
+                              ))}
+                            </div>
+                            <AccessibleCodeBlock codeText={chapter.productionSnippet.code.trim()} label="Trecho de código recomendado para produção">
+                              <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Trecho de código recomendado para produção">
+                                <code>{chapter.productionSnippet.code.trim()}</code>
+                              </pre>
+                            </AccessibleCodeBlock>
                           </div>
-                          <pre className="lesson-challenge__code-pre">
-                            <code>{chapter.productionSnippet.code.trim()}</code>
-                          </pre>
-                        </div>
+                        </AccessibleCodeBlock>
                       </div>
 
                       <div className="playbook-chapter__footer">

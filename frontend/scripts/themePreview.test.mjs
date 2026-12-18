@@ -67,9 +67,36 @@ test("the real stylesheet: every emitted selector is scoped, and no dark literal
 // WCAG contrast ------------------------------------------------------------------------------------------------------
 
 const token = (name) => tokens.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1];
+const darkToken = (name) => index.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`))?.[1];
 const channel = (value) => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
 const luminance = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16))); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };
+const rule = (stylesheet, selector) => {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return stylesheet.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`))?.[1] ?? "";
+};
+const resolvedColor = (value, getToken) =>
+  value.startsWith("var(--") ? getToken(value.slice(6, -1)) : value;
+const blend = (foreground, background, alpha) => {
+  const foregroundChannels = [1, 3, 5].map((index) => parseInt(foreground.slice(index, index + 2), 16));
+  const backgroundChannels = [1, 3, 5].map((index) => parseInt(background.slice(index, index + 2), 16));
+
+  return `#${foregroundChannels.map((channel, index) => (
+    Math.round(channel * alpha + backgroundChannels[index] * (1 - alpha)).toString(16).padStart(2, "0")
+  )).join("")}`;
+};
+const backgroundOn = (declarations, surface) => {
+  const value = declarations.match(/background:\s*(#[0-9A-Fa-f]{6}|rgba\([^)]*\))/)?.[1];
+
+  if (value?.startsWith("#")) {
+    return value;
+  }
+
+  const color = value?.match(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/);
+  return color
+    ? blend(`#${color.slice(1, 4).map((part) => Number(part).toString(16).padStart(2, "0")).join("")}`, surface, Number(color[4]))
+    : surface;
+};
 
 test("the palette is readable: text meets WCAG AA (4.5:1) on every surface it is drawn on", () => {
   const pairs = [
@@ -85,6 +112,46 @@ test("the palette is readable: text meets WCAG AA (4.5:1) on every surface it is
     const ratio = contrast(token(foreground), token(background));
 
     assert.ok(ratio >= minimum, `${foreground} on ${background} is ${ratio.toFixed(2)}:1 (needs ${minimum}:1)`);
+  }
+});
+
+test("next-lesson and saved-note text meet AA in both themes", () => {
+  for (const selector of [
+    ".home-lesson-row__body > span",
+    ".resume-card__meta",
+    ".study-notes-saved",
+  ]) {
+    assert.match(rule(index, selector), /color:\s*var\(--text-secondary\)/);
+  }
+
+  assert.ok(contrast(darkToken("text-secondary"), "#131316") >= 4.5, "dark-theme secondary text");
+  assert.ok(contrast(token("text-secondary"), "#FFFFFF") >= 4.5, "light-theme secondary text");
+  assert.ok(!/opacity:\s*0\.[0-9]+/.test(rule(index, ".study-notes-saved")), "saved status is not faded");
+});
+
+test("incident severity badges meet AA on normal and selected cards in both themes", () => {
+  const darkBase = "#131316";
+  const darkSelected = blend("#0A84FF", darkBase, 0.1);
+  const lightSurfaces = ["#FFFFFF", "#EEF3FF"];
+
+  for (const severity of ["critical", "high", "medium"]) {
+    const selector = `.incident-severity--${severity}`;
+    const darkDeclarations = rule(index, selector);
+    const lightDeclarations = rule(tokens, `${SCOPE} ${selector}`);
+    const darkForeground = darkDeclarations.match(/color:\s*(#[0-9A-Fa-f]{6})/)?.[1];
+    const lightValue = lightDeclarations.match(/color:\s*(#[0-9A-Fa-f]{6}|var\(--[\w-]+\))/)?.[1];
+    const lightForeground = lightValue ? resolvedColor(lightValue, token) : undefined;
+
+    assert.ok(darkForeground, `${selector} defines a dark-theme text color`);
+    assert.ok(lightForeground, `${selector} defines a light-theme text color`);
+
+    for (const surface of [darkBase, darkSelected]) {
+      assert.ok(contrast(darkForeground, backgroundOn(darkDeclarations, surface)) >= 4.5, `${selector} on dark ${surface}`);
+    }
+
+    for (const surface of lightSurfaces) {
+      assert.ok(contrast(lightForeground, backgroundOn(lightDeclarations, surface)) >= 4.5, `${selector} on light ${surface}`);
+    }
   }
 });
 

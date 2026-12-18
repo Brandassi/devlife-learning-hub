@@ -1,5 +1,6 @@
 import { Check, Layers, Lightbulb, Play, RotateCcw, Shuffle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import JavaPlaygroundConsole from "../../components/code/JavaPlaygroundConsole";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
 import Breadcrumb from "../../components/ui/Breadcrumb";
@@ -205,7 +206,11 @@ export default function DrillCardsView() {
                   {isMastered ? <span className="drill-card-level drill-card-level--done">Dominada</span> : null}
                 </div>
                 <p className="drill-card-answer">{card.answerSummary}</p>
-                <pre className="drill-card-code"><code>{highlightJava(card.codeSnippet)}</code></pre>
+                <AccessibleCodeBlock codeText={card.codeSnippet} label={`Código da ficha ${card.categoryLabel}`}>
+                  <pre className="drill-card-code" tabIndex={0} aria-label={`Código da ficha ${card.categoryLabel}`}>
+                    <code>{highlightJava(card.codeSnippet)}</code>
+                  </pre>
+                </AccessibleCodeBlock>
                 {/* The console is part of the back face: a click inside it must not flip the card. */}
                 <div className="drill-card-playground" onClick={(event) => event.stopPropagation()}>
                   <div className="drill-card-actions">

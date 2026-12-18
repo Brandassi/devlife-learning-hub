@@ -22,6 +22,7 @@ import type { FormEvent } from "react";
 import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import { Link } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
@@ -140,7 +141,6 @@ export default function IncidentLabView() {
       null
     );
   });
-  const [copiedFix, setCopiedFix] = useState(false);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copyError, setCopyError] = useState("");
   const filteredScenarios = useMemo(
@@ -179,7 +179,6 @@ export default function IncidentLabView() {
     } else {
       setValidatedOption(null);
     }
-    setCopiedFix(false);
     setCopiedPrompt(false);
     setCopyError("");
   }
@@ -235,10 +234,6 @@ export default function IncidentLabView() {
           : "Não foi possível copiar. Selecione e copie o texto manualmente.",
       );
     }
-  }
-
-  function handleCopyRecommendedFix() {
-    void copyToClipboard(activeScenario.recommendedFix, setCopiedFix);
   }
 
   function handleCopyPrompt() {
@@ -548,19 +543,24 @@ export default function IncidentLabView() {
                 <div className="incident-payload__exchange">
                   <section className="incident-payload__block">
                     <h4>Requisição · Headers</h4>
-                    <pre tabIndex={0} aria-label="Body JSON da resposta">
-                      <code>
-                        {JSON.stringify(activeScenario.payloadSnippet.headers, null, 2)}
-                      </code>
-                    </pre>
+                    <AccessibleCodeBlock
+                      codeText={JSON.stringify(activeScenario.payloadSnippet.headers, null, 2)}
+                      label="Cabeçalhos da requisição"
+                    >
+                      <pre tabIndex={0} aria-label="Cabeçalhos da requisição">
+                        <code>{JSON.stringify(activeScenario.payloadSnippet.headers, null, 2)}</code>
+                      </pre>
+                    </AccessibleCodeBlock>
                   </section>
 
                   {activeScenario.payloadSnippet.requestBody && (
                     <section className="incident-payload__block">
                       <h4>Requisição · Body JSON</h4>
-                      <pre>
-                        <code>{activeScenario.payloadSnippet.requestBody}</code>
-                      </pre>
+                      <AccessibleCodeBlock codeText={activeScenario.payloadSnippet.requestBody} label="Corpo JSON da requisição">
+                        <pre tabIndex={0} aria-label="Corpo JSON da requisição">
+                          <code>{activeScenario.payloadSnippet.requestBody}</code>
+                        </pre>
+                      </AccessibleCodeBlock>
                     </section>
                   )}
 
@@ -571,21 +571,28 @@ export default function IncidentLabView() {
                     {activeScenario.payloadSnippet.responseHeaders && (
                       <div className="incident-payload__response-headers">
                         <h5>Headers</h5>
-                        <pre>
-                          <code>
-                            {JSON.stringify(
-                              activeScenario.payloadSnippet.responseHeaders,
-                              null,
-                              2,
-                            )}
-                          </code>
-                        </pre>
+                        <AccessibleCodeBlock
+                          codeText={JSON.stringify(activeScenario.payloadSnippet.responseHeaders, null, 2)}
+                          label="Cabeçalhos da resposta"
+                        >
+                          <pre tabIndex={0} aria-label="Cabeçalhos da resposta">
+                            <code>
+                              {JSON.stringify(
+                                activeScenario.payloadSnippet.responseHeaders,
+                                null,
+                                2,
+                              )}
+                            </code>
+                          </pre>
+                        </AccessibleCodeBlock>
                       </div>
                     )}
                     <h5>Body JSON</h5>
-                    <pre>
-                      <code>{activeScenario.payloadSnippet.responseBody}</code>
-                    </pre>
+                    <AccessibleCodeBlock codeText={activeScenario.payloadSnippet.responseBody} label="Corpo JSON da resposta">
+                      <pre tabIndex={0} aria-label="Corpo JSON da resposta">
+                        <code>{activeScenario.payloadSnippet.responseBody}</code>
+                      </pre>
+                    </AccessibleCodeBlock>
                   </section>
                 </div>
               </div>
@@ -608,7 +615,8 @@ export default function IncidentLabView() {
               <span className="lesson-challenge__lang-tag">Stack Trace · JVM</span>
             </div>
 
-            <div className="incident-log-lines" role="region" aria-label="Linhas do log de erro" tabIndex={0}>
+            <AccessibleCodeBlock codeText={logLines.join("\n")} label={`Log de erro do chamado ${activeScenario.ticketNumber}`}>
+            <div className="incident-log-lines" role="region" aria-label={`Linhas do log de erro do chamado ${activeScenario.ticketNumber}`} tabIndex={0}>
               {logLines.map((line, idx) => {
                 const isCulprit = line.includes(activeScenario.culpritLineFragment);
                 return (
@@ -632,6 +640,7 @@ export default function IncidentLabView() {
                 );
               })}
             </div>
+            </AccessibleCodeBlock>
           </div>
 
           <aside className="incident-ai-card" aria-labelledby="incident-ai-title">
@@ -666,7 +675,7 @@ export default function IncidentLabView() {
             </Button>
           </aside>
           {copyError && (
-            <p className="incident-copy-error" role="status">
+            <p className="incident-copy-error" role="alert">
               {copyError}
             </p>
           )}
@@ -780,24 +789,6 @@ export default function IncidentLabView() {
                   </div>
 
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                    <Button
-                      type="button"
-                      variant={copiedFix ? "primary" : "neutral"}
-                      size="sm"
-                      onClick={handleCopyRecommendedFix}
-                    >
-                      {copiedFix ? (
-                        <>
-                          <Check size={14} aria-hidden="true" />
-                          Copiado!
-                        </>
-                      ) : (
-                        <>
-                          <Copy size={14} aria-hidden="true" />
-                          Copiar Hotfix
-                        </>
-                      )}
-                    </Button>
                     <Link to={paths.playbook} className="btn btn--neutral btn--sm">
                       <BookOpenCheck size={14} aria-hidden="true" />
                       Ver capítulo no Playbook
@@ -805,9 +796,11 @@ export default function IncidentLabView() {
                   </div>
                 </div>
 
-                <pre className="playbook-diff-pane__code incident-hotfix-box__code" tabIndex={0} aria-label="Código do hotfix recomendado">
-                  <code>{activeScenario.recommendedFix}</code>
-                </pre>
+                <AccessibleCodeBlock codeText={activeScenario.recommendedFix} label="Hotfix recomendado">
+                  <pre className="playbook-diff-pane__code incident-hotfix-box__code" tabIndex={0} aria-label="Código do hotfix recomendado">
+                    <code>{activeScenario.recommendedFix}</code>
+                  </pre>
+                </AccessibleCodeBlock>
               </div>
             )}
 

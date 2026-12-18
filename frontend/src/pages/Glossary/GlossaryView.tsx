@@ -2,6 +2,7 @@ import { BookMarked, Lightbulb, Plus, Search, Trash2 } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import { paths } from "../../routes";
 import {
   deleteCustomTerm,
@@ -144,7 +145,11 @@ export default function GlossaryView() {
                 <div><h3>Uma analogia</h3><p>{item.everydayAnalogy}</p></div>
               </div>
               {item.codeSnippet ? (
-                <pre className="glossary-card__code"><code>{item.codeSnippet}</code></pre>
+                <AccessibleCodeBlock codeText={item.codeSnippet} label={`Exemplo de código: ${item.term}`}>
+                  <pre className="glossary-card__code" tabIndex={0} aria-label={`Exemplo de código: ${item.term}`}>
+                    <code>{item.codeSnippet}</code>
+                  </pre>
+                </AccessibleCodeBlock>
               ) : null}
               <footer className="glossary-card__context">
                 <strong>{item.isCustom ? "Onde vejo no dia a dia" : "Onde aparece na DevLife"}</strong>

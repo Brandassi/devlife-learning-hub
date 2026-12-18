@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import AccessibleCodeBlock from "../code/AccessibleCodeBlock";
 import { CODE_BLANK } from "../../services/exerciseService";
 
 interface CodeCompletionFieldProps {
@@ -21,18 +22,20 @@ export default function CodeCompletionField({
 
   return (
     <>
-      <pre className="exercise__code">
-        <code>
-          {parts.map((part, index) => (
-            <Fragment key={index}>
-              {index > 0 && (
-                <mark className="exercise__blank">{CODE_BLANK}</mark>
-              )}
-              {part}
-            </Fragment>
-          ))}
-        </code>
-      </pre>
+      <AccessibleCodeBlock codeText={code} label="Trecho de código com lacuna para completar">
+        <pre className="exercise__code" tabIndex={0} aria-label="Trecho de código com lacuna para completar">
+          <code>
+            {parts.map((part, index) => (
+              <Fragment key={index}>
+                {index > 0 && (
+                  <mark className="exercise__blank">{CODE_BLANK}</mark>
+                )}
+                {part}
+              </Fragment>
+            ))}
+          </code>
+        </pre>
+      </AccessibleCodeBlock>
 
       <input
         type="text"

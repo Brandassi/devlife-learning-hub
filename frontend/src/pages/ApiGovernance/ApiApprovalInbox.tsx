@@ -1,5 +1,6 @@
 import { CheckCircle2, Copy, Download, Inbox, RotateCcw, ShieldAlert } from "lucide-react";
 import { useEffect, useState } from "react";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import Button from "../../components/ui/Button";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { triggerLessonConfetti } from "../../services/celebrationService";
@@ -124,7 +125,9 @@ function GovernanceFeedback({ request, state }: { request: ApiRegistrationReques
         <summary>Visualizar Devolutiva Formal da Governança</summary>
         <div className="approval-feedback-draft__content">
           <span className={`approval-badge approval-badge--${state.status.toLowerCase()}`}>{decision === "APPROVE" ? "Conforme" : "Ajustes necessários"}</span>
-          <pre>{draft}</pre>
+          <AccessibleCodeBlock codeText={draft} label="Devolutiva formal da governança">
+            <pre tabIndex={0} aria-label="Devolutiva formal da governança">{draft}</pre>
+          </AccessibleCodeBlock>
         </div>
       </details>
     </section>

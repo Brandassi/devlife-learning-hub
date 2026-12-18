@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import { submitAnswer } from "../../services/practiceService";
 import type { Exercise, ExerciseGrade } from "../../types/Exercise";
+import AccessibleCodeBlock from "../code/AccessibleCodeBlock";
 import CodeCompletionField from "../practice/CodeCompletionField";
 import Button from "../ui/Button";
 
@@ -56,9 +57,11 @@ export default function ReviewQuestion({
         </p>
 
         {(exercise.type === "code-reading" || (exercise.type === "multiple-choice" && exercise.code)) && (
-          <pre className="exercise__code">
-            <code>{exercise.code}</code>
-          </pre>
+          <AccessibleCodeBlock codeText={exercise.code ?? ""} label={`Código da questão ${exercise.id}`}>
+            <pre className="exercise__code" tabIndex={0} aria-label={`Código da questão ${exercise.id}`}>
+              <code>{exercise.code}</code>
+            </pre>
+          </AccessibleCodeBlock>
         )}
 
         {exercise.type === "multiple-choice" && (
@@ -158,9 +161,11 @@ export default function ReviewQuestion({
       {grade && exercise.type === "code-challenge" && (
         <details className="exercise__solution">
           <summary>Mostrar uma solução</summary>
-          <pre className="exercise__code">
-            <code>{exercise.solution}</code>
-          </pre>
+          <AccessibleCodeBlock codeText={exercise.solution} label={`Solução da questão ${exercise.id}`}>
+            <pre className="exercise__code" tabIndex={0} aria-label={`Solução da questão ${exercise.id}`}>
+              <code>{exercise.solution}</code>
+            </pre>
+          </AccessibleCodeBlock>
         </details>
       )}
     </article>

@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
+import AccessibleCodeBlock from "../code/AccessibleCodeBlock";
 import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import {
   getCodeChallengeForConcept,
@@ -162,18 +163,20 @@ export default function LessonChallengeCard({
               <span className="lesson-challenge__lang-tag">Java 21</span>
             </div>
 
-            <div className="lesson-challenge__code-body" role="region" aria-label="Snippet de código Java para revisão" tabIndex={0}>
-              <div className="lesson-challenge__gutter" aria-hidden="true">
-                {lines.map((_, i) => (
-                  <span key={`${conceptId}-ln-${i + 1}`} className="lesson-challenge__line-num">
-                    {i + 1}
-                  </span>
-                ))}
+            <AccessibleCodeBlock codeText={cleanCode} label="Snippet de código Java para revisão">
+              <div className="lesson-challenge__code-body" role="region" aria-label="Snippet de código Java para revisão" tabIndex={0}>
+                <div className="lesson-challenge__gutter" aria-hidden="true">
+                  {lines.map((_, i) => (
+                    <span key={`${conceptId}-ln-${i + 1}`} className="lesson-challenge__line-num">
+                      {i + 1}
+                    </span>
+                  ))}
+                </div>
+                <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Código da prática da aula">
+                  <code>{cleanCode}</code>
+                </pre>
               </div>
-              <pre className="lesson-challenge__code-pre">
-                <code>{cleanCode}</code>
-              </pre>
-            </div>
+            </AccessibleCodeBlock>
           </div>
 
           <p className="lesson-challenge__question">{challenge.question}</p>

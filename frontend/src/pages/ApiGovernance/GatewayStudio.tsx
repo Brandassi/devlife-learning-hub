@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import { Activity, ClipboardCheck, KeyRound, Layers, Server } from "lucide-react";
+import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import ProgressBar from "../../components/ui/ProgressBar";
 import GatewayTrafficLab from "./GatewayTrafficLab";
 import { recordEngineeringActivities } from "../../services/engineeringActivityService";
@@ -337,7 +338,12 @@ function StudyModule({ stepId }: { stepId: GatewayStepId }) {
       <div className="gateway-study__topics">
         {guide.topics.map((topic) => <section key={topic.title}><h4>{topic.title}</h4><p>{topic.text}</p></section>)}
       </div>
-      <div className="api-guide__code"><h4>Exemplo ilustrativo</h4><pre tabIndex={0}><code>{guide.example}</code></pre></div>
+      <div className="api-guide__code">
+        <h4>Exemplo ilustrativo</h4>
+        <AccessibleCodeBlock codeText={guide.example} label="Exemplo ilustrativo de configuração do gateway">
+          <pre tabIndex={0} aria-label="Exemplo ilustrativo de configuração do gateway"><code>{guide.example}</code></pre>
+        </AccessibleCodeBlock>
+      </div>
       {stepId === 1 && (
         <div className="gateway-study__fields">
           <h4>Referência dos campos de identidade</h4>

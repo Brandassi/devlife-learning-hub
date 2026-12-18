@@ -3180,6 +3180,27 @@ button {
   line-height: 1.5;
 }
 
+.exercise__feedback-frame {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 180ms ease;
+}
+
+.exercise__feedback-frame--open {
+  grid-template-rows: 1fr;
+}
+
+.exercise__feedback-frame > .exercise__feedback {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exercise__feedback-frame {
+    transition: none;
+  }
+}
+
 .exercise__feedback p,
 .exercise__feedback ul {
   margin: 6px 0 0;
@@ -13841,6 +13862,14 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.lesson-challenge__completion-note,
+.lesson-challenge__attempts {
+  margin: 0;
+  color: var(--text-quiet);
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .lesson-challenge__hint {

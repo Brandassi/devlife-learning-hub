@@ -58,16 +58,12 @@ export default function LessonChallengeCard({
     () => storedResult?.selectedOptionId ?? "",
   );
   const [showHint, setShowHint] = useState(false);
-  const [validatedOption, setValidatedOption] = useState<CodeChallengeOption | null>(() => {
-    if (!storedResult?.correct) {
-      return null;
-    }
-    return (
-      challenge.options.find((opt) => opt.id === storedResult.selectedOptionId) ??
-      challenge.options.find((opt) => opt.isCorrect) ??
-      null
-    );
-  });
+  const [validatedOption, setValidatedOption] = useState<CodeChallengeOption | null>(
+    () =>
+      storedResult
+        ? challenge.options.find((option) => option.id === storedResult.selectedOptionId) ?? null
+        : null,
+  );
 
   // The pareceres come in a different order each time the challenge is opened or reanalysed (the stored answer is the option id).
   const [round, setRound] = useState(0);
@@ -186,6 +182,9 @@ export default function LessonChallengeCard({
             <p className="lesson-challenge__context">
               Contexto: este trecho faz parte de uma mudança proposta em um Pull Request. Compare o objetivo da mudança com o que o código realmente faz.
             </p>
+            <p className="lesson-challenge__completion-note">
+              Acertar este Code Review não conclui a aula. Para concluir, use o botão principal Concluir aula.
+            </p>
             <p className="lesson-challenge__question">{challenge.question}</p>
             <Button
               type="button"
@@ -247,6 +246,12 @@ export default function LessonChallengeCard({
               );
             })}
           </div>
+
+          {storedResult && (
+            <p className="lesson-challenge__attempts" aria-live="polite">
+              Tentativa {storedResult.attempts} · {storedResult.correct ? "última resposta correta" : "última resposta incorreta"}
+            </p>
+          )}
 
           {validatedOption && (
             <div

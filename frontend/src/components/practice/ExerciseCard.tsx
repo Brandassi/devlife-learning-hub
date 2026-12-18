@@ -185,12 +185,15 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
         </div>
       </form>
 
-      {grade && (
+      <div className={`exercise__feedback-frame${grade ? " exercise__feedback-frame--open" : ""}`}>
         <div
           className={`exercise__feedback exercise__feedback--${state}`}
           role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          hidden={!grade}
         >
-          {grade.correct ? (
+          {grade && (grade.correct ? (
             <>
               <strong>Correto</strong>
               {exercise.explanation && <p>{exercise.explanation}</p>}
@@ -224,9 +227,9 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
                 </ul>
               )}
             </>
-          )}
+          ))}
         </div>
-      )}
+      </div>
 
       {reviewing && exercise.type === "code-challenge" && (
         <details className="exercise__solution">

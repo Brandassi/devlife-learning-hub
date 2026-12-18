@@ -312,7 +312,17 @@ export function getExercisesByConceptId(conceptId: string): readonly Exercise[] 
 }
 
 function normalizeOutput(text: string): string {
-  return text.trim().replace(/\s+/g, " ");
+  return text.trim().replace(/\s+/g, " ").toLowerCase();
+}
+
+function normalizeCompletionAnswer(answer: string, exercise: Extract<Exercise, { type: "code-completion" }>): string {
+  const normalized = answer.trim().replace(/\s+/g, " ");
+
+  if (/\bextens[aã]o\b/i.test(exercise.prompt) && /^[A-Za-z0-9]+$/.test(exercise.expectedCompletion)) {
+    return normalized.replace(/^\./, "").toLowerCase();
+  }
+
+  return normalized;
 }
 
 // Comments must not be able to satisfy a requirement.
@@ -345,7 +355,11 @@ export function gradeExercise(
 
     case "code-completion":
       return {
-        correct: exercise.acceptedAnswers.includes(answer.trim()),
+        correct: exercise.acceptedAnswers.some(
+          (accepted) =>
+            normalizeCompletionAnswer(accepted, exercise) ===
+            normalizeCompletionAnswer(answer, exercise),
+        ),
         unmet: [],
       };
 

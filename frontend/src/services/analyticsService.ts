@@ -20,6 +20,7 @@ import { getProgressSnapshot, getVideoProgress } from "./progressService";
 import { getResourceByConceptId } from "./resourceService";
 import { getConceptReview, getReviewQueue } from "./reviewService";
 import { getConceptMastery, getMasterySummary } from "./masteryService";
+import { getActiveCourseId } from "./courseService";
 
 // Reusable learning metrics, computed from the other engines. Pass an area id
 // to scope them to one knowledge area.
@@ -162,7 +163,14 @@ function getCurrentConcept() {
 }
 
 // Learning metrics, from a single pass over concepts and the existing engines.
-export function getAnalyticsDashboard(): AnalyticsDashboard {
+export function getAnalyticsDashboard(
+  courseId = getActiveCourseId(),
+): AnalyticsDashboard {
+  const progress = getProgressSnapshot();
+  if (progress.courseId !== courseId) {
+    throw new Error(`Progress belongs to course "${progress.courseId}", not "${courseId}".`);
+  }
+
   const areaTitleById = new Map(generatedAreas.map((a) => [a.id, a.title]));
   const areaTotals = new Map<
     string,
@@ -291,6 +299,7 @@ export function getAnalyticsDashboard(): AnalyticsDashboard {
   });
 
   return {
+    courseId,
     overview: getLearningAnalytics(),
     mastery,
     areas,

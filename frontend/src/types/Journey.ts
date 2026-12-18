@@ -58,6 +58,7 @@ export interface JourneyNext {
 }
 
 export interface Journey {
+  courseId: string;
   total: number;
   completed: number;
   // 0-100, as the course progress of the sidebar.

@@ -18,13 +18,14 @@ import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import ProgressBar from "../../components/ui/ProgressBar";
+import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { paths } from "../../routes";
 import {
-  getActiveCourse,
   getCourses,
   setActiveCourse,
   subscribeActiveCourse,
+  isLearningPathAvailable,
 } from "../../services/courseService";
 import type { Course } from "../../types/Course";
 
@@ -48,20 +49,18 @@ function CourseIcon({ category }: { category: string }) {
 export default function Courses() {
   useProgressRevision();
   const navigate = useNavigate();
-  const [activeCourseId, setActiveCourseId] = useState(() => getActiveCourse().id);
+  const activeCourse = useActiveCourse();
   const [catalog, setCatalog] = useState<Course[]>(() => getCourses());
   const [createOpen, setCreateOpen] = useState(false);
 
   useEffect(() => {
     return subscribeActiveCourse(() => {
-      setActiveCourseId(getActiveCourse().id);
       setCatalog(getCourses());
     });
   }, []);
 
   function handleSelectCourse(course: Course) {
-    setActiveCourse(course.id);
-    setActiveCourseId(course.id);
+    if (!isLearningPathAvailable(course) || !setActiveCourse(course.id)) return;
     navigate(paths.journey);
   }
 
@@ -100,9 +99,9 @@ export default function Courses() {
 
       <section className="courses-grid" aria-label="Catálogo de trilhas corporativas">
         {catalog.map((course) => {
-          const isActive = course.id === activeCourseId;
+          const isActive = course.id === activeCourse.id;
           const progress = Math.round(course.progress ?? 0);
-          const isCanonical = Boolean(course.isDefault);
+          const isAvailable = isLearningPathAvailable(course);
 
           return (
             <Card
@@ -123,10 +122,14 @@ export default function Courses() {
                       {course.level}
                     </span>
                   )}
-                  {isActive ? (
+                  {!isAvailable ? (
+                    <span className="course-card__status course-card__status--coming-soon">
+                      Em breve
+                    </span>
+                  ) : isActive ? (
                     <span className="course-card__status course-card__status--enrolled">
                       <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />
-                      {isCanonical ? `Matriculado · ${progress}%` : "Trilha ativa"}
+                      {`Matriculado · ${progress}%`}
                     </span>
                   ) : (
                     <span className="course-card__status">
@@ -142,20 +145,20 @@ export default function Courses() {
                 <p className="course-card__description">{course.description}</p>
               </div>
 
-              <div className="course-card__metrics" aria-label="Carga didática">
-                <span>
-                  <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" />
-                  <strong>{course.modulesCount}</strong> {course.modulesCount === 1 ? "módulo" : "módulos"}
-                </span>
-                <span className="course-card__dot" aria-hidden="true">
-                  ·
-                </span>
-                <span>
-                  <strong>{course.lessonsCount}</strong> {course.lessonsCount === 1 ? "aula" : "aulas"}
-                </span>
-              </div>
+              {isAvailable && (
+                <div className="course-card__metrics" aria-label="Carga didática">
+                  <span>
+                    <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" />
+                    <strong>{course.modulesCount}</strong> {course.modulesCount === 1 ? "módulo" : "módulos"}
+                  </span>
+                  <span className="course-card__dot" aria-hidden="true">·</span>
+                  <span>
+                    <strong>{course.lessonsCount}</strong> {course.lessonsCount === 1 ? "aula" : "aulas"}
+                  </span>
+                </div>
+              )}
 
-              {isCanonical && (
+              {isAvailable && (
                 <div className="course-card__progress">
                   <div className="course-card__progress-row">
                     <span>Progresso na trilha</span>
@@ -166,14 +169,18 @@ export default function Courses() {
               )}
 
               <div className="course-card__actions">
-                <Button
-                  variant={isActive ? "primary" : "neutral"}
-                  fullWidth
-                  onClick={() => handleSelectCourse(course)}
-                >
-                  {isActive ? "Continuar trilha" : "Acessar trilha"}
-                  <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
-                </Button>
+                {isAvailable ? (
+                  <Button
+                    variant={isActive ? "primary" : "neutral"}
+                    fullWidth
+                    onClick={() => handleSelectCourse(course)}
+                  >
+                    {isActive ? "Continuar trilha" : "Acessar trilha"}
+                    <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
+                  </Button>
+                ) : (
+                  <span className="course-card__coming-soon" role="status">Conteúdo em preparação</span>
+                )}
               </div>
             </Card>
           );

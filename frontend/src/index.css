@@ -6884,6 +6884,18 @@ a.learning-path__card:hover {
   color: var(--success);
 }
 
+.course-card__status--coming-soon {
+  border-color: color-mix(in srgb, var(--warning) 36%, transparent);
+  background: color-mix(in srgb, var(--warning) 14%, transparent);
+  color: var(--warning);
+}
+
+.course-card__coming-soon {
+  color: var(--text-secondary);
+  font-size: 13px;
+  text-align: center;
+}
+
 .course-card__body {
   display: flex;
   flex-direction: column;

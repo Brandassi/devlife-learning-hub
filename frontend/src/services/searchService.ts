@@ -12,6 +12,7 @@ import { normalizeText } from "../utils/text";
 import { getSearchDocuments } from "./searchIndex";
 import type { IndexDocument, IndexField } from "./searchIndex";
 import { getKnowledgeSnapshot, getRelatedConcepts } from "./knowledgeService";
+import { getActiveCourseId } from "./courseService";
 
 // Queries the unified index (searchIndex): scores every document, groups the
 // matches by category and adds what depends on the learner's progress. The
@@ -31,8 +32,6 @@ const GROUP_ORDER: SearchResultType[] = [
 // Titles of the categories that read best alphabetically; the others keep the
 // course order the index was built in.
 const ALPHABETICAL: ReadonlySet<SearchResultType> = new Set(["concept", "area"]);
-
-const EMPTY_RESPONSE: SearchResponse = { total: 0, groups: [] };
 
 // "collections" also finds "collection", and a long word is cut to its first
 // letters so that "encapsulation" finds "encapsulamento". Partial words need no
@@ -111,6 +110,7 @@ function pickField(
 }
 
 interface Context {
+  courseId: string;
   concepts: Map<string, ConceptReference & { status: SearchResult["status"] }>;
   areaTitles: Map<string, string>;
   conceptAreas: Map<string, string>;
@@ -120,10 +120,12 @@ interface Context {
   >;
 }
 
-function createContext(): Context {
-  const { concepts, knowledgeAreas } = getKnowledgeSnapshot();
+function createContext(courseId: string): Context {
+  const snapshot = getKnowledgeSnapshot(courseId);
+  const { concepts, knowledgeAreas } = snapshot;
 
   return {
+    courseId: snapshot.courseId,
     concepts: new Map(
       concepts.map((concept) => [
         concept.id,
@@ -205,9 +207,10 @@ function toResult(
 
 export async function searchKnowledge(query: string): Promise<SearchResponse> {
   const phrase = normalizeText(query);
+  const courseId = getActiveCourseId();
 
   if (!phrase) {
-    return EMPTY_RESPONSE;
+    return { courseId, total: 0, groups: [] };
   }
 
   const terms = phrase.split(" ").map(stem);
@@ -218,10 +221,10 @@ export async function searchKnowledge(query: string): Promise<SearchResponse> {
   });
 
   if (matches.length === 0) {
-    return EMPTY_RESPONSE;
+    return { courseId, total: 0, groups: [] };
   }
 
-  const context = createContext();
+  const context = createContext(courseId);
   const groups = GROUP_ORDER.flatMap((type): SearchGroup[] => {
     const results = matches
       .filter(({ document }) => document.type === type)
@@ -239,6 +242,7 @@ export async function searchKnowledge(query: string): Promise<SearchResponse> {
   });
 
   return {
+    courseId: context.courseId,
     total: groups.reduce((sum, group) => sum + group.results.length, 0),
     groups,
   };

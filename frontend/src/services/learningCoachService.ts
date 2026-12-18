@@ -92,8 +92,11 @@ export function getLearningCoach(
   now: Date = new Date(),
   dashboard: AnalyticsDashboard = getAnalyticsDashboard(),
 ): LearningCoach {
-  const { insights } = dashboard;
   const snapshot = getProgressSnapshot();
+  if (dashboard.courseId !== snapshot.courseId) {
+    throw new Error(`Coach analytics belong to course "${dashboard.courseId}", not "${snapshot.courseId}".`);
+  }
+  const { insights } = dashboard;
   const reviewQueue = getReviewQueue();
 
   const concepts: CoachConcept[] = generatedConcepts.map((concept) => ({
@@ -179,6 +182,7 @@ export function getLearningCoach(
   }
 
   return {
+    courseId: snapshot.courseId,
     action,
     route,
     weeklyGoal: buildWeeklyGoal({

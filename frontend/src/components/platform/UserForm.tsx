@@ -13,7 +13,12 @@ import {
 import type { FieldErrors } from "../../platform/auth/formRules";
 import { createUser, reportUserFailure, updateUser } from "../../platform/auth/userService";
 import type { User, UserRole } from "../../platform/identity/identity";
-import { DEFAULT_COURSE_ID, getCourses, getUserCourseId } from "../../services/courseService";
+import {
+  DEFAULT_COURSE_ID,
+  getCourses,
+  getUserCourseId,
+  isLearningPathAvailable,
+} from "../../services/courseService";
 import Field from "../auth/Field";
 import Button from "../ui/Button";
 import { roleLabels } from "./permissionLabels";
@@ -146,8 +151,12 @@ export default function UserForm({
             onChange={change("courseId")}
           >
             {availableCourses.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.title}
+              <option
+                key={course.id}
+                value={course.id}
+                disabled={!isLearningPathAvailable(course)}
+              >
+                {isLearningPathAvailable(course) ? course.title : `${course.title} · Em breve`}
               </option>
             ))}
           </select>

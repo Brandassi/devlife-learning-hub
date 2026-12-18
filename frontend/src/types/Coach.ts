@@ -121,6 +121,7 @@ export interface WeeklyGoal {
 }
 
 export interface LearningCoach {
+  courseId: string;
   action: ExplainedCoachAction | null;
   route: LearningRoute;
   weeklyGoal: WeeklyGoal;

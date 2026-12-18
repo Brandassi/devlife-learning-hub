@@ -1,4 +1,5 @@
 export type CourseStatus = "PUBLISHED" | "DRAFT";
+export type LearningPathStatus = "AVAILABLE" | "COMING_SOON";
 
 export type CourseCategory =
   | "Backend"
@@ -45,6 +46,7 @@ export interface Course {
   lessonsCount: number;
   isDefault?: boolean;
   status?: CourseStatus;
+  learningPathStatus?: LearningPathStatus;
   progress?: number;
   nextConcept?: string;
   area?: string;

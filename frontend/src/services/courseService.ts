@@ -2,14 +2,15 @@ import { concepts, knowledgeAreas } from "./generatedData";
 import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
 import { calculatePercentage, getProgressSnapshot } from "./progressService";
+import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import type { Course, CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
 export type { CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
+export { DEFAULT_COURSE_ID } from "./courseIdentity";
 
 export const ACTIVE_COURSE_STORAGE_KEY = "devlife.active_course.v1";
 export const USER_ENROLLMENTS_STORAGE_KEY = "devlife.user_enrollments.v1";
 export const CUSTOM_COURSES_STORAGE_KEY = "devlife.custom_courses.v1";
-export const DEFAULT_COURSE_ID = "java-se-completo";
 
 const CORPORATE_CATALOG: readonly Course[] = [
   {
@@ -24,6 +25,7 @@ const CORPORATE_CATALOG: readonly Course[] = [
     lessonsCount: concepts.length || 116,
     isDefault: true,
     status: "PUBLISHED",
+    learningPathStatus: "AVAILABLE",
   },
   {
     id: "react-typescript-core",
@@ -31,12 +33,13 @@ const CORPORATE_CATALOG: readonly Course[] = [
     title: "React & Engenharia de Front-end",
     category: "Frontend",
     description:
-      "Descrição",
+      "A trilha está sendo preparada. O conteúdo de React e TypeScript ainda não está disponível na plataforma.",
     icon: "layout",
-    modulesCount: 6,
-    lessonsCount: 48,
+    modulesCount: 0,
+    lessonsCount: 0,
     isDefault: false,
     status: "PUBLISHED",
+    learningPathStatus: "COMING_SOON",
   },
   {
     id: "cloud-devops-retail",
@@ -44,12 +47,13 @@ const CORPORATE_CATALOG: readonly Course[] = [
     title: "Cloud & DevOps para Retail Tech",
     category: "DevOps",
     description:
-      "Descrição",
+      "A trilha está sendo preparada. O conteúdo de Cloud e DevOps ainda não está disponível na plataforma.",
     icon: "cloud",
-    modulesCount: 5,
-    lessonsCount: 36,
+    modulesCount: 0,
+    lessonsCount: 0,
     isDefault: false,
     status: "PUBLISHED",
+    learningPathStatus: "COMING_SOON",
   },
 ];
 
@@ -62,6 +66,12 @@ export function slugifyCourseTitle(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+export function isLearningPathAvailable(
+  course: Course | undefined,
+): course is Course & { learningPathStatus: "AVAILABLE" } {
+  return course?.id === DEFAULT_COURSE_ID && course.learningPathStatus === "AVAILABLE";
 }
 
 function readCustomCoursesFromStorage(): Course[] {
@@ -111,8 +121,9 @@ function readActiveCourseIdFromStorage(): string {
   try {
     const stored = window.localStorage.getItem(ACTIVE_COURSE_STORAGE_KEY)?.trim();
     const all = getAllCatalogCourses();
-    if (stored && all.some((course) => course.id === stored || course.slug === stored)) {
-      return stored;
+    if (stored) {
+      const activeCourse = all.find((course) => course.id === stored || course.slug === stored);
+      if (isLearningPathAvailable(activeCourse)) return activeCourse.id;
     }
   } catch {
     // Ignore storage access errors and fall back to the default canonical course.
@@ -122,6 +133,10 @@ function readActiveCourseIdFromStorage(): string {
 }
 
 function withDynamicProgress(course: Course): Course {
+  if (!isLearningPathAvailable(course)) {
+    return { ...course, modulesCount: 0, lessonsCount: 0, progress: 0 };
+  }
+
   if (course.id === DEFAULT_COURSE_ID || course.isDefault) {
     const snapshot = getProgressSnapshot();
     const total = concepts.length || course.lessonsCount;
@@ -187,6 +202,7 @@ export function createCourse(data: CreateCourseInput): Course {
     lessonsCount: data.lessonsCount ?? (lessons.length > 0 ? lessons.length : 24),
     isDefault: false,
     status: "PUBLISHED",
+    learningPathStatus: "COMING_SOON",
     progress: 0,
     videoSource: data.videoSource,
     youtubePlaylistUrl: data.youtubePlaylistUrl,
@@ -368,8 +384,13 @@ export function getActiveCourse(): Course {
   return getCourseById(activeId) ?? withDynamicProgress(CORPORATE_CATALOG[0]);
 }
 
-export function setActiveCourse(courseId: string): Course {
-  const target = getCourseById(courseId) ?? withDynamicProgress(CORPORATE_CATALOG[0]);
+export function getActiveCourseId(): string {
+  return readActiveCourseIdFromStorage();
+}
+
+export function setActiveCourse(courseId: string): Course | null {
+  const target = getCourseById(courseId);
+  if (!isLearningPathAvailable(target)) return null;
 
   if (typeof window !== "undefined") {
     try {
@@ -385,8 +406,14 @@ export function setActiveCourse(courseId: string): Course {
 
 export function subscribeActiveCourse(listener: () => void): () => void {
   listeners.add(listener);
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", listener);
+  }
   return () => {
     listeners.delete(listener);
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", listener);
+    }
   };
 }
 
@@ -411,7 +438,8 @@ function readUserEnrollmentsMap(): Record<string, string> {
 export function getUserCourseId(userId: string, fallbackCourseId?: string): string {
   const map = readUserEnrollmentsMap();
   const candidate = map[userId] ?? fallbackCourseId ?? DEFAULT_COURSE_ID;
-  return getCourseById(candidate)?.id ?? DEFAULT_COURSE_ID;
+  const course = getCourseById(candidate);
+  return isLearningPathAvailable(course) ? course.id : DEFAULT_COURSE_ID;
 }
 
 export function getUserCourse(userId: string, fallbackCourseId?: string): Course {
@@ -419,8 +447,9 @@ export function getUserCourse(userId: string, fallbackCourseId?: string): Course
   return getCourseById(courseId) ?? withDynamicProgress(CORPORATE_CATALOG[0]);
 }
 
-export function setUserCourse(userId: string, courseId: string): Course {
-  const target = getCourseById(courseId) ?? withDynamicProgress(CORPORATE_CATALOG[0]);
+export function setUserCourse(userId: string, courseId: string): Course | null {
+  const target = getCourseById(courseId);
+  if (!isLearningPathAvailable(target)) return null;
 
   if (typeof window !== "undefined") {
     try {

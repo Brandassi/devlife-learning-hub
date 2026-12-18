@@ -64,7 +64,10 @@ export function getJourney(
   coach: LearningCoach = getLearningCoach(),
   now: Date = new Date(),
 ): Journey {
-  const { concepts, knowledgeAreas } = getKnowledgeSnapshot();
+  const { courseId, concepts, knowledgeAreas } = getKnowledgeSnapshot();
+  if (coach.courseId !== courseId) {
+    throw new Error(`Coach belongs to course "${coach.courseId}", not "${courseId}".`);
+  }
   const conceptById = new Map(concepts.map((concept) => [concept.id, concept]));
   // Only a learned concept can be mastered, so the others are not measured.
   const masteredIds = new Set(
@@ -103,6 +106,7 @@ export function getJourney(
       : null;
 
   return {
+    courseId,
     total: concepts.length,
     completed: counts.completed,
     percent: calculatePercentage(counts.completed, concepts.length),

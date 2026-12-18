@@ -48,6 +48,7 @@ export interface SearchGroup {
 }
 
 export interface SearchResponse {
+  courseId: string;
   total: number;
   // In display order; a category without results is left out.
   groups: SearchGroup[];

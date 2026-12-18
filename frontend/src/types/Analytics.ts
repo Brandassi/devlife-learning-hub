@@ -46,6 +46,7 @@ export interface RankedConcept {
 }
 
 export interface AnalyticsDashboard {
+  courseId: string;
   overview: LearningAnalytics;
   mastery: MasteryDistribution;
   areas: AreaPerformance[];

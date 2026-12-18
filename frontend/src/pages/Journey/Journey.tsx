@@ -9,6 +9,7 @@ import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import ConceptInspectionPanel from "../../components/journey/ConceptInspectionPanel";
 import ProgressBar from "../../components/ui/ProgressBar";
+import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { paths } from "../../routes";
@@ -61,14 +62,15 @@ function ConceptCard({
 }
 
 export default function Journey() {
+  const activeCourse = useActiveCourse();
   const [openAreaId, setOpenAreaId] = useState<string | null>(null);
   const [selectedConceptId, setSelectedConceptId] = useState<string | null>(
     null,
   );
   const inspectionRef = useRef<HTMLElement>(null);
   useDialogFocus(inspectionRef, () => setSelectedConceptId(null), selectedConceptId !== null);
-  const { data: concepts } = useAsyncData(getConcepts);
-  const { data: areas } = useAsyncData(getKnowledgeAreas);
+  const { data: concepts } = useAsyncData(getConcepts, activeCourse.id);
+  const { data: areas } = useAsyncData(getKnowledgeAreas, activeCourse.id);
 
   useLayoutEffect(() => {
     if (!openAreaId) {
@@ -123,10 +125,10 @@ export default function Journey() {
 
       <section
         className="journey-exec__hero"
-        aria-label="Progresso geral da jornada"
+        aria-label={`Progresso geral da jornada de ${activeCourse.title}`}
       >
         <div className="journey-exec__summary">
-          <span className="journey-exec__eyebrow">SUA TRILHA JAVA</span>
+          <span className="journey-exec__eyebrow">SUA TRILHA {activeCourse.title.toUpperCase()}</span>
           <h2>
             {completedCount} de {totalCount} aulas concluídas
           </h2>

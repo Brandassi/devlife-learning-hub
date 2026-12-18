@@ -6,6 +6,7 @@ import type { Concept, ConceptStatus } from "../types/Concept";
 import type { Course } from "../types/Course";
 import type { GraphEdge, GraphEdgeType } from "../types/Graph";
 import type { KnowledgeArea } from "../types/KnowledgeArea";
+import { DEFAULT_COURSE_ID, GENERATED_JAVA_COURSE_ID } from "./courseIdentity";
 
 // Contracts of the files produced by the Java export pipeline (src/generated).
 // This module is the only place that reads them: it turns the generated records
@@ -115,14 +116,15 @@ export const courses: Course[] = generatedCourses.map((course) => {
   const next = conceptById.get(course.nextConceptId ?? "");
 
   return {
-    id: course.id,
-    slug: course.id === "java" ? "java-se-completo" : course.id,
+    id: course.id === GENERATED_JAVA_COURSE_ID ? DEFAULT_COURSE_ID : course.id,
+    slug: course.id === GENERATED_JAVA_COURSE_ID ? DEFAULT_COURSE_ID : course.id,
     title: course.title,
     category: "Backend",
     modulesCount: knowledgeAreas.length,
     lessonsCount: concepts.length,
     isDefault: true,
     status: "PUBLISHED",
+    learningPathStatus: "AVAILABLE",
     progress: course.progress,
     nextConcept: next?.title ?? "",
     area: current ? (areaTitleById.get(current.areaId) ?? current.areaId) : "",

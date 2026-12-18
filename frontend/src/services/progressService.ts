@@ -10,6 +10,7 @@ import { isVideoId, parseTrackedVideo } from "./videoCoverage";
 import { applyYouTubeCheckpoint, coverageOf, resumeSeconds } from "./youtubeProgress";
 import type { Checkpoint } from "./youtubeProgress";
 import { crossedMilestone, recordLearningEvent } from "../persistence/learningEventDispatcher";
+import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import {
   hasCelebratedCourseCompletion,
   markCourseCompletionCelebrated,
@@ -53,6 +54,7 @@ interface StoredYouTubeResume {
 }
 
 export interface ProgressSnapshot {
+  courseId: string;
   revision: number;
   statusById: ReadonlyMap<string, ConceptStatus>;
   // Concepts completed in the learning path.
@@ -661,6 +663,7 @@ export function getProgressSnapshot(): ProgressSnapshot {
     currentConceptId === null ? 0 : pathIds.indexOf(currentConceptId) + 1;
 
   snapshot = {
+    courseId: DEFAULT_COURSE_ID,
     revision,
     statusById,
     completedIds,

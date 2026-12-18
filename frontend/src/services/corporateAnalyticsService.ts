@@ -1,5 +1,7 @@
 import { fetchLearningFocusTotal } from "../persistence/learningEventDispatcher";
+import { getActiveCourseId } from "./courseService";
 import { getConcepts, getKnowledgeAreas } from "./knowledgeService";
+import { getProgressSnapshot } from "./progressService";
 
 export interface CorporateModuleProgress {
   id: string;
@@ -16,6 +18,7 @@ export interface CorporateLessonProgress {
 }
 
 export interface CorporateAnalytics {
+  courseId: string;
   completedLessons: number;
   totalLessons: number;
   focusSeconds: number;
@@ -26,11 +29,17 @@ export interface CorporateAnalytics {
   modules: CorporateModuleProgress[];
 }
 
-export async function getCorporateAnalytics(): Promise<CorporateAnalytics> {
+export async function getCorporateAnalytics(
+  courseId = getActiveCourseId(),
+): Promise<CorporateAnalytics> {
   const [concepts, areas] = await Promise.all([
-    getConcepts(),
-    getKnowledgeAreas(),
+    getConcepts(courseId),
+    getKnowledgeAreas(courseId),
   ]);
+  const progress = getProgressSnapshot();
+  if (progress.courseId !== courseId) {
+    throw new Error(`Progress belongs to course "${progress.courseId}", not "${courseId}".`);
+  }
   let focusSeconds = 0;
 
   try {
@@ -66,6 +75,7 @@ export async function getCorporateAnalytics(): Promise<CorporateAnalytics> {
   ).length;
 
   return {
+    courseId,
     completedLessons,
     totalLessons: concepts.length,
     focusSeconds,

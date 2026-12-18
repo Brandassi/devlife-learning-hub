@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import { useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
@@ -14,6 +15,7 @@ import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import StatusDot from "../../components/ui/StatusDot";
 import { useAsyncData } from "../../hooks/useAsyncData";
+import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useScrollToHash } from "../../hooks/useScrollToHash";
 import { notify } from "../../platform/notifications/notify";
 import { paths } from "../../routes";
@@ -27,7 +29,12 @@ import { conceptStatusMeta } from "../../utils/status";
 
 export default function Concept() {
   const { id = "" } = useParams();
-  const state = useAsyncData(getConceptDetail, id);
+  const activeCourse = useActiveCourse();
+  const loadConcept = useCallback(
+    (conceptId: string) => getConceptDetail(conceptId, activeCourse.id),
+    [activeCourse.id],
+  );
+  const state = useAsyncData(loadConcept, id);
 
   useScrollToHash(!state.loading && state.data != null);
   return (

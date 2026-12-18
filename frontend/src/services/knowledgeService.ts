@@ -28,6 +28,11 @@ import type {
   KnowledgeAreaDetail,
 } from "../types/KnowledgeArea";
 import { isLearned } from "../utils/status";
+import {
+  getActiveCourseId,
+  getCourseById,
+  isLearningPathAvailable,
+} from "./courseService";
 
 // Single data-access boundary for the UI: pages and components never read the
 // generated JSON directly. Each function maps to a REST endpoint (see comments);
@@ -40,6 +45,7 @@ const RECENT_CONCEPTS_LIMIT = 5;
 // concept and every percentage are derived from the local progress (see
 // progressService) and rebuilt once per progress change.
 interface KnowledgeState {
+  courseId: string;
   revision: number;
   concepts: Concept[];
   conceptById: Map<string, Concept>;
@@ -51,7 +57,11 @@ interface KnowledgeState {
 
 let cachedState: KnowledgeState | null = null;
 
-function buildState(): KnowledgeState {
+function buildState(courseId: string): KnowledgeState {
+  if (!isLearningPathAvailable(getCourseById(courseId))) {
+    throw new Error(`The learning path for course "${courseId}" is not available.`);
+  }
+
   const progress = getProgressSnapshot();
   const concepts = generatedConcepts.map<Concept>((concept) => ({
     ...concept,
@@ -93,6 +103,7 @@ function buildState(): KnowledgeState {
   }));
 
   return {
+    courseId,
     revision: getStateRevision(progress.revision),
     concepts,
     conceptById,
@@ -108,25 +119,27 @@ function getStateRevision(progressRevision: number): number {
   return progressRevision;
 }
 
-function getState(): KnowledgeState {
+function getState(courseId = getActiveCourseId()): KnowledgeState {
   if (
+    cachedState?.courseId !== courseId ||
     cachedState?.revision !== getStateRevision(getProgressSnapshot().revision)
   ) {
-    cachedState = buildState();
+    cachedState = buildState(courseId);
   }
 
   return cachedState;
 }
 
 // Synchronous snapshot shared with the search index.
-export function getKnowledgeSnapshot(): {
+export function getKnowledgeSnapshot(courseId = getActiveCourseId()): {
+  courseId: string;
   revision: number;
   concepts: Concept[];
   knowledgeAreas: KnowledgeArea[];
 } {
-  const { revision, concepts, knowledgeAreas } = getState();
+  const { courseId: activeCourseId, revision, concepts, knowledgeAreas } = getState(courseId);
 
-  return { revision, concepts, knowledgeAreas };
+  return { courseId: activeCourseId, revision, concepts, knowledgeAreas };
 }
 
 function toReference({ id, title }: Concept): ConceptReference {
@@ -246,15 +259,16 @@ function buildConceptDetail(concept: Concept): ConceptDetail {
 }
 
 // GET /api/knowledge-areas
-export async function getKnowledgeAreas(): Promise<KnowledgeArea[]> {
-  return getState().knowledgeAreas;
+export async function getKnowledgeAreas(courseId = getActiveCourseId()): Promise<KnowledgeArea[]> {
+  return getState(courseId).knowledgeAreas;
 }
 
 // GET /api/knowledge-areas/{id}
 export async function getKnowledgeAreaDetail(
   id: string,
+  courseId = getActiveCourseId(),
 ): Promise<KnowledgeAreaDetail | null> {
-  const { areaById, concepts } = getState();
+  const { areaById, concepts } = getState(courseId);
   const area = areaById.get(id);
 
   if (!area) {
@@ -280,22 +294,24 @@ export async function getKnowledgeAreaDetail(
 }
 
 // GET /api/concepts
-export async function getConcepts(): Promise<Concept[]> {
-  return getState().concepts;
+export async function getConcepts(courseId = getActiveCourseId()): Promise<Concept[]> {
+  return getState(courseId).concepts;
 }
 
 // GET /api/concepts?recent={limit}
 export async function getRecentConcepts(
   limit: number = RECENT_CONCEPTS_LIMIT,
+  courseId = getActiveCourseId(),
 ): Promise<Concept[]> {
-  return getState().concepts.slice(-limit);
+  return getState(courseId).concepts.slice(-limit);
 }
 
 // GET /api/concepts/{id}
 export async function getConceptDetail(
   id: string,
+  courseId = getActiveCourseId(),
 ): Promise<ConceptDetail | null> {
-  const concept = getState().conceptById.get(id);
+  const concept = getState(courseId).conceptById.get(id);
 
   return concept ? buildConceptDetail(concept) : null;
 }
@@ -325,15 +341,15 @@ export async function getKnowledgeInsights(
 const graphStructures = new Map<string, GraphStructure>();
 const graphViews = new Map<string, GraphData>();
 
-function getGraphStructure(areaId?: string): GraphStructure {
-  const key = areaId ?? "";
+function getGraphStructure(areaId: string | undefined, courseId: string): GraphStructure {
+  const key = `${courseId}|${areaId ?? ""}`;
   const cached = graphStructures.get(key);
 
   if (cached) {
     return cached;
   }
 
-  const { conceptById, concepts } = getState();
+  const { conceptById, concepts } = getState(courseId);
   const inArea = (id: string) => conceptById.get(id)?.areaId === areaId;
   const edges = areaId
     ? graphEdges.filter((e) => inArea(e.source) || inArea(e.target))
@@ -354,15 +370,15 @@ function getGraphStructure(areaId?: string): GraphStructure {
 // GET /api/graph?areaId={areaId}
 // Scoped to an area, the graph keeps every relation touching it, so concepts
 // of other areas appear as the bridges leaving the area.
-export async function getGraph(areaId?: string): Promise<GraphData> {
-  const structure = getGraphStructure(areaId);
-  const { currentConcept, conceptById } = getState();
+export async function getGraph(areaId?: string, courseId = getActiveCourseId()): Promise<GraphData> {
+  const structure = getGraphStructure(areaId, courseId);
+  const { currentConcept, conceptById } = getState(courseId);
   const activeNodeId = structure.nodes.some((n) => n.id === currentConcept.id)
     ? currentConcept.id
     : structure.nodes.find(
         (n) => conceptById.get(n.id)?.status === "IN_PROGRESS",
       )?.id;
-  const key = `${areaId ?? ""}|${activeNodeId ?? ""}`;
+  const key = `${courseId}|${areaId ?? ""}|${activeNodeId ?? ""}`;
   const cached = graphViews.get(key);
 
   if (cached) {

@@ -20,6 +20,7 @@ import Card from "../../components/ui/Card";
 import MetroMapPreview from "../../components/graph/MetroMapPreview";
 import KnowledgeAreaCard from "../../components/knowledge/KnowledgeAreaCard";
 import SearchTrigger from "../../components/search/SearchTrigger";
+import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { useAuth } from "../../hooks/useAuth";
 import { reportUserFailure } from "../../platform/auth/userService";
@@ -31,7 +32,6 @@ import {
 } from "../../services/managerService";
 import { paths } from "../../routes";
 import { fullName } from "../../platform/identity/identity";
-import { getActiveCourse, subscribeActiveCourse } from "../../services/courseService";
 import {
   getConcepts,
   getKnowledgeAreas,
@@ -42,8 +42,6 @@ import { getExercisesByConceptId } from "../../services/exerciseService";
 import { getResourceByConceptId } from "../../services/resourceService";
 import type { Concept } from "../../types/Concept";
 import { getActiveLesson } from "../../utils/learningPath";
-
-const loadAnalytics = () => getCorporateAnalytics();
 
 function formatFocusTime(seconds: number | undefined): string {
   if (seconds === undefined) return "—";
@@ -93,23 +91,17 @@ function LessonRow({
 }
 
 export default function Home() {
-  const { data: knowledgeAreas } = useAsyncData(getKnowledgeAreas);
-  const { data: path } = useAsyncData(getConcepts);
+  const activeCourse = useActiveCourse();
+  const { data: knowledgeAreas } = useAsyncData(getKnowledgeAreas, activeCourse.id);
+  const { data: path } = useAsyncData(getConcepts, activeCourse.id);
   const { data: analytics, error: analyticsError } =
-    useAsyncData(loadAnalytics);
+    useAsyncData(getCorporateAnalytics, activeCourse.id);
   const { session } = useAuth();
-  const [activeCourseTitle, setActiveCourseTitle] = useState(() => getActiveCourse().title);
   const [managerFeedback, setManagerFeedback] = useState<ManagerFeedbackRecord | null>(null);
   const [replyOpen, setReplyOpen] = useState(false);
   const [replyText, setReplyText] = useState("");
   const [busyFeedback, setBusyFeedback] = useState(false);
   const [cardCollapsed, setCardCollapsed] = useState(false);
-
-  useEffect(() => {
-    return subscribeActiveCourse(() => {
-      setActiveCourseTitle(getActiveCourse().title);
-    });
-  }, []);
 
   useEffect(() => {
     // The local mode has no server to hold a manager's feedback.
@@ -222,7 +214,7 @@ export default function Home() {
     <section className="home-executive">
       <header className="home-executive__header">
         <div>
-          <span className="eyebrow">{activeCourseTitle}</span>
+          <span className="eyebrow">{activeCourse.title}</span>
           <h1 className="page-title">Início</h1>
         </div>
         <div className="home-executive__search">
@@ -377,7 +369,7 @@ export default function Home() {
           </span>
           {activeLesson && (
             <span className="home-hero__module">
-              {areaById.get(activeLesson.areaId) ?? activeCourseTitle}
+              {areaById.get(activeLesson.areaId) ?? activeCourse.title}
             </span>
           )}
           <h2>{activeLesson?.title ?? "Parabéns pela jornada concluída"}</h2>
@@ -413,7 +405,7 @@ export default function Home() {
 
         <div className="home-hero__progress">
           <div className="home-hero__progress-heading">
-            <span>{activeCourseTitle.toUpperCase()}</span>
+            <span>{activeCourse.title.toUpperCase()}</span>
             <BookOpenCheck size={20} aria-hidden="true" />
           </div>
           <strong>

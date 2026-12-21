@@ -73,6 +73,27 @@ test("without governance numbers the overview says so instead of showing zeros a
   assert.ok(!overview.badges.some((badge) => badge.id === "streak"));
 });
 
+test("empty, invalid and partial input never produces NaN or negative metrics", () => {
+  const empty = maturity.buildMaturityOverview(input({
+    lessons: { completed: 0, total: 0 },
+    exercises: { correct: 0, total: 0 },
+    focusSeconds: Number.NaN,
+    playbook: { unlocked: 0, total: 0 },
+    governance: governance({
+      audits: { auditedCount: -2, totalCount: 0 },
+      incidents: { resolvedCount: 0, totalCount: -1, streak: null },
+    }),
+    streakDays: Number.NaN,
+  }));
+
+  assert.equal(empty.globalPercent, 0);
+  assert.equal(empty.focusSeconds, 0);
+  assert.equal(empty.streakDays, 0);
+  assert.equal(empty.audits.percent, 0);
+  assert.equal(empty.incidents.percent, 0);
+  assert.ok(Number.isFinite(empty.globalPercent));
+});
+
 test("badges follow what was reached", () => {
   const complete = maturity.buildMaturityOverview(input({
     lessons: { completed: 40, total: 40 },

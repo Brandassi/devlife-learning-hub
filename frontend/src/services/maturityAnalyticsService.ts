@@ -75,7 +75,12 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
   const playbook = toRatio(input.playbook.unlocked, input.playbook.total);
   const incidents = toRatio(governance?.incidents.resolvedCount ?? 0, governance?.incidents.totalCount ?? 0);
   const audits = toRatio(governance?.audits.auditedCount ?? 0, governance?.audits.totalCount ?? 0);
-  const streakDays = Math.max(0, Math.floor(input.streakDays));
+  const streakDays = Number.isFinite(input.streakDays)
+    ? Math.max(0, Math.floor(input.streakDays))
+    : 0;
+  const focusSeconds = Number.isFinite(input.focusSeconds)
+    ? Math.max(0, input.focusSeconds)
+    : 0;
   const trailPercent = exercises.total > 0 ? (lessons.percent + exercises.percent) / 2 : lessons.percent;
   const activityPercent = governance?.activities
     ? toRatio(governance.activities.lintedCount, audits.total).percent
@@ -83,6 +88,12 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
   const governancePercent = activityPercent === null
     ? audits.percent
     : (audits.percent + activityPercent) / 2;
+  const rawIncidentAccuracy = governance?.incidents.firstAttemptAccuracyPercent;
+  const incidentAccuracyPercent =
+    rawIncidentAccuracy === null || rawIncidentAccuracy === undefined ||
+    !Number.isFinite(rawIncidentAccuracy)
+      ? null
+      : Math.min(100, Math.max(0, rawIncidentAccuracy));
   const percents = [trailPercent, playbook.percent, incidents.percent, governancePercent];
   const globalPercent = Math.round(percents.reduce((sum, value) => sum + value, 0) / percents.length);
   const badges: MaturityBadge[] = [];
@@ -121,12 +132,12 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
     lessons,
     exercises,
     trailPercent: Math.round(trailPercent),
-    focusSeconds: input.focusSeconds,
+    focusSeconds,
     playbook,
     incidents,
     audits,
     activities: governance?.activities ?? null,
-    incidentAccuracyPercent: governance?.incidents.firstAttemptAccuracyPercent ?? null,
+    incidentAccuracyPercent,
     streakDays,
     globalPercent,
     governanceAvailable: governance !== null,

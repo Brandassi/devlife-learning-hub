@@ -14,6 +14,10 @@ const TABLE_LABELS: Record<string, string> = {
   events: "Eventos de aprendizado",
 };
 
+function getTableLabel(key: string): string {
+  return TABLE_LABELS[key] ?? "Outros dados de aprendizado";
+}
+
 // What the whole platform has produced, counted from Cloud Firestore: the global timeline, the volume of learning
 // data and the figures of the platform itself.
 export default function PlatformAnalytics() {
@@ -37,6 +41,11 @@ export default function PlatformAnalytics() {
   }
 
   const peak = Math.max(1, ...[...days.values()].map((day) => Math.max(day.started, day.completed)));
+  const labeledRows = new Map<string, number>();
+  for (const [key, total] of Object.entries(data?.rows ?? {})) {
+    const label = getTableLabel(key);
+    labeledRows.set(label, (labeledRows.get(label) ?? 0) + total);
+  }
 
   return (
     <div className="platform-page">
@@ -88,14 +97,19 @@ export default function PlatformAnalytics() {
         <Card>
           <h3 className="card-title">Dados de aprendizado no Firebase</h3>
 
-          {data && (
+          {data && labeledRows.size === 0 && (
+            <p className="study-section__empty sync-empty">
+              Ainda não há registros de aprendizado para exibir.
+            </p>
+          )}
+
+          {data && labeledRows.size > 0 && (
             <table className="roles-table pa-rows">
               <tbody>
-                {Object.entries(data.rows).map(([table, total]) => (
-                  <tr key={table}>
+                {[...labeledRows.entries()].map(([label, total]) => (
+                  <tr key={label}>
                     <th scope="row">
-                      <span className="roles-table__title">{TABLE_LABELS[table] ?? table}</span>
-                      <code>{table}</code>
+                      <span className="roles-table__title">{label}</span>
                     </th>
                     <td>{total}</td>
                   </tr>

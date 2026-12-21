@@ -32,6 +32,7 @@ const { concepts } = await vite.ssrLoadModule("/src/services/generatedData.ts");
 const { getCorporateAnalytics } = await vite.ssrLoadModule(
   "/src/services/corporateAnalyticsService.ts",
 );
+const maturity = await vite.ssrLoadModule("/src/services/maturityAnalyticsService.ts");
 const platformSession = await vite.ssrLoadModule("/src/platform/identity/session.ts");
 platformSession.setSessionProvider({
   current: () => ({ userId: "local" }),
@@ -72,10 +73,22 @@ test("analytics keeps local lesson metrics when the Event Store returns 401", as
     const analytics = await getCorporateAnalytics();
 
     assert.equal(analytics.focusSeconds, 0);
+    assert.equal(analytics.focusAvailable, false);
     assert.equal(analytics.videoSeconds, 10);
     assert.equal(analytics.inProgressLessons, 1);
     assert.equal(analytics.inProgressLessonList[0]?.id, activeConcept.id);
     assert.equal(analytics.totalLessons, concepts.length);
+    const overview = maturity.buildMaturityOverview({
+      lessons: { completed: analytics.completedLessons, total: analytics.totalLessons },
+      exercises: { correct: 0, total: 0 },
+      focusSeconds: analytics.focusSeconds,
+      playbook: { unlocked: 0, total: 0 },
+      governance: null,
+      streakDays: 0,
+    });
+    assert.equal(overview.lessons.done, analytics.completedLessons);
+    assert.equal(overview.lessons.total, analytics.totalLessons);
+    assert.equal(overview.focusSeconds, analytics.focusSeconds);
     assert.equal(
       analytics.modules.reduce((total, module) => total + module.total, 0),
       concepts.length,

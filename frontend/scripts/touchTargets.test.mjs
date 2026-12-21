@@ -42,6 +42,7 @@ test("mobile and touch actions, including menu, search, theme, and Playbook cont
 
   for (const selector of [
     ".plan-length__option",
+    ".manager-hero__actions .btn",
     ".journey-exec__focus .btn--primary",
     ".metro-filter",
     ".analytics-lesson__action",

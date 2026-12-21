@@ -1,12 +1,6 @@
 import { createPortal } from "react-dom";
 import type { ExecutiveReportData, ReportSection } from "../../services/reportExportService";
 
-const ALIGNMENT_LABELS: Record<string, string> = {
-  NOVO: "Novo",
-  CIENTE: "Ciente",
-  EM_DISCUSSAO: "Em discussão",
-};
-
 function formatDate(iso: string, withTime = false): string {
   return new Date(iso).toLocaleString("pt-BR", withTime ? { dateStyle: "long", timeStyle: "short" } : { dateStyle: "short" });
 }
@@ -29,10 +23,7 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
           <p className="executive-report__subtitle">Dossiê de acompanhamento 1:1</p>
           <dl className="executive-report__identity">
             <div><dt>Colaborador</dt><dd>{collaborator.name}</dd></div>
-            <div><dt>Cargo</dt><dd>{collaborator.jobTitle}</dd></div>
-            <div><dt>Departamento</dt><dd>{collaborator.department}</dd></div>
             <div><dt>Trilha ativa</dt><dd>{data.courseTitle}</dd></div>
-            {collaborator.email && <div><dt>E-mail</dt><dd>{collaborator.email}</dd></div>}
             <div><dt>Emitido em</dt><dd>{formatDate(data.generatedAt, true)}</dd></div>
           </dl>
         </header>
@@ -47,9 +38,21 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
               <strong>{studyTime.data ? studyTime.data.label : "Indisponível"}</strong>
               <span>Tempo líquido de estudo</span>
             </li>
-            <li><strong>{trail.exerciseMasteryPercent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</strong><span>Assertividade em Code Review</span></li>
+            <li>
+              <strong>{data.videoStudyTime.data ? data.videoStudyTime.data.label : "Indisponível"}</strong>
+              <span>Tempo de vídeo assistido</span>
+            </li>
+            <li>
+              <strong>
+                {trail.exerciseMasteryPercent === null
+                  ? "Sem dados"
+                  : `${trail.exerciseMasteryPercent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`}
+              </strong>
+              <span>Assertividade em Code Review</span>
+            </li>
           </ul>
           {!studyTime.available && <Unavailable section={studyTime} />}
+          {!data.videoStudyTime.available && <Unavailable section={data.videoStudyTime} />}
           <table className="executive-report__table">
             <thead><tr><th>Módulo</th><th>Aulas</th><th>Conclusão</th></tr></thead>
             <tbody>
@@ -110,31 +113,10 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
           <h2 id="report-feedback">5. Mural de Alinhamento Técnico 1:1</h2>
           {feedback.unavailableReason ? (
             <p className="executive-report__note">{feedback.unavailableReason}</p>
-          ) : feedback.entries.length === 0 ? (
+          ) : feedback.totalCount === 0 ? (
             <p>Nenhum alinhamento registrado até o momento.</p>
           ) : (
-            <>
-              <ol className="executive-report__feedback">
-                {feedback.entries.map((entry) => (
-                  <li key={entry.id}>
-                    <strong>{entry.goal}</strong>
-                    <span>
-                      {formatDate(entry.createdAt)} · {entry.managerName}
-                      {entry.sprintTag ? ` · ${entry.sprintTag}` : ""} ·{" "}
-                      {entry.studentAckAt ? `Lido em ${formatDate(entry.studentAckAt)}` : "Pendente de leitura"} ·{" "}
-                      {ALIGNMENT_LABELS[entry.alignmentStatus] ?? entry.alignmentStatus}
-                    </span>
-                    {entry.notes && <p>{entry.notes}</p>}
-                    {entry.studentReply && <p><em>Resposta do colaborador:</em> {entry.studentReply}</p>}
-                  </li>
-                ))}
-              </ol>
-              {feedback.totalCount > feedback.entries.length && (
-                <p className="executive-report__note">
-                  Exibindo os {feedback.entries.length} alinhamentos mais recentes de {feedback.totalCount}.
-                </p>
-              )}
-            </>
+            <p>{feedback.totalCount} alinhamentos registrados. Os textos e respostas individuais foram omitidos deste relatório para preservar a confidencialidade do acompanhamento 1:1.</p>
           )}
         </section>
 

@@ -27,7 +27,6 @@ import {
   type CorporateAnalytics,
 } from "../../services/corporateAnalyticsService";
 import {
-  getAllCodeChallenges,
   getStoredChallengeResults,
 } from "../../services/lessonChallengeService";
 import {
@@ -56,13 +55,20 @@ async function loadAnalyticsPage(userId: string): Promise<AnalyticsPageData> {
     }),
   ]);
   const playbook = getPlaybookChaptersWithStatus();
-  const exerciseResults = Object.values(getStoredChallengeResults());
+  const exerciseResults = Object.values(getStoredChallengeResults()).filter(
+    (result) =>
+      result !== null &&
+      typeof result === "object" &&
+      typeof result.correct === "boolean" &&
+      Number.isFinite(result.attempts) &&
+      result.attempts > 0,
+  );
 
   const overview = buildMaturityOverview({
     lessons: { completed: analytics.completedLessons, total: analytics.totalLessons },
     exercises: {
       correct: exerciseResults.filter((result) => result.correct).length,
-      total: getAllCodeChallenges().length,
+      total: exerciseResults.length,
     },
     focusSeconds: analytics.focusSeconds,
     playbook: { unlocked: playbook.unlockedCount, total: playbook.totalChapters },
@@ -74,6 +80,10 @@ async function loadAnalyticsPage(userId: string): Promise<AnalyticsPageData> {
 }
 
 function formatFocusTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) {
+    return "Sem tempo registrado";
+  }
+
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
 
@@ -178,15 +188,23 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
     },
     {
       label: "Chamados mitigados",
-      value: unavailable ? "—" : `${overview.incidents.done}/${overview.incidents.total}`,
-      detail: "Incidentes de produção resolvidos no War Room",
+      value: unavailable
+        ? "—"
+        : overview.incidents.total === 0
+          ? "Sem registros"
+          : `${overview.incidents.done}/${overview.incidents.total}`,
+      detail: unavailable
+        ? "Governança indisponível"
+        : overview.incidents.total === 0
+          ? "Nenhum chamado registrado"
+          : "Incidentes de produção resolvidos no War Room",
       icon: Siren,
     },
     {
-      label: "Contratos OpenAPI",
-      value: unavailable ? "—" : `${overview.audits.done}/${overview.audits.total}`,
-      detail: "Especificações auditadas com sucesso",
-      icon: FileCheck2,
+      label: "Progresso da trilha",
+      value: `${overview.lessons.done}/${overview.lessons.total}`,
+      detail: "Aulas concluídas nesta formação",
+      icon: BookMarked,
     },
     {
       label: "Sequência ativa",
@@ -235,8 +253,8 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             <span className="analytics-hero__icon" aria-hidden="true">
               <Clock3 size={20} />
             </span>
-            <strong>{formatFocusTime(overview.focusSeconds)}</strong>
-            <span>Tempo líquido de foco</span>
+            <strong>{data.focusAvailable ? formatFocusTime(overview.focusSeconds) : "Indisponível"}</strong>
+            <span>{data.focusAvailable ? "Tempo líquido de foco" : "Tempo de foco não disponível nesta sessão"}</span>
           </div>
         </div>
       </section>
@@ -258,14 +276,18 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             eyebrow="TRILHA CORE JAVA"
             title="Aulas e exercícios"
             percent={overview.trailPercent}
-            headline={`${data.completedLessons} de ${data.totalLessons} aulas concluídas`}
+            headline={data.totalLessons === 0
+              ? "Nenhuma aula disponível nesta formação"
+              : `${data.completedLessons} de ${data.totalLessons} aulas concluídas`}
             rows={[
               {
-                label: "Exercícios corretos",
-                value: `${overview.exercises.done} de ${overview.exercises.total}`,
+                label: "Exercícios corretos (resultado mais recente)",
+                value: overview.exercises.total === 0
+                  ? "Sem tentativas registradas"
+                  : `${overview.exercises.done} de ${overview.exercises.total}`,
               },
-              { label: "Tempo de foco", value: formatFocusTime(data.focusSeconds) },
-              { label: "Tempo de vídeo assistido", value: formatFocusTime(data.videoSeconds) },
+              { label: "Tempo de foco", value: data.focusAvailable ? formatFocusTime(data.focusSeconds) : "Indisponível" },
+              { label: "Tempo de vídeo assistido", value: data.videoAvailable ? formatFocusTime(data.videoSeconds) : "Indisponível" },
               {
                 label: "Módulos finalizados",
                 value: `${data.completedModules} de ${data.totalModules}`,
@@ -297,7 +319,9 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             eyebrow="SUSTENTAÇÃO & WAR ROOM"
             title="Incidentes de produção"
             percent={overview.incidents.percent}
-            headline={`${overview.incidents.done} de ${overview.incidents.total} mitigados`}
+            headline={overview.incidents.total === 0
+              ? "Nenhum chamado registrado"
+              : `${overview.incidents.done} de ${overview.incidents.total} mitigados`}
             rows={[
               { label: "Mitigados", value: String(overview.incidents.done) },
               { label: "Assertividade nas primeiras tentativas conhecidas", value: overview.incidentAccuracyPercent === null ? "Sem dados" : `${overview.incidentAccuracyPercent}%` },
@@ -317,7 +341,9 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             eyebrow="AUDITORIA OPENAPI"
             title="Contratos de API"
             percent={overview.audits.percent}
-            headline={`${overview.audits.done} de ${overview.audits.total} contratos auditados`}
+            headline={overview.audits.total === 0
+              ? "Nenhuma auditoria registrada"
+              : `${overview.audits.done} de ${overview.audits.total} contratos auditados`}
             rows={[
               {
                 label: "Contratos OpenAPI auditados",
@@ -381,7 +407,12 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             {data.modules.length} módulos
           </span>
         </div>
-        <div className="analytics-modules-grid">
+        {data.modules.length === 0 ? (
+          <div className="analytics-empty" role="status">
+            <BookMarked size={18} aria-hidden="true" />
+            <p>Esta formação ainda não possui módulos publicados.</p>
+          </div>
+        ) : <div className="analytics-modules-grid">
           {data.modules.map((module) => {
             const isCompleted =
               module.total > 0 && module.completed === module.total;
@@ -419,7 +450,7 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
               </article>
             );
           })}
-        </div>
+        </div>}
       </section>
 
       <section

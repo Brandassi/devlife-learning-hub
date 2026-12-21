@@ -7291,10 +7291,16 @@ a.learning-path__card:hover {
   color: var(--text-quiet);
 }
 
+.pa-rows {
+  min-width: 0;
+  table-layout: fixed;
+}
+
 .pa-rows td {
-  width: 1%;
+  width: 80px;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
+  white-space: nowrap;
   text-align: right;
   white-space: nowrap;
 }
@@ -10712,6 +10718,18 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+.manager-hero__actions .btn {
+  min-height: 44px;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.manager-report-status {
+  flex-basis: 100%;
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .manager-hero__status {
@@ -16042,6 +16060,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   .incident-filter__button,
   .incident-filter__clear,
   .openapi-lab__contract,
+  .manager-hero__actions .btn,
   .plan-length__option,
   .journey-exec__focus .btn--primary,
   .metro-filter,

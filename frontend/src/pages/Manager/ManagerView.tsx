@@ -7,6 +7,7 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Download,
   Eye,
   EyeOff,
   FileCheck2,
@@ -30,8 +31,12 @@ import type { FormEvent } from "react";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
 import ProgressBar from "../../components/ui/ProgressBar";
-import { buildExecutiveReportData } from "../../services/reportExportService";
+import {
+  buildExecutiveReportData,
+  downloadExecutiveReport,
+} from "../../services/reportExportService";
 import type { ExecutiveReportData } from "../../services/reportExportService";
+import { getVideoStudySeconds } from "../../services/videoStudyTime";
 import ExecutiveReport from "./ExecutiveReport";
 import { GOVERNANCE_AUDITS_STORAGE_KEY } from "../../services/apiGovernanceService";
 import { loadGovernanceMetrics } from "../../services/governanceMetrics";
@@ -91,7 +96,7 @@ interface StudentProgressAnalytics {
   totalModules: number;
   currentLessonTitle: string;
   currentLessonModule: string;
-  exerciseMasteryPercent: number;
+  exerciseMasteryPercent: number | null;
   completedChallengesCount: number;
   totalAttemptedChallenges: number;
   modules: StudentModuleMetric[];
@@ -264,7 +269,7 @@ function computeStudentAnalytics(
 
   const exerciseMasteryPercent =
     totalAttemptedExercises === 0
-      ? 0
+      ? null
       : Math.round((totalCorrectExercises / totalAttemptedExercises) * 1000) / 10;
 
   const currentLessonTitle =
@@ -278,7 +283,7 @@ function computeStudentAnalytics(
     completedLessons >= totalLessons && totalLessons > 0
       ? "Todos os módulos finalizados"
       : activeConcept
-        ? `Módulo: ${areaTitleById.get(activeConcept.areaId) ?? activeConcept.areaId}`
+        ? `Módulo: ${areaTitleById.get(activeConcept.areaId) ?? "Área da trilha"}`
         : `Próxima: ${generatedConcepts[0]?.title ?? "Introdução"}`;
 
   return {
@@ -302,6 +307,7 @@ export default function ManagerView() {
   const [selectedUserId, setSelectedUserId] = useState<string>("");
   const [remoteProgress, setRemoteProgress] = useState<RemoteUserProgress | null>(null);
   const [loadingUsers, setLoadingUsers] = useState(true);
+  const [usersError, setUsersError] = useState<string | null>(null);
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
 
   // Sprint Feedback state
@@ -335,6 +341,7 @@ export default function ManagerView() {
   const [reportData, setReportData] = useState<ExecutiveReportData | null>(null);
   const [preparingReport, setPreparingReport] = useState(false);
   const [reportError, setReportError] = useState<string | null>(null);
+  const [reportStatus, setReportStatus] = useState("");
 
   function toggleModule(moduleId: string) {
     setExpandedModules((prev) => ({ ...prev, [moduleId]: !prev[moduleId] }));
@@ -363,6 +370,7 @@ export default function ManagerView() {
       })
       .catch(() => {
         if (active) {
+          setUsersError("Não foi possível carregar a lista de colaboradores. Tente novamente mais tarde.");
           setLoadingUsers(false);
         }
       });
@@ -556,37 +564,59 @@ export default function ManagerView() {
     }
   }
 
+  async function buildSelectedReport(): Promise<ExecutiveReportData> {
+    return buildExecutiveReportData(selectedUser?.id ?? session.userId, {
+      currentUserId: session.userId,
+      collaboratorName,
+      courseTitle: activeCourse.title,
+      trail: {
+        progressPercent: analytics.progressPercent,
+        completedLessons: analytics.completedLessons,
+        totalLessons: analytics.totalLessons,
+        completedModules: analytics.completedModules,
+        totalModules: analytics.totalModules,
+        exerciseMasteryPercent: analytics.exerciseMasteryPercent,
+        modules: analytics.modules.map((module) => ({
+          id: module.id,
+          title: module.title,
+          completed: module.completed,
+          total: module.total,
+          percent: module.percent,
+        })),
+      },
+      fetchVideoSeconds: () => getVideoStudySeconds(generatedConcepts.map(({ id }) => id)),
+    });
+  }
+
   async function handlePrintReport() {
     setReportError(null);
+    setReportStatus("");
     setPreparingReport(true);
     try {
-      const data = await buildExecutiveReportData(selectedUser?.id ?? session.userId, {
-        currentUserId: session.userId,
-        collaboratorName,
-        collaboratorEmail: collaboratorEmail || undefined,
-        courseTitle: activeCourse.title,
-        trail: {
-          progressPercent: analytics.progressPercent,
-          completedLessons: analytics.completedLessons,
-          totalLessons: analytics.totalLessons,
-          completedModules: analytics.completedModules,
-          totalModules: analytics.totalModules,
-          exerciseMasteryPercent: analytics.exerciseMasteryPercent,
-          modules: analytics.modules.map((module) => ({
-            id: module.id,
-            title: module.title,
-            completed: module.completed,
-            total: module.total,
-            percent: module.percent,
-          })),
-        },
-      });
+      const data = await buildSelectedReport();
       // The report must be in the DOM before the print dialog opens.
       flushSync(() => setReportData(data));
       window.print();
+      setReportStatus("Relatório executivo enviado à janela de impressão.");
     } catch (error) {
       console.error("[devlife] Falha ao preparar o relatório executivo:", error);
       setReportError("Não foi possível preparar o relatório executivo. Tente novamente.");
+    } finally {
+      setPreparingReport(false);
+    }
+  }
+
+  async function handleExportReport(format: "csv" | "json") {
+    setReportError(null);
+    setReportStatus("");
+    setPreparingReport(true);
+    try {
+      const data = await buildSelectedReport();
+      downloadExecutiveReport(data, format);
+      setReportStatus(`Relatório ${format.toUpperCase()} exportado. Dados de contato e textos confidenciais de alinhamento não são incluídos.`);
+    } catch (error) {
+      console.error(`[devlife] Falha ao exportar relatório ${format}:`, error);
+      setReportError(`Não foi possível exportar o relatório ${format.toUpperCase()}. Tente novamente.`);
     } finally {
       setPreparingReport(false);
     }
@@ -614,10 +644,12 @@ export default function ManagerView() {
     maximumFractionDigits: 1,
   });
 
-  const masteryFormatted = analytics.exerciseMasteryPercent.toLocaleString("pt-BR", {
-    minimumFractionDigits: analytics.exerciseMasteryPercent % 1 === 0 ? 0 : 1,
-    maximumFractionDigits: 1,
-  });
+  const masteryFormatted = analytics.exerciseMasteryPercent === null
+    ? null
+    : analytics.exerciseMasteryPercent.toLocaleString("pt-BR", {
+        minimumFractionDigits: analytics.exerciseMasteryPercent % 1 === 0 ? 0 : 1,
+        maximumFractionDigits: 1,
+      });
 
   const trainingStatus =
     analytics.progressPercent >= 100
@@ -635,8 +667,10 @@ export default function ManagerView() {
     },
     {
       label: "Maturidade em Code Review & Boas Práticas",
-      value: `${masteryFormatted}% de assertividade`,
-      detail: `${analytics.completedChallengesCount} de ${analytics.totalAttemptedChallenges} cenários de PR analisados com sucesso`,
+      value: masteryFormatted === null ? "Sem tentativas" : `${masteryFormatted}% de assertividade`,
+      detail: analytics.totalAttemptedChallenges === 0
+        ? "Nenhum cenário de PR respondido até o momento"
+        : `${analytics.completedChallengesCount} de ${analytics.totalAttemptedChallenges} cenários de PR analisados com sucesso`,
       icon: Target,
     },
     {
@@ -713,6 +747,12 @@ export default function ManagerView() {
             </select>
           </div>
         </section>
+        {usersError && <p className="auth-form__error" role="alert">{usersError}</p>}
+        {!loadingUsers && !usersError && users.length === 0 && (
+          <p className="analytics-empty" role="status">
+            Nenhum colaborador foi encontrado para acompanhamento. Atualize a lista ou consulte o administrador.
+          </p>
+        )}
 
         <section className="manager-hero" aria-label="Identificação do colaborador e trilha ativa">
           <div className="manager-hero__top">
@@ -766,7 +806,26 @@ export default function ManagerView() {
                 <Printer size={16} strokeWidth={1.8} aria-hidden="true" />
                 {preparingReport ? "Preparando relatório…" : "Imprimir Relatório Executivo (PDF)"}
               </Button>
+              <Button
+                variant="neutral"
+                onClick={() => void handleExportReport("csv")}
+                disabled={preparingReport}
+                className="manager-report-export-btn"
+              >
+                <Download size={16} aria-hidden="true" />
+                Exportar CSV
+              </Button>
+              <Button
+                variant="neutral"
+                onClick={() => void handleExportReport("json")}
+                disabled={preparingReport}
+                className="manager-report-export-btn"
+              >
+                <Download size={16} aria-hidden="true" />
+                Exportar JSON
+              </Button>
               {reportError && <p className="daily-incident__error" role="alert">{reportError}</p>}
+              {reportStatus && <p className="manager-report-status" role="status" aria-live="polite">{reportStatus}</p>}
             </div>
           </div>
 

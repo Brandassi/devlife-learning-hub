@@ -74,7 +74,9 @@ yesterday (`effectiveStreak` in `incidentLabService.ts`). `last_date_utc` may no
   (`devlife.governance_sync_pending.v1`), the tombstone handling and one sync at a time per channel. What is sent is always the whole set the device holds, so a failed sync is healed by
   the next one; a failure is never shown to the learner.
 - `incidentLabService.ts`, `apiGovernanceService.ts`: keep the existing keys
-  (`devlife.incident_lab.v1`, `devlife.governance_audits.v1`) and send after each action.
+  (`devlife.incident_lab.v1`, `devlife.governance_audits.v1`) and send after each action. Audits of contracts pasted
+  into the OpenAPI lab keep only the result summary in `devlife.openapi_audit_history.v1`; the contract text is never
+  stored or sent, and the browser ownership binding moves that history aside when the signed-in user changes.
 - `engineeringActivityService.ts` records linter execution and first incident results; these are historical achievements,
   not the current draft. First incident results are recorded from this version;
   for older records only single-attempt diagnoses reveal the first result, so the accuracy covers known first attempts.

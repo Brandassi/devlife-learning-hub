@@ -63,6 +63,10 @@ html[data-theme-preview="bahia-corporate"] .openapi-yaml__number { color: #aab8c
 html[data-theme-preview="bahia-corporate"] .openapi-yaml__key { color: #9bd6ff; }
 html[data-theme-preview="bahia-corporate"] .openapi-yaml__value { color: #bcebb2; }
 html[data-theme-preview="bahia-corporate"] .openapi-yaml__finding { color: #ffdbd3; }
+html[data-theme-preview="bahia-corporate"] .openapi-audit-finding__level--error { color: #B10F1B; background: #FCE8EA; }
+html[data-theme-preview="bahia-corporate"] .openapi-audit-finding__level--warning { color: #7C4A03; background: #FFF4D6; }
+html[data-theme-preview="bahia-corporate"] .openapi-audit-finding__level--good-practice { color: #166534; background: #E8F5EC; }
+html[data-theme-preview="bahia-corporate"] .openapi-audit-finding pre { background: #101218; color: #e2e8f0; }
 
 /* Soft, short shadows: the dark theme's deep ones are what make a light page look heavy. */
 html[data-theme-preview="bahia-corporate"] .sidebar {

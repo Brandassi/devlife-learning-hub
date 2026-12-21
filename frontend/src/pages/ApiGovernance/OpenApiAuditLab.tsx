@@ -1,15 +1,18 @@
 import { CheckCircle2, FileCode2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import Button from "../../components/ui/Button";
 import { triggerLessonConfetti } from "../../services/celebrationService";
 import {
   API_GOVERNANCE_CONTRACTS, buildContractAuditReport, evaluateGovernanceAudit, GOVERNANCE_AUDITS_STORAGE_KEY,
-  GOVERNANCE_RULES, lintGovernanceContract, loadAuditedContracts, recordSuccessfulAudit,
+  GOVERNANCE_RULES, OPENAPI_AUDIT_HISTORY_KEY, auditOpenApiSource, lintGovernanceContract,
+  loadAuditedContracts, loadOpenApiAuditHistory, recordOpenApiAuditHistory, recordSuccessfulAudit,
   subscribeToAuditedContracts,
 } from "../../services/apiGovernanceService";
-import type { GovernanceAnswers, GovernanceDecision, StoredContractAudit } from "../../services/apiGovernanceService";
+import type {
+  GovernanceAnswers, GovernanceDecision, OpenApiAuditResult, StoredContractAudit, StoredOpenApiAudit,
+} from "../../services/apiGovernanceService";
 import { recordEngineeringActivities } from "../../services/engineeringActivityService";
 
 const CONTRACT_PAGE_SIZE = 4;
@@ -48,6 +51,26 @@ function YamlText({ line }: { line: string }) {
   return match ? <>{match[1]}<span className="openapi-yaml__key">{match[2]}</span>{match[3]}<span className="openapi-yaml__value">{match[4]}</span></> : <>{line}</>;
 }
 
+function auditLevelLabel(level: string): string {
+  if (level === "error") return "Erro";
+  if (level === "warning") return "Aviso";
+  return "Boa prática";
+}
+
+function countLabel(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function auditCountSummary(errors: number, warnings: number): string {
+  return `${countLabel(errors, "erro", "erros")} · ${countLabel(warnings, "aviso", "avisos")}`;
+}
+
+function auditHistoryStatusLabel(audit: StoredOpenApiAudit): string {
+  if (audit.status === "invalid-syntax") return "Sintaxe inválida";
+  if (audit.status === "invalid-contract") return "Contrato incompleto";
+  return audit.score === 100 ? "100% aprovado" : `${audit.score}% conforme`;
+}
+
 export default function OpenApiAuditLab() {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("q") ?? "";
@@ -71,6 +94,11 @@ export default function OpenApiAuditLab() {
   const { answers, decision, linterRun, saveError } = auditForms[contract.id] ?? INITIAL_AUDIT_FORM;
   const [attempts, setAttempts] = useState<Record<string, number>>({});
   const [audits, setAudits] = useState<Record<string, StoredContractAudit>>(loadAuditedContracts);
+  const [customSource, setCustomSource] = useState("");
+  const [customResult, setCustomResult] = useState<OpenApiAuditResult | null>(null);
+  const [customHistory, setCustomHistory] = useState(loadOpenApiAuditHistory);
+  const [customSaveError, setCustomSaveError] = useState("");
+  const customResultRef = useRef<HTMLDivElement>(null);
   const [openYamlFor, setOpenYamlFor] = useState<string | null>(null);
   const [openChecklistFor, setOpenChecklistFor] = useState<string | null>(null);
   const evaluation = decision ? evaluateGovernanceAudit(contract, answers, decision) : null;
@@ -94,11 +122,19 @@ export default function OpenApiAuditLab() {
 
   useEffect(() => {
     const refresh = () => setAudits(loadAuditedContracts());
+    const refreshCustomHistory = () => setCustomHistory(loadOpenApiAuditHistory());
     const unsubscribe = subscribeToAuditedContracts(refresh);
-    const storage = (event: StorageEvent) => { if (event.key === GOVERNANCE_AUDITS_STORAGE_KEY || event.key === null) refresh(); };
+    const storage = (event: StorageEvent) => {
+      if (event.key === GOVERNANCE_AUDITS_STORAGE_KEY || event.key === null) refresh();
+      if (event.key === OPENAPI_AUDIT_HISTORY_KEY || event.key === null) refreshCustomHistory();
+    };
     window.addEventListener("storage", storage);
     return () => { unsubscribe(); window.removeEventListener("storage", storage); };
   }, []);
+
+  useEffect(() => {
+    if (customResult) customResultRef.current?.focus();
+  }, [customResult]);
 
   function selectContract(id: string) {
     updateSearchParams((next) => {
@@ -131,6 +167,29 @@ export default function OpenApiAuditLab() {
       updateAuditForm({ saveError: "O linter foi executado, mas não foi possível registrar a atividade." });
     }
   }
+  function runCustomAudit() {
+    const result = auditOpenApiSource(customSource);
+    setCustomResult(result);
+    setCustomSaveError("");
+    if (result.status === "empty") return;
+    try {
+      recordOpenApiAuditHistory(result);
+      setCustomHistory(loadOpenApiAuditHistory());
+    } catch (error) {
+      console.error("[devlife] Falha ao salvar o histórico da auditoria OpenAPI:", error);
+      setCustomSaveError("A auditoria foi executada, mas não foi possível salvar o histórico neste navegador.");
+    }
+  }
+  function loadExample() {
+    setCustomSource(contract.yaml);
+    setCustomResult(null);
+    setCustomSaveError("");
+  }
+  function resetCustomAudit() {
+    setCustomSource("");
+    setCustomResult(null);
+    setCustomSaveError("");
+  }
   function submitAudit(choice: GovernanceDecision) {
     const result = evaluateGovernanceAudit(contract, answers, choice);
     updateAuditForm({ decision: choice });
@@ -152,8 +211,75 @@ export default function OpenApiAuditLab() {
   return <section className="openapi-lab" aria-labelledby="openapi-lab-title">
     <header className="openapi-lab__intro">
       <h2 id="openapi-lab-title">Central de Auditoria OpenAPI</h2>
-      <p>Inspecione o YAML e pratique as regras de governança. O linter é uma simulação didática das anotações do catálogo, não uma execução real do Spectral.</p>
+      <p>Cole um contrato OpenAPI em YAML ou JSON para verificar sintaxe e governança. O catálogo abaixo mantém a prática guiada por regras.</p>
     </header>
+    <section className="openapi-lab__custom" aria-labelledby="openapi-custom-title">
+      <div>
+        <h3 id="openapi-custom-title">Auditar um contrato</h3>
+        <p id="openapi-custom-help">O contrato colado é analisado neste navegador e não é enviado ao servidor nem guardado no histórico.</p>
+      </div>
+      <label className="openapi-lab__source-label" htmlFor="openapi-custom-source">Contrato OpenAPI (YAML ou JSON)</label>
+      <textarea
+        id="openapi-custom-source"
+        className="openapi-lab__source"
+        value={customSource}
+        onChange={(event) => { setCustomSource(event.target.value); setCustomResult(null); setCustomSaveError(""); }}
+        placeholder={'openapi: "3.1.0"\ninfo:\n  title: Minha API\n  version: "1.0.0"\npaths: {}'}
+        rows={12}
+        spellCheck={false}
+        aria-describedby="openapi-custom-help"
+      />
+      <div className="openapi-lab__custom-actions">
+        <Button type="button" variant="neutral" onClick={loadExample}>Carregar exemplo</Button>
+        <Button type="button" variant="neutral" onClick={resetCustomAudit}>Limpar</Button>
+        <Button type="button" variant="primary" onClick={runCustomAudit}>Auditar contrato</Button>
+      </div>
+      {customSaveError && <p className="openapi-lab__save-error" role="alert">{customSaveError}</p>}
+      {customResult && <div
+        ref={customResultRef}
+        className="openapi-audit-result"
+        role="status"
+        tabIndex={-1}
+        aria-labelledby="openapi-result-title"
+      >
+        <h4 id="openapi-result-title">
+          {customResult.status === "empty"
+            ? "Contrato vazio"
+            : customResult.status === "audited" && customResult.score === 100
+              ? "Contrato 100% aprovado"
+              : customResult.status === "audited"
+                ? "Auditoria concluída"
+                : customResult.status === "invalid-syntax"
+                  ? "Sintaxe inválida"
+                  : "Contrato OpenAPI incompleto"}
+        </h4>
+        {customResult.status === "empty" ? <p>{customResult.message}</p> : <>
+          <p>{customResult.title} · {customResult.score}% de conformidade · {auditCountSummary(customResult.errors, customResult.warnings)} · {countLabel(customResult.successes, "boa prática", "boas práticas")}.</p>
+          {customResult.message && customResult.status !== "audited" && <p className="openapi-audit-result__message">{customResult.message}</p>}
+          <ul className="openapi-audit-findings">
+            {customResult.findings.map((finding) => <li className="openapi-audit-finding" key={finding.id}>
+              <span className={`openapi-audit-finding__level openapi-audit-finding__level--${finding.level}`}>{auditLevelLabel(finding.level)}</span>
+              <strong>{finding.title}</strong>
+              <p><strong>O que:</strong> {finding.what}</p>
+              <p><strong>Por que importa:</strong> {finding.why}</p>
+              <p><strong>Como corrigir:</strong> {finding.how}</p>
+              {finding.example && <pre tabIndex={0} aria-label={`Exemplo de correção: ${finding.title}`}><code>{finding.example}</code></pre>}
+            </li>)}
+          </ul>
+        </>}
+      </div>}
+      <section className="openapi-audit-history" aria-labelledby="openapi-history-title">
+        <h4 id="openapi-history-title">Histórico recente</h4>
+        <p>Até 20 resultados neste navegador, separados por conta. O conteúdo dos contratos não é armazenado.</p>
+        {customHistory.length === 0
+          ? <p role="status">Nenhuma auditoria de contrato colado ainda.</p>
+          : <ol>{customHistory.map((item, index) => <li key={`${item.auditedAt}-${index}`}>
+            <strong>{item.contractTitle}</strong>
+            <span>{auditHistoryStatusLabel(item)} · {auditCountSummary(item.errors, item.warnings)}</span>
+            <time dateTime={item.auditedAt}>{new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" }).format(new Date(item.auditedAt))}</time>
+          </li>)}</ol>}
+      </section>
+    </section>
     <div className="openapi-lab__layout">
       <aside className="openapi-lab__catalog" aria-label="Catálogo de contratos">
         <h3>Índice de contratos ({matchingContracts.length})</h3>

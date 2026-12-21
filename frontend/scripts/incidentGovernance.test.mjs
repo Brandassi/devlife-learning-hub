@@ -43,11 +43,7 @@ async function sourceFiles(directory) {
 }
 
 test("the API governance page, navigation and command search contain no removed-platform references", async () => {
-  const files = [
-    ...(await sourceFiles("pages/ApiGovernance")),
-    ...(await sourceFiles("components/navigation")),
-    ...(await sourceFiles("platform/experience")),
-  ];
+  const files = await sourceFiles("");
   const removedTerms = [
     "Plataforma Interna",
     "InternalPlatform",

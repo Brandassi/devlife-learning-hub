@@ -1,4 +1,5 @@
 import contracts from "../data/openapiContracts.json";
+import { parseDocument } from "yaml";
 import {
   dropClearedRecords,
   getPendingRemovals,
@@ -72,6 +73,273 @@ export function lintGovernanceContract(contract: ApiGovernanceContract) {
   return { findings, errors, warnings: 0, successes: findings.length - errors, score: Math.round((findings.length - errors) / findings.length * 100) };
 }
 
+export type OpenApiFindingLevel = "error" | "warning" | "good-practice";
+
+export interface OpenApiAuditFinding {
+  id: string;
+  title: string;
+  level: OpenApiFindingLevel;
+  compliant: boolean;
+  what: string;
+  why: string;
+  how: string;
+  example?: string;
+}
+
+export type OpenApiAuditStatus = "empty" | "invalid-syntax" | "invalid-contract" | "audited";
+
+export interface OpenApiAuditResult {
+  status: OpenApiAuditStatus;
+  title: string;
+  message?: string;
+  findings: OpenApiAuditFinding[];
+  errors: number;
+  warnings: number;
+  successes: number;
+  score: number;
+}
+
+const OPENAPI_METHODS = new Set(["get", "put", "post", "delete", "options", "head", "patch", "trace"]);
+const VERB_PATH_SEGMENT = /^(?:search|find|create|update|delete|remove|list|fetch|get|set|process|run|execute|validate|send|generate|cancel|approve|reject)(?:[-_A-Z]|$)/i;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function auditFinding(
+  id: string,
+  title: string,
+  compliant: boolean,
+  level: OpenApiFindingLevel,
+  what: string,
+  why: string,
+  how: string,
+  example?: string,
+): OpenApiAuditFinding {
+  return { id, title, level: compliant ? "good-practice" : level, compliant, what, why, how, ...(example ? { example } : {}) };
+}
+
+function summarizeOpenApiAudit(
+  status: OpenApiAuditStatus,
+  title: string,
+  findings: OpenApiAuditFinding[],
+  message?: string,
+): OpenApiAuditResult {
+  const errors = findings.filter((finding) => !finding.compliant && finding.level === "error").length;
+  const warnings = findings.filter((finding) => !finding.compliant && finding.level === "warning").length;
+  const successes = findings.filter((finding) => finding.compliant).length;
+  return {
+    status,
+    title,
+    ...(message ? { message } : {}),
+    findings,
+    errors,
+    warnings,
+    successes,
+    score: findings.length === 0 ? 0 : Math.round((successes / findings.length) * 100),
+  };
+}
+
+function invalidOpenApiResult(
+  status: "invalid-syntax" | "invalid-contract",
+  title: string,
+  message: string,
+  guidance?: { why: string; how: string },
+): OpenApiAuditResult {
+  const syntax = status === "invalid-syntax";
+  return summarizeOpenApiAudit(status, title, [{
+    id: syntax ? "syntax" : "structure",
+    title: syntax ? "Sintaxe inválida" : "Contrato OpenAPI incompleto",
+    level: "error",
+    compliant: false,
+    what: message,
+    why: guidance?.why ?? (syntax
+      ? "O parser não consegue ler o documento; sem uma estrutura válida, nenhuma regra de governança pode ser verificada."
+      : "O documento precisa declarar a versão OpenAPI 3.x, informações do serviço e um objeto de caminhos antes da auditoria."),
+    how: guidance?.how ?? (syntax
+      ? "Corrija a linha e a coluna indicadas, valide a indentação YAML ou os separadores JSON e execute a auditoria novamente."
+      : "Inclua `openapi`, `info.title`, `info.version` e `paths` no documento."),
+    example: syntax ? undefined : 'openapi: "3.1.0"\ninfo: { title: Catálogo, version: "1.0.0" }\npaths: {}',
+  }], message);
+}
+
+function operationEntries(paths: Record<string, unknown>): Array<{
+  path: string;
+  pathItem: Record<string, unknown>;
+  operation: Record<string, unknown>;
+}> {
+  const entries: Array<{ path: string; pathItem: Record<string, unknown>; operation: Record<string, unknown> }> = [];
+  for (const [path, rawPathItem] of Object.entries(paths)) {
+    if (!isRecord(rawPathItem)) continue;
+    for (const [method, rawOperation] of Object.entries(rawPathItem)) {
+      if (OPENAPI_METHODS.has(method.toLowerCase()) && isRecord(rawOperation)) {
+        entries.push({ path, pathItem: rawPathItem, operation: rawOperation });
+      }
+    }
+  }
+  return entries;
+}
+
+function hasCorrelationHeader(
+  parameters: unknown,
+  securitySchemes: Record<string, unknown>,
+): boolean {
+  if (!Array.isArray(parameters)) return false;
+  return parameters.some((parameter) => {
+    if (!isRecord(parameter)) return false;
+    if (typeof parameter.$ref === "string") {
+      const name = parameter.$ref.match(/^#\/components\/parameters\/(.+)$/)?.[1];
+      const resolved = name ? securitySchemes[name] : null;
+      return isRecord(resolved) && resolved.in === "header" &&
+        typeof resolved.name === "string" && resolved.name.toLowerCase() === "x-correlation-id";
+    }
+    return parameter.in === "header" &&
+      typeof parameter.name === "string" && parameter.name.toLowerCase() === "x-correlation-id";
+  });
+}
+
+function hasProblemDetails(response: unknown): boolean {
+  if (!isRecord(response) || !isRecord(response.content)) return false;
+  const problem = response.content["application/problem+json"];
+  if (!isRecord(problem) || !isRecord(problem.schema)) return false;
+  const properties = problem.schema.properties;
+  return isRecord(properties) && ["type", "title", "status", "detail"].every((key) => key in properties);
+}
+
+function operationUsesBearerSecurity(
+  operation: Record<string, unknown>,
+  rootSecurity: unknown,
+  schemes: Record<string, unknown>,
+): boolean {
+  const requirements = operation.security === undefined ? rootSecurity : operation.security;
+  if (!Array.isArray(requirements) || requirements.length === 0) return false;
+  const bearerNames = new Set(Object.entries(schemes)
+    .filter(([, scheme]) => isRecord(scheme) && scheme.type === "http" && scheme.scheme === "bearer")
+    .map(([name]) => name));
+  return requirements.every((requirement) =>
+    isRecord(requirement) && Object.keys(requirement).some((name) => bearerNames.has(name)),
+  );
+}
+
+export function auditOpenApiSource(source: string): OpenApiAuditResult {
+  if (source.trim() === "") {
+    return summarizeOpenApiAudit("empty", "Contrato colado", [], "Cole um contrato OpenAPI em YAML ou JSON para iniciar.");
+  }
+  if (source.length > 1_000_000) {
+    return invalidOpenApiResult(
+      "invalid-contract",
+      "Contrato colado",
+      "O documento excede o limite de 1 MB.",
+      {
+        why: "Limitar o tamanho evita uma análise excessivamente demorada no navegador.",
+        how: "Reduza o documento para menos de 1 MB e execute a auditoria novamente.",
+      },
+    );
+  }
+
+  let document;
+  let parsed: unknown;
+  try {
+    document = parseDocument(source, { prettyErrors: true, uniqueKeys: true, strict: true });
+    if (document.errors.length > 0) {
+      return invalidOpenApiResult("invalid-syntax", "Contrato colado", document.errors[0].message);
+    }
+    parsed = document.toJS({ maxAliasCount: 0 });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Não foi possível interpretar o documento.";
+    return invalidOpenApiResult("invalid-syntax", "Contrato colado", message);
+  }
+
+  const root = isRecord(parsed) ? parsed : null;
+  const info = root && isRecord(root.info) ? root.info : null;
+  const title = typeof info?.title === "string" && info.title.trim() ? info.title.trim() : "Contrato colado";
+  const paths = root && isRecord(root.paths) ? root.paths : null;
+  if (
+    !root ||
+    typeof root.openapi !== "string" ||
+    !/^3\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(root.openapi) ||
+    !info ||
+    typeof info.title !== "string" ||
+    typeof info.version !== "string" ||
+    !paths
+  ) {
+    return invalidOpenApiResult("invalid-contract", title, "O documento não contém uma estrutura OpenAPI 3.x completa.");
+  }
+
+  const operations = operationEntries(paths);
+  const pathKeys = Object.keys(paths);
+  const unversionedPath = pathKeys.find((path) => !/(?:^|\/)v\d+(?:\/|$)/i.test(path));
+  const serverUrls = Array.isArray(root.servers)
+    ? root.servers.flatMap((server) => isRecord(server) && typeof server.url === "string" ? [server.url] : [])
+    : [];
+  const versionedServer = serverUrls.some((url) => /(?:^|\/)v\d+(?:\/|$)/i.test(url));
+  const badPath = pathKeys.find((path) => path.split("/").some((segment) => VERB_PATH_SEGMENT.test(segment)));
+  const components = isRecord(root.components) ? root.components : {};
+  const parameterComponents = isRecord(components.parameters) ? components.parameters : {};
+  const schemes = isRecord(components.securitySchemes) ? components.securitySchemes : {};
+  const missingCorrelation = operations.some(({ pathItem, operation }) =>
+    !hasCorrelationHeader(
+      [
+        ...(Array.isArray(pathItem.parameters) ? pathItem.parameters : []),
+        ...(Array.isArray(operation.parameters) ? operation.parameters : []),
+      ],
+      parameterComponents,
+    ),
+  );
+  const missingProblemDetails = operations.some(({ operation }) => {
+    const responses = isRecord(operation.responses) ? operation.responses : {};
+    const clientErrors = Object.entries(responses).filter(([code]) => /^4\d\d$/.test(code));
+    return clientErrors.length === 0 || clientErrors.some(([, response]) => !hasProblemDetails(response));
+  });
+  const missingSecurity = operations.some(({ operation }) =>
+    !operationUsesBearerSecurity(operation, root.security, schemes),
+  );
+  const restCompliant = !badPath && operations.length > 0;
+  const versionCompliant = pathKeys.length > 0 && (!unversionedPath || versionedServer);
+  const correlationCompliant = operations.length > 0 && !missingCorrelation;
+  const problemCompliant = operations.length > 0 && !missingProblemDetails;
+  const securityCompliant = operations.length > 0 && !missingSecurity;
+  const findings = [
+    auditFinding(
+      "rest", "Caminhos REST", restCompliant, "error",
+      badPath ? `O caminho "${badPath}" contém um verbo de ação.` : restCompliant ? "Os caminhos representam recursos e usam métodos HTTP para as ações." : "O contrato não declara operações HTTP para avaliar.",
+      "Nomes de recursos mantêm a API previsível e permitem que os métodos HTTP expressem a ação.",
+      "Use substantivos no caminho e reserve a ação para GET, POST, PUT, PATCH ou DELETE.",
+      badPath ? `${badPath} → /v1/produtos (GET)` : undefined,
+    ),
+    auditFinding(
+      "versioning", "Versionamento", versionCompliant, "error",
+      versionCompliant ? "A versão da API está identificada no caminho ou na URL do servidor." : `O caminho "${unversionedPath ?? "(sem caminho)"}" não identifica uma versão da API.`,
+      "Uma versão explícita permite evoluir contratos sem quebrar clientes existentes.",
+      "Inclua `/v1` na URL-base do servidor ou em cada caminho.",
+      'servers:\n  - url: /api/v1',
+    ),
+    auditFinding(
+      "correlation", "Rastreabilidade", correlationCompliant, "warning",
+      correlationCompliant ? "Todas as operações documentam o header X-Correlation-Id." : "Uma ou mais operações não documentam o header X-Correlation-Id.",
+      "O identificador permite relacionar uma chamada às entradas de log e investigar falhas distribuídas.",
+      "Declare `X-Correlation-Id` como parâmetro de header nas operações ou em cada caminho.",
+      'parameters:\n  - name: X-Correlation-Id\n    in: header\n    required: false\n    schema: { type: string }',
+    ),
+    auditFinding(
+      "problemDetails", "Formato de erros", problemCompliant, "warning",
+      problemCompliant ? "As respostas 4xx usam application/problem+json com os campos essenciais." : "Uma ou mais operações não documentam respostas 4xx com application/problem+json e os campos type, title, status e detail.",
+      "Um formato consistente ajuda clientes a interpretar e apresentar erros sem depender de mensagens específicas.",
+      "Documente uma resposta 4xx com media type application/problem+json e os quatro campos essenciais.",
+      'content:\n  application/problem+json:\n    schema:\n      properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string } }',
+    ),
+    auditFinding(
+      "security", "Autenticação", securityCompliant, "error",
+      securityCompliant ? "Todas as operações exigem um esquema HTTP Bearer documentado." : "Uma ou mais operações não exigem um esquema HTTP Bearer documentado.",
+      "Sem autenticação declarada, ferramentas e consumidores não conseguem identificar quais chamadas são protegidas.",
+      "Declare um esquema `http` com `scheme: bearer` em components.securitySchemes e aplique-o globalmente ou por operação.",
+      'components:\n  securitySchemes:\n    bearerAuth: { type: http, scheme: bearer }\nsecurity:\n  - bearerAuth: []',
+    ),
+  ];
+
+  return summarizeOpenApiAudit("audited", title, findings);
+}
+
 export function getGovernanceComplianceScore(contract: ApiGovernanceContract): number {
   return lintGovernanceContract(contract).score;
 }
@@ -125,6 +393,8 @@ export function evaluateGovernanceAudit(
 // liderança ver as métricas de qualquer dispositivo. Ver governanceSync.ts.
 
 export const GOVERNANCE_AUDITS_STORAGE_KEY = "devlife.governance_audits.v1";
+export const OPENAPI_AUDIT_HISTORY_KEY = "devlife.openapi_audit_history.v1";
+const OPENAPI_AUDIT_HISTORY_LIMIT = 20;
 const auditListeners = new Set<() => void>();
 
 export function subscribeToAuditedContracts(listener: () => void): () => void {
@@ -140,6 +410,51 @@ export interface StoredContractAudit {
   contractId: string;
   auditedAt: string;
   attempts: number;
+}
+
+export interface StoredOpenApiAudit {
+  contractTitle: string;
+  auditedAt: string;
+  status: Exclude<OpenApiAuditStatus, "empty">;
+  errors: number;
+  warnings: number;
+  successes: number;
+  score: number;
+}
+
+export function loadOpenApiAuditHistory(): StoredOpenApiAudit[] {
+  if (typeof window === "undefined" || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(OPENAPI_AUDIT_HISTORY_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((entry): entry is StoredOpenApiAudit =>
+      isRecord(entry) &&
+      typeof entry.contractTitle === "string" &&
+      typeof entry.auditedAt === "string" &&
+      !Number.isNaN(Date.parse(entry.auditedAt)) &&
+      (entry.status === "invalid-syntax" || entry.status === "invalid-contract" || entry.status === "audited") &&
+      [entry.errors, entry.warnings, entry.successes, entry.score].every((value) => Number.isSafeInteger(value) && Number(value) >= 0),
+    ).slice(0, OPENAPI_AUDIT_HISTORY_LIMIT) as StoredOpenApiAudit[];
+  } catch (error) {
+    console.error("[devlife] Não foi possível ler o histórico da auditoria OpenAPI:", error);
+    return [];
+  }
+}
+
+export function recordOpenApiAuditHistory(result: OpenApiAuditResult, date = new Date()): void {
+  if (result.status === "empty") return;
+  const history: StoredOpenApiAudit[] = [{
+    contractTitle: result.title,
+    auditedAt: date.toISOString(),
+    status: result.status,
+    errors: result.errors,
+    warnings: result.warnings,
+    successes: result.successes,
+    score: result.score,
+  }, ...loadOpenApiAuditHistory()].slice(0, OPENAPI_AUDIT_HISTORY_LIMIT);
+  window.localStorage.setItem(OPENAPI_AUDIT_HISTORY_KEY, JSON.stringify(history));
+  notifyAuditedContracts();
 }
 
 // Só valem auditorias de contratos do catálogo, com data válida.

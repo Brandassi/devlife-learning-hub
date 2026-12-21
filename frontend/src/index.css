@@ -13161,6 +13161,15 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: var(--console-muted);
 }
 
+.java-console__notice {
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--console-line);
+  color: var(--console-ink);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
 @media (max-width: 520px) {
   .java-console__button span {
     display: none;
@@ -13169,6 +13178,10 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   .java-console__button {
     width: 32px;
     padding: 0;
+  }
+
+  .playbook-reading-guide {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -14342,6 +14355,126 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: #F5F5F7;
   font-size: 15px;
   font-weight: 700;
+}
+
+.playbook-section__heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playbook-anchor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playbook-anchor-link,
+.playbook-anchor-copy {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 9px;
+  background: var(--surface-field);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.playbook-anchor-link:hover,
+.playbook-anchor-copy:hover {
+  border-color: var(--accent);
+  background: var(--surface-quiet);
+}
+
+.playbook-anchor-link:focus-visible,
+.playbook-anchor-copy:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.playbook-anchor-status,
+.playbook-anchor-error {
+  flex-basis: 100%;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.playbook-anchor-error {
+  color: var(--danger);
+}
+
+.playbook-chapter [id],
+.playbook-reference [id] {
+  scroll-margin-top: 84px;
+}
+
+.playbook-reading-guide {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playbook-reading-guide__item {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-field);
+  color: var(--text-primary);
+}
+
+.playbook-reading-guide__item h4,
+.playbook-reading-guide__item p {
+  margin: 0;
+}
+
+.playbook-reading-guide__item h4 {
+  color: var(--accent-soft);
+  font-size: 13px;
+}
+
+.playbook-reading-guide__item p {
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.playbook-reading-guide__item .accessible-code-block,
+.playbook-reading-guide__item pre {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.playbook-reading-guide__item pre {
+  max-height: 200px;
+  margin: 0;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .playbook-section__desc {

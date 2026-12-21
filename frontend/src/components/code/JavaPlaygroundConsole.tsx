@@ -37,14 +37,14 @@ export default function JavaPlaygroundConsole({ code, snippetId, onClose }: Java
   };
 
   return (
-    <section ref={rootRef} className="java-console" aria-label="Console de Execução Java (Simulado)">
+    <section ref={rootRef} className="java-console" aria-label="Saída simulada de Java">
       <header className="java-console__header">
         <Terminal size={15} aria-hidden="true" />
-        <h3 className="java-console__title">Console de Execução Java (Simulado)</h3>
+        <h3 className="java-console__title">Console didático (simulado)</h3>
         <div className="java-console__actions">
-          <button type="button" className="java-console__button java-console__button--run" onClick={run} aria-label="Executar novamente">
+          <button type="button" className="java-console__button java-console__button--run" onClick={run} aria-label="Simular saída novamente">
             <Play size={14} aria-hidden="true" />
-            <span>Executar</span>
+            <span>Simular saída</span>
           </button>
           <button type="button" className="java-console__button" onClick={() => setResult(null)} aria-label="Limpar console">
             <Eraser size={14} aria-hidden="true" />
@@ -67,6 +67,9 @@ export default function JavaPlaygroundConsole({ code, snippetId, onClose }: Java
       </header>
 
       <div id={bodyId} hidden={minimized}>
+        <p className="java-console__notice" role="note">
+          Saída simulada didática: não executa um ambiente real nem altera sistemas.
+        </p>
         <pre className="java-console__output" role="log" aria-live="polite" tabIndex={0} aria-label="Saída do console">
           {lines.length > 0 ? (
             lines.map((line, index) => (
@@ -77,7 +80,7 @@ export default function JavaPlaygroundConsole({ code, snippetId, onClose }: Java
             ))
           ) : (
             <span className="java-console__empty">
-              {result ? "(sem saída)" : "Console limpo. Use Executar para rodar o trecho de novo."}
+              {result ? "(sem saída)" : "Console limpo. Use Simular saída para ver a demonstração novamente."}
             </span>
           )}
         </pre>
@@ -88,7 +91,7 @@ export default function JavaPlaygroundConsole({ code, snippetId, onClose }: Java
             <span className={`java-console__badge ${result.hasError ? "java-console__badge--error" : "java-console__badge--ok"}`}>
               {result.hasError ? "EXIT CODE 1" : "COMPLETED (exit code 0)"}
             </span>
-            <span className="java-console__note">saída simulada</span>
+            <span className="java-console__note">Simulação didática · não executa ambiente real</span>
           </footer>
         ) : null}
       </div>

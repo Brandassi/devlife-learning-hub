@@ -298,7 +298,7 @@ export default function DrillCardsView() {
                     {consoleCardId !== card.id ? (
                       <button type="button" className="drill-cards-button drill-card-run" onClick={() => setConsoleCardId(card.id)}>
                         <Play size={15} aria-hidden="true" />
-                        Testar Execução no Console
+                        Simular saída
                       </button>
                     ) : null}
                     <MeetingBridgeButton label="Dúvida de 1:1" buildDraft={() => buildFlashcardDraft(card)} />

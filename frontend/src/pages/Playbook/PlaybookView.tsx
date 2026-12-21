@@ -1,17 +1,20 @@
 import {
   AlertTriangle,
   BookOpenCheck,
+  Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Copy,
   FileCode2,
   Flame,
   Lightbulb,
+  Link2,
   Lock,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
@@ -22,7 +25,12 @@ import Card from "../../components/ui/Card";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { paths } from "../../routes";
-import { GATEWAY_PLAYBOOK_CHAPTER, getPlaybookChaptersWithStatus } from "../../services/architecturePlaybookService";
+import {
+  GATEWAY_PLAYBOOK_CHAPTER,
+  PLAYBOOK_CHAPTERS,
+  getPlaybookChaptersWithStatus,
+  matchesPlaybookChapterQuery,
+} from "../../services/architecturePlaybookService";
 import { buildTrapDraft } from "../../services/studyNotesBridge";
 
 const PLAYBOOK_PAGE_SIZE = 4;
@@ -35,14 +43,133 @@ function normalizeSearch(value: string): string {
     .trim();
 }
 
+function slug(value: string): string {
+  return normalizeSearch(value)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+function SectionLinkActions({ label, href }: { label: string; href: string }) {
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+
+  async function copySectionLink() {
+    try {
+      if (!navigator.clipboard?.writeText) {
+        throw new Error("A área de transferência não está disponível.");
+      }
+
+      await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
+      setCopyState("copied");
+    } catch (error) {
+      console.error("[devlife] Não foi possível copiar o link da seção:", error);
+      setCopyState("error");
+    }
+  }
+
+  return (
+    <div className="playbook-anchor-actions">
+      <Link to={href} className="playbook-anchor-link">
+        <Link2 size={14} aria-hidden="true" />
+        Link da seção
+        <span className="visually-hidden">: {label}</span>
+      </Link>
+      <button type="button" className="playbook-anchor-copy" onClick={() => void copySectionLink()}>
+        {copyState === "copied" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        Copiar link da seção
+      </button>
+      {copyState === "copied" && <span className="playbook-anchor-status" role="status">Link copiado.</span>}
+      {copyState === "error" && <span className="playbook-anchor-error" role="alert">Não foi possível copiar o link. Use “Link da seção”.</span>}
+    </div>
+  );
+}
+
+function PlaybookReadingGuide({
+  chapter,
+  hrefFor,
+}: {
+  chapter: (typeof PLAYBOOK_CHAPTERS)[number];
+  hrefFor: (id: string) => string;
+}) {
+  const firstTrap = chapter.commonTraps[0];
+  const example = firstTrap?.goodExample ?? chapter.productionSnippet.code;
+  const expectedResult = firstTrap
+    ? `A recomendação evita a falha descrita: ${firstTrap.whatHappens}`
+    : "A regra indicada fica aplicada antes de levar a alteração para produção.";
+
+  return (
+    <section
+      id={`playbook-guide-${chapter.moduleId}`}
+      className="playbook-section playbook-reading-guide-section"
+      aria-labelledby={`playbook-guide-title-${chapter.moduleId}`}
+    >
+      <div className="playbook-section__heading-row">
+        <h3 className="playbook-section__title" id={`playbook-guide-title-${chapter.moduleId}`}>
+          Leitura rápida
+        </h3>
+        <SectionLinkActions
+          label={`Leitura rápida · ${chapter.title}`}
+          href={hrefFor(`playbook-guide-${chapter.moduleId}`)}
+        />
+      </div>
+      <div className="playbook-reading-guide">
+        <article className="playbook-reading-guide__item">
+          <h4>Objetivo</h4>
+          <p>{chapter.subtitle}</p>
+        </article>
+        <article className="playbook-reading-guide__item">
+          <h4>Exemplo</h4>
+          <p>{firstTrap?.trapTitle ?? chapter.productionSnippet.description}</p>
+          <AccessibleCodeBlock codeText={example} label={`Exemplo do capítulo ${chapter.title}`}>
+            <pre tabIndex={0} aria-label={`Exemplo do capítulo ${chapter.title}`}><code>{example}</code></pre>
+          </AccessibleCodeBlock>
+        </article>
+        <article className="playbook-reading-guide__item">
+          <h4>Comando</h4>
+          <p>{chapter.goldenRules[0] ?? chapter.productionSnippet.description}</p>
+        </article>
+        <article className="playbook-reading-guide__item">
+          <h4>Resultado esperado</h4>
+          <p>{expectedResult}</p>
+        </article>
+      </div>
+    </section>
+  );
+}
+
 export default function PlaybookView() {
-  const { hash } = useLocation();
+  const { hash, pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get("q") ?? "";
   const selectedModuleId = searchParams.get("modulo");
   useEffect(() => {
-    if (hash === `#${GATEWAY_PLAYBOOK_CHAPTER.id}`) document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id)?.scrollIntoView();
-  }, [hash]);
+    if (!hash) return;
+
+    const targetId = decodeURIComponent(hash.slice(1));
+    const target = document.getElementById(targetId);
+    if (target) {
+      const collapsedDetails = target.closest("details");
+      if (collapsedDetails) collapsedDetails.open = true;
+      window.requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
+      return;
+    }
+
+    const chapter = PLAYBOOK_CHAPTERS.find(
+      (item) =>
+        targetId === `playbook-chapter-${item.moduleId}` ||
+        targetId.startsWith(`playbook-section-${item.moduleId}-`) ||
+        targetId === `playbook-guide-${item.moduleId}` ||
+        targetId.startsWith(`playbook-trap-${item.moduleId}-`),
+    );
+    if (chapter && selectedModuleId !== chapter.moduleId) {
+      const next = new URLSearchParams(searchParams);
+      next.set("modulo", chapter.moduleId);
+      setSearchParams(next, { replace: true });
+    } else if (targetId.startsWith(`${GATEWAY_PLAYBOOK_CHAPTER.id}-`)) {
+      const details = document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id);
+      if (details instanceof HTMLDetailsElement) details.open = true;
+      window.requestAnimationFrame(() => details?.scrollIntoView({ block: "start" }));
+    }
+  }, [hash, pathname, searchParams, selectedModuleId, setSearchParams]);
   const revision = useProgressRevision();
   const { chapters, unlockedCount, totalChapters } = useMemo(
     () => {
@@ -55,10 +182,7 @@ export default function PlaybookView() {
   const filteredChapters = useMemo(() => {
     const normalizedQuery = normalizeSearch(query);
     if (!normalizedQuery) return chapters;
-    return chapters.filter((chapter) =>
-      normalizeSearch(`${chapter.title} ${chapter.subtitle} ${chapter.badgeLabel} ${chapter.moduleId}`)
-        .includes(normalizedQuery),
-    );
+    return chapters.filter((chapter) => matchesPlaybookChapterQuery(chapter, query));
   }, [chapters, query]);
   const selectedIndex = filteredChapters.findIndex((chapter) => chapter.moduleId === selectedModuleId);
   const requestedLimit = Number.parseInt(searchParams.get("limite") ?? "", 10);
@@ -85,10 +209,7 @@ export default function PlaybookView() {
   function changeQuery(value: string) {
     const normalizedQuery = normalizeSearch(value);
     const firstMatch = normalizedQuery
-      ? chapters.find((chapter) =>
-        normalizeSearch(`${chapter.title} ${chapter.subtitle} ${chapter.badgeLabel} ${chapter.moduleId}`)
-          .includes(normalizedQuery),
-      )
+      ? chapters.find((chapter) => matchesPlaybookChapterQuery(chapter, value))
       : undefined;
     updateSearchParams((next) => {
       if (value) next.set("q", value);
@@ -97,6 +218,12 @@ export default function PlaybookView() {
       else next.delete("modulo");
       next.delete("limite");
     });
+  }
+  function sectionHref(id: string, moduleId?: string): string {
+    const next = new URLSearchParams(searchParams);
+    if (moduleId) next.set("modulo", moduleId);
+    const search = next.toString();
+    return `${pathname}${search ? `?${search}` : ""}#${id}`;
   }
   function toggleChapter(moduleId: string) {
     updateSearchParams((next) => {
@@ -154,8 +281,24 @@ export default function PlaybookView() {
                 <span className="playbook-chapter__subtitle">Checklist didático para corrigir solicitações antes de reenviar à homologação.</span>
               </summary>
               <div className="playbook-chapter__body">
-                <section className="playbook-section">
-                  <h3 className="playbook-section__title">Regras de configuração e segurança</h3>
+                <SectionLinkActions
+                  label="Referência · Governança de APIs"
+                  href={sectionHref(GATEWAY_PLAYBOOK_CHAPTER.id)}
+                />
+                <section
+                  className="playbook-section"
+                  id="playbook-section-gateway-governanca-regras"
+                  aria-labelledby="playbook-gateway-rules-title"
+                >
+                  <div className="playbook-section__heading-row">
+                    <h3 className="playbook-section__title" id="playbook-gateway-rules-title">
+                      Regras de configuração e segurança
+                    </h3>
+                    <SectionLinkActions
+                      label="Regras de configuração e segurança"
+                      href={sectionHref("playbook-section-gateway-governanca-regras")}
+                    />
+                  </div>
                   <ul className="playbook-rules">
                     <li><GlossaryHighlighter text="Use nome em kebab-case com prefixo de domínio e documente propósito e squad responsável." /></li>
                     <li><GlossaryHighlighter text="Configure upstream interno .svc.cluster.local, timeout de até 5000 ms (recomendado até 3000 ms) e no máximo dois retries." /></li>
@@ -163,6 +306,39 @@ export default function PlaybookView() {
                     <li><GlossaryHighlighter text="Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar." /></li>
                   </ul>
                   <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir a Auditoria de APIs →</Link>
+                </section>
+                <section
+                  className="playbook-section playbook-reading-guide-section"
+                  id="playbook-guide-gateway-governanca"
+                  aria-labelledby="playbook-gateway-guide-title"
+                >
+                  <div className="playbook-section__heading-row">
+                    <h3 className="playbook-section__title" id="playbook-gateway-guide-title">
+                      Leitura rápida
+                    </h3>
+                    <SectionLinkActions
+                      label="Leitura rápida · Governança de APIs"
+                      href={sectionHref("playbook-guide-gateway-governanca")}
+                    />
+                  </div>
+                  <div className="playbook-reading-guide">
+                    <article className="playbook-reading-guide__item">
+                      <h4>Objetivo</h4>
+                      <p>Corrigir configuração, segurança e contrato antes de reenviar uma solicitação de API à homologação.</p>
+                    </article>
+                    <article className="playbook-reading-guide__item">
+                      <h4>Exemplo</h4>
+                      <p>Upstream interno com timeout recomendado de até 3000 ms e no máximo dois retries.</p>
+                    </article>
+                    <article className="playbook-reading-guide__item">
+                      <h4>Comando</h4>
+                      <p>Revise consumidores, cotas, autenticação, escopos e exposição pública no contrato.</p>
+                    </article>
+                    <article className="playbook-reading-guide__item">
+                      <h4>Resultado esperado</h4>
+                      <p>Solicitação pronta para nova auditoria, com os requisitos de segurança e contrato verificados.</p>
+                    </article>
+                  </div>
                 </section>
               </div>
             </details>
@@ -228,6 +404,10 @@ export default function PlaybookView() {
                   </div>
 
                   <div className="playbook-chapter__header-actions">
+                    <SectionLinkActions
+                      label={`Capítulo ${chapter.title}`}
+                      href={sectionHref(`playbook-chapter-${chapter.moduleId}`, chapter.moduleId)}
+                    />
                     <Button
                       type="button"
                       variant="neutral"
@@ -253,14 +433,25 @@ export default function PlaybookView() {
 
                 {isExpanded && (
                   <div className="playbook-chapter__body" id={`playbook-content-${chapter.moduleId}`}>
+                    <PlaybookReadingGuide
+                      chapter={chapter}
+                      hrefFor={(id) => sectionHref(id, chapter.moduleId)}
+                    />
                     <section
                       className="playbook-section"
+                      id={`playbook-section-${chapter.moduleId}-traps`}
                       aria-label="Armadilhas Comuns e Como Escapar Delas"
                     >
-                      <h3 className="playbook-section__title">
-                        <Flame size={16} aria-hidden="true" />
-                        Armadilhas Comuns & Como Escapar Delas
-                      </h3>
+                      <div className="playbook-section__heading-row">
+                        <h3 className="playbook-section__title">
+                          <Flame size={16} aria-hidden="true" />
+                          Armadilhas Comuns & Como Escapar Delas
+                        </h3>
+                        <SectionLinkActions
+                          label={`Armadilhas · ${chapter.title}`}
+                          href={sectionHref(`playbook-section-${chapter.moduleId}-traps`, chapter.moduleId)}
+                        />
+                      </div>
                       <p className="playbook-section__desc">
                         O que todo iniciante costuma digitar por intuição, o impacto real na operação
                         e a regra prática usada pelo time sênior.
@@ -268,7 +459,11 @@ export default function PlaybookView() {
 
                       <div className="playbook-traps-list">
                         {chapter.commonTraps.map((trap) => (
-                          <div key={trap.trapTitle} className="playbook-trap-card">
+                          <div
+                            key={trap.trapTitle}
+                            id={`playbook-trap-${chapter.moduleId}-${slug(trap.trapTitle)}`}
+                            className="playbook-trap-card"
+                          >
                             <div className="playbook-trap-card__header">
                               <span className="playbook-trap-card__badge">
                                 <AlertTriangle size={13} strokeWidth={2.2} aria-hidden="true" />
@@ -277,6 +472,13 @@ export default function PlaybookView() {
                               <span className="playbook-trap-card__severity">
                                 Risco em Produção
                               </span>
+                              <SectionLinkActions
+                                label={trap.trapTitle}
+                                href={sectionHref(
+                                  `playbook-trap-${chapter.moduleId}-${slug(trap.trapTitle)}`,
+                                  chapter.moduleId,
+                                )}
+                              />
                             </div>
 
                             <h4 className="playbook-trap-card__title">{trap.trapTitle}</h4>
@@ -328,11 +530,21 @@ export default function PlaybookView() {
                       </div>
                     </section>
 
-                    <section className="playbook-section" aria-label="Regras de Ouro de Arquitetura">
-                      <h3 className="playbook-section__title">
-                        <ShieldCheck size={16} aria-hidden="true" />
-                        Regras de Ouro Rápidas do Módulo
-                      </h3>
+                    <section
+                      className="playbook-section"
+                      id={`playbook-section-${chapter.moduleId}-rules`}
+                      aria-label="Regras de Ouro de Arquitetura"
+                    >
+                      <div className="playbook-section__heading-row">
+                        <h3 className="playbook-section__title">
+                          <ShieldCheck size={16} aria-hidden="true" />
+                          Regras de Ouro Rápidas do Módulo
+                        </h3>
+                        <SectionLinkActions
+                          label={`Regras de ouro · ${chapter.title}`}
+                          href={sectionHref(`playbook-section-${chapter.moduleId}-rules`, chapter.moduleId)}
+                        />
+                      </div>
                       <ul className="playbook-rules">
                         {chapter.goldenRules.map((rule) => (
                           <li key={rule} className="playbook-rules__item">
@@ -345,7 +557,11 @@ export default function PlaybookView() {
                       </ul>
                     </section>
 
-                    <section className="playbook-section" aria-label="Snippet Pronto para Produção">
+                    <section
+                      className="playbook-section"
+                      id={`playbook-section-${chapter.moduleId}-snippet`}
+                      aria-label="Snippet Pronto para Produção"
+                    >
                       <div className="playbook-snippet-head">
                         <div>
                           <h3 className="playbook-section__title">
@@ -356,7 +572,10 @@ export default function PlaybookView() {
                             <GlossaryHighlighter text={chapter.productionSnippet.description} />
                           </p>
                         </div>
-
+                        <SectionLinkActions
+                          label={`Snippet de produção · ${chapter.title}`}
+                          href={sectionHref(`playbook-section-${chapter.moduleId}-snippet`, chapter.moduleId)}
+                        />
                       </div>
 
                       <div className="lesson-challenge__code-window">
@@ -387,11 +606,9 @@ export default function PlaybookView() {
                                 </span>
                               ))}
                             </div>
-                            <AccessibleCodeBlock codeText={chapter.productionSnippet.code.trim()} label="Trecho de código recomendado para produção">
-                              <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Trecho de código recomendado para produção">
-                                <code>{chapter.productionSnippet.code.trim()}</code>
-                              </pre>
-                            </AccessibleCodeBlock>
+                            <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Trecho de código recomendado para produção">
+                              <code>{chapter.productionSnippet.code.trim()}</code>
+                            </pre>
                           </div>
                         </AccessibleCodeBlock>
                       </div>

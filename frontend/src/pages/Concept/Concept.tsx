@@ -1,15 +1,13 @@
 import { CheckCircle2 } from "lucide-react";
-import { useCallback } from "react";
+import { lazy, Suspense, useCallback } from "react";
 import { Link, useParams } from "react-router-dom";
 import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
 import ConceptResources from "../../components/knowledge/ConceptResources";
 import LearningPath from "../../components/knowledge/LearningPath";
 import LearningResourceCard from "../../components/knowledge/LearningResourceCard";
-import LessonChallengeCard from "../../components/knowledge/LessonChallengeCard";
 import StudyGuide from "../../components/knowledge/StudyGuide";
 import StudyWorkspace from "../../components/knowledge/StudyWorkspace";
-import PracticeSection from "../../components/practice/PracticeSection";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import Button from "../../components/ui/Button";
@@ -26,6 +24,9 @@ import { completeLesson } from "../../services/progressService";
 import { getResourceByConceptId } from "../../services/resourceService";
 import { hasLessonVideo } from "../../services/videoService";
 import { conceptStatusMeta } from "../../utils/status";
+
+const PracticeSection = lazy(() => import("../../components/practice/PracticeSection"));
+const LessonChallengeCard = lazy(() => import("../../components/knowledge/LessonChallengeCard"));
 
 export default function Concept() {
   const { id = "" } = useParams();
@@ -140,17 +141,21 @@ export default function Concept() {
                 content={getConceptContent(concept.id)}
               />
 
-              <LessonChallengeCard
-                key={`challenge:${concept.id}`}
-                conceptId={concept.id}
-                conceptTitle={concept.title}
-                areaId={concept.area.id}
-              />
+              <Suspense fallback={<p className="study-section__empty" role="status">Carregando Code Review…</p>}>
+                <LessonChallengeCard
+                  key={`challenge:${concept.id}`}
+                  conceptId={concept.id}
+                  conceptTitle={concept.title}
+                  areaId={concept.area.id}
+                />
+              </Suspense>
 
-              <PracticeSection
-                key={`practice:${concept.id}`}
-                conceptId={concept.id}
-              />
+              <Suspense fallback={<p className="study-section__empty" role="status">Carregando exercícios…</p>}>
+                <PracticeSection
+                  key={`practice:${concept.id}`}
+                  conceptId={concept.id}
+                />
+              </Suspense>
 
               <StudyWorkspace
                 conceptId={concept.id}

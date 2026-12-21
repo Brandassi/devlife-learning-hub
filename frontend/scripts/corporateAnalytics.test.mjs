@@ -72,6 +72,7 @@ test("analytics keeps local lesson metrics when the Event Store returns 401", as
     const analytics = await getCorporateAnalytics();
 
     assert.equal(analytics.focusSeconds, 0);
+    assert.equal(analytics.videoSeconds, 10);
     assert.equal(analytics.inProgressLessons, 1);
     assert.equal(analytics.inProgressLessonList[0]?.id, activeConcept.id);
     assert.equal(analytics.totalLessons, concepts.length);

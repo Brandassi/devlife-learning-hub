@@ -17,39 +17,13 @@ import {
 } from "./generatedData";
 import { buildLearningInsights } from "./insightsService";
 import { getProgressSnapshot, getVideoProgress } from "./progressService";
-import { getResourceByConceptId } from "./resourceService";
 import { getConceptReview, getReviewQueue } from "./reviewService";
 import { getConceptMastery, getMasterySummary } from "./masteryService";
 import { getActiveCourseId } from "./courseService";
+import { getVideoStudySeconds } from "./videoStudyTime";
 
 // Reusable learning metrics, computed from the other engines. Pass an area id
 // to scope them to one knowledge area.
-
-// "14:09" or "1:02:03" -> seconds.
-function parseDuration(duration: string): number {
-  return duration
-    .split(":")
-    .map(Number)
-    .reduce((total, part) => total * 60 + (Number.isFinite(part) ? part : 0), 0);
-}
-
-// Videos watched before the app tracked time carry no duration: the lesson
-// length is used for the ones completed.
-function getSecondsStudied(conceptId: string): number {
-  const progress = getVideoProgress(conceptId);
-
-  if (!progress) {
-    return 0;
-  }
-
-  if (progress.duration > 0) {
-    return (progress.duration * progress.watchedPercent) / 100;
-  }
-
-  return progress.status === "COMPLETED"
-    ? parseDuration(getResourceByConceptId(conceptId)?.duration ?? "")
-    : 0;
-}
 
 export function getLearningAnalytics(areaId?: string): LearningAnalytics {
   const scoped = generatedConcepts.filter(
@@ -57,7 +31,7 @@ export function getLearningAnalytics(areaId?: string): LearningAnalytics {
   );
   const mastery = getMasterySummary(areaId);
 
-  let timeStudiedSeconds = 0;
+  const timeStudiedSeconds = getVideoStudySeconds(scoped.map(({ id }) => id));
   let videosCompleted = 0;
   let exercisesAnswered = 0;
   let exercisesCorrect = 0;
@@ -67,8 +41,6 @@ export function getLearningAnalytics(areaId?: string): LearningAnalytics {
   let learned = 0;
 
   for (const { id } of scoped) {
-    timeStudiedSeconds += getSecondsStudied(id);
-
     const practice = getConceptPracticeStats(id);
 
     exercisesAnswered += practice.completedExercises;

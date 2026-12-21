@@ -16,8 +16,8 @@ import {
   getConceptChallengeResult,
   recordCodeChallengeAttempt,
   subscribeToChallengeResults,
-} from "../../services/exerciseService";
-import type { CodeChallengeOption } from "../../services/exerciseService";
+} from "../../services/lessonChallengeService";
+import type { CodeChallengeOption } from "../../services/lessonChallengeService";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 

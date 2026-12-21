@@ -38,7 +38,7 @@ import {
 } from "../../services/knowledgeService";
 import { getCorporateAnalytics } from "../../services/corporateAnalyticsService";
 import { getVideoProgress, startLesson } from "../../services/progressService";
-import { getExercisesByConceptId } from "../../services/exerciseService";
+import { getExerciseCountByConceptId } from "../../services/exerciseCatalogIndex";
 import { getResourceByConceptId } from "../../services/resourceService";
 import type { Concept } from "../../types/Concept";
 import { getActiveLesson } from "../../utils/learningPath";
@@ -190,7 +190,7 @@ export default function Home() {
     .slice(0, 3);
   const userName = session.user ? fullName(session.user) : "colaborador";
   const exerciseCount = activeLesson
-    ? getExercisesByConceptId(activeLesson.id).length
+    ? getExerciseCountByConceptId(activeLesson.id)
     : 0;
   const currentResource = activeLesson
     ? getResourceByConceptId(activeLesson.id)

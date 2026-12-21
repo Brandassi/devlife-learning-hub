@@ -56,7 +56,7 @@ import { getActiveCourse, getUserCourse } from "../../services/courseService";
 import {
   getConceptChallengeResult,
   subscribeToChallengeResults,
-} from "../../services/exerciseService";
+} from "../../services/lessonChallengeService";
 import {
   concepts as generatedConcepts,
   knowledgeAreas as generatedAreas,

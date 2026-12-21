@@ -49,6 +49,7 @@ function createTestServer() {
 
 let vite = await createTestServer();
 const exercises = await vite.ssrLoadModule("/src/services/exerciseService.ts");
+const challenges = await vite.ssrLoadModule("/src/services/lessonChallengeService.ts");
 const practice = await vite.ssrLoadModule("/src/services/practiceService.ts");
 test.after(async () => vite?.close());
 
@@ -112,15 +113,15 @@ test("practice attempts persist, support wrong then correct resubmission, and re
     true,
   );
 
-  const challenge = exercises.getCodeChallengeForConcept("tipos-primitivos");
+  const challenge = challenges.getCodeChallengeForConcept("tipos-primitivos");
   const wrongOption = challenge.options.find((option) => !option.isCorrect);
-  const wrongReview = exercises.recordCodeChallengeAttempt(challenge, wrongOption.id);
+  const wrongReview = challenges.recordCodeChallengeAttempt(challenge, wrongOption.id);
   assert.equal(wrongReview.result.correct, false);
   assert.equal(wrongReview.result.attempts, 1);
 
   await vite.close();
   vite = await createTestServer();
-  const afterWrongReload = await vite.ssrLoadModule("/src/services/exerciseService.ts");
+  const afterWrongReload = await vite.ssrLoadModule("/src/services/lessonChallengeService.ts");
   assert.deepEqual(afterWrongReload.getConceptChallengeResult("tipos-primitivos"), wrongReview.result);
 
   const correctOption = challenge.options.find((option) => option.isCorrect);
@@ -131,14 +132,14 @@ test("practice attempts persist, support wrong then correct resubmission, and re
   await vite.close();
   vite = await createTestServer();
   const reloadedPractice = await vite.ssrLoadModule("/src/services/practiceService.ts");
-  const reloadedExercises = await vite.ssrLoadModule("/src/services/exerciseService.ts");
+  const reloadedChallenges = await vite.ssrLoadModule("/src/services/lessonChallengeService.ts");
 
   assert.equal(reloadedPractice.getExerciseResult(multipleChoice.id)?.attempts, 2);
   assert.equal(reloadedPractice.getExerciseResult(multipleChoice.id)?.correct, true);
   assert.equal(reloadedPractice.getExerciseResult(codeReading.id)?.correct, true);
   assert.equal(reloadedPractice.getExerciseResult(completion.id)?.correct, true);
 
-  const restoredChallenge = reloadedExercises.getConceptChallengeResult("tipos-primitivos");
+  const restoredChallenge = reloadedChallenges.getConceptChallengeResult("tipos-primitivos");
   assert.deepEqual(restoredChallenge, correctReview.result);
   assert.equal(restoredChallenge.attempts, 2);
   assert.equal(restoredChallenge.correct, true);

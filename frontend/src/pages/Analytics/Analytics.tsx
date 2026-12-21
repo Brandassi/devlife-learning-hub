@@ -29,7 +29,7 @@ import {
 import {
   getAllCodeChallenges,
   getStoredChallengeResults,
-} from "../../services/exerciseService";
+} from "../../services/lessonChallengeService";
 import {
   loadGovernanceMetrics,
   type GovernanceMetrics,
@@ -229,7 +229,7 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
               <Gauge size={20} />
             </span>
             <strong>{overview.globalPercent}%</strong>
-            <span>Índice parcial (trilha, Playbook, incidentes, Inbox e auditorias)</span>
+            <span>Índice parcial (trilha, Playbook, incidentes e auditoria OpenAPI)</span>
           </div>
           <div className="analytics-hero__stat">
             <span className="analytics-hero__icon" aria-hidden="true">
@@ -258,13 +258,14 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
             eyebrow="TRILHA CORE JAVA"
             title="Aulas e exercícios"
             percent={overview.trailPercent}
-            headline={`${data.completedLessons} de ${data.totalLessons} aulas`}
+            headline={`${data.completedLessons} de ${data.totalLessons} aulas concluídas`}
             rows={[
               {
                 label: "Exercícios corretos",
                 value: `${overview.exercises.done} de ${overview.exercises.total}`,
               },
-              { label: "Tempo de foco líquido", value: formatFocusTime(data.focusSeconds) },
+              { label: "Tempo de foco", value: formatFocusTime(data.focusSeconds) },
+              { label: "Tempo de vídeo assistido", value: formatFocusTime(data.videoSeconds) },
               {
                 label: "Módulos finalizados",
                 value: `${data.completedModules} de ${data.totalModules}`,

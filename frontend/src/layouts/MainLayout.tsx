@@ -1,12 +1,16 @@
+import { lazy, Suspense } from "react";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
-import ConflictDrawer from "../components/conflicts/ConflictDrawer";
 import BridgeToastHost from "../components/mentorship/BridgeToastHost";
 import CourseCompletedModal from "../components/courses/CourseCompletedModal";
 import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
 import usePageTitle from "../hooks/usePageTitle";
+import { persistenceConfig } from "../persistence/config";
 import {colors} from "../theme";
+
+const ConflictDrawer = lazy(() => import("../components/conflicts/ConflictDrawer"));
+
 interface MainLayoutProps {
   children: React.ReactNode;
 }
@@ -43,7 +47,11 @@ export default function MainLayout({
         </div>
       </main>
 
-      <ConflictDrawer />
+      {persistenceConfig.mode !== "local" && (
+        <Suspense fallback={null}>
+          <ConflictDrawer />
+        </Suspense>
+      )}
       <CourseCompletedModal />
       <BridgeToastHost />
     </div>

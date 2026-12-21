@@ -2,6 +2,7 @@ import { fetchLearningFocusTotal } from "../persistence/learningEventDispatcher"
 import { getActiveCourseId } from "./courseService";
 import { getConcepts, getKnowledgeAreas } from "./knowledgeService";
 import { getProgressSnapshot } from "./progressService";
+import { getVideoStudySeconds } from "./videoStudyTime";
 
 export interface CorporateModuleProgress {
   id: string;
@@ -22,6 +23,7 @@ export interface CorporateAnalytics {
   completedLessons: number;
   totalLessons: number;
   focusSeconds: number;
+  videoSeconds: number;
   inProgressLessons: number;
   inProgressLessonList: CorporateLessonProgress[];
   completedModules: number;
@@ -79,6 +81,7 @@ export async function getCorporateAnalytics(
     completedLessons,
     totalLessons: concepts.length,
     focusSeconds,
+    videoSeconds: getVideoStudySeconds(concepts.map(({ id }) => id)),
     inProgressLessons: inProgressLessonList.length,
     inProgressLessonList,
     completedModules: modules.filter(

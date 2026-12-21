@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
@@ -14,26 +15,36 @@ import Knowledge from "./pages/Knowledge/Knowledge";
 import Concept from "./pages/Concept/Concept";
 import ConceptIndex from "./pages/Concept/ConceptIndex";
 import KnowledgeArea from "./pages/KnowledgeArea/KnowledgeArea";
-import Analytics from "./pages/Analytics/Analytics";
-import Timeline from "./pages/Timeline/Timeline";
-import Session from "./pages/Session/Session";
-import Platform from "./pages/Platform/Platform";
-import PlatformAnalytics from "./pages/PlatformAnalytics/PlatformAnalytics";
-import Users from "./pages/Users/Users";
-import Roles from "./pages/Roles/Roles";
-import ManagerView from "./pages/Manager/ManagerView";
-import PlaybookView from "./pages/Playbook/PlaybookView";
-import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
-import ApiGovernanceView from "./pages/ApiGovernance/ApiGovernanceView";
-import GlossaryView from "./pages/Glossary/GlossaryView";
-import StudyNotesView from "./pages/StudyNotes/StudyNotesView";
-import DrillCardsView from "./pages/DrillCards/DrillCardsView";
+
+const Analytics = lazy(() => import("./pages/Analytics/Analytics"));
+const Timeline = lazy(() => import("./pages/Timeline/Timeline"));
+const Session = lazy(() => import("./pages/Session/Session"));
+const Platform = lazy(() => import("./pages/Platform/Platform"));
+const PlatformAnalytics = lazy(() => import("./pages/PlatformAnalytics/PlatformAnalytics"));
+const Users = lazy(() => import("./pages/Users/Users"));
+const Roles = lazy(() => import("./pages/Roles/Roles"));
+const ManagerView = lazy(() => import("./pages/Manager/ManagerView"));
+const PlaybookView = lazy(() => import("./pages/Playbook/PlaybookView"));
+const IncidentLabView = lazy(() => import("./pages/IncidentLab/IncidentLabView"));
+const ApiGovernanceView = lazy(() => import("./pages/ApiGovernance/ApiGovernanceView"));
+const GlossaryView = lazy(() => import("./pages/Glossary/GlossaryView"));
+const StudyNotesView = lazy(() => import("./pages/StudyNotes/StudyNotesView"));
+const DrillCardsView = lazy(() => import("./pages/DrillCards/DrillCardsView"));
+
+function PageLoading() {
+  return (
+    <p className="page-loading" role="status" aria-live="polite">
+      Carregando página…
+    </p>
+  );
+}
 
 export default function App() {
   const { mode } = useAuth();
 
   return (
     <MainLayout>
+      <Suspense fallback={<PageLoading />}>
       <Routes>
 
         {/* Somebody already signed in has no use for the login page. */}
@@ -191,6 +202,7 @@ export default function App() {
         </Route>
 
       </Routes>
+      </Suspense>
     </MainLayout>
   );
 }

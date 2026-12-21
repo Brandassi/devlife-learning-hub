@@ -4,7 +4,7 @@ import { resolveFocus } from "./coachEngine";
 import { concepts, knowledgeAreas } from "./generatedData";
 import { progressOf } from "./guidedSessionEngine";
 import { measureStep } from "./guidedSessionService";
-import { getGuidedSession } from "./guidedSessionStore";
+import { getGuidedSession } from "./guidedSessionState";
 import { getProgressSnapshot, getVideoProgress } from "./progressService";
 import { decideResume } from "./resumeEngine";
 import { getLessonMinutes, getStudyPlan } from "./studyPlanService";

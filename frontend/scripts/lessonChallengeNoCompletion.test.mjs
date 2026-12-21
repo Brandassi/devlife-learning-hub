@@ -14,16 +14,16 @@ globalThis.document = { addEventListener: noop, visibilityState: "visible", crea
 
 const root = new URL("..", import.meta.url).pathname;
 const vite = await createServer({ root, configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
-const exercises = await vite.ssrLoadModule("/src/services/exerciseService.ts");
+const challenges = await vite.ssrLoadModule("/src/services/lessonChallengeService.ts");
 const progress = await vite.ssrLoadModule("/src/services/progressService.ts");
 test.after(() => vite.close());
 
 test("a correct answer to the lesson challenge leaves the lesson exactly as it was", () => {
   const conceptId = "tipos-primitivos";
   const before = progress.getConceptStatus(conceptId);
-  const challenge = exercises.getCodeChallengeForConcept(conceptId);
+  const challenge = challenges.getCodeChallengeForConcept(conceptId);
   const right = challenge.options.find((option) => option.isCorrect);
-  const outcome = exercises.recordCodeChallengeAttempt(challenge, right.id);
+  const outcome = challenges.recordCodeChallengeAttempt(challenge, right.id);
 
   assert.equal(outcome.option.isCorrect, true);
   assert.equal(outcome.result.correct, true);

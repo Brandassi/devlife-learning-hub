@@ -156,6 +156,10 @@ export default function Session() {
           ? "Revisões, exercícios e aulas em sequência, a partir do plano do Coach."
           : `Sessão de ${session.minutes} minutos montada pelo Coach: faça uma etapa de cada vez.`}
       </p>
+      <p className="stat__hint session-card__lead">
+        Esta sessão fica no <code>sessionStorage</code> desta aba: pode ser retomada após recarregá-la,
+        não sincroniza com outros dispositivos e termina quando a aba é fechada.
+      </p>
 
       {session === null && <EmptySession />}
 

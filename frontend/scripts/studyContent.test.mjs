@@ -15,6 +15,7 @@ const concepts = json("src/generated/concepts.json");
 const incidents = json("src/data/incidentScenarios.json");
 const vite = await createServer({ root, configFile: false, logLevel: "silent", appType: "custom", server: { middlewareMode: true, hmr: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
 const service = await vite.ssrLoadModule("/src/services/exerciseService.ts");
+const challengeService = await vite.ssrLoadModule("/src/services/lessonChallengeService.ts");
 test.after(() => vite.close());
 
 const choices = exercises.filter((item) => item.type === "multiple-choice");
@@ -61,7 +62,7 @@ test("every lesson has its own PR-review challenge, with four pareceres, one rig
   const seenTitles = new Set();
 
   for (const concept of concepts) {
-    const challenge = service.getCodeChallengeForConcept(concept.id, concept.title, concept.areaId);
+    const challenge = challengeService.getCodeChallengeForConcept(concept.id, concept.title, concept.areaId);
 
     assert.equal(challenge.options.length, 4, concept.id);
     assert.equal(challenge.options.filter((option) => option.isCorrect).length, 1, concept.id);

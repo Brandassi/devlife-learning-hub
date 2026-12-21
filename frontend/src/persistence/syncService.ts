@@ -1,4 +1,4 @@
-import { getExerciseById } from "../services/exerciseService";
+import exerciseConceptIndexJson from "../generated/exerciseConceptIndex.json";
 import { persistenceConfig } from "./config";
 import { asManualSync, requestHeaders } from "./requestAuth";
 import { createEngine, freshMeta } from "./syncEngine";
@@ -231,9 +231,10 @@ export function flushStores(): void {
 
 // The database copy files each exercise result under its concept.
 export function withConceptIds<T extends { practice: PracticeSection }>(snapshot: T): T {
+  const exerciseConceptIndex: Readonly<Record<string, string>> = exerciseConceptIndexJson;
   const results = Object.fromEntries(
     Object.entries(snapshot.practice.results).map(([id, result]) => {
-      const conceptId = getExerciseById(id)?.conceptId;
+      const conceptId = exerciseConceptIndex[id];
 
       return [id, conceptId === undefined ? result : { ...result, conceptId }];
     }),

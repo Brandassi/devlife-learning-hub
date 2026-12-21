@@ -1,4 +1,4 @@
-import type { GuidedSession, SessionSummary, StepStatus } from "../types/GuidedSession";
+import type { GuidedSession, SessionSummary } from "../types/GuidedSession";
 import type { PlanAction, SessionMinutes, StudyPlan } from "../types/StudyPlan";
 import {
   addStep,
@@ -11,99 +11,34 @@ import {
   tick,
 } from "./guidedSessionEngine";
 import { baselineOf, masteryOf, measureStep } from "./guidedSessionService";
+import {
+  getGuidedSession,
+  publishGuidedSession,
+  replaceGuidedSession,
+  session,
+  setGuidedSession,
+  subscribeToGuidedSession,
+} from "./guidedSessionState";
 
-// Keeps the guided session while the app runs. It lives in the tab's
-// sessionStorage, so a reload resumes it and closing the tab ends it: it is a
-// session of study, not learner data. It is deliberately not part of the
-// learner's stored data (progress, practice, review, notes), so it is never
-// backed up, restored or synchronised with MySQL.
+export { getGuidedSession, subscribeToGuidedSession };
 
-const STORAGE_KEY = "devlife.session.v1";
 // Time is added to the step in chunks, so the screen does not redraw every second.
 const COMMIT_EVERY_MS = 15_000;
-const STATUSES: readonly StepStatus[] = ["pending", "current", "completed", "skipped", "resolved"];
-
-const listeners = new Set<() => void>();
 let pendingMs = 0;
-
-function isSession(value: unknown): value is GuidedSession {
-  if (typeof value !== "object" || value === null) {
-    return false;
-  }
-
-  const session = value as Partial<GuidedSession>;
-
-  return (
-    session.version === 1 &&
-    typeof session.id === "string" &&
-    typeof session.startedAt === "number" &&
-    typeof session.currentIndex === "number" &&
-    Array.isArray(session.steps) &&
-    session.steps.every(
-      (step) =>
-        typeof step?.id === "string" &&
-        typeof step.action?.conceptId === "string" &&
-        STATUSES.includes(step.status) &&
-        typeof step.activeMs === "number",
-    )
-  );
-}
-
-function read(): GuidedSession | null {
-  try {
-    const raw = window.sessionStorage.getItem(STORAGE_KEY);
-    const stored: unknown = raw === null ? null : JSON.parse(raw);
-
-    return isSession(stored) ? stored : null;
-  } catch {
-    // Unavailable storage or corrupted JSON: there is no session to resume.
-    return null;
-  }
-}
-
-let session: GuidedSession | null = typeof window === "undefined" ? null : read();
-
-function write(): void {
-  try {
-    if (session === null) {
-      window.sessionStorage.removeItem(STORAGE_KEY);
-    } else {
-      window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-    }
-  } catch {
-    // Quota or privacy mode: the session still holds while the app is open.
-  }
-}
-
-function publish(): void {
-  write();
-  listeners.forEach((listener) => listener());
-}
 
 function set(next: GuidedSession | null): void {
   if (next !== session) {
-    session = next;
-    publish();
+    setGuidedSession(next);
   }
 }
 
 // Folds the time counted so far into the step being done.
 function commitTime(): void {
   if (pendingMs > 0 && session !== null) {
-    session = tick(session, pendingMs);
+    replaceGuidedSession(tick(session, pendingMs));
   }
 
   pendingMs = 0;
-}
-
-export function getGuidedSession(): GuidedSession | null {
-  return session;
-}
-
-export function subscribeToGuidedSession(listener: () => void): () => void {
-  listeners.add(listener);
-
-  return () => listeners.delete(listener);
 }
 
 // Starts a session from the plan's session of the chosen length: its actions,
@@ -184,7 +119,7 @@ export function tickGuidedSession(deltaMs: number): void {
     commitTime();
 
     if (session !== before) {
-      publish();
+      publishGuidedSession();
     }
   }
 }
@@ -196,7 +131,7 @@ export function flushGuidedSessionTime(): void {
   commitTime();
 
   if (session !== before) {
-    publish();
+    publishGuidedSession();
   }
 }
 
@@ -227,7 +162,7 @@ if (typeof window !== "undefined") {
     commitTime();
 
     if (session !== before) {
-      write();
+      publishGuidedSession();
     }
   };
 

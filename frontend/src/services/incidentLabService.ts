@@ -12,6 +12,73 @@ import {
 
 export type IncidentLevel = "BÁSICO" | "INTERMEDIÁRIO" | "AVANÇADO";
 export type IncidentSeverity = "P1 - CRÍTICO" | "P2 - ALTO" | "P3 - MÉDIO";
+export type IncidentDifficultyFilter = "TODAY" | "ALL" | "BÁSICO" | "AVANÇADO";
+
+export const INCIDENT_SEVERITY_INFO: Record<IncidentSeverity, { label: string; accessibleLabel: string; description: string }> = {
+  "P1 - CRÍTICO": {
+    label: "P1 · Crítico",
+    accessibleLabel: "Prioridade 1 (P1), crítico",
+    description: "impacto crítico; exige resposta imediata",
+  },
+  "P2 - ALTO": {
+    label: "P2 · Alto",
+    accessibleLabel: "Prioridade 2 (P2), alto",
+    description: "impacto alto; exige atuação prioritária",
+  },
+  "P3 - MÉDIO": {
+    label: "P3 · Médio",
+    accessibleLabel: "Prioridade 3 (P3), médio",
+    description: "impacto moderado; tratar conforme a fila",
+  },
+};
+
+const INCIDENT_MODULE_LABELS: Record<string, string> = {
+  collections: "Coleções Java",
+  exceptions: "Tratamento de exceções",
+  fundamentals: "Fundamentos de APIs",
+  io: "Entrada e saída de dados",
+  jdbc: "Banco de dados e JDBC",
+  threads: "Concorrência e threads",
+};
+
+const INCIDENT_SERVICE_LABELS: Record<string, string> = {
+  "api-busca-catalogo": "Busca de catálogo",
+  "api-pagamentos-checkout": "Pagamentos e checkout",
+  "api-checkout": "Checkout",
+  "api-gateway-catalogo": "Gateway de catálogo",
+  "api-carrinho-frete": "Carrinho e frete",
+  "api-carne-digital": "Carnê digital",
+  "api-pix": "Pagamentos por Pix",
+  "api-estoque": "Estoque",
+  "api-catalogo-omnichannel": "Catálogo omnicanal",
+  "api-pix-retry": "Retentativas de Pix",
+  "api-reserva-estoque": "Reserva de estoque",
+  "api-catalogo-cache": "Cache de catálogo",
+  "ms-pedidos": "Pedidos",
+  "ms-checkout": "Checkout",
+  "ms-catalogo": "Catálogo",
+  "ms-estoque": "Estoque",
+  "ms-autenticacao": "Autenticação",
+  "ms-pagamentos": "Pagamentos",
+  "ms-lojas": "Lojas",
+  "api-catalogo": "Catálogo",
+  "ms-carne": "Carnê digital",
+  "ms-promocoes": "Promoções",
+  "ms-conciliacao": "Conciliação",
+  "ms-frete": "Frete",
+  "ms-boletos": "Boletos",
+  "ms-carrinho": "Carrinho",
+  "ms-sessao": "Sessões",
+  "ms-fila-pedidos": "Fila de pedidos",
+};
+
+export function incidentModuleLabel(moduleId: string): string {
+  return INCIDENT_MODULE_LABELS[moduleId] ?? moduleId;
+}
+
+export function incidentServiceLabel(serviceId: string): string {
+  return INCIDENT_SERVICE_LABELS[serviceId] ?? serviceId;
+}
 
 export interface IncidentOption {
   id: string;
@@ -106,11 +173,17 @@ export function getIncidentScenarios(): readonly IncidentScenario[] {
 }
 
 export function getIncidentDate(date = new Date()): string {
-  return date.toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: "America/Sao_Paulo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+  return `${values.year}-${values.month}-${values.day}`;
 }
 
-export function getDailyIncidentScenario(date = new Date(), history: DailyIncidentHistory = {}): IncidentScenario {
-  const today = getIncidentDate(date);
+export function getDailyIncidentScenarioForDay(today: string, history: DailyIncidentHistory = {}): IncidentScenario {
   const recorded = INCIDENT_SCENARIOS.find((scenario) => scenario.id === history[today]);
   if (recorded) return recorded;
   let hash = 0;
@@ -119,6 +192,54 @@ export function getDailyIncidentScenario(date = new Date(), history: DailyIncide
     hash |= 0;
   }
   return INCIDENT_SCENARIOS[Math.abs(hash) % INCIDENT_SCENARIOS.length];
+}
+
+export function getDailyIncidentScenario(date = new Date(), history: DailyIncidentHistory = {}): IncidentScenario {
+  return getDailyIncidentScenarioForDay(getIncidentDate(date), history);
+}
+
+export function filterIncidentScenarios(
+  scenarios: readonly IncidentScenario[],
+  filters: {
+    query: string;
+    severity: string;
+    module: string;
+    difficulty: IncidentDifficultyFilter;
+    dailyScenarioId: string;
+  },
+): IncidentScenario[] {
+  const search = filters.query.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return scenarios.filter((scenario) => {
+    if (search && ![
+      scenario.ticketNumber,
+      scenario.title,
+      scenario.serviceName,
+      incidentServiceLabel(scenario.serviceName),
+      scenario.simpleContext,
+      scenario.relatedPlaybookModule,
+      incidentModuleLabel(scenario.relatedPlaybookModule),
+    ].some((value) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().includes(search))) {
+      return false;
+    }
+    if (filters.severity !== "ALL" && scenario.severity !== filters.severity) return false;
+    if (filters.module !== "ALL" && scenario.relatedPlaybookModule !== filters.module) return false;
+    if (filters.difficulty === "TODAY") return scenario.id === filters.dailyScenarioId;
+    if (filters.difficulty === "BÁSICO") return scenario.level === "BÁSICO";
+    if (filters.difficulty === "AVANÇADO") return scenario.level !== "BÁSICO";
+    return true;
+  });
+}
+
+export function updateIncidentSearchParams(
+  current: URLSearchParams,
+  updates: Record<string, string | null>,
+): URLSearchParams {
+  const next = new URLSearchParams(current);
+  for (const [key, value] of Object.entries(updates)) {
+    if (value === null || value === "ALL" || value === "") next.delete(key);
+    else next.set(key, value);
+  }
+  return next;
 }
 
 export const DAILY_INCIDENT_STREAK_KEY = "devlife.daily_incident_streak.v1";
@@ -145,13 +266,13 @@ export function recordDailyIncident(scenarioId: string, date = new Date()): void
   void syncIncidentResolutions();
 }
 
-export function getDailyIncidentStreak(history: DailyIncidentHistory, date = new Date()): number {
-  const day = new Date(`${getIncidentDate(date)}T00:00:00.000Z`);
-  if (!history[getIncidentDate(day)]) day.setUTCDate(day.getUTCDate() - 1);
+export function getDailyIncidentStreak(history: DailyIncidentHistory, date: Date | string = new Date()): number {
+  let day = typeof date === "string" ? date : getIncidentDate(date);
+  if (!history[day]) day = dayBefore(day);
   let streak = 0;
-  while (history[getIncidentDate(day)]) {
+  while (history[day]) {
     streak += 1;
-    day.setUTCDate(day.getUTCDate() - 1);
+    day = dayBefore(day);
   }
   return streak;
 }
@@ -328,17 +449,16 @@ function writeIncidentResolutions(resolutions: Record<string, StoredIncidentReso
   notifyIncidentListeners();
 }
 
-// A sequência diária: quantos dias seguidos (UTC) terminam em lastDateUtc. Quem lê decide se ela ainda está viva.
+// The field name stays compatible with existing sync records; the date itself is now the Sao Paulo calendar day.
 export interface IncidentStreakRecord {
   currentStreak: number;
   lastDateUtc: string;
 }
 
 function dayBefore(date: string): string {
-  const day = new Date(`${date}T00:00:00.000Z`);
-
+  const day = new Date(`${date}T12:00:00.000Z`);
   day.setUTCDate(day.getUTCDate() - 1);
-  return getIncidentDate(day);
+  return day.toISOString().slice(0, 10);
 }
 
 // A sequência que termina no último dia resolvido do histórico.
@@ -396,7 +516,7 @@ export function addStreakDaysToHistory(
 
   for (let i = 0; i < record.currentStreak; i += 1) {
     if (!joined[day]) {
-      joined[day] = getDailyIncidentScenario(new Date(`${day}T00:00:00.000Z`)).id;
+      joined[day] = getDailyIncidentScenarioForDay(day).id;
       changed = true;
     }
 

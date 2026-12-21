@@ -17,10 +17,10 @@ import {
   Terminal,
   Wrench,
 } from "lucide-react";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
 import { useShuffledOptions } from "../../hooks/useShuffledOptions";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
@@ -38,12 +38,19 @@ import {
   getDailyIncidentStreak,
   getIncidentDate,
   DAILY_INCIDENT_STREAK_KEY,
+  filterIncidentScenarios,
+  incidentModuleLabel,
+  incidentServiceLabel,
+  INCIDENT_SEVERITY_INFO,
   INCIDENT_SCENARIOS,
+  getDailyIncidentScenarioForDay,
   recordDailyIncident,
   recordIncidentDiagnosis,
   subscribeToIncidentLab,
+  updateIncidentSearchParams,
 } from "../../services/incidentLabService";
 import type {
+  IncidentDifficultyFilter,
   IncidentLevel,
   IncidentOption,
   IncidentScenario,
@@ -64,13 +71,13 @@ const SEVERITY_META: Record<IncidentScenario["severity"], { badgeClass: string }
   },
 };
 
-type DifficultyFilter = "TODAY" | "ALL" | "BÁSICO" | "AVANÇADO";
-
-function normalizeSearch(value: string): string {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-}
+const DIFFICULTY_FILTERS: readonly IncidentDifficultyFilter[] = ["TODAY", "ALL", "BÁSICO", "AVANÇADO"];
 
 export default function IncidentLabView() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const updateSearchParams = useCallback((updates: Record<string, string | null>) => {
+    setSearchParams((current) => updateIncidentSearchParams(current, updates), { replace: true });
+  }, [setSearchParams]);
   const resolutions = useSyncExternalStore(
     subscribeToIncidentLab,
     getIncidentResolutions,
@@ -78,12 +85,24 @@ export default function IncidentLabView() {
   );
 
   const [today, setToday] = useState(() => getIncidentDate());
-  const [difficultyFilter, setDifficultyFilter] = useState<DifficultyFilter>("ALL");
-  const [query, setQuery] = useState("");
-  const [severityFilter, setSeverityFilter] = useState("ALL");
-  const [moduleFilter, setModuleFilter] = useState("ALL");
   const [dailyHistory, setDailyHistory] = useState<Record<string, string>>({});
-  const dailyScenario = getDailyIncidentScenario(new Date(`${today}T00:00:00Z`), dailyHistory);
+  const dailyScenario = getDailyIncidentScenarioForDay(today, dailyHistory);
+  const query = searchParams.get("q") ?? "";
+  const rawDifficulty = searchParams.get("nivel") as IncidentDifficultyFilter | null;
+  const difficultyFilter = rawDifficulty && DIFFICULTY_FILTERS.includes(rawDifficulty) ? rawDifficulty : "ALL";
+  const rawSeverity = searchParams.get("severidade");
+  const severityFilter = rawSeverity && Object.hasOwn(SEVERITY_META, rawSeverity) ? rawSeverity : "ALL";
+  const rawModule = searchParams.get("modulo");
+  const availableModules = useMemo(
+    () => [...new Set(INCIDENT_SCENARIOS.map((scenario) => scenario.relatedPlaybookModule))],
+    [],
+  );
+  const moduleFilter = rawModule && availableModules.includes(rawModule) ? rawModule : "ALL";
+  const rawScenarioId = searchParams.get("incidente");
+  const selectedId = rawScenarioId && INCIDENT_SCENARIOS.some((scenario) => scenario.id === rawScenarioId)
+    ? rawScenarioId
+    : dailyScenario.id;
+  const isScenarioSelected = rawScenarioId !== null && selectedId === rawScenarioId;
   const [dailyError, setDailyError] = useState("");
   useEffect(() => {
     function refreshHistory() {
@@ -99,7 +118,7 @@ export default function IncidentLabView() {
     const timer = window.setInterval(() => {
       const currentDay = getIncidentDate();
       if (currentDay !== today) {
-        setDifficultyFilter("ALL");
+        updateSearchParams({ nivel: null });
         setToday(currentDay);
       }
     }, 30_000);
@@ -114,9 +133,8 @@ export default function IncidentLabView() {
       window.removeEventListener("storage", handleStorage);
       stopListening();
     };
-  }, [today]);
+  }, [today, updateSearchParams]);
 
-  const [selectedId, setSelectedId] = useState<string>(() => getDailyIncidentScenario().id);
   const [revealedHintCount, setRevealedHintCount] = useState(0);
   const activeScenario = useMemo(
     () => INCIDENT_SCENARIOS.find((s) => s.id === selectedId) ?? INCIDENT_SCENARIOS[0],
@@ -128,57 +146,48 @@ export default function IncidentLabView() {
   const placedOptions = useShuffledOptions(activeScenario.options, `${activeScenario.id}:${optionRound}`);
 
   const storedForActive = resolutions[activeScenario.id];
-  const [selectedOptionId, setSelectedOptionId] = useState<string>(
-    () => storedForActive?.selectedOptionId ?? "",
-  );
-  const [validatedOption, setValidatedOption] = useState<IncidentOption | null>(() => {
-    if (!storedForActive?.resolved) {
-      return null;
-    }
-    return (
-      activeScenario.options.find((o) => o.id === storedForActive.selectedOptionId) ??
-      activeScenario.options.find((o) => o.isRootCause) ??
-      null
-    );
-  });
+  const [attemptState, setAttemptState] = useState<{
+    scenarioId: string;
+    selectedOptionId: string;
+    validatedOption: IncidentOption | null;
+  } | null>(null);
+  const activeAttempt = attemptState?.scenarioId === activeScenario.id ? attemptState : null;
+  const selectedOptionId = activeAttempt?.selectedOptionId ?? storedForActive?.selectedOptionId ?? "";
+  const validatedOption = activeAttempt
+    ? activeAttempt.validatedOption
+    : storedForActive?.resolved
+      ? activeScenario.options.find((option) => option.id === storedForActive.selectedOptionId) ??
+        activeScenario.options.find((option) => option.isRootCause) ??
+        null
+      : null;
+  const resultRef = useRef<HTMLDivElement>(null);
+  const [resultFocusVersion, setResultFocusVersion] = useState(0);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [copyError, setCopyError] = useState("");
+  useEffect(() => {
+    if (resultFocusVersion > 0) {
+      resultRef.current?.focus();
+    }
+  }, [resultFocusVersion]);
   const filteredScenarios = useMemo(
-    () =>
-      INCIDENT_SCENARIOS.filter((scenario) => {
-        const search = normalizeSearch(query.trim());
-        if (search && ![scenario.ticketNumber, scenario.title, scenario.serviceName, scenario.simpleContext, scenario.relatedPlaybookModule]
-          .some((value) => normalizeSearch(value).includes(search))) return false;
-        if (severityFilter !== "ALL" && scenario.severity !== severityFilter) return false;
-        if (moduleFilter !== "ALL" && scenario.relatedPlaybookModule !== moduleFilter) return false;
-        if (difficultyFilter === "TODAY") {
-          return scenario.id === dailyScenario.id;
-        }
-        if (difficultyFilter === "ALL") {
-          return true;
-        }
-        if (difficultyFilter === "BÁSICO") {
-          return scenario.level === "BÁSICO";
-        }
-        return scenario.level !== "BÁSICO";
-      }),
+    () => filterIncidentScenarios(INCIDENT_SCENARIOS, {
+      query,
+      severity: severityFilter,
+      module: moduleFilter,
+      difficulty: difficultyFilter,
+      dailyScenarioId: dailyScenario.id,
+    }),
     [difficultyFilter, dailyScenario.id, query, severityFilter, moduleFilter],
   );
 
-  function handleSelectScenario(scenario: IncidentScenario) {
-    setSelectedId(scenario.id);
+  function updateIncidentFilters(updates: Record<string, string | null>) {
+    updateSearchParams(updates);
+  }
+
+  function handleSelectScenario(scenario: IncidentScenario, additionalParams: Record<string, string | null> = {}) {
+    updateIncidentFilters({ ...additionalParams, incidente: scenario.id });
+    setAttemptState(null);
     setRevealedHintCount(0);
-    const saved = resolutions[scenario.id];
-    setSelectedOptionId(saved?.selectedOptionId ?? "");
-    if (saved?.resolved) {
-      setValidatedOption(
-        scenario.options.find((o) => o.id === saved.selectedOptionId) ??
-          scenario.options.find((o) => o.isRootCause) ??
-          null,
-      );
-    } else {
-      setValidatedOption(null);
-    }
     setCopiedPrompt(false);
     setCopyError("");
   }
@@ -194,7 +203,8 @@ export default function IncidentLabView() {
       return;
     }
 
-    setValidatedOption(outcome.option);
+    setResultFocusVersion((version) => version + 1);
+    setAttemptState({ scenarioId: activeScenario.id, selectedOptionId, validatedOption: outcome.option });
     if (outcome.option.isRootCause) {
       setRevealedHintCount(0);
       const currentDate = new Date();
@@ -214,8 +224,7 @@ export default function IncidentLabView() {
 
   function handleRetry() {
     setOptionRound((value) => value + 1);
-    setValidatedOption(null);
-    setSelectedOptionId("");
+    setAttemptState({ scenarioId: activeScenario.id, selectedOptionId: "", validatedOption: null });
   }
 
   async function copyToClipboard(text: string, setCopied: (copied: boolean) => void) {
@@ -256,23 +265,18 @@ export default function IncidentLabView() {
   const isWrong = validatedOption !== null && !validatedOption.isRootCause;
   const severityMeta = SEVERITY_META[activeScenario.severity];
   const dailyResolved = dailyHistory[today] === dailyScenario.id;
-  const streak = getDailyIncidentStreak(dailyHistory, new Date(`${today}T00:00:00Z`));
+  const streak = getDailyIncidentStreak(dailyHistory, today);
 
   function loadDailyScenario() {
-    setQuery("");
-    setSeverityFilter("ALL");
-    setModuleFilter("ALL");
-    setDifficultyFilter("TODAY");
-    handleSelectScenario(dailyScenario);
+    handleSelectScenario(dailyScenario, { q: null, severidade: null, modulo: null, nivel: "TODAY" });
     if (!dailyResolved) {
-      setSelectedOptionId("");
-      setValidatedOption(null);
+      setAttemptState({ scenarioId: dailyScenario.id, selectedOptionId: "", validatedOption: null });
     }
   }
 
-  function handleFilterChange(filter: DifficultyFilter) {
+  function handleFilterChange(filter: IncidentDifficultyFilter) {
     if (filter === "ALL" || filter === difficultyFilter) {
-      setDifficultyFilter("ALL");
+      updateIncidentFilters({ nivel: null });
       return;
     }
 
@@ -281,7 +285,7 @@ export default function IncidentLabView() {
       return;
     }
 
-    setDifficultyFilter(filter);
+    updateIncidentFilters({ nivel: filter });
     if (activeScenario.level !== filter) {
       const firstMatch = INCIDENT_SCENARIOS.find((scenario) => scenario.level === filter);
       if (firstMatch) {
@@ -308,11 +312,11 @@ export default function IncidentLabView() {
 
       <section className="daily-incident" aria-labelledby="daily-incident-title">
         <div>
-          <span className="daily-incident__badge"><Siren size={14} aria-hidden="true" /> Chamado do dia · UTC</span>
+          <span className="daily-incident__badge"><Siren size={14} aria-hidden="true" /> Chamado do dia · horário de Brasília</span>
           <h2 id="daily-incident-title">
             Chamado Prioritário do Dia — {new Intl.DateTimeFormat("pt-BR", {
-              dateStyle: "long", timeZone: "UTC",
-            }).format(new Date(`${today}T00:00:00Z`))}
+              dateStyle: "long", timeZone: "America/Sao_Paulo",
+            }).format(new Date(`${today}T12:00:00-03:00`))}
           </h2>
           <p>{dailyScenario.ticketNumber} · {dailyScenario.title}</p>
           <p><strong>Sequência de dias resolvidos: {streak}</strong> · {dailyResolved ? "Chamado de hoje mitigado" : "Chamado de hoje pendente"}</p>
@@ -355,20 +359,26 @@ export default function IncidentLabView() {
         </div>
       </header>
 
-      <div className="incident-master-detail">
+      <div className={`incident-master-detail${isScenarioSelected ? " incident-master-detail--detail" : " incident-master-detail--list"}`}>
       <aside className="incident-sidebar" aria-label="Catálogo de incidentes">
       <section className="incident-filter incident-filter--sidebar" aria-label="Filtrar chamados">
         <label htmlFor="incident-search">Buscar por palavra-chave</label>
-        <input id="incident-search" className="incident-sidebar__input" type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Título, serviço ou chamado" />
+        <input id="incident-search" className="incident-sidebar__input" type="search" value={query} onChange={(event) => updateIncidentFilters({ q: event.target.value })} placeholder="Título, serviço ou chamado" />
         <label htmlFor="incident-severity-filter">Severidade</label>
-        <select id="incident-severity-filter" className="incident-sidebar__input" value={severityFilter} onChange={(event) => setSeverityFilter(event.target.value)}>
+        <select id="incident-severity-filter" className="incident-sidebar__input" value={severityFilter} onChange={(event) => updateIncidentFilters({ severidade: event.target.value })} aria-describedby="incident-severity-help">
           <option value="ALL">Todas as severidades</option>
-          {Object.keys(SEVERITY_META).map((severity) => <option key={severity} value={severity}>{severity}</option>)}
+          {Object.keys(SEVERITY_META).map((severity) => <option key={severity} value={severity}>{INCIDENT_SEVERITY_INFO[severity as IncidentScenario["severity"]].label}</option>)}
         </select>
+        <p id="incident-severity-help" className="incident-filter__help">
+          {Object.entries(INCIDENT_SEVERITY_INFO).map(([severity, info]) => (
+            <span key={severity}><strong>{info.label}</strong>: {info.description}.</span>
+          ))}
+          P1, P2 e P3 indicam prioridades em ordem decrescente.
+        </p>
         <label htmlFor="incident-module-filter">Módulo</label>
-        <select id="incident-module-filter" className="incident-sidebar__input" value={moduleFilter} onChange={(event) => setModuleFilter(event.target.value)}>
+        <select id="incident-module-filter" className="incident-sidebar__input" value={moduleFilter} onChange={(event) => updateIncidentFilters({ modulo: event.target.value })}>
           <option value="ALL">Todos os módulos</option>
-          {[...new Set(INCIDENT_SCENARIOS.map((scenario) => scenario.relatedPlaybookModule))].sort().map((module) => <option key={module} value={module}>{module}</option>)}
+          {[...availableModules].sort().map((module) => <option key={module} value={module}>{incidentModuleLabel(module)}</option>)}
         </select>
         <span className="incident-filter__label">Chamados</span>
         <div className="incident-filter__controls" role="group" aria-label="Dificuldade">
@@ -394,7 +404,7 @@ export default function IncidentLabView() {
             <button
               type="button"
               className="incident-filter__clear"
-              onClick={() => { setDifficultyFilter("ALL"); setQuery(""); setSeverityFilter("ALL"); setModuleFilter("ALL"); }}
+          onClick={() => updateIncidentFilters({ nivel: null, q: null, severidade: null, modulo: null })}
             >
               Limpar Filtros
             </button>
@@ -421,17 +431,17 @@ export default function IncidentLabView() {
             >
               <div className="incident-ticket-btn__top">
                 <span className="incident-ticket-btn__number">{scenario.ticketNumber}</span>
-                <span className={`incident-severity ${meta.badgeClass}`}>
-                  {scenario.severity}
+                <span className={`incident-severity ${meta.badgeClass}`} aria-label={INCIDENT_SEVERITY_INFO[scenario.severity].accessibleLabel} title={INCIDENT_SEVERITY_INFO[scenario.severity].description}>
+                  {INCIDENT_SEVERITY_INFO[scenario.severity].label}
                 </span>
               </div>
 
               <strong className="incident-ticket-btn__title">{scenario.title}</strong>
               <span className="incident-level">{levelLabel(scenario.level)}</span>
-              <span className="incident-level">Módulo: {scenario.relatedPlaybookModule}</span>
+              <span className="incident-level">Módulo: {incidentModuleLabel(scenario.relatedPlaybookModule)}</span>
 
               <div className="incident-ticket-btn__footer">
-                <span className="incident-ticket-btn__service">{scenario.serviceName}</span>
+                <span className="incident-ticket-btn__service">{incidentServiceLabel(scenario.serviceName)}</span>
                 <span
                   className={`incident-ticket-btn__status ${
                     isTicketSolved
@@ -458,7 +468,15 @@ export default function IncidentLabView() {
       </section>
       </aside>
 
-      <Card>
+      <Card className="incident-detail-card">
+        <Button
+          className="incident-back-button"
+          type="button"
+          variant="neutral"
+          onClick={() => updateIncidentFilters({ incidente: null })}
+        >
+          ← Voltar para a lista
+        </Button>
         <article className="incident-workspace" aria-labelledby="incident-active-title">
           <div className="lesson-challenge__header">
             <div className="lesson-challenge__title-group">
@@ -467,12 +485,12 @@ export default function IncidentLabView() {
                   <Terminal size={13} strokeWidth={2} aria-hidden="true" />
                   Chamado {activeScenario.ticketNumber}
                 </span>
-                <span className={`incident-severity ${severityMeta.badgeClass}`}>
-                  {activeScenario.severity}
+                <span className={`incident-severity ${severityMeta.badgeClass}`} aria-label={INCIDENT_SEVERITY_INFO[activeScenario.severity].accessibleLabel} title={INCIDENT_SEVERITY_INFO[activeScenario.severity].description}>
+                  {INCIDENT_SEVERITY_INFO[activeScenario.severity].label}
                 </span>
                 <span className="incident-level">{levelLabel(activeScenario.level)}</span>
                 <span className="lesson-challenge__branch-badge">
-                  serviço: {activeScenario.serviceName}
+                  Serviço: {incidentServiceLabel(activeScenario.serviceName)}
                 </span>
               </div>
 
@@ -610,7 +628,7 @@ export default function IncidentLabView() {
                 <span className="dot dot--green" />
               </div>
               <span className="lesson-challenge__file-path">
-                /var/log/devlife/{activeScenario.serviceName}/error.log
+                Log do serviço · {incidentServiceLabel(activeScenario.serviceName)}
               </span>
               <span className="lesson-challenge__lang-tag">Stack Trace · JVM</span>
             </div>
@@ -734,10 +752,11 @@ export default function IncidentLabView() {
                       checked={isSelected}
                       disabled={isResolved}
                       onChange={() => {
-                        setSelectedOptionId(option.id);
-                        if (isWrong) {
-                          setValidatedOption(null);
-                        }
+                        setAttemptState({
+                          scenarioId: activeScenario.id,
+                          selectedOptionId: option.id,
+                          validatedOption: isWrong ? null : validatedOption,
+                        });
                       }}
                     />
                     <span className="lesson-challenge__option-badge" aria-hidden="true">
@@ -754,8 +773,38 @@ export default function IncidentLabView() {
               })}
             </div>
 
+            <div className="lesson-challenge__actions">
+              <MeetingBridgeButton
+                label="Levar para 1:1"
+                buildDraft={() =>
+                  buildIncidentDraft(
+                    activeScenario,
+                    activeScenario.options.find((option) => option.id === selectedOptionId)?.text,
+                  )
+                }
+              />
+              {!isResolved ? (
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={!selectedOptionId}
+                >
+                  <Siren size={15} strokeWidth={2} aria-hidden="true" />
+                  Confirmar Diagnóstico
+                </Button>
+              ) : (
+                <Button type="button" variant="neutral" size="sm" onClick={handleRetry}>
+                  <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />
+                  Simular chamado novamente
+                </Button>
+              )}
+            </div>
+
             {validatedOption && (
               <div
+                ref={resultRef}
+                tabIndex={-1}
                 className={`lesson-challenge__feedback ${
                   isResolved
                     ? "lesson-challenge__feedback--correct celebrate-pop"
@@ -804,33 +853,6 @@ export default function IncidentLabView() {
               </div>
             )}
 
-            <div className="lesson-challenge__actions">
-              <MeetingBridgeButton
-                label="Levar para 1:1"
-                buildDraft={() =>
-                  buildIncidentDraft(
-                    activeScenario,
-                    activeScenario.options.find((option) => option.id === selectedOptionId)?.text,
-                  )
-                }
-              />
-              {!isResolved ? (
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="sm"
-                  disabled={!selectedOptionId}
-                >
-                  <Siren size={15} strokeWidth={2} aria-hidden="true" />
-                  Confirmar Diagnóstico
-                </Button>
-              ) : (
-                <Button type="button" variant="neutral" size="sm" onClick={handleRetry}>
-                  <RotateCcw size={14} strokeWidth={1.8} aria-hidden="true" />
-                  Simular chamado novamente
-                </Button>
-              )}
-            </div>
           </form>
         </article>
       </Card>

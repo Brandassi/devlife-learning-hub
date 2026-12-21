@@ -1,17 +1,25 @@
 import { ShieldCheck } from "lucide-react";
+import { useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import { paths } from "../../routes";
 import { ApiInterpretationGuide } from "./ApiInterpretationGuide";
+import { normalizeGovernanceSearch, resolveGovernanceSection } from "./apiGovernanceNavigation";
 import OpenApiAuditLab from "./OpenApiAuditLab";
-
-type GovernanceSection = "guide" | "audit";
 
 export default function ApiGovernanceView() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const section: GovernanceSection = searchParams.get("secao") === "audit" ? "audit" : "guide";
+  const section = resolveGovernanceSection(searchParams.get("secao"));
 
-  function selectSection(nextSection: GovernanceSection) {
+  useEffect(() => {
+    const normalized = normalizeGovernanceSearch(searchParams);
+
+    if (normalized) {
+      setSearchParams(normalized, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
+  function selectSection(nextSection: "guide" | "audit") {
     const next = new URLSearchParams(searchParams);
     if (nextSection === "guide") next.delete("secao");
     else next.set("secao", nextSection);

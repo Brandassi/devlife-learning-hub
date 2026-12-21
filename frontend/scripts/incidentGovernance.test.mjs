@@ -63,7 +63,8 @@ test("the API governance page, navigation and command search contain no removed-
   assert.ok(page);
   assert.match(page.text, /\["guide", "Guia prático"\]/);
   assert.match(page.text, /\["audit", "Auditoria de especificações"\]/);
-  assert.match(page.text, /searchParams\.get\("secao"\) === "audit" \? "audit" : "guide"/);
+  assert.match(page.text, /resolveGovernanceSection\(searchParams\.get\("secao"\)\)/);
+  assert.match(page.text, /normalizeGovernanceSearch\(searchParams\)/);
   assert.match(page.text, /<OpenApiAuditLab \/>/);
 });
 

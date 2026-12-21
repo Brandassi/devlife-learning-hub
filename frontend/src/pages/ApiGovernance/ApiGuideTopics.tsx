@@ -51,7 +51,7 @@ function MethodsDetail() {
                 <td data-label="Idempotente?">
                   <span className={`api-guide-flag api-guide-flag--${item.idempotent ? "yes" : "no"}`}>
                     {item.idempotent ? <Check size={13} aria-hidden="true" /> : <X size={13} aria-hidden="true" />}
-                    {item.idempotent ? "Sim" : "Não"}
+                    {item.idempotent ? "Sim" : item.method === "PATCH" ? "Não por padrão" : "Não"}
                   </span>
                   <small>{item.idempotencyNote}</small>
                 </td>

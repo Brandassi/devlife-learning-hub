@@ -73,7 +73,7 @@ export const HTTP_METHODS: readonly HttpMethodGuide[] = [
     action: "Altera só os campos enviados.",
     analogy: "Corrigir apenas uma linha da ficha com a caneta, sem refazer o resto.",
     idempotent: false,
-    idempotencyNote: "Depende do contrato: \"telefone = X\" é repetível; \"somar 1 ao saldo\" não é.",
+    idempotencyNote: "Não é idempotente por padrão, mas o contrato pode torná-lo repetível: \"telefone = X\" pode ser; \"somar 1 ao saldo\" não.",
     example: "PATCH /api/v1/clientes/123 — atualiza só o telefone de entrega.",
   },
   {
@@ -208,35 +208,35 @@ export const HTTP_HEADERS: readonly HttpHeaderGuide[] = [
     name: "Content-Type",
     direction: "Requisição e resposta",
     description: "Informa o formato do corpo enviado, como application/json ou application/problem+json.",
-    gateway: "Rejeita com 415 o corpo em formato não aceito antes de chegar ao serviço.",
+    gateway: "O serviço ou gateway pode rejeitar com 415 um corpo cujo formato não está no contrato.",
     example: "Content-Type: application/json",
   },
   {
     name: "Authorization",
     direction: "Requisição",
     description: "Leva a credencial de quem chama, no formato Bearer: um token OAuth2 emitido pelo provedor de identidade.",
-    gateway: "Valida assinatura, validade e escopo do token; sem token válido responde 401, sem permissão 403.",
+    gateway: "O componente de autenticação valida assinatura, validade e escopo; credenciais inválidas costumam resultar em 401 e falta de permissão em 403.",
     example: "Authorization: Bearer <token-de-acesso>",
   },
   {
     name: "X-Correlation-Id",
     direction: "Requisição e resposta",
     description: "Identificador que acompanha uma operação entre serviços e facilita encontrar seus registros.",
-    gateway: "Cria um id quando a chamada não traz e repassa o mesmo a todos os serviços, para achar o caminho inteiro no log.",
+    gateway: "A borda pode gerar um id quando a chamada não traz e propagá-lo aos serviços, conforme a política da API.",
     example: "X-Correlation-Id: 8f1c2d3e-pedido-123",
   },
   {
     name: "Idempotency-Key",
     direction: "Requisição",
     description: "Chave única de uma operação que muda estado: repetir a chamada com a mesma chave não repete o efeito.",
-    gateway: "Encaminha a chave ao serviço, que a reserva no armazenamento compartilhado e devolve o resultado anterior numa repetição.",
+    gateway: "O serviço pode reservar a chave atomicamente em armazenamento compartilhado e devolver o resultado anterior numa repetição.",
     example: "Idempotency-Key: pedido-123-tentativa-1",
   },
   {
     name: "Accept",
     direction: "Requisição",
     description: "Diz em que formato o cliente quer receber a resposta, e permite pedir uma versão do contrato.",
-    gateway: "Negocia o formato: se o serviço não produz o que foi pedido, responde 406 em vez de devolver outra coisa.",
+    gateway: "Negocia um formato disponível; se nenhum for aceitável, o serviço pode responder 406 conforme o contrato.",
     example: "Accept: application/json",
   },
 ];
@@ -268,13 +268,13 @@ export interface ProblemDetailsGuide {
 
 export const RFC_7807_PROBLEM_DETAILS: ProblemDetailsGuide = {
   contentType: "application/problem+json",
-  intro: "A RFC 7807 (atualizada pela RFC 9457) define um corpo de erro padrão. Todo serviço erra do mesmo jeito, e quem consome a API lê o erro sem adivinhar o formato.",
+  intro: "A RFC 7807 (atualizada pela RFC 9457) padroniza a representação de problemas HTTP quando adotada. Consumidores podem reconhecer campos comuns sem depender de um formato específico de cada serviço.",
   fields: [
-    { name: "type", type: "URI", description: "Identifica o tipo do problema; pode apontar para a documentação dele." },
+    { name: "type", type: "URI de referência", description: "Identifica o tipo do problema; pode apontar para a documentação dele." },
     { name: "title", type: "texto", description: "Resumo curto e estável do tipo de problema, igual a cada ocorrência." },
-    { name: "status", type: "número", description: "O mesmo código HTTP da resposta, repetido no corpo." },
-    { name: "detail", type: "texto", description: "Explicação desta ocorrência, em linguagem que ajuda a corrigir." },
-    { name: "instance", type: "URI", description: "Identifica esta ocorrência: o caminho chamado ou um id para achar o log." },
+    { name: "status", type: "número (opcional)", description: "Se informado, repete no corpo o mesmo código HTTP da resposta." },
+    { name: "detail", type: "texto (opcional)", description: "Explica esta ocorrência em linguagem que ajuda a corrigir, sem expor detalhes internos." },
+    { name: "instance", type: "URI de referência", description: "Identifica esta ocorrência: o caminho chamado ou um id para achar o log." },
     { name: "invalid_params", type: "lista", description: "Os campos inválidos, cada um com o nome e o motivo.", extension: true },
   ],
   snippet: [
@@ -289,7 +289,7 @@ export const RFC_7807_PROBLEM_DETAILS: ProblemDetailsGuide = {
     { code: "  ]" },
     { code: "}" },
   ],
-  goldenRule: "Regra de ouro: o cliente recebe sempre JSON estruturado. Nunca HTML de erro do servidor de aplicação e nunca stack trace; o detalhe técnico fica no log, achado pelo X-Correlation-Id.",
+  goldenRule: "Regra de ouro: envie ao cliente o erro JSON estruturado previsto no contrato. Não exponha HTML de erro do servidor de aplicação nem stack trace; o detalhe técnico fica no log, achado pelo X-Correlation-Id.",
   neverExpose: [
     "Página HTML de erro do servidor de aplicação (Tomcat, Spring Whitelabel).",
     "Stack trace Java, nomes de classes ou números de linha.",

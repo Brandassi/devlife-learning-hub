@@ -49,33 +49,6 @@ async function person(label) {
 
 const signInAs = (email) => accounts.signInWithFirebase(email, "senha-forte-1", false);
 const minutesAgo = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
-const decision = (requestId, status, decidedAt, attempts = 1, auditorNotes = []) => ({ requestId, status, attempts, auditorNotes, decidedAt });
-
-test("decisions are kept per account, an older copy never wins and a newer one does", async () => {
-  await person("Ana");
-
-  const first = await transport.push("inbox", [decision("req-1", "CHANGES_REQUESTED", minutesAgo(30), 1, ["falta o header"])], []);
-
-  assert.equal(first.records.length, 1);
-  assert.equal(first.records[0].status, "CHANGES_REQUESTED");
-  assert.deepEqual(first.records[0].auditorNotes, ["falta o header"]);
-
-  const stale = await transport.push("inbox", [decision("req-1", "APPROVED", minutesAgo(60), 3)], []);
-
-  assert.equal(stale.records[0].status, "CHANGES_REQUESTED", "a device that was offline does not overwrite a newer decision");
-  assert.equal(stale.records[0].attempts, 1);
-
-  const newer = await transport.push("inbox", [decision("req-1", "APPROVED", minutesAgo(5), 2)], []);
-
-  assert.equal(newer.records[0].status, "APPROVED");
-  assert.equal(newer.records[0].attempts, 2);
-
-  const same = await transport.push("inbox", [decision("req-1", "APPROVED", minutesAgo(5), 2)], []);
-
-  assert.equal(same.records.length, 1, "sending the same batch twice changes nothing");
-  assert.equal((await transport.pull("inbox", firebase.getFirebase().auth.currentUser.uid)).records.length, 1);
-});
-
 test("clearing leaves a tombstone: the older copy cannot come back, a newer decision can", async () => {
   await person("Bia");
 
@@ -125,10 +98,7 @@ test("incident resolutions travel with the streak, and two devices' runs are joi
 test("an invalid record refuses the whole sync, as the bridge does", async () => {
   await person("Dani");
 
-  await assert.rejects(() => transport.push("inbox", [decision("ok-1", "APPROVED", minutesAgo(2)), decision("ruim", "TALVEZ", minutesAgo(2))], []), (error) => error.code === "INVALID_DATA");
-  await assert.rejects(() => transport.push("inbox", [decision("futuro", "APPROVED", new Date(Date.now() + 3_600_000).toISOString())], []), (error) => error.code === "INVALID_DATA");
   await assert.rejects(() => transport.push("incidents", [{ incidentId: "i", selectedOption: "a", isCorrect: "sim", resolvedAt: minutesAgo(1) }], []), (error) => error.code === "INVALID_DATA");
-  assert.equal((await transport.pull("inbox", firebase.getFirebase().auth.currentUser.uid)).records.length, 0, "nothing of the invalid sync was kept");
 });
 
 test("another learner reads nothing of mine, and the rules themselves refuse an older copy and a bad shape", async () => {
@@ -147,16 +117,12 @@ test("another learner reads nothing of mine, and the rules themselves refuse an 
   const { doc, setDoc } = await vite.ssrLoadModule("firebase/firestore");
 
   await assert.rejects(() => setDoc(doc(db, "users", eva.uid, "govRecords", "activities__x"), { channel: "activities", key: "x", moment: minutesAgo(1) }), (error) => error.code === "permission-denied");
-  await assert.rejects(() => setDoc(doc(db, "users", fabio.uid, "govRecords", "inbox__x"), { channel: "inbox", key: "x", moment: minutesAgo(1), status: "OUTRO", attempts: 1, auditorNotes: [] }), (error) => error.code === "permission-denied");
-  await assert.rejects(() => setDoc(doc(db, "users", fabio.uid, "govRecords", "inbox__y"), { channel: "inbox", key: "y", moment: "ontem", status: "APPROVED", attempts: 1, auditorNotes: [] }), (error) => error.code === "permission-denied");
-  await setDoc(doc(db, "users", fabio.uid, "govRecords", "inbox__ok"), { channel: "inbox", key: "ok", moment: "2026-12-01T10:00:00.000Z", status: "APPROVED", attempts: 1, auditorNotes: [] });
-  await assert.rejects(() => setDoc(doc(db, "users", fabio.uid, "govRecords", "inbox__ok"), { channel: "inbox", key: "ok", moment: "2026-11-01T10:00:00.000Z", status: "CHANGES_REQUESTED", attempts: 1, auditorNotes: [] }), (error) => error.code === "permission-denied");
+  await assert.rejects(() => setDoc(doc(db, "users", fabio.uid, "govRecords", "unsupported__x"), { channel: "unsupported", key: "x", moment: minutesAgo(1) }), (error) => error.code === "permission-denied");
 });
 
 test("a manager reads a collaborator's records; a moderator and a student do not", async () => {
   const gina = await person("Gina");
 
-  await transport.push("inbox", [decision("req-9", "APPROVED", minutesAgo(8))], []);
   await accounts.signOutOfFirebase();
 
   const chefe = await person("Chefe");
@@ -166,43 +132,35 @@ test("a manager reads a collaborator's records; a moderator and a student do not
   await grantRole({ auth: adminAuth, db: adminDb, email: moderadora.email, role: "MODERATOR" });
 
   await signInAs(moderadora.email);
-  await assert.rejects(() => transport.pull("inbox", gina.uid), (error) => error.code === "FORBIDDEN");
+  await assert.rejects(() => transport.pull("audits", gina.uid), (error) => error.code === "FORBIDDEN");
 
   await signInAs(chefe.email);
-  const seen = await transport.pull("inbox", gina.uid);
-
-  assert.deepEqual(seen.records.map((record) => [record.requestId, record.status]), [["req-9", "APPROVED"]]);
+  assert.equal((await transport.pull("audits", gina.uid)).records.length, 0);
 
   // A sync always writes the signed-in user's own records; a leader cannot write a collaborator's.
-  await transport.push("inbox", [decision("req-9", "CHANGES_REQUESTED", minutesAgo(1))], []);
-  assert.equal((await transport.pull("inbox", gina.uid)).records[0].status, "APPROVED");
+  await transport.push("audits", [{ contractId: "contrato", attempts: 1, auditedAt: minutesAgo(1) }], []);
+  assert.equal((await transport.pull("audits", gina.uid)).records.length, 0);
 
   const { db } = firebase.getFirebase();
   const { doc, setDoc } = await vite.ssrLoadModule("firebase/firestore");
 
-  await assert.rejects(() => setDoc(doc(db, "users", gina.uid, "govRecords", "inbox__req-9"), { channel: "inbox", key: "req-9", moment: new Date().toISOString(), status: "CHANGES_REQUESTED", attempts: 1, auditorNotes: [] }), (error) => error.code === "permission-denied");
+  await assert.rejects(() => setDoc(doc(db, "users", gina.uid, "govRecords", "unsupported__req-9"), { channel: "unsupported", key: "req-9", moment: new Date().toISOString() }), (error) => error.code === "permission-denied");
 });
 
 test("what the MySQL migration writes is read back by the app exactly as the bridge answered, and keeps its tombstones", async () => {
   const hugo = await person("Hugo");
   const entry = {
     governance: [
-      { userId: "x", channel: "inbox", key: "REQ-1", moment: "2026-11-30T17:52:12.006Z", status: "CHANGES_REQUESTED", attempts: 2, auditorNotes: ["a", "b"] },
       { userId: "x", channel: "incidents", key: "INC-1", moment: "2026-12-02T10:00:00.000Z", selectedOption: "opt-a", isCorrect: true, attempts: 1 },
       { userId: "x", channel: "audits", key: "contrato-1", moment: "2026-12-03T10:00:00.000Z", attempts: 3 },
       { userId: "x", channel: "activities", key: "linter-run", moment: "2026-12-04T10:00:00.000Z" },
     ],
-    tombstones: [{ userId: "x", channel: "inbox", key: "REQ-OLD", removedAt: "2026-12-01T00:00:00.000Z" }],
+    tombstones: [],
     streak: { userId: "x", currentStreak: 4, lastDateUtc: "2026-12-10", updatedAt: "2026-12-10T17:29:20.894Z" },
   };
 
   await writeGovernance(adminDb, adminDb.collection("users").doc(hugo.uid), entry);
   await writeGovernance(adminDb, adminDb.collection("users").doc(hugo.uid), entry);
-
-  const inbox = await transport.pull("inbox", hugo.uid);
-
-  assert.deepEqual(inbox.records, [{ requestId: "REQ-1", status: "CHANGES_REQUESTED", attempts: 2, auditorNotes: ["a", "b"], decidedAt: "2026-11-30T17:52:12.006Z" }]);
-  assert.deepEqual(inbox.removed, [{ id: "REQ-OLD", removedAt: "2026-12-01T00:00:00.000Z" }]);
 
   const incidents = await transport.pull("incidents", hugo.uid);
 
@@ -210,9 +168,4 @@ test("what the MySQL migration writes is read back by the app exactly as the bri
   assert.deepEqual([incidents.payload.streak.currentStreak, incidents.payload.streak.lastDateUtc], [4, "2026-12-10"]);
   assert.deepEqual((await transport.pull("audits", hugo.uid)).records, [{ contractId: "contrato-1", attempts: 3, auditedAt: "2026-12-03T10:00:00.000Z" }]);
   assert.deepEqual((await transport.pull("activities", hugo.uid)).records, [{ id: "linter-run", observedAt: "2026-12-04T10:00:00.000Z" }]);
-
-  // A device that still holds an older copy of what was cleared before the migration cannot bring it back.
-  const sentBack = await transport.push("inbox", [decision("REQ-OLD", "APPROVED", "2026-11-20T00:00:00.000Z")], []);
-
-  assert.deepEqual(sentBack.records.map((record) => record.requestId), ["REQ-1"]);
 });

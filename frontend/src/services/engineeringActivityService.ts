@@ -1,5 +1,4 @@
 import { API_GOVERNANCE_CONTRACTS } from "./apiGovernanceService";
-import { API_REGISTRATION_REQUESTS } from "./apiApprovalService";
 import incidentScenarios from "../data/incidentScenarios.json";
 import {
   dropClearedRecords, getPendingRemovals, newerOf, pullGovernanceRecords,
@@ -11,19 +10,18 @@ export interface EngineeringActivity { id: string; observedAt: string }
 
 function validId(id: string): boolean {
   return API_GOVERNANCE_CONTRACTS.some((item) => id === `lint.${item.id}`) ||
-    API_REGISTRATION_REQUESTS.some((item) => id === `report.${item.id}`) ||
-    incidentScenarios.some((item) => id === `first-ok.${item.id}` || id === `first-error.${item.id}`) ||
-    ["module.1", "module.2", "module.3", "module.4", "studio.sheet", "studio.review", "studio.stress", "studio.circuit"].includes(id);
+    incidentScenarios.some((item) => id === `first-ok.${item.id}` || id === `first-error.${item.id}`);
 }
 
 function normalize(items: unknown): Record<string, EngineeringActivity> {
   if (!Array.isArray(items)) throw new Error("Registro de atividades de engenharia inválido.");
   const result: Record<string, EngineeringActivity> = {};
   for (const item of items) {
-    if (typeof item?.id !== "string" || !validId(item.id) ||
+    if (typeof item?.id !== "string" ||
         typeof item.observedAt !== "string" || Number.isNaN(Date.parse(item.observedAt))) {
       throw new Error("Atividade de engenharia inválida.");
     }
+    if (!validId(item.id)) continue;
     result[item.id] = newerOf(result[item.id], { id: item.id, observedAt: item.observedAt }, (entry) => entry.observedAt);
   }
   return result;
@@ -31,7 +29,11 @@ function normalize(items: unknown): Record<string, EngineeringActivity> {
 
 export function readEngineeringActivities(): Record<string, EngineeringActivity> {
   const raw = window.localStorage.getItem(ENGINEERING_ACTIVITY_KEY);
-  return normalize(raw ? JSON.parse(raw) : []);
+  const parsed: unknown = raw ? JSON.parse(raw) : [];
+  const normalized = normalize(parsed);
+  const cleaned = JSON.stringify(Object.values(normalized));
+  if (raw !== null && cleaned !== raw) window.localStorage.setItem(ENGINEERING_ACTIVITY_KEY, cleaned);
+  return normalized;
 }
 
 export function recordEngineeringActivities(ids: readonly string[]): void {
@@ -72,13 +74,5 @@ export async function fetchEngineeringActivitiesFor(userId: string): Promise<Rec
 
 export function summarizeEngineeringActivities(activities: Record<string, EngineeringActivity>) {
   const has = (id: string) => Boolean(activities[id]);
-  const modules = [1, 2, 3, 4].filter((number) => has(`module.${number}`)).length;
-  const sheet = has("studio.sheet");
-  const stress = has("studio.stress");
-  return {
-    lintedCount: API_GOVERNANCE_CONTRACTS.filter((item) => has(`lint.${item.id}`)).length,
-    reportsCount: API_REGISTRATION_REQUESTS.filter((item) => has(`report.${item.id}`)).length,
-    modulesCompleted: modules + (modules === 4 && has("studio.review") && stress ? 1 : 0),
-    sheet, stress, circuit: has("studio.circuit"),
-  };
+  return { lintedCount: API_GOVERNANCE_CONTRACTS.filter((item) => has(`lint.${item.id}`)).length };
 }

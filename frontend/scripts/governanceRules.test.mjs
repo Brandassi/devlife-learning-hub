@@ -16,7 +16,7 @@ const vite = await createServer({
 const rules = await vite.ssrLoadModule("/src/persistence/firestore/governanceRules.ts");
 test.after(() => vite.close());
 
-const { parseSync, planSync, applyPlan, replyBody, joinStreaks } = rules;
+const { CHANNELS, parseSync, planSync, applyPlan, replyBody, joinStreaks } = rules;
 const NOW = Date.parse("2026-12-11T12:00:00.000Z");
 const at = (minutes) => new Date(NOW - minutes * 60_000).toISOString();
 const empty = () => ({ records: new Map(), tombstones: new Map(), streak: null });
@@ -30,13 +30,7 @@ const audit = (contractId, minutes, attempts = 1) => ({ contractId, attempts, au
 test("validation refuses what the bridge refuses, the whole sync at once", () => {
   const bad = (channel, body, pattern) => assert.throws(() => parseSync(channel, body, NOW), (error) => error.code === "INVALID_DATA" && pattern.test(error.message));
 
-  bad("inbox", { decisions: [{ requestId: "a b", status: "APPROVED", decidedAt: at(1) }] }, /requestId/);
-  bad("inbox", { decisions: [{ requestId: "a", status: "TALVEZ", decidedAt: at(1) }] }, /status/);
-  bad("inbox", { decisions: [{ requestId: "a", status: "APPROVED", attempts: 0, decidedAt: at(1) }] }, /attempts/);
-  bad("inbox", { decisions: [{ requestId: "a", status: "APPROVED", auditorNotes: Array(11).fill("x"), decidedAt: at(1) }] }, /auditorNotes/);
-  bad("inbox", { decisions: [{ requestId: "a", status: "APPROVED", auditorNotes: ["x".repeat(501)], decidedAt: at(1) }] }, /auditor note/);
-  bad("inbox", { decisions: [{ requestId: "a", status: "APPROVED", decidedAt: new Date(NOW + 11 * 60_000).toISOString() }] }, /future/);
-  bad("inbox", { decisions: [{ requestId: "a", status: "APPROVED", decidedAt: "ontem" }] }, /ISO 8601/);
+  assert.deepEqual(Object.keys(CHANNELS).sort(), ["activities", "audits", "incidents"]);
   bad("incidents", { resolutions: [{ incidentId: "i", selectedOption: "a", isCorrect: "sim", resolvedAt: at(1) }] }, /isCorrect/);
   bad("audits", { audits: [audit("c", 1), audit("c", 2)] }, /twice/);
   bad("audits", { audits: Array.from({ length: 101 }, (_, index) => audit(`c${index}`, 1)) }, /100/);
@@ -122,9 +116,6 @@ test("the reply has the bridge's shape, ordered by moment, with the tombstones a
   assert.deepEqual(body.removed, [{ id: "z", removedAt: at(3) }]);
   assert.deepEqual([body.streak.currentStreak, body.streak.lastDateUtc, typeof body.streak.updatedAt], [2, "2026-12-11", "string"]);
   assert.equal(body.userId, "uid-1");
-
-  ({ state } = run(empty(), "inbox", { decisions: [{ requestId: "r", status: "APPROVED", auditorNotes: ["ok"], decidedAt: at(1) }] }));
-  assert.deepEqual(replyBody("inbox", "u", state).decisions, [{ requestId: "r", status: "APPROVED", attempts: 1, auditorNotes: ["ok"], decidedAt: at(1) }]);
 
   ({ state } = run(empty(), "activities", { activities: [{ id: "linter-run", observedAt: at(1) }] }));
   assert.deepEqual(replyBody("activities", "u", state).activities, [{ id: "linter-run", observedAt: at(1) }]);

@@ -130,8 +130,12 @@ export default function GlossaryTooltip({ term, children }: GlossaryTooltipProps
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={open ? id : undefined}
+        aria-describedby={open ? id : undefined}
         onClick={() => (open ? close(false) : setOpen(true))}
         onKeyDown={onTriggerKeyDown}
+        onFocus={(event) => {
+          if (event.currentTarget.matches(":focus-visible")) setOpen(true);
+        }}
         onBlur={onFocusOut}
       >
         {children}

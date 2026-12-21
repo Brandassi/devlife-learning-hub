@@ -116,7 +116,7 @@ feedback/{id}                     manager feedback for a collaborator (and the c
 
 ### Governance and War Room records
 
-The four channels of `docs/governance.md` (`inbox`, `incidents`, `audits`, `activities`) travel through the same
+The three channels of `docs/governance.md` (`incidents`, `audits`, `activities`) travel through the same
 `GovernanceTransport` the Java bridge uses, with a Firestore implementation (`persistence/firestore/firestoreGovernance.ts`)
 that decides by the **same rules as `GovernanceStore.java`** (`governanceRules.ts`, tested in
 `scripts/governanceRules.test.mjs`): the same checks (an invalid record refuses the whole sync), a record is replaced only
@@ -191,7 +191,7 @@ node scripts/firebase/migrateFromMysql.mjs --project ID --yes    # writes
 * **Progress is copied record by record with the versions MySQL has** (`sync_records`: progress, timeline, reviews,
   practice, notes) plus the feed entries, the learning events (`learning_events`) and the manager feedback.
   `xp` and `mastery` are derived and are recomputed by the app.
-* **The governance and War Room records move too** (inbox decisions, incident resolutions with the streak, OpenAPI audits,
+* **The governance and War Room records move too** (incident resolutions with the streak, OpenAPI audits,
   observed activities and the tombstones of what was cleared): they keep the moment they were made.
 * **It is safe to run again:** an account already in Authentication is left alone, a record already in Firestore is kept,
   nothing is deleted.

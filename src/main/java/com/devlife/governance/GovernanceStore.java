@@ -6,9 +6,7 @@ import com.devlife.persistence.StorageConfig;
 import com.devlife.persistence.StorageErrorCode;
 import com.devlife.persistence.StorageException;
 import com.devlife.runtime.RuntimeLog;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -46,12 +44,9 @@ import java.util.regex.Pattern;
 public final class GovernanceStore {
 
     public static final int MAX_ITEMS = 100;
-    public static final int MAX_NOTES = 10;
-    public static final int MAX_NOTE_LENGTH = 500;
     public static final int MAX_ATTEMPTS = 1000;
     private static final Duration MAX_FUTURE = Duration.ofMinutes(10);
     private static final Pattern IDENTIFIER = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$");
-    private static final Set<String> DECISION_STATUSES = Set.of("APPROVED", "CHANGES_REQUESTED");
     private static final int MYSQL_DEADLOCK = 1213;
     private static final int MYSQL_DUPLICATE = 1062;
     private static final int TRANSACTION_TRIES = 3;
@@ -60,7 +55,6 @@ public final class GovernanceStore {
 
     private final StorageConfig config;
     private final ConnectionPool pool;
-    private final ObjectMapper mapper = new ObjectMapper();
 
     public GovernanceStore(StorageConfig config, ConnectionPool pool) {
         this.config = config;
@@ -72,13 +66,6 @@ public final class GovernanceStore {
     // starts, without anybody having to run the migration by hand. A failure is logged, never silent.
     private void ensureSchema() {
         List<String> statements = List.of(
-                "CREATE TABLE IF NOT EXISTS user_governance_decisions ("
-                        + " id BIGINT NOT NULL AUTO_INCREMENT, user_id CHAR(36) NOT NULL, request_id VARCHAR(64) NOT NULL,"
-                        + " status VARCHAR(24) NOT NULL, attempts INT NOT NULL DEFAULT 1, auditor_notes TEXT NULL,"
-                        + " decided_at DATETIME(3) NOT NULL, PRIMARY KEY (id),"
-                        + " UNIQUE KEY uq_ugd_user_request (user_id, request_id),"
-                        + " CONSTRAINT fk_ugd_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
-                        + ") ENGINE = InnoDB",
                 "CREATE TABLE IF NOT EXISTS user_incident_resolutions ("
                         + " id BIGINT NOT NULL AUTO_INCREMENT, user_id CHAR(36) NOT NULL, incident_id VARCHAR(64) NOT NULL,"
                         + " selected_option VARCHAR(64) NOT NULL, is_correct TINYINT(1) NOT NULL,"
@@ -320,8 +307,6 @@ public final class GovernanceStore {
     private record Table(String channel, String name, String keyColumn, String momentColumn, List<String> valueColumns) {
     }
 
-    private static final Table DECISIONS = new Table("inbox", "user_governance_decisions", "request_id", "decided_at",
-            List.of("status", "attempts", "auditor_notes"));
     private static final Table INCIDENTS = new Table("incidents", "user_incident_resolutions", "incident_id", "resolved_at",
             List.of("selected_option", "is_correct", "attempts"));
     private static final Table AUDITS = new Table("audits", "user_openapi_audits", "contract_id", "audited_at", List.of("attempts"));
@@ -421,93 +406,6 @@ public final class GovernanceStore {
         }
     }
 
-    // Governance decisions (the homologation inbox) ----------------------------------------------------------------
-
-    public ObjectNode syncDecisions(String userId, JsonNode body) throws StorageException {
-        JsonNode items = list(body, "decisions");
-        List<Removal> removed = removals(body);
-        List<Row> rows = new ArrayList<>();
-
-        for (JsonNode item : items) {
-            if (!item.isObject()) {
-                throw invalid("a decision must be an object");
-            }
-
-            String status = item.path("status").asText("");
-
-            if (!DECISION_STATUSES.contains(status)) {
-                throw invalid("status must be APPROVED or CHANGES_REQUESTED");
-            }
-
-            JsonNode notes = item.path("auditorNotes");
-
-            if (!notes.isMissingNode() && !notes.isNull() && !notes.isArray()) {
-                throw invalid("auditorNotes must be a list of texts");
-            }
-
-            if (notes.size() > MAX_NOTES) {
-                throw invalid("at most " + MAX_NOTES + " auditorNotes");
-            }
-
-            ArrayNode cleaned = JSON.arrayNode();
-
-            for (JsonNode note : notes) {
-                if (!note.isTextual() || note.asText().length() > MAX_NOTE_LENGTH) {
-                    throw invalid("each auditor note must be a text of at most " + MAX_NOTE_LENGTH + " characters");
-                }
-
-                cleaned.add(note.asText());
-            }
-
-            String serialized;
-
-            try {
-                serialized = mapper.writeValueAsString(cleaned);
-            } catch (JsonProcessingException e) {
-                throw invalid("auditorNotes could not be read");
-            }
-
-            rows.add(new Row(identifier(item, "requestId"), moment(item, "decidedAt"),
-                    new Object[] { status, attempts(item), serialized }));
-        }
-
-        rejectDuplicates(rows.stream().map(Row::key).toList());
-
-        return transaction(db -> {
-            apply(db, DECISIONS, userId, removed, rows);
-            return decisionsOf(db, userId);
-        });
-    }
-
-    public ObjectNode decisions(String userId) throws StorageException {
-        return transaction(db -> decisionsOf(db, userId));
-    }
-
-    private ObjectNode decisionsOf(Connection db, String userId) throws SQLException {
-        ObjectNode result = JSON.objectNode();
-        ArrayNode decisions = result.put("userId", userId).putArray("decisions");
-
-        try (PreparedStatement select = db.prepareStatement("SELECT request_id, status, attempts, auditor_notes, decided_at"
-                + " FROM user_governance_decisions WHERE user_id = ? ORDER BY decided_at, id")) {
-            select.setString(1, userId);
-
-            try (ResultSet rows = select.executeQuery()) {
-                while (rows.next()) {
-                    ObjectNode item = decisions.addObject();
-
-                    item.put("requestId", rows.getString("request_id"));
-                    item.put("status", rows.getString("status"));
-                    item.put("attempts", rows.getInt("attempts"));
-                    item.set("auditorNotes", notesOf(rows.getString("auditor_notes")));
-                    item.put("decidedAt", iso(rows.getObject("decided_at", LocalDateTime.class)));
-                }
-            }
-        }
-
-        result.set("removed", tombstonesOf(db, userId, DECISIONS));
-        return result;
-    }
-
     // What was cleared on purpose, so a device can drop its own older copy.
     private ArrayNode tombstonesOf(Connection db, String userId, Table table) throws SQLException {
         ArrayNode removed = JSON.arrayNode();
@@ -528,21 +426,6 @@ public final class GovernanceStore {
         }
 
         return removed;
-    }
-
-    private JsonNode notesOf(String stored) {
-        if (stored == null || stored.isBlank()) {
-            return JSON.arrayNode();
-        }
-
-        try {
-            JsonNode parsed = mapper.readTree(stored);
-
-            return parsed.isArray() ? parsed : JSON.arrayNode();
-        } catch (JsonProcessingException e) {
-            RuntimeLog.warn("governance-notes", "notas do auditor ilegíveis; devolvendo lista vazia");
-            return JSON.arrayNode();
-        }
     }
 
     // Incident resolutions (War Room Lab) --------------------------------------------------------------------------

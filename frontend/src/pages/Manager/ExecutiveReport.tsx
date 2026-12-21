@@ -92,11 +92,10 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
           <h2 id="report-governance">4. Maturidade em Governança de APIs</h2>
           {governance.data ? (
             <ul className="executive-report__kpis">
-              <li><strong>{governance.data.inboxResolved} de {governance.data.inboxTotal}</strong><span>Solicitações homologadas no Inbox</span></li>
               <li><strong>{governance.data.auditedContracts} de {governance.data.totalContracts}</strong><span>Contratos OpenAPI auditados</span></li>
               <li>
-                <strong>{governance.data.accuracyPercent === null ? "Sem decisões" : `${governance.data.accuracyPercent}%`}</strong>
-                <span>Assertividade nas decisões</span>
+                <strong>{governance.data.auditAccuracyPercent === null ? "Sem dados" : `${governance.data.auditAccuracyPercent}%`}</strong>
+                <span>Precisão nas auditorias de contrato</span>
               </li>
             </ul>
           ) : (
@@ -104,8 +103,6 @@ export default function ExecutiveReport({ data }: { data: ExecutiveReportData })
           )}
           {governance.data && <ul className="executive-report__kpis">
             <li><strong>Auditor de Contratos OpenAPI</strong><span>{governance.data.auditedContracts}/{governance.data.totalContracts} auditados · assertividade {governance.data.auditAccuracyPercent === null ? "sem dados" : `${governance.data.auditAccuracyPercent}%`} · linter {governance.data.activities ? `${governance.data.activities.lintedCount}/${governance.data.totalContracts}` : "indisponível"}</span></li>
-            <li><strong>Homologador de Gateway</strong><span>{governance.data.inboxResolved}/{governance.data.inboxTotal} resolvidas · {governance.data.activities ? `${governance.data.activities.reportsCount} pareceres emitidos` : "pareceres indisponíveis"}</span></li>
-            <li><strong>Engenheiro de Resiliência</strong><span>{governance.data.activities ? (governance.data.activities.circuit ? "Conquistado: Circuit Breaker ativado" : "Pendente") : "Indisponível"} · módulos {governance.data.activities ? `${governance.data.activities.modulesCompleted}/5` : "indisponíveis"}</span></li>
           </ul>}
         </section>
 

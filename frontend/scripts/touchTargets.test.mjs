@@ -59,11 +59,9 @@ test("mobile and touch actions, including menu, search, theme, and Playbook cont
   for (const selector of [
     ".course-ingestion__inline-input",
     ".course-ingestion__inline-select",
-    ".gateway-editor__input",
     ".journey-exec__module-pill",
     ".sidebar__link",
     ".governance-rule__choices label",
-    ".gateway-chip-option",
   ]) {
     assertTouchHeight(selector);
   }
@@ -88,7 +86,6 @@ test("modal close icons and adjacent touch controls have target size and spacing
     ".users-table__buttons",
     ".incident-filter__controls",
     ".openapi-lab__list",
-    ".gateway-chip-options",
   ]) {
     assert.match(ruleFor(selector), /gap:\s*8px/);
   }

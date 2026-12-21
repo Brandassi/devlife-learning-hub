@@ -4,7 +4,7 @@ import { StorageError } from "../errors";
 // Firebase mode decides exactly as the Java bridge does. Pure: no Firebase and no clock of its own (the caller says what
 // time it is), so the same code is checked by the contract tests and run inside a Firestore transaction.
 
-export type GovernanceChannel = "inbox" | "incidents" | "audits" | "activities";
+export type GovernanceChannel = "incidents" | "audits" | "activities";
 
 export interface ChannelSpec {
   field: string;
@@ -13,15 +13,12 @@ export interface ChannelSpec {
 }
 
 export const CHANNELS: Record<GovernanceChannel, ChannelSpec> = {
-  inbox: { field: "decisions", keyField: "requestId", momentField: "decidedAt" },
   incidents: { field: "resolutions", keyField: "incidentId", momentField: "resolvedAt" },
   audits: { field: "audits", keyField: "contractId", momentField: "auditedAt" },
   activities: { field: "activities", keyField: "id", momentField: "observedAt" },
 };
 
 export const MAX_ITEMS = 100;
-export const MAX_NOTES = 10;
-export const MAX_NOTE_LENGTH = 500;
 export const MAX_ATTEMPTS = 1000;
 export const MAX_STREAK = 3660;
 
@@ -34,7 +31,7 @@ const FIRST_STREAK_DAY = Date.UTC(2020, 0, 1) / DAY;
 export interface StoredRecord {
   key: string;
   moment: number;
-  // What the channel keeps besides the key and the moment: status/attempts/auditorNotes, selectedOption/isCorrect/attempts, attempts.
+  // What the channel keeps besides the key and the moment.
   values: Record<string, unknown>;
 }
 
@@ -171,32 +168,6 @@ function rowOf(channel: GovernanceChannel, item: unknown, nowMs: number): Stored
   const at = moment(item, spec.momentField, nowMs);
 
   switch (channel) {
-    case "inbox": {
-      const status = item.status;
-      const notes = item.auditorNotes;
-
-      if (status !== "APPROVED" && status !== "CHANGES_REQUESTED") {
-        throw invalid("status must be APPROVED or CHANGES_REQUESTED");
-      }
-
-      if (notes !== undefined && notes !== null && !Array.isArray(notes)) {
-        throw invalid("auditorNotes must be a list of texts");
-      }
-
-      const cleaned = (notes ?? []) as unknown[];
-
-      if (cleaned.length > MAX_NOTES) {
-        throw invalid(`at most ${MAX_NOTES} auditorNotes`);
-      }
-
-      for (const note of cleaned) {
-        if (typeof note !== "string" || note.length > MAX_NOTE_LENGTH) {
-          throw invalid(`each auditor note must be a text of at most ${MAX_NOTE_LENGTH} characters`);
-        }
-      }
-
-      return { key, moment: at, values: { status, attempts: attempts(item), auditorNotes: cleaned } };
-    }
     case "incidents":
       if (typeof item.isCorrect !== "boolean") {
         throw invalid("isCorrect must be true or false");

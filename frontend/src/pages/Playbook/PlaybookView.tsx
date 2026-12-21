@@ -162,7 +162,7 @@ export default function PlaybookView() {
                     <li><GlossaryHighlighter text="Cadastre consumidores e cota positiva; valide autenticação segura e escopos mínimos no formato acao:recurso." /></li>
                     <li><GlossaryHighlighter text="Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar." /></li>
                   </ul>
-                  <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir o Estúdio e a Fila de Governança →</Link>
+                  <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir a Auditoria de APIs →</Link>
                 </section>
               </div>
             </details>

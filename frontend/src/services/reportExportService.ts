@@ -65,11 +65,8 @@ export interface ExecutiveReportData {
   playbook: { unlockedCount: number; completedCount: number; totalChapters: number };
   incidents: ReportSection<{ resolvedCount: number; totalCount: number; streak: number; firstAttemptAccuracyPercent: number | null }>;
   governance: ReportSection<{
-    inboxResolved: number;
-    inboxTotal: number;
     auditedContracts: number;
     totalContracts: number;
-    accuracyPercent: number | null;
     auditAccuracyPercent: number | null;
     activities: GovernanceMetrics["activities"];
   }>;
@@ -154,11 +151,8 @@ export async function buildExecutiveReportData(userId: string, context: ReportCo
       available: true,
       note: null,
       data: {
-        inboxResolved: metrics.inbox.resolvedCount,
-        inboxTotal: metrics.inbox.totalCount,
         auditedContracts: metrics.audits.auditedCount,
         totalContracts: metrics.audits.totalCount,
-        accuracyPercent: metrics.inbox.resolvedCount > 0 ? metrics.inbox.accuracyPercent : null,
         auditAccuracyPercent: metrics.audits.accuracyPercent ?? null,
         activities: metrics.activities ?? null,
       },

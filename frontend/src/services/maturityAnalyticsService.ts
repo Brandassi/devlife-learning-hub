@@ -32,11 +32,9 @@ export interface MaturityOverview {
   focusSeconds: number;
   playbook: Ratio;
   incidents: Ratio;
-  inbox: Ratio;
   audits: Ratio;
   activities: GovernanceMetrics["activities"];
   incidentAccuracyPercent: number | null;
-  inboxAccuracyPercent: number;
   streakDays: number;
   // Four dimensions have equal weight; exercises are included in the trail when available.
   globalPercent: number;
@@ -76,14 +74,15 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
   const exercises = toRatio(input.exercises.correct, input.exercises.total);
   const playbook = toRatio(input.playbook.unlocked, input.playbook.total);
   const incidents = toRatio(governance?.incidents.resolvedCount ?? 0, governance?.incidents.totalCount ?? 0);
-  const inbox = toRatio(governance?.inbox.resolvedCount ?? 0, governance?.inbox.totalCount ?? 0);
   const audits = toRatio(governance?.audits.auditedCount ?? 0, governance?.audits.totalCount ?? 0);
   const streakDays = Math.max(0, Math.floor(input.streakDays));
   const trailPercent = exercises.total > 0 ? (lessons.percent + exercises.percent) / 2 : lessons.percent;
-  const activityPercent = governance?.activities ? toRatio(governance.activities.modulesCompleted, 5).percent : null;
+  const activityPercent = governance?.activities
+    ? toRatio(governance.activities.lintedCount, audits.total).percent
+    : null;
   const governancePercent = activityPercent === null
-    ? (inbox.percent + audits.percent) / 2
-    : (inbox.percent + audits.percent + activityPercent) / 3;
+    ? audits.percent
+    : (audits.percent + activityPercent) / 2;
   const percents = [trailPercent, playbook.percent, incidents.percent, governancePercent];
   const globalPercent = Math.round(percents.reduce((sum, value) => sum + value, 0) / percents.length);
   const badges: MaturityBadge[] = [];
@@ -102,8 +101,8 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
     badges.push({ id: "war-room", label: "War Room dominado", tone: "success" });
   }
 
-  if (inbox.total > 0 && inbox.done === inbox.total && audits.total > 0 && audits.done === audits.total) {
-    badges.push({ id: "governance", label: "Governança homologada", tone: "success" });
+  if (audits.total > 0 && audits.done === audits.total) {
+    badges.push({ id: "governance", label: "Contratos OpenAPI auditados", tone: "success" });
   }
 
   if (streakDays > 0) {
@@ -125,11 +124,9 @@ export function buildMaturityOverview(input: MaturityInput): MaturityOverview {
     focusSeconds: input.focusSeconds,
     playbook,
     incidents,
-    inbox,
     audits,
     activities: governance?.activities ?? null,
     incidentAccuracyPercent: governance?.incidents.firstAttemptAccuracyPercent ?? null,
-    inboxAccuracyPercent: governance?.inbox.accuracyPercent ?? 0,
     streakDays,
     globalPercent,
     governanceAvailable: governance !== null,

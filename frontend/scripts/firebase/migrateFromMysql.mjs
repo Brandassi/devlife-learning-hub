@@ -11,8 +11,8 @@
 //   - the versioned learning records (sync_records: progress, timeline, reviews, practice, notes) with their versions,
 //     and the change feed entries so every device receives them. "xp" and "mastery" are derived and are not copied;
 //   - the learning events (learning_events) and the manager feedback (manager_feedbacks);
-//   - the governance and War Room records (docs/governance.md): the homologation inbox, the incident resolutions with the
-//     daily streak, the OpenAPI audits, the observed activities, and the tombstones of what was cleared on purpose.
+//   - the War Room and OpenAPI records (docs/governance.md): incident resolutions with the daily streak, audits, observed
+//     activities, and the tombstones of what was cleared on purpose.
 // What does not move: sessions and devices (docs/firebase.md).
 //
 // It never deletes. Running it again is safe: an account that already exists in Authentication is left alone, and a
@@ -58,27 +58,16 @@ export function readMysql() {
       'createdAt', ${iso("created_at")}, 'updatedAt', ${iso("updated_at")}) FROM manager_feedbacks ORDER BY created_at`);
 
   const governance = [
-    ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'inbox', 'key', request_id, 'moment', ${iso("decided_at")}, 'status', status, 'attempts', attempts,
-        'auditorNotes', auditor_notes) FROM user_governance_decisions`).map((row) => ({ ...row, auditorNotes: parseNotes(row.auditorNotes) })),
     ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'incidents', 'key', incident_id, 'moment', ${iso("resolved_at")}, 'selectedOption', selected_option,
         'isCorrect', is_correct = 1, 'attempts', attempts) FROM user_incident_resolutions`),
     ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'audits', 'key', contract_id, 'moment', ${iso("audited_at")}, 'attempts', attempts) FROM user_openapi_audits`),
     ...mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', 'activities', 'key', activity_id, 'moment', ${iso("observed_at")}) FROM user_engineering_activities`),
   ];
-  const tombstones = mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', channel, 'key', record_id, 'removedAt', ${iso("removed_at")}) FROM user_governance_tombstones`);
+  const tombstones = mysql(`SELECT JSON_OBJECT('userId', user_id, 'channel', channel, 'key', record_id, 'removedAt', ${iso("removed_at")}) FROM user_governance_tombstones
+      WHERE channel IN ('incidents', 'audits', 'activities')`);
   const streaks = mysql(`SELECT JSON_OBJECT('userId', user_id, 'currentStreak', current_streak, 'lastDateUtc', last_date_utc, 'updatedAt', ${iso("updated_at")}) FROM user_incident_streaks`);
 
   return { users, records, events, feedback, governance, tombstones, streaks };
-}
-
-function parseNotes(text) {
-  try {
-    const parsed = typeof text === "string" ? JSON.parse(text) : text;
-
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
 }
 
 export function buildPlan(data) {

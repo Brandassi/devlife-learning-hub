@@ -15,7 +15,6 @@ test.after(() => vite.close());
 
 function governance(overrides = {}) {
   return {
-    inbox: { resolvedCount: 4, totalCount: 4, accuracyPercent: 100 },
     audits: { auditedCount: 4, totalCount: 4 },
     incidents: { resolvedCount: 12, totalCount: 12, streak: null },
     source: "server",
@@ -30,7 +29,6 @@ function input(overrides = {}) {
     focusSeconds: 3600,
     playbook: { unlocked: 5, total: 10 },
     governance: governance({
-      inbox: { resolvedCount: 2, totalCount: 4, accuracyPercent: 50 },
       audits: { auditedCount: 1, totalCount: 4 },
       incidents: { resolvedCount: 6, totalCount: 12, streak: null },
     }),
@@ -56,14 +54,12 @@ test("the overview carries the numbers of every dimension and the global index i
   assert.equal(overview.incidents.total, 12);
   assert.equal(overview.audits.done, 1);
   assert.equal(overview.audits.total, 4);
-  assert.equal(overview.inbox.done, 2);
-  assert.equal(overview.inboxAccuracyPercent, 50);
   assert.equal(overview.streakDays, 3);
   assert.equal(overview.exercises.done, 3);
   assert.equal(overview.focusSeconds, 3600);
   // Four dimensions, with lessons and exercises weighted equally in the trail.
   assert.equal(overview.trailPercent, 17);
-  assert.equal(overview.globalPercent, Math.round(((25 + 8) / 2 + 50 + 50 + (50 + 25) / 2) / 4));
+  assert.equal(overview.globalPercent, Math.round(((25 + 8) / 2 + 50 + 50 + 25) / 4));
   assert.equal(overview.governanceAvailable, true);
   assert.equal(overview.governanceSource, "server");
 });

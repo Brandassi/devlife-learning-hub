@@ -91,16 +91,20 @@ test("shuffleCards returns a new list with the same cards and leaves the input u
 });
 
 test("mastery is stored under devlife.drill_cards_mastery.v1 and can be undone", () => {
+  const [first, second] = service.getAllCards();
+  const firstId = first.id;
+  const secondId = second.id;
+
   assert.equal(service.getMasteredCardIds().size, 0);
 
-  service.saveCardMastery("a", true);
-  service.saveCardMastery("b", true);
-  service.saveCardMastery("a", true);
-  assert.deepEqual([...service.getMasteredCardIds()].sort(), ["a", "b"]);
+  service.saveCardMastery(firstId, true);
+  service.saveCardMastery(secondId, true);
+  service.saveCardMastery(firstId, true);
+  assert.deepEqual([...service.getMasteredCardIds()].sort(), [firstId, secondId].sort());
   assert.ok(storage.has("devlife.drill_cards_mastery.v1"));
 
-  service.saveCardMastery("a", false);
-  assert.deepEqual([...service.getMasteredCardIds()], ["b"]);
+  service.saveCardMastery(firstId, false);
+  assert.deepEqual([...service.getMasteredCardIds()], [secondId]);
 
   storage.set("devlife.drill_cards_mastery.v1", "not json");
   assert.equal(service.getMasteredCardIds().size, 0);

@@ -61,21 +61,15 @@ service cloud.firestore {
       return value is int && value >= 1 && value <= 1000;
     }
 
-    // A governance record of one of the four channels, in the document named channel__key.
+    // A governance record of one of the remaining channels, in the document named channel__key.
     function validGovernanceRecord(id) {
       let data = request.resource.data;
 
-      return data.channel in ['inbox', 'incidents', 'audits', 'activities']
+      return data.channel in ['incidents', 'audits', 'activities']
         && governanceKey(data.key)
         && id == data.channel + '__' + data.key
         && isoMoment(data.moment)
-        && (data.channel == 'inbox'
-              ? data.keys().hasOnly(['channel', 'key', 'moment', 'status', 'attempts', 'auditorNotes'])
-                && data.status in ['APPROVED', 'CHANGES_REQUESTED']
-                && validAttempts(data.attempts)
-                && data.auditorNotes is list
-                && data.auditorNotes.size() <= 10
-              : data.channel == 'incidents'
+        && (data.channel == 'incidents'
                 ? data.keys().hasOnly(['channel', 'key', 'moment', 'selectedOption', 'isCorrect', 'attempts'])
                   && governanceKey(data.selectedOption)
                   && data.isCorrect is bool
@@ -89,7 +83,7 @@ service cloud.firestore {
       let data = request.resource.data;
 
       return data.keys().hasOnly(['channel', 'key', 'removedAt'])
-        && data.channel in ['inbox', 'incidents', 'audits', 'activities']
+        && data.channel in ['incidents', 'audits', 'activities']
         && governanceKey(data.key)
         && id == data.channel + '__' + data.key
         && isoMoment(data.removedAt);

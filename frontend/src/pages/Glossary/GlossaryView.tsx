@@ -1,4 +1,4 @@
-import { BookMarked, Lightbulb, Plus, Search, Trash2 } from "lucide-react";
+import { BookMarked, Lightbulb, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
@@ -43,6 +43,8 @@ export default function GlossaryView() {
   const selectedTermId = searchParams.get("termo");
   const [allTerms, setAllTerms] = useState<GlossaryTerm[]>(() => getAllTerms());
   const [modalOpen, setModalOpen] = useState(false);
+  const [termToEdit, setTermToEdit] = useState<GlossaryTerm | undefined>();
+  const [termToDelete, setTermToDelete] = useState<GlossaryTerm | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const openerRef = useRef<HTMLButtonElement>(null);
 
@@ -113,18 +115,13 @@ export default function GlossaryView() {
 
   const closeModal = () => {
     setModalOpen(false);
+    setTermToEdit(undefined);
     window.setTimeout(() => openerRef.current?.focus(), 0);
   };
 
-  const handleCreated = (created: GlossaryTerm) => {
+  const handleSaved = (created: GlossaryTerm) => {
     setAllTerms(getAllTerms());
-    updateSearchParams((next) => {
-      next.delete("q");
-      next.delete("categoria");
-      next.delete("termo");
-      next.delete("limite");
-    });
-    setAnnouncement(`Conceito "${created.term}" cadastrado com sucesso.`);
+    setAnnouncement(`${termToEdit ? "Conceito atualizado" : "Conceito cadastrado"}: "${created.term}".`);
     closeModal();
   };
 
@@ -143,6 +140,7 @@ export default function GlossaryView() {
       }
     });
     setAnnouncement(`Conceito "${item.term}" excluído.`);
+    setTermToDelete(null);
   };
 
   return (
@@ -169,7 +167,7 @@ export default function GlossaryView() {
               placeholder="Buscar um termo ou palavra-chave…"
             />
           </label>
-          <button type="button" ref={openerRef} className="glossary-add-button" onClick={() => setModalOpen(true)}>
+          <button type="button" ref={openerRef} className="glossary-add-button" onClick={() => { setTermToEdit(undefined); setModalOpen(true); }}>
             <Plus size={17} aria-hidden="true" />
             Novo Conceito
           </button>
@@ -218,10 +216,16 @@ export default function GlossaryView() {
                   {item.isCustom ? <span className="glossary-badge--custom">Autoral</span> : null}
                 </div>
                 {item.isCustom ? (
-                  <button type="button" className="glossary-card__delete-btn" aria-label="Excluir conceito" title="Excluir conceito"
-                    onClick={() => handleDelete(item)}>
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
+                  <div className="glossary-card__actions">
+                    <button type="button" className="glossary-card__edit-btn" aria-label={`Editar conceito: ${item.term}`}
+                      onClick={() => { setTermToEdit(item); setModalOpen(true); }}>
+                      <Pencil size={16} aria-hidden="true" />
+                    </button>
+                    <button type="button" className="glossary-card__delete-btn" aria-label={`Excluir conceito: ${item.term}`}
+                      onClick={() => setTermToDelete(item)}>
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </div>
                 ) : null}
                 <button
                   type="button"
@@ -233,6 +237,15 @@ export default function GlossaryView() {
                   {expanded ? "Recolher detalhes" : "Ver detalhes"}
                 </button>
               </header>
+              {termToDelete?.id === item.id && (
+                <div className="glossary-card__delete-confirm" role="status" aria-live="polite">
+                  <p>Excluir o conceito autoral “{item.term}”? Essa ação não pode ser desfeita.</p>
+                  <div>
+                    <button type="button" onClick={() => handleDelete(item)}>Confirmar exclusão</button>
+                    <button type="button" onClick={() => setTermToDelete(null)}>Cancelar</button>
+                  </div>
+                </div>
+              )}
               <div className="glossary-card__details" id={`glossary-details-${item.id}`} hidden={!expanded}>
                 {expanded && <>
               <div className="glossary-card__section">
@@ -290,7 +303,7 @@ export default function GlossaryView() {
         </button>
       )}
 
-      {modalOpen ? <AddTermModal categories={categories} onClose={closeModal} onCreated={handleCreated} /> : null}
+      {modalOpen ? <AddTermModal categories={categories} onClose={closeModal} onCreated={handleSaved} termToEdit={termToEdit} /> : null}
     </div>
   );
 }

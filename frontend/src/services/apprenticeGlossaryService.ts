@@ -70,10 +70,10 @@ export function getGlossaryCategories(): readonly string[] {
   return [...new Set(getAllTerms().map((item) => item.category))];
 }
 
-export function isTermDuplicate(term: string): boolean {
+export function isTermDuplicate(term: string, exceptId?: string): boolean {
   const wanted = normalize(term);
 
-  return wanted !== "" && getAllTerms().some((item) => normalize(item.term) === wanted);
+  return wanted !== "" && getAllTerms().some((item) => item.id !== exceptId && normalize(item.term) === wanted);
 }
 
 let sequence = 0;
@@ -129,6 +129,43 @@ export function deleteCustomTerm(id: string): boolean {
   const remaining = stored.filter((item) => item.id !== id);
 
   return remaining.length !== stored.length && writeCustomTerms(remaining);
+}
+
+export function updateCustomTerm(id: string, input: CreateGlossaryTermInput): GlossaryTerm {
+  const stored = getCustomTerms();
+  const existing = stored.find((item) => item.id === id);
+  if (!existing) throw new Error("Somente conceitos autorais podem ser editados.");
+
+  const term = input.term.trim();
+  const category = input.category.trim();
+  const simpleDefinition = input.simpleDefinition.trim();
+  const everydayAnalogy = input.everydayAnalogy.trim();
+  const technicalContext = input.technicalContext.trim();
+  const codeSnippet = input.codeSnippet?.trim();
+
+  if (!term) throw new Error("Informe o termo ou conceito.");
+  if (!category) throw new Error("Escolha ou informe uma categoria.");
+  if (!simpleDefinition) throw new Error("Explique o conceito em linguagem simples.");
+  if (!everydayAnalogy) throw new Error("Escreva uma analogia do cotidiano.");
+  if (!technicalContext) throw new Error("Informe onde o conceito aparece no dia a dia.");
+  if (isTermDuplicate(term, id)) throw new Error("Já existe um conceito com esse nome.");
+
+  const updated: GlossaryTerm = {
+    ...existing,
+    term,
+    category,
+    simpleDefinition,
+    everydayAnalogy,
+    technicalContext,
+  };
+  if (codeSnippet) updated.codeSnippet = codeSnippet;
+  else delete updated.codeSnippet;
+  const next = stored.map((item) => (item.id === id ? updated : item));
+  if (!writeCustomTerms(next)) {
+    throw new Error("Não foi possível salvar: o armazenamento do navegador está indisponível.");
+  }
+
+  return updated;
 }
 
 export function filterGlossaryTerms(

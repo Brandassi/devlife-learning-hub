@@ -2,6 +2,7 @@ import drillCardsData from "../data/drillCards.json";
 import type { DrillCard, DrillCardCategory, DrillCardDifficulty } from "../types/drillCards";
 
 export const DRILL_CARDS_MASTERY_STORAGE_KEY = "devlife.drill_cards_mastery.v1";
+export const DRILL_CARDS_PROGRESS_STORAGE_KEY = "devlife.drill_cards_progress.v1";
 
 const CATEGORIES: readonly DrillCardCategory[] = ["syntax", "control-flow", "exceptions", "collections", "oop-core"];
 const DIFFICULTIES: readonly DrillCardDifficulty[] = ["iniciante", "intermediario"];
@@ -66,7 +67,44 @@ export function getMasteredCardIds(): Set<string> {
   }
 }
 
-export function saveCardMastery(cardId: string, mastered: boolean): void {
+export interface DrillCardsProgress {
+  cardId: string;
+  category: DrillCardCategory | "all";
+  pendingOnly: boolean;
+}
+
+export function getDrillCardsProgress(): DrillCardsProgress | null {
+  try {
+    const raw = window.localStorage.getItem(DRILL_CARDS_PROGRESS_STORAGE_KEY);
+    const value: unknown = raw ? JSON.parse(raw) : null;
+    if (typeof value !== "object" || value === null) return null;
+    const progress = value as Partial<DrillCardsProgress>;
+    if (
+      typeof progress.cardId !== "string" ||
+      !catalog.some((card) => card.id === progress.cardId) ||
+      (progress.category !== "all" && !CATEGORIES.includes(progress.category as DrillCardCategory)) ||
+      typeof progress.pendingOnly !== "boolean"
+    ) {
+      return null;
+    }
+    return progress as DrillCardsProgress;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDrillCardsProgress(progress: DrillCardsProgress): boolean {
+  if (!catalog.some((card) => card.id === progress.cardId)) return false;
+  try {
+    window.localStorage.setItem(DRILL_CARDS_PROGRESS_STORAGE_KEY, JSON.stringify(progress));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function saveCardMastery(cardId: string, mastered: boolean): boolean {
+  if (!catalog.some((card) => card.id === cardId)) return false;
   const ids = getMasteredCardIds();
 
   if (mastered) {
@@ -77,7 +115,8 @@ export function saveCardMastery(cardId: string, mastered: boolean): void {
 
   try {
     window.localStorage.setItem(DRILL_CARDS_MASTERY_STORAGE_KEY, JSON.stringify([...ids]));
+    return true;
   } catch {
-    // Storage full or blocked: the in-memory state of the page keeps working.
+    return false;
   }
 }

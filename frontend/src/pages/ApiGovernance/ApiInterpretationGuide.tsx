@@ -1,7 +1,6 @@
 import { API_REVIEW_CHECKS, API_STUDY_CASES } from "../../services/apiInterpretationGuide";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import { ApiGuideTopics } from "./ApiGuideTopics";
-export { GatewayStudio as InternalGovernanceGuide } from "./GatewayStudio";
 
 export function ApiInterpretationGuide() {
   return (

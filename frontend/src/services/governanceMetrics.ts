@@ -1,4 +1,3 @@
-import { fetchApprovalDecisionsFor, getGovernanceInboxSummary, summarizeApprovalDecisions, syncApprovalDecisions } from "./apiApprovalService";
 import { fetchAuditedContractsFor, loadAuditedContracts, summarizeAudits, syncAuditedContracts } from "./apiGovernanceService";
 import { fetchEngineeringActivitiesFor, readEngineeringActivities, summarizeEngineeringActivities, syncEngineeringActivities } from "./engineeringActivityService";
 import type { EngineeringActivity } from "./engineeringActivityService";
@@ -17,7 +16,6 @@ import type { IncidentStreakRecord } from "./incidentLabService";
 // from any device. The browser's own copy is only a fallback for the person's own numbers when the bridge is away.
 
 export interface GovernanceMetrics {
-  inbox: { resolvedCount: number; totalCount: number; accuracyPercent: number };
   audits: { auditedCount: number; totalCount: number; accuracyPercent?: number | null };
   activities?: ReturnType<typeof summarizeEngineeringActivities> | null;
   incidents: {
@@ -54,7 +52,6 @@ export function readLocalGovernanceMetrics(): GovernanceMetrics {
 
   const activities = readLocalActivities();
   return {
-    inbox: getGovernanceInboxSummary(),
     audits: { ...summarizeAudits(audits), accuracyPercent: auditAccuracy(audits) },
     activities: activities ? summarizeEngineeringActivities(activities) : null,
     incidents: { ...summarizeIncidentResolutions(resolutions), firstAttemptAccuracyPercent: firstAttemptAccuracy(resolutions, activities), streak, ...(streakUnreadable ? { streakUnreadable } : {}) },
@@ -92,8 +89,7 @@ function readLocalActivities(): Record<string, EngineeringActivity> | null {
 }
 
 async function readServerGovernanceMetrics(userId: string, isOwn: boolean): Promise<GovernanceMetrics> {
-  const [decisions, audits, incidents, activities] = await Promise.all([
-    fetchApprovalDecisionsFor(userId),
+  const [audits, incidents, activities] = await Promise.all([
     fetchAuditedContractsFor(userId),
     fetchIncidentStateFor(userId),
     fetchEngineeringActivitiesFor(userId).catch((error: unknown) => {
@@ -111,7 +107,6 @@ async function readServerGovernanceMetrics(userId: string, isOwn: boolean): Prom
     }
   }
   return {
-    inbox: summarizeApprovalDecisions(decisions),
     audits: { ...summarizeAudits(audits), accuracyPercent: auditAccuracy(audits) },
     activities: effectiveActivities ? summarizeEngineeringActivities(effectiveActivities) : null,
     incidents: { ...summarizeIncidentResolutions(incidents.resolutions), firstAttemptAccuracyPercent: firstAttemptAccuracy(incidents.resolutions, effectiveActivities), streak: incidents.streak },
@@ -140,5 +135,5 @@ export async function loadGovernanceMetrics(userId: string, isOwn: boolean): Pro
 
 // When the person's data is brought up to date: what this device holds goes up, what the server holds comes down.
 export async function startGovernanceSync(): Promise<void> {
-  await Promise.all([syncApprovalDecisions(), syncIncidentResolutions(), syncAuditedContracts(), syncEngineeringActivities()]);
+  await Promise.all([syncIncidentResolutions(), syncAuditedContracts(), syncEngineeringActivities()]);
 }

@@ -44,9 +44,9 @@ import java.util.regex.Pattern;
 //   PUT  /api/snapshot            replaces every section, in one transaction
 //   GET|PUT /api/{progress|timeline|reviews|practice|mastery|notes}
 //   /api/auth, /api/users, /api/platform   accounts and sessions (com.devlife.auth.AuthApi)
-//   POST /api/governance/inbox|audits/sync, /api/incidents/sync     the learner's own governance and War Room records
+//   POST /api/governance/audits/sync, /api/incidents/sync     the learner's own governance and War Room records
 //        (the incident sync also carries the daily streak)
-//   GET  /api/governance/inbox|audits/{userId}, /api/incidents/{userId}   the learner's own, or anybody's for leadership
+//   GET  /api/governance/audits/{userId}, /api/incidents/{userId}   the learner's own, or anybody's for leadership
 //   GET  /api/platform/health     ADMIN: the same health, with the numbers, the pool and the watchdog's counters
 //
 // Only pages served from localhost may call it (CORS), and every learner-data
@@ -546,9 +546,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
     // The governance exercises and the War Room Lab. A sync always writes the signed-in user's own rows (the request
     // names nobody); reading is for the user themselves or for leadership (MANAGER, ADMIN).
     //
-    //   POST /api/governance/inbox/sync     {decisions: [{requestId, status, attempts, auditorNotes, decidedAt}], remove: [id]}
     //   remove: ids, or {id, removedAt}: a cleared record is remembered (a tombstone), and every answer lists them in "removed"
-    //   GET  /api/governance/inbox/{userId}
     //   POST /api/incidents/sync            {resolutions: [{incidentId, selectedOption, isCorrect, attempts, resolvedAt}], remove: [id],
     //                                        streak: {currentStreak, lastDateUtc}}
     //   GET  /api/incidents/{userId}        {resolutions, removed, streak}
@@ -564,10 +562,7 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         String kind;
         String rest;
 
-        if (name.startsWith("governance/inbox/")) {
-            kind = "inbox";
-            rest = name.substring("governance/inbox/".length());
-        } else if (name.startsWith("governance/audits/")) {
+        if (name.startsWith("governance/audits/")) {
             kind = "audits";
             rest = name.substring("governance/audits/".length());
         } else if (name.startsWith("governance/activities/")) {
@@ -591,7 +586,6 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
             String userId = principal.user().id();
 
             reply(exchange, 200, switch (kind) {
-                case "inbox" -> governance.syncDecisions(userId, body);
                 case "audits" -> governance.syncAudits(userId, body);
                 case "activities" -> governance.syncActivities(userId, body);
                 default -> governance.syncIncidents(userId, body);
@@ -610,7 +604,6 @@ public final class StorageApiServer implements BridgeWatchdog.Http {
         }
 
         reply(exchange, 200, switch (kind) {
-            case "inbox" -> governance.decisions(rest);
             case "audits" -> governance.audits(rest);
             case "activities" -> governance.activities(rest);
             default -> governance.incidents(rest);

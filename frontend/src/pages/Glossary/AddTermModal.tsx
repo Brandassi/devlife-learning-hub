@@ -1,7 +1,7 @@
 import { Plus, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
-import { addCustomTerm, isTermDuplicate } from "../../services/apprenticeGlossaryService";
+import { addCustomTerm, isTermDuplicate, updateCustomTerm } from "../../services/apprenticeGlossaryService";
 import type { GlossaryTerm } from "../../types/glossary";
 
 const NEW_CATEGORY = "__new__";
@@ -10,33 +10,34 @@ interface AddTermModalProps {
   categories: readonly string[];
   onClose: () => void;
   onCreated: (term: GlossaryTerm) => void;
+  termToEdit?: GlossaryTerm;
 }
 
 type FieldName = "term" | "category" | "simpleDefinition" | "everydayAnalogy" | "technicalContext";
 type Errors = Partial<Record<FieldName | "form", string>>;
 
-export default function AddTermModal({ categories, onClose, onCreated }: AddTermModalProps) {
+export default function AddTermModal({ categories, onClose, onCreated, termToEdit }: AddTermModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
-  const [term, setTerm] = useState("");
-  const [categoryChoice, setCategoryChoice] = useState(categories[0] ?? NEW_CATEGORY);
+  const [term, setTerm] = useState(termToEdit?.term ?? "");
+  const [categoryChoice, setCategoryChoice] = useState(termToEdit?.category ?? categories[0] ?? NEW_CATEGORY);
   const [newCategory, setNewCategory] = useState("");
-  const [simpleDefinition, setSimpleDefinition] = useState("");
-  const [everydayAnalogy, setEverydayAnalogy] = useState("");
-  const [technicalContext, setTechnicalContext] = useState("");
-  const [codeSnippet, setCodeSnippet] = useState("");
+  const [simpleDefinition, setSimpleDefinition] = useState(termToEdit?.simpleDefinition ?? "");
+  const [everydayAnalogy, setEverydayAnalogy] = useState(termToEdit?.everydayAnalogy ?? "");
+  const [technicalContext, setTechnicalContext] = useState(termToEdit?.technicalContext ?? "");
+  const [codeSnippet, setCodeSnippet] = useState(termToEdit?.codeSnippet ?? "");
   const [errors, setErrors] = useState<Errors>({});
 
   useDialogFocus(dialogRef, onClose, true, firstInputRef);
 
   const category = categoryChoice === NEW_CATEGORY ? newCategory : categoryChoice;
-  const duplicate = term.trim() !== "" && isTermDuplicate(term);
+  const duplicate = term.trim() !== "" && isTermDuplicate(term, termToEdit?.id);
 
   const validate = (): Errors => {
     const found: Errors = {};
 
     if (!term.trim()) found.term = "Informe o termo ou conceito.";
-    else if (isTermDuplicate(term)) found.term = "Já existe um conceito com esse nome.";
+    else if (isTermDuplicate(term, termToEdit?.id)) found.term = "Já existe um conceito com esse nome.";
     if (!category.trim()) found.category = "Escolha ou informe uma categoria.";
     if (!simpleDefinition.trim()) found.simpleDefinition = "Explique o conceito em linguagem simples.";
     if (!everydayAnalogy.trim()) found.everydayAnalogy = "Escreva uma analogia do cotidiano.";
@@ -57,7 +58,8 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
     }
 
     try {
-      onCreated(addCustomTerm({ term, category, simpleDefinition, everydayAnalogy, technicalContext, codeSnippet }));
+      const input = { term, category, simpleDefinition, everydayAnalogy, technicalContext, codeSnippet };
+      onCreated(termToEdit ? updateCustomTerm(termToEdit.id, input) : addCustomTerm(input));
     } catch (error) {
       setErrors({ form: error instanceof Error ? error.message : "Não foi possível salvar o conceito." });
     }
@@ -82,7 +84,7 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
         tabIndex={-1}
       >
         <header className="glossary-modal__header">
-          <h2 id="glossary-modal-title">Novo conceito autoral</h2>
+          <h2 id="glossary-modal-title">{termToEdit ? "Editar conceito autoral" : "Novo conceito autoral"}</h2>
           <button type="button" className="glossary-modal__close" onClick={onClose} aria-label="Fechar">
             <X size={18} aria-hidden="true" />
           </button>
@@ -101,7 +103,10 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
               aria-required="true"
               aria-invalid={termError ? "true" : undefined}
               aria-describedby={describedBy("term")}
-              onChange={(event) => setTerm(event.target.value)}
+              onChange={(event) => {
+                setTerm(event.target.value);
+                setErrors((current) => ({ ...current, term: undefined, form: undefined }));
+              }}
             />
             {termError ? <p className="glossary-form__error" id="glossary-term-error" role="alert">{termError}</p> : null}
           </div>
@@ -112,7 +117,10 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
               id="glossary-category"
               value={categoryChoice}
               aria-invalid={errors.category && categoryChoice !== NEW_CATEGORY ? "true" : undefined}
-              onChange={(event) => setCategoryChoice(event.target.value)}
+              onChange={(event) => {
+                setCategoryChoice(event.target.value);
+                setErrors((current) => ({ ...current, category: undefined, form: undefined }));
+              }}
             >
               {categories.map((item) => <option key={item} value={item}>{item}</option>)}
               <option value={NEW_CATEGORY}>+ Criar nova categoria…</option>
@@ -127,7 +135,10 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
                 aria-required="true"
                 aria-invalid={errors.category ? "true" : undefined}
                 aria-describedby={describedBy("category")}
-                onChange={(event) => setNewCategory(event.target.value)}
+                onChange={(event) => {
+                  setNewCategory(event.target.value);
+                  setErrors((current) => ({ ...current, category: undefined, form: undefined }));
+                }}
               />
             ) : null}
             {errors.category ? <p className="glossary-form__error" id="glossary-category-error" role="alert">{errors.category}</p> : null}
@@ -193,7 +204,7 @@ export default function AddTermModal({ categories, onClose, onCreated }: AddTerm
             <button type="button" className="glossary-filter" onClick={onClose}>Cancelar</button>
             <button type="submit" className="glossary-form__submit">
               <Plus size={16} aria-hidden="true" />
-              Salvar conceito
+              {termToEdit ? "Salvar alterações" : "Salvar conceito"}
             </button>
           </div>
         </form>

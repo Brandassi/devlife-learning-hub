@@ -33,7 +33,6 @@ import ProgressBar from "../../components/ui/ProgressBar";
 import { buildExecutiveReportData } from "../../services/reportExportService";
 import type { ExecutiveReportData } from "../../services/reportExportService";
 import ExecutiveReport from "./ExecutiveReport";
-import { GOVERNANCE_INBOX_STORAGE_KEY } from "../../services/apiApprovalService";
 import { GOVERNANCE_AUDITS_STORAGE_KEY } from "../../services/apiGovernanceService";
 import { loadGovernanceMetrics } from "../../services/governanceMetrics";
 import type { GovernanceMetrics } from "../../services/governanceMetrics";
@@ -389,10 +388,10 @@ export default function ManagerView() {
     metrics: GovernanceMetrics | null;
   } | null>(null);
 
-  // Another tab may resolve a homologation request or audit a contract while this page is open.
+  // Another tab may audit a contract while this page is open.
   useEffect(() => {
     function handleStorage(event: StorageEvent) {
-      if (event.key === null || event.key === GOVERNANCE_INBOX_STORAGE_KEY || event.key === GOVERNANCE_AUDITS_STORAGE_KEY) {
+      if (event.key === null || event.key === GOVERNANCE_AUDITS_STORAGE_KEY) {
         setGovernanceRevision((rev) => rev + 1);
       }
     }
@@ -799,43 +798,16 @@ export default function ManagerView() {
             <span className="analytics-kpi__icon" aria-hidden="true">
               <FileCheck2 size={21} strokeWidth={2} />
             </span>
-            <span className="analytics-kpi__label" id="manager-governance-title">Maturidade em Governança de APIs &amp; Contratos</span>
+            <span className="analytics-kpi__label" id="manager-governance-title">Auditoria de APIs e contratos</span>
             {!governanceReady ? (
               <span className="analytics-kpi__detail" role="status">Carregando as métricas de governança…</span>
             ) : governance ? (
               <>
                 <div className="manager-governance__metrics">
-                  <div>
-                    <strong className="analytics-kpi__value manager-kpi__value">
-                      {governance.inbox.resolvedCount} de {governance.inbox.totalCount} resolvidas
-                    </strong>
-                    <span className="analytics-kpi__detail">Solicitações de squads homologadas no Inbox</span>
-                  </div>
-                  <div className="manager-governance__metrics">
-                    <div><strong>Auditor de Contratos OpenAPI</strong><span className="analytics-kpi__detail">
-                      {governance.audits.auditedCount}/{governance.audits.totalCount} auditados · assertividade {governance.audits.accuracyPercent == null ? "sem dados" : `${governance.audits.accuracyPercent}%`}
-                      {governance.activities ? ` · linter ${governance.activities.lintedCount}/${governance.audits.totalCount}` : " · linter indisponível"}
-                    </span></div>
-                    <div><strong>Homologador de Gateway</strong><span className="analytics-kpi__detail">
-                      {governance.inbox.resolvedCount}/{governance.inbox.totalCount} resolvidas · {governance.activities ? `${governance.activities.reportsCount} pareceres emitidos` : "pareceres indisponíveis"}
-                    </span></div>
-                    <div><strong>Engenheiro de Resiliência</strong><span className="analytics-kpi__detail">
-                      {governance.activities ? (governance.activities.circuit ? "Conquistado: Circuit Breaker ativado" : "Pendente: Circuit Breaker não registrado") : "Indisponível"}
-                      {governance.activities && ` · módulos ${governance.activities.modulesCompleted}/5`}
-                    </span></div>
-                  </div>
-                  <div>
-                    <strong className="analytics-kpi__value manager-kpi__value">
-                      {governance.audits.auditedCount} de {governance.audits.totalCount} contratos
-                    </strong>
-                    <span className="analytics-kpi__detail">Contratos OpenAPI auditados com sucesso</span>
-                  </div>
-                  <div>
-                    <strong className="analytics-kpi__value manager-kpi__value">
-                      {governance.inbox.resolvedCount > 0 ? `${governance.inbox.accuracyPercent}% de assertividade` : "Sem decisões"}
-                    </strong>
-                    <span className="analytics-kpi__detail">Decisões de governança no Inbox (acertos sobre tentativas)</span>
-                  </div>
+                  <div><strong>Auditor de Contratos OpenAPI</strong><span className="analytics-kpi__detail">
+                    {governance.audits.auditedCount}/{governance.audits.totalCount} auditados · assertividade {governance.audits.accuracyPercent == null ? "sem dados" : `${governance.audits.accuracyPercent}%`}
+                    {governance.activities ? ` · linter ${governance.activities.lintedCount}/${governance.audits.totalCount}` : " · linter indisponível"}
+                  </span></div>
                 </div>
                 {governance.source === "local" && (
                   <span className="analytics-kpi__detail">

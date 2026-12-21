@@ -8,8 +8,10 @@ import { paths } from "../../routes";
 import {
   getAllCards,
   getCardsByCategory,
+  getDrillCardsProgress,
   getMasteredCardIds,
   saveCardMastery,
+  saveDrillCardsProgress,
   shuffleCards,
 } from "../../services/drillCardsService";
 import { buildFlashcardDraft } from "../../services/studyNotesBridge";
@@ -69,14 +71,25 @@ function highlightJava(code: string): ReactNode[] {
 
 export default function DrillCardsView() {
   const allIds = useMemo(() => new Set(getAllCards().map((item) => item.id)), []);
-  const [category, setCategory] = useState<CategoryFilter>("all");
-  const [deck, setDeck] = useState(() => getCardsByCategory("all"));
-  const [index, setIndex] = useState(0);
+  const [initialProgress] = useState(() => getDrillCardsProgress());
+  const [category, setCategory] = useState<CategoryFilter>(initialProgress?.category ?? "all");
+  const [pendingOnly, setPendingOnly] = useState(initialProgress?.pendingOnly ?? false);
+  const [mastered, setMastered] = useState<Set<string>>(() => getMasteredCardIds());
+  const initialDeck = getCardsByCategory(initialProgress?.category ?? "all").filter(
+    (item) => !initialProgress?.pendingOnly || !mastered.has(item.id),
+  );
+  const [deck, setDeck] = useState(() => initialDeck);
+  const [index, setIndex] = useState(() => {
+    const restoredIndex = initialDeck.findIndex((item) => item.id === initialProgress?.cardId);
+    return restoredIndex >= 0 ? restoredIndex : 0;
+  });
   const [flipped, setFlipped] = useState(false);
   const [consoleCardId, setConsoleCardId] = useState<string | null>(null);
-  const [mastered, setMastered] = useState<Set<string>>(() => getMasteredCardIds());
+  const [masteryAction, setMasteryAction] = useState<{ cardId: string; previous: boolean } | null>(null);
+  const [masteryAnnouncement, setMasteryAnnouncement] = useState("");
 
   const card = deck[index];
+  const cardId = card?.id;
   const totalCards = allIds.size;
   const masteredCount = [...mastered].filter((id) => allIds.has(id)).length;
   const percent = totalCards ? Math.round((masteredCount / totalCards) * 100) : 0;
@@ -91,7 +104,7 @@ export default function DrillCardsView() {
 
   const selectCategory = (next: CategoryFilter) => {
     setCategory(next);
-    setDeck(getCardsByCategory(next));
+    setDeck(getCardsByCategory(next).filter((item) => !pendingOnly || !mastered.has(item.id)));
     setIndex(0);
     setFlipped(false);
     setConsoleCardId(null);
@@ -106,15 +119,61 @@ export default function DrillCardsView() {
 
   const toggleMastery = () => {
     if (!card) return;
-    saveCardMastery(card.id, !mastered.has(card.id));
-    setMastered(getMasteredCardIds());
+    const previous = mastered.has(card.id);
+    if (!saveCardMastery(card.id, !previous)) {
+      setMasteryAnnouncement("Não foi possível salvar o estado de domínio neste navegador.");
+      return;
+    }
+    const nextMastered = getMasteredCardIds();
+    setMastered(nextMastered);
+    setMasteryAction({ cardId: card.id, previous });
+    setMasteryAnnouncement(previous ? `${card.question} removida das dominadas.` : `${card.question} marcada como dominada.`);
+    setDeck(getCardsByCategory(category).filter((item) => !pendingOnly || !nextMastered.has(item.id)));
+    if (pendingOnly && !previous) setIndex((current) => Math.min(current, Math.max(0, deck.length - 2)));
   };
+
+  const undoMastery = () => {
+    if (!masteryAction) return;
+    if (!saveCardMastery(masteryAction.cardId, masteryAction.previous)) {
+      setMasteryAnnouncement("Não foi possível desfazer: o estado não foi salvo neste navegador.");
+      return;
+    }
+    const nextMastered = getMasteredCardIds();
+    const nextDeck = getCardsByCategory(category).filter((item) => !pendingOnly || !nextMastered.has(item.id));
+    setMastered(nextMastered);
+    setDeck(nextDeck);
+    const restoredIndex = nextDeck.findIndex((item) => item.id === masteryAction.cardId);
+    if (restoredIndex >= 0) setIndex(restoredIndex);
+    setMasteryAnnouncement("A última alteração de domínio foi desfeita.");
+    setMasteryAction(null);
+  };
+
+  const togglePendingOnly = () => {
+    const nextPendingOnly = !pendingOnly;
+    const nextDeck = getCardsByCategory(category).filter((item) => !nextPendingOnly || !mastered.has(item.id));
+    setPendingOnly(nextPendingOnly);
+    setDeck(nextDeck);
+    setIndex(0);
+    setFlipped(false);
+    setConsoleCardId(null);
+  };
+
+  useEffect(() => {
+    if (!cardId) return;
+    if (!saveDrillCardsProgress({ cardId, category, pendingOnly })) {
+      console.error("[devlife] Não foi possível salvar o ponto de retomada das fichas neste navegador.");
+    }
+  }, [cardId, category, pendingOnly]);
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const interactive = "input, textarea, select, button, [contenteditable='true']";
       const target = event.target;
-      if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      if (
+        document.activeElement instanceof Element && document.activeElement.closest(interactive) ||
+        target instanceof Element && target.closest(interactive)
+      ) return;
 
       if (event.key === "ArrowLeft") goTo(index - 1);
       else if (event.key === "ArrowRight") goTo(index + 1);
@@ -127,6 +186,8 @@ export default function DrillCardsView() {
   // Only when the card itself has focus: Space/Enter on the "Desvirar" button already click it.
   const onCardKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget) return;
+    const interactive = "input, textarea, select, button, [contenteditable='true']";
+    if (document.activeElement instanceof Element && document.activeElement.closest(interactive)) return;
     if (event.key === " " || event.key === "Enter") {
       event.preventDefault();
       setFlipped((current) => !current);
@@ -175,6 +236,26 @@ export default function DrillCardsView() {
           </button>
         ))}
       </div>
+
+      <div className="drill-cards-pending-filter" role="group" aria-label="Filtrar por estado de domínio">
+        <button
+          type="button"
+          className={`drill-cards-chip${pendingOnly ? " drill-cards-chip--active" : ""}`}
+          aria-pressed={pendingOnly}
+          onClick={togglePendingOnly}
+        >
+          Revisar só pendentes
+        </button>
+      </div>
+
+      {masteryAction ? (
+        <p className="drill-cards-undo" role="status" aria-live="polite">
+          {masteryAnnouncement}
+          <button type="button" onClick={undoMastery}>Desfazer</button>
+        </p>
+      ) : (
+        <p className="visually-hidden" role="status" aria-live="polite">{masteryAnnouncement}</p>
+      )}
 
       <p className="visually-hidden" aria-live="polite" aria-atomic="true">{announcement}</p>
 
@@ -256,12 +337,24 @@ export default function DrillCardsView() {
               onClick={toggleMastery}
             >
               <Check size={16} aria-hidden="true" />
-              Marcar como Dominado
+              {isMastered ? "Desmarcar como Dominado" : "Marcar como Dominado"}
             </button>
           </nav>
         </>
       ) : (
-        <div className="drill-cards-empty" role="status">Nenhuma ficha nesta categoria.</div>
+        <div className="drill-cards-empty" role="status">
+          {pendingOnly && masteredCount === totalCards ? (
+            <>
+              <p>Você já dominou todas as fichas. Não há itens pendentes para revisar.</p>
+              <button type="button" className="drill-cards-button" onClick={togglePendingOnly}>Revisar todas as fichas</button>
+            </>
+          ) : (
+            <>
+              <p>{pendingOnly ? "Nenhuma ficha pendente nesta categoria." : "Nenhuma ficha nesta categoria."}</p>
+              {pendingOnly && <button type="button" className="drill-cards-button" onClick={togglePendingOnly}>Revisar todas as fichas</button>}
+            </>
+          )}
+        </div>
       )}
     </div>
   );

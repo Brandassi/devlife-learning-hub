@@ -71,7 +71,7 @@ export function normalizeQuery(value: string): string {
 // Other names people use for a page, so "war room" still finds the Simulador de Incidentes.
 const NAVIGATION_ALIASES: Readonly<Record<string, readonly string[]>> = {
   [paths.incidents]: ["war room", "chamados", "incidente"],
-  [paths.apiGovernance]: ["governanca", "openapi", "gateway"],
+  [paths.apiGovernance]: ["governanca", "openapi", "auditoria"],
   [paths.manager]: ["painel de gestao", "gestor", "lideranca"],
   [paths.playbook]: ["arquitetura", "manual"],
   [paths.studyNotes]: ["notas", "anotacoes", "duvidas"],

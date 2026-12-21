@@ -1,6 +1,6 @@
 # Governance and War Room records
 
-What a learner did in the API governance exercises (homologation inbox, OpenAPI audits) and in the War Room Lab, kept in
+What a learner did in OpenAPI audits and in the War Room Lab, kept in
 MySQL so leadership can read it from any device. It follows the app's offline-first rule: the browser's `localStorage` is
 the immediate cache and the bridge (MySQL) is the shared copy.
 
@@ -18,7 +18,6 @@ rules described below, ported to `frontend/src/persistence/firestore/governanceR
 
 | Table | Columns | One row per |
 |---|---|---|
-| `user_governance_decisions` | `id`, `user_id`, `request_id`, `status` (`APPROVED` \| `CHANGES_REQUESTED`), `attempts`, `auditor_notes` (JSON list), `decided_at` | user and homologation request |
 | `user_incident_resolutions` | `id`, `user_id`, `incident_id`, `selected_option`, `is_correct`, `attempts`, `resolved_at` | user and War Room incident |
 | `user_openapi_audits` | `id`, `user_id`, `contract_id`, `attempts`, `audited_at` | user and OpenAPI contract |
 | `user_engineering_activities` | `id`, `user_id`, `activity_id`, `recorded`, `observed_at` | user and observed learning milestone |
@@ -32,8 +31,6 @@ design: it is what the accuracy of the decisions is computed from (correct decis
 
 | Endpoint | Body / answer |
 |---|---|
-| `POST /api/governance/inbox/sync` | `{decisions: [{requestId, status, attempts, auditorNotes, decidedAt}], remove: [...]}` |
-| `GET /api/governance/inbox/{userId}` | `{userId, decisions: [...], removed: [...]}` |
 | `POST /api/incidents/sync` | `{resolutions: [{incidentId, selectedOption, isCorrect, attempts, resolvedAt}], remove: [...], streak: {currentStreak, lastDateUtc}}` |
 | `GET /api/incidents/{userId}` | `{userId, resolutions: [...], removed: [...], streak: {currentStreak, lastDateUtc, updatedAt} \| null}` |
 | `POST /api/governance/audits/sync` | `{audits: [{contractId, attempts, auditedAt}], remove: [...]}` |
@@ -46,9 +43,9 @@ design: it is what the accuracy of the decisions is computed from (correct decis
 - **Idempotent and ordered by time.** A record that is already stored is replaced only by a copy that is not older, so a
   device that was offline cannot overwrite a newer decision, and sending the same batch twice changes nothing.
 - **Atomic.** One sync is one transaction; the answer is the user's records as they are afterwards.
-- **Checked.** Ids are 1 to 64 characters (letters, digits, `.`, `_`, `-`), `status` is one of the two values, `attempts` is
-  1 to 1000, a moment may not be more than 10 minutes in the future, at most 100 records and 10 notes (500 characters each)
-  per sync, and the body is at most 256 KB. An invalid record refuses the whole sync (`400 INVALID_DATA`).
+- **Checked.** Ids are 1 to 64 characters (letters, digits, `.`, `_`, `-`), `attempts` is 1 to 1000, a moment may not be
+  more than 10 minutes in the future, at most 100 records per sync, and the body is at most 256 KB. An invalid record
+  refuses the whole sync (`400 INVALID_DATA`).
 
 ### Clearing: tombstones
 
@@ -76,12 +73,10 @@ yesterday (`effectiveStreak` in `incidentLabService.ts`). `last_date_utc` may no
 - `governanceSync.ts`: the transport, the queue of removals (with the moment they were made) kept while the bridge was away
   (`devlife.governance_sync_pending.v1`), the tombstone handling and one sync at a time per channel. What is sent is always the whole set the device holds, so a failed sync is healed by
   the next one; a failure is never shown to the learner.
-- `apiApprovalService.ts`, `incidentLabService.ts`, `apiGovernanceService.ts`: keep the existing keys
-  (`devlife.governance_inbox.v1`, `devlife.incident_lab.v1`, `devlife.governance_audits.v1`) and send after each action.
-- `engineeringActivityService.ts` records linter execution, copied/exported approval feedback, compliant studio modules,
-  copied review sheets and completed traffic tests. The resilience badge requires requests actually rejected by an open
-  circuit, not merely failed upstream requests. The fifth studio milestone requires a compliant copied sheet and a completed
-  test. These are historical achievements, not the current draft. First incident results are recorded from this version;
+- `incidentLabService.ts`, `apiGovernanceService.ts`: keep the existing keys
+  (`devlife.incident_lab.v1`, `devlife.governance_audits.v1`) and send after each action.
+- `engineeringActivityService.ts` records linter execution and first incident results; these are historical achievements,
+  not the current draft. First incident results are recorded from this version;
   for older records only single-attempt diagnoses reveal the first result, so the accuracy covers known first attempts.
 - `governanceMetrics.ts`: `loadGovernanceMetrics(userId, isOwn)` reads the numbers from the server; only the person's own
   numbers may fall back to this browser. Somebody else's numbers are never shown as zeros when the server cannot be asked.

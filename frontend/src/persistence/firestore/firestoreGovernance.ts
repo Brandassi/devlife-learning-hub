@@ -14,7 +14,7 @@ import {
   type StoredRecord,
 } from "./governanceRules";
 
-// The governance records (the homologation inbox, the OpenAPI audits, the observed activities and the War Room
+// The governance records (the OpenAPI audits, the observed activities and the War Room
 // incidents) on Cloud Firestore, with the rules of the Java bridge (governanceRules.ts, docs/governance.md):
 //
 //   users/{uid}/govRecords/{channel}__{key}      one record: channel, key, moment (ISO, ms) and what the channel keeps

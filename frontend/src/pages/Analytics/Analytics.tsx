@@ -12,7 +12,6 @@ import {
   PlayCircle,
   Siren,
   ShieldCheck,
-  Target,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import AsyncBoundary from "../../components/ui/AsyncBoundary";
@@ -170,12 +169,12 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
   const unavailable = !overview.governanceAvailable;
   const kpis = [
     {
-      label: "Assertividade no Inbox",
-      value: unavailable ? "—" : `${overview.inboxAccuracyPercent}%`,
+      label: "Auditoria OpenAPI",
+      value: unavailable ? "—" : `${overview.audits.done}/${overview.audits.total}`,
       detail: unavailable
         ? "Governança indisponível"
-        : `${overview.inbox.done} de ${overview.inbox.total} solicitações homologadas`,
-      icon: Target,
+        : "Contratos auditados com sucesso",
+      icon: FileCheck2,
     },
     {
       label: "Chamados mitigados",
@@ -314,27 +313,19 @@ function AnalyticsContent({ page }: { page: AnalyticsPageData }) {
           <DimensionCard
             id="governance"
             icon={ShieldCheck}
-            eyebrow="GOVERNANÇA DE APIS"
-            title="Homologação e contratos"
-            percent={Math.round((overview.inbox.percent + overview.audits.percent + (overview.activities ? overview.activities.modulesCompleted * 20 : 0)) / (overview.activities ? 3 : 2))}
-            headline={`${overview.inbox.done} de ${overview.inbox.total} solicitações`}
+            eyebrow="AUDITORIA OPENAPI"
+            title="Contratos de API"
+            percent={overview.audits.percent}
+            headline={`${overview.audits.done} de ${overview.audits.total} contratos auditados`}
             rows={[
-              {
-                label: "Solicitações homologadas",
-                value: `${overview.inbox.done} de ${overview.inbox.total}`,
-              },
               {
                 label: "Contratos OpenAPI auditados",
                 value: `${overview.audits.done} de ${overview.audits.total}`,
               },
               { label: "Linter OpenAPI executado", value: overview.activities ? `${overview.activities.lintedCount} de ${overview.audits.total}` : "Indisponível" },
-              { label: "Pareceres emitidos", value: overview.activities ? `${overview.activities.reportsCount} de ${overview.inbox.total}` : "Indisponível" },
-              { label: "Módulos do Gateway", value: overview.activities ? `${overview.activities.modulesCompleted} de 5` : "Indisponível" },
-              { label: "Cenário de stress test validado", value: overview.activities ? (overview.activities.stress ? "Executado" : "Pendente") : "Indisponível" },
-              { label: "Assertividade", value: `${overview.inboxAccuracyPercent}%` },
             ]}
             to={paths.apiGovernance}
-            action="Abrir Governança"
+            action="Abrir auditoria"
             unavailable={unavailable}
           />
         </div>

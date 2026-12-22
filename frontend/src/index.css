@@ -6929,6 +6929,23 @@ a.learning-path__card:hover {
   gap: 8px;
 }
 
+.course-ingestion__pending-notice {
+  display: grid;
+  flex-basis: 100%;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--warning);
+  border-radius: 12px;
+  background: var(--surface-field);
+  color: var(--text-primary);
+}
+
+.course-ingestion__pending-notice p {
+  margin: 0;
+  line-height: 1.5;
+}
+
 .course-ingestion__table-wrap {
   max-height: 220px;
   overflow: auto;

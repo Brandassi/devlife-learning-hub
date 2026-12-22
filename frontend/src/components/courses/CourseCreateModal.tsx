@@ -1,5 +1,5 @@
 import { Film, Link2, Plus, Sparkles, Trash2, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import {
@@ -85,6 +85,15 @@ export default function CourseCreateModal({
   const [saving, setSaving] = useState(false);
   const [modules, setModules] = useState<CourseModuleItem[]>([]);
   const [lessons, setLessons] = useState<CourseVideoLesson[]>([]);
+  const [showPendingPlaylistNotice, setShowPendingPlaylistNotice] = useState(false);
+  const modulesRef = useRef(modules);
+  const lessonsRef = useRef(lessons);
+  const pendingPlaylistNoticeRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    modulesRef.current = modules;
+    lessonsRef.current = lessons;
+  }, [modules, lessons]);
 
   const [localPairings, setLocalPairings] = useState<
     { id: string; title: string; file: string }[]
@@ -121,6 +130,7 @@ export default function CourseCreateModal({
     setFetchingOembed(false);
     setFormError(null);
     setSaving(false);
+    setShowPendingPlaylistNotice(false);
     setErrors({});
     setModules(course?.modules ?? []);
     setLessons(
@@ -169,13 +179,16 @@ export default function CourseCreateModal({
     try {
       const imported = await importYouTubePlaylist(playlistUrl, { maxItems: playlistCount });
       setPlaylistInfo(imported);
-      setPlaylistLessons(
-        imported.lessons.map((lesson) => ({
-          ...lesson,
-          moduleId: modules[0]?.id,
-          moduleTitle: modules[0]?.title,
-        })),
-      );
+      const importedLessons = imported.lessons.map((lesson) => ({
+        ...lesson,
+        moduleId: modulesRef.current[0]?.id,
+        moduleTitle: modulesRef.current[0]?.title,
+      }));
+      if (!initialCourse || lessonsRef.current.length === 0) {
+        applyPlaylistItems(importedLessons, false);
+      } else {
+        setPlaylistLessons(importedLessons);
+      }
     } catch (error) {
       setPlaylistError(error instanceof Error ? error.message : "Não foi possível importar a playlist.");
     } finally {
@@ -319,24 +332,26 @@ export default function CourseCreateModal({
     setLessons((current) => current.filter((_, lessonIndex) => lessonIndex !== index));
   }
 
-  function applyPlaylistPreview(replace: boolean) {
+  function applyPlaylistItems(previewLessons: CourseVideoLesson[], replace: boolean) {
+    const currentModules = modulesRef.current;
+    const currentLessons = lessonsRef.current;
     if (replace && !window.confirm("Substituir as aulas atuais? Aulas removidas sairão da jornada, mas o histórico local será preservado.")) {
       return;
     }
     const currentByVideo = new Map(
-      lessons
+      currentLessons
         .map((lesson) => [lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl), lesson] as const)
         .filter((entry): entry is readonly [string, CourseVideoLesson] => Boolean(entry[0])),
     );
-    const usedIds = new Set(replace ? [] : lessons.map((lesson) => lesson.id));
-    const firstModule = modules[0] ?? {
+    const usedIds = new Set(replace ? [] : currentLessons.map((lesson) => lesson.id));
+    const firstModule = currentModules[0] ?? {
       id: `${draftId}--module--1`,
       title: "Módulo 1",
       order: 1,
       lessonIds: [],
     };
-    const nextModules = modules.length > 0 ? modules : [firstModule];
-    const imported = playlistLessons
+    const nextModules = currentModules.length > 0 ? currentModules : [firstModule];
+    const imported = previewLessons
       .filter((lesson) => {
         const videoId = lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl);
         return Boolean(videoId) && (replace || !currentByVideo.has(videoId!));
@@ -356,7 +371,7 @@ export default function CourseCreateModal({
           source: "youtube-playlist" as const,
         };
       });
-    const retained = replace ? [] : lessons;
+    const retained = replace ? [] : currentLessons;
     const combined = [...retained, ...imported].map((lesson, order) => ({ ...lesson, order: order + 1 }));
     setModules(nextModules.map((module, order) => ({
       ...module,
@@ -365,7 +380,17 @@ export default function CourseCreateModal({
     })));
     setLessons(combined);
     setPlaylistLessons([]);
+    setShowPendingPlaylistNotice(false);
     setFormError(null);
+  }
+
+  function applyPlaylistPreview(replace: boolean) {
+    applyPlaylistItems(playlistLessons, replace);
+  }
+
+  function discardPlaylistPreview() {
+    setPlaylistLessons([]);
+    setShowPendingPlaylistNotice(false);
   }
 
   function handleAddLocalRow() {
@@ -447,7 +472,11 @@ export default function CourseCreateModal({
     }
 
     if (playlistLessons.length > 0) {
-      setFormError("Revise e adicione a prévia importada à estrutura antes de salvar.");
+      setShowPendingPlaylistNotice(true);
+      window.requestAnimationFrame(() => {
+        pendingPlaylistNoticeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        pendingPlaylistNoticeRef.current?.focus({ preventScroll: true });
+      });
       return;
     }
     if (playlistUrl.trim() && !extractYouTubePlaylistId(playlistUrl)) {
@@ -921,12 +950,31 @@ export default function CourseCreateModal({
                     </ol>
                     <div className="course-ingestion__local-toolbar">
                       <span className="field__hint">Confira os itens antes de aplicar. O reimport não substitui aulas sem confirmação.</span>
-                      <div className="course-ingestion__local-actions">
-                        <Button type="button" variant="neutral" size="sm" onClick={() => applyPlaylistPreview(false)}>Adicionar aulas novas</Button>
-                        {initialCourse && (
-                          <Button type="button" variant="danger" size="sm" onClick={() => applyPlaylistPreview(true)}>Substituir aulas…</Button>
-                        )}
-                      </div>
+                      {!showPendingPlaylistNotice && (
+                        <div className="course-ingestion__local-actions">
+                          <Button type="button" variant="neutral" size="sm" onClick={() => applyPlaylistPreview(false)}>Adicionar apenas aulas novas</Button>
+                          {initialCourse && (
+                            <Button type="button" variant="danger" size="sm" onClick={() => applyPlaylistPreview(true)}>Substituir aulas…</Button>
+                          )}
+                        </div>
+                      )}
+                      {showPendingPlaylistNotice && (
+                        <div
+                          ref={pendingPlaylistNoticeRef}
+                          className="course-ingestion__pending-notice"
+                          tabIndex={-1}
+                          aria-labelledby="course-playlist-pending-title"
+                        >
+                          <p id="course-playlist-pending-title" role="alert">A prévia ainda não foi aplicada à estrutura. Escolha como continuar para salvar as alterações.</p>
+                          <div className="course-ingestion__local-actions">
+                            <Button type="button" variant="neutral" size="sm" onClick={() => applyPlaylistPreview(false)}>Adicionar apenas aulas novas</Button>
+                            {initialCourse && (
+                              <Button type="button" variant="danger" size="sm" onClick={() => applyPlaylistPreview(true)}>Substituir aulas…</Button>
+                            )}
+                            <Button type="button" variant="neutral" size="sm" onClick={discardPlaylistPreview}>Descartar prévia</Button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </>
                 )}

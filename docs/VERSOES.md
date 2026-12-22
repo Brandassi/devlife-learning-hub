@@ -1,6 +1,6 @@
 # Versão consolidada — branch `dev`
 
-Registro consolidado das entregas das Sprints 3, 4 e 5, até o Passo 38. Esta
+Registro consolidado das entregas das Sprints 3, 4 e 5, até o Passo 39. Esta
 documentação não representa um deploy nem uma publicação em produção.
 
 ## Resumo por sprint
@@ -54,3 +54,18 @@ apresentação, não a disponibilidade de vídeos reais no YouTube.
 
 Os resultados anteriores dos Passos 33–37 e suas limitações estão registrados
 individualmente em [PLANO.md](./PLANO.md).
+
+## Atualização — Passo 39
+
+A importação de playlist em curso novo ou com estrutura vazia agora incorpora
+as aulas diretamente à estrutura editável, sem etapa intermediária. Em cursos
+existentes com aulas, a prévia continua pendente e oferece opções explícitas
+para adicionar somente novas aulas, substituir a estrutura com confirmação ou
+descartar a prévia. Ao tentar salvar com uma prévia pendente, a interface move
+o foco e a rolagem para as ações de recuperação.
+
+Validação: `npm run lint`, `npx tsc -b`, `npm run build`, `npm run test:contract`
+(344 aprovados, 0 falhas/ignorados) e `npm run test:rules` isolado (45
+aprovados, 0 falhas/ignorados). A automação de navegador não estava instalada
+nesta sessão; o fluxo foi coberto pelos contratos automatizados, sem alegar
+validação visual interativa.

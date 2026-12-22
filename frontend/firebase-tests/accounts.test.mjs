@@ -111,6 +111,7 @@ test("an administrator lists accounts, changes roles and status; a student canno
   await signInAs(bystander.email);
   await assert.rejects(() => users.listUsers(), (error) => error.code === "FORBIDDEN");
   await assert.rejects(() => users.disableUser(student.uid), (error) => error.code === "FORBIDDEN");
+  await assert.rejects(() => users.getUserProgress(student.uid), (error) => error.code === "FORBIDDEN");
 });
 
 test("a manager follows collaborators, writes feedback, and the collaborator acknowledges and answers", async () => {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { assertFails, assertSucceeds, initializeTestEnvironment } from "@firebase/rules-unit-testing";
-import { deleteDoc, doc, getDoc, getDocs, collection, setDoc, updateDoc, writeBatch } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 
 // The Firestore rules, run against the real emulator (npm run test:rules). Who may read and write what, and above all
 // who may NOT: a stranger, another account, a student asking for a role, a disabled account.
@@ -29,6 +29,7 @@ async function seed() {
     await setDoc(doc(db, "users/dave"), profile("ADMIN"));
     await setDoc(doc(db, "users/erin"), profile("STUDENT", "DISABLED"));
     await setDoc(doc(db, "users/alice/records/notes__reflection"), { section: "notes", key: "reflection", version: 1, deleted: false, valueJson: '"minha nota"', deviceId: "d1", openConflictId: null, updatedAt: NOW });
+    await setDoc(doc(db, "users/alice/records/progress__lesson"), record("progress", "lesson"));
     await setDoc(doc(db, "users/alice/sync/cursor"), { headSeq: 1, minSeq: 0, epoch: 1, nextConflictId: 1, openConflicts: 0 });
     await setDoc(doc(db, "users/erin/records/notes__x"), { section: "notes", key: "x", version: 1, deleted: false, valueJson: '"x"', deviceId: "d1", openConflictId: null, updatedAt: NOW });
   });
@@ -144,7 +145,16 @@ test("a manager reads students' progress but writes nothing of theirs and does n
   await seed();
   const carol = as("carol");
 
-  await assertSucceeds(getDoc(doc(carol, "users/alice/records/notes__reflection")));
+  await assertFails(getDoc(doc(carol, "users/alice/records/notes__reflection")));
+  await assertFails(getDoc(doc(as("dave"), "users/alice/records/notes__reflection")));
+  await assertSucceeds(getDoc(doc(carol, "users/alice/records/progress__lesson")));
+  await assertSucceeds(getDoc(doc(carol, "users/alice/records/progress__%40last")));
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), "users/alice/records/progress__%40last"), record("notes", "private"));
+  });
+  await assertFails(getDoc(doc(carol, "users/alice/records/progress__%40last")));
+  await assertSucceeds(getDocs(query(collection(carol, "users/alice/records"), where("section", "==", "progress"))));
+  await assertFails(getDocs(collection(carol, "users/alice/records")));
   await assertSucceeds(getDocs(collection(carol, "users")));
   await assertSucceeds(getDoc(doc(carol, "users/bob")));
   await assertFails(setDoc(doc(carol, "users/alice/records/notes__reflection"), record("notes", "reflection", { version: 5 })));
@@ -193,11 +203,10 @@ test("an account whose profile does not exist yet reads only that profile", asyn
   await assertFails(setDoc(doc(db, "users/nova/records/notes__x"), record("notes", "x")));
 });
 
-test("a username can be claimed once, by its owner, and is never readable", async () => {
+test("a username claim cannot be created separately or in somebody else's name", async () => {
   const claim = { uid: "alice", claimedAt: NOW };
 
-  await assertSucceeds(setDoc(doc(as("alice"), "usernames/alice.dev"), claim));
-  await assertFails(setDoc(doc(as("bob"), "usernames/alice.dev"), { uid: "bob", claimedAt: NOW }), "taken");
+  await assertFails(setDoc(doc(as("alice"), "usernames/alice.dev"), claim), "no matching profile in the batch");
   await assertFails(setDoc(doc(as("bob"), "usernames/bob.dev"), claim), "a claim in somebody else's name");
   await assertFails(setDoc(doc(as("bob"), "usernames/Bad Name"), { uid: "bob", claimedAt: NOW }));
   await assertFails(getDoc(doc(as("alice"), "usernames/alice.dev")));
@@ -215,6 +224,14 @@ test("sign-up writes the username claim and the profile together, and a taken us
   fresh.set(doc(zoe, "usernames/zoe"), { uid: "zoe", claimedAt: NOW });
   fresh.set(doc(zoe, "users/zoe"), profile("STUDENT", "ACTIVE", { username: "zoe" }));
   await assertSucceeds(fresh.commit());
+  await assertFails(setDoc(doc(zoe, "usernames/another"), { uid: "zoe", claimedAt: NOW }));
+  await assertFails(setDoc(doc(as("other"), "users/other"), profile("STUDENT", "ACTIVE", { username: "zoe" })));
+  const newcomer = as("newcomer");
+  const extra = writeBatch(newcomer);
+  extra.set(doc(newcomer, "users/newcomer"), profile("STUDENT", "ACTIVE", { username: "newcomer" }));
+  extra.set(doc(newcomer, "usernames/newcomer"), { uid: "newcomer", claimedAt: NOW });
+  extra.set(doc(newcomer, "usernames/unrelated"), { uid: "newcomer", claimedAt: NOW });
+  await assertFails(extra.commit());
 
   const db = as("max");
   const clash = writeBatch(db);

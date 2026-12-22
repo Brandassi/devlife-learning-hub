@@ -105,6 +105,10 @@ service cloud.firestore {
         && shortText(request.resource.data.firstName, 80)
         && shortText(request.resource.data.lastName, 80)
         && shortText(request.resource.data.username, 32)
+        && (request.resource.data.username == ''
+          || (request.resource.data.username.matches('^[a-z0-9][a-z0-9._-]{2,31}$')
+            && !exists(/databases/$(database)/documents/usernames/$(request.resource.data.username))
+            && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username)).data.uid == uid))
         && shortText(request.resource.data.phone, 30)
         && shortText(request.resource.data.email, 200);
 
@@ -126,7 +130,11 @@ service cloud.firestore {
       // The learner's records, the feed, the operation log, conflicts, devices, history and events ---------------
 
       match /records/{id} {
-        allow read: if owns(uid) || isLeader();
+        allow get: if owns(uid) || (isLeader()
+          && ((id == 'progress__%40last' && !exists(/databases/$(database)/documents/users/$(uid)/records/$(id)))
+            || resource.data.section in ['progress', 'timeline', 'reviews', 'practice', 'mastery']));
+        allow list: if owns(uid) || (isLeader()
+          && resource.data.section in ['progress', 'timeline', 'reviews', 'practice', 'mastery']);
         allow create, update: if owns(uid)
           && id.matches('^(progress|timeline|reviews|practice|notes|mastery)__.{1,200}$')
           && request.resource.data.keys().hasOnly(['section', 'key', 'version', 'deleted', 'valueJson', 'deviceId', 'openConflictId', 'updatedAt'])
@@ -251,7 +259,9 @@ service cloud.firestore {
       allow create: if signedIn()
         && name.matches('^[a-z0-9][a-z0-9._-]{2,31}$')
         && request.resource.data.keys().hasOnly(['uid', 'claimedAt'])
-        && request.resource.data.uid == request.auth.uid;
+        && request.resource.data.uid == request.auth.uid
+        && !hasProfile(request.auth.uid)
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == name;
       allow read, update, delete: if false;
     }
 

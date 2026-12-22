@@ -76,3 +76,11 @@ test("unavailable custom-course definitions are reported instead of falling back
   assert.equal(metrics.progressPercent, 0);
   assert.doesNotMatch(JSON.stringify(metrics), /NaN|Infinity|-/);
 });
+
+test("missing remote progress is unavailable, not zero progress", () => {
+  const course = {
+    id: "course", title: "Curso", category: "Backend", description: "",
+    modulesCount: 0, lessonsCount: 0, modules: [], lessons: [],
+  };
+  assert.equal(managerAnalytics.computeStudentAnalytics(null, false, course).available, false);
+});

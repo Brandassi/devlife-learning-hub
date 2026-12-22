@@ -154,11 +154,7 @@ export interface RemoteUserProgress {
 }
 
 export async function getUserProgress(id: string): Promise<RemoteUserProgress | null> {
-  try {
-    return await api<RemoteUserProgress>(`users/${encodeURIComponent(id)}/progress`);
-  } catch {
-    return null;
-  }
+  return api<RemoteUserProgress | null>(`users/${encodeURIComponent(id)}/progress`);
 }
 
 export {

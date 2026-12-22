@@ -58,6 +58,22 @@ const lesson = (id, order, title, videoId, moduleId) => ({
   videoUrl: `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0`,
 });
 
+test("creating a course never overwrites an unreadable saved catalogue", () => {
+  const key = courses.CUSTOM_COURSES_STORAGE_KEY;
+  for (const raw of ["{broken", '{"unexpected":true}', '[{"id":"missing-title"}]']) {
+    storage.set(key, raw);
+    const oldError = console.error;
+    console.error = () => {};
+    try {
+      assert.throws(() => courses.createCourse({ title: "Novo", category: "Backend", description: "" }), /Nenhum curso foi alterado/);
+      assert.equal(storage.get(key), raw);
+    } finally {
+      console.error = oldError;
+      storage.delete(key);
+    }
+  }
+});
+
 test("custom course CRUD preserves stable lesson progress/order and plays the exact YouTube video", async () => {
   const courseId = "custom-test-course-37";
   const moduleA = { id: `${courseId}--module--a`, title: "Fundamentos", order: 1, lessonIds: [] };

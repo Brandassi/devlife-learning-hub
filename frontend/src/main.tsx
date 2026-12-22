@@ -97,6 +97,25 @@ async function start() {
 
   const bound = bindLocalDataToUser(auth.session.user);
 
+  if (bound.result === "failed") {
+    const { default: AuthShell } = await import("./components/auth/AuthShell");
+    root.render(
+      <AuthShell>
+        <div className="auth-card">
+          <div className="auth-card__body">
+            <h1 className="auth-card__title">Não foi possível abrir os dados da conta</h1>
+            <p className="auth-card__lead" role="alert">
+              A troca de conta foi interrompida. Para proteger seus dados, a sincronização não foi iniciada.
+              Não limpe os dados do navegador. Verifique se há espaço disponível e recarregue a página;
+              se o problema persistir, procure suporte para recuperar os dados.
+            </p>
+          </div>
+        </div>
+      </AuthShell>,
+    );
+    return;
+  }
+
   watchLocalOwner(auth.session.user.id);
   updateDiagnostics(
     { binding: `binding at sign-in: ${bound.result}${bound.previousOwner ? ` (browser belonged to ${bound.previousOwner})` : ""}` },

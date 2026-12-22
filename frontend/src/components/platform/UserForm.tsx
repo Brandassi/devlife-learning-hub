@@ -22,6 +22,7 @@ import {
 import Field from "../auth/Field";
 import Button from "../ui/Button";
 import { roleLabels } from "./permissionLabels";
+import { isFirebaseMode } from "../../persistence/config";
 
 export default function UserForm({
   editing,
@@ -34,6 +35,7 @@ export default function UserForm({
   onCancel: () => void;
 }) {
   const initialRole: UserRole = editing?.role ?? "STUDENT";
+  const firebase = isFirebaseMode();
   const availableCourses = getCourses();
   const initialCourseId = editing
     ? getUserCourseId(editing.id, editing.courseId)
@@ -60,7 +62,7 @@ export default function UserForm({
   async function submit(event: FormEvent) {
     event.preventDefault();
 
-    const changingPassword = editing === null || values.password.trim() !== "" || values.confirmPassword.trim() !== "";
+    const changingPassword = !firebase && (editing === null || values.password.trim() !== "" || values.confirmPassword.trim() !== "");
     const problems = collect({
       firstName: checkName(values.firstName, "O nome"),
       lastName: checkName(values.lastName, "O sobrenome"),
@@ -121,7 +123,8 @@ export default function UserForm({
           hint={editing ? "O nome de usuário não muda." : undefined}
         />
         <Field label="Telefone" type="tel" autoComplete="off" value={values.phone} onChange={change("phone")} error={errors.phone} />
-        <Field label="E-mail" type="email" autoComplete="off" value={values.email} onChange={change("email")} error={errors.email} />
+        <Field label="E-mail" type="email" autoComplete="off" value={values.email} onChange={change("email")} error={errors.email}
+          disabled={firebase} hint={firebase ? "O e-mail de acesso é gerenciado pelo Firebase." : undefined} />
 
         <div className="field">
           <label className="field__label" htmlFor="user-role">
@@ -162,7 +165,7 @@ export default function UserForm({
           </select>
         </div>
 
-        <Field
+        {!firebase && <Field
           label={editing ? "Nova senha (opcional)" : "Senha"}
           type="password"
           autoComplete="new-password"
@@ -170,16 +173,18 @@ export default function UserForm({
           onChange={change("password")}
           error={errors.password}
           hint={editing ? "Deixe em branco para manter. Trocar a senha encerra as sessões da pessoa." : "Pelo menos 8 caracteres."}
-        />
-        <Field
+        />}
+        {!firebase && <Field
           label="Confirmar senha"
           type="password"
           autoComplete="new-password"
           value={values.confirmPassword}
           onChange={change("confirmPassword")}
           error={errors.confirmPassword}
-        />
+        />}
       </div>
+
+      {firebase && <p>Para alterar a senha, a pessoa deve usar “Esqueci minha senha” na tela de entrada.</p>}
 
       {failure && Object.keys(errors).length === 0 && (
         <p className="auth-form__error" role="alert">

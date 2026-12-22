@@ -79,16 +79,23 @@ function normalizeStoredCourse(value: unknown): Course | null {
   };
 }
 
-export function readCustomCourses(storage?: Storage): Course[] {
+export function readCustomCourses(storage?: Storage, strict = false): Course[] {
   const target = storage ?? (typeof window === "undefined" ? undefined : window.localStorage);
   if (!target) return [];
 
   try {
-    const parsed: unknown = JSON.parse(target.getItem(CUSTOM_COURSES_STORAGE_KEY) ?? "null");
-    return Array.isArray(parsed)
-      ? parsed.map(normalizeStoredCourse).filter((course): course is Course => course !== null)
-      : [];
-  } catch {
+    const raw = target.getItem(CUSTOM_COURSES_STORAGE_KEY);
+    if (raw === null) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error("Formato de cursos inválido.");
+    const courses = parsed.map(normalizeStoredCourse);
+    if (courses.some((course) => course === null)) throw new Error("Há cursos com dados inválidos.");
+    return courses.filter((course): course is Course => course !== null);
+  } catch (error) {
+    if (strict) {
+      throw new Error("Não foi possível ler os cursos salvos. Nenhum curso foi alterado.", { cause: error });
+    }
+    console.error("[devlife] Não foi possível ler os cursos salvos:", error);
     return [];
   }
 }

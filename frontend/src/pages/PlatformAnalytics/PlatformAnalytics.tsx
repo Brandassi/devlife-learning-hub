@@ -10,7 +10,6 @@ const TABLE_LABELS: Record<string, string> = {
   timeline: "Linha do tempo",
   practice: "Exercícios",
   reviews: "Revisões",
-  notes: "Anotações",
   events: "Eventos de aprendizado",
 };
 
@@ -96,6 +95,7 @@ export default function PlatformAnalytics() {
 
         <Card>
           <h3 className="card-title">Dados de aprendizado no Firebase</h3>
+          <p>As anotações pessoais não são incluídas para preservar a privacidade.</p>
 
           {data && labeledRows.size === 0 && (
             <p className="study-section__empty sync-empty">

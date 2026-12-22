@@ -59,7 +59,8 @@ a reload), caches `/assets/**` for a year and `index.html` not at all, and ignor
 
 * **Sign-up** (login screen → *Criar conta*): Firebase Authentication creates the account; the app writes
   `users/{uid}` (profile) and `usernames/{name}` (a claim, so two accounts cannot share a username) in one batch. The
-  rules only accept a profile with `role: STUDENT`, `status: ACTIVE`, `createdBy: null`.
+  rules require the claim and matching new profile in the same batch, and only accept a profile with
+  `role: STUDENT`, `status: ACTIVE`, `createdBy: null`. Existing claims remain valid.
 * **Sign-in** is by **e-mail** (the username is a profile field; looking up an e-mail by username would expose it).
   *Lembrar sessão* chooses `local` or `session` persistence. A wrong e-mail or password says the same thing.
 * **Password recovery** (*Esqueci minha senha*) sends Firebase's reset e-mail and never says whether the address exists.
@@ -157,8 +158,9 @@ no longer part of it. What is left of them, not migrated and reported as such in
 
 ### Platform pages
 
-* **Plataforma** and **Análises do sistema** are counted from Firestore: the accounts (`users`) and the learners' records
-  (lessons, timeline, practice, reviews, notes, events). An administrator or manager reads them (rules).
+* **Plataforma** and **Análises do sistema** count Firestore accounts and learning records (lessons, timeline,
+  practice, reviews and events). Personal notes are readable only by their owner and are excluded from global counts.
+  Leaders' progress queries are limited to the permitted record sections.
 * The **Sincronização**, **Dispositivos** and **Recuperação** pages and the platform-health and sync cards were removed:
   the data lives in Firestore, there is no bridge or database of ours to watch, and no backup file to restore. The old
   addresses (`/sync`, `/devices`, `/recovery`, `/backup`) go to the Platform. The sync engine still runs in the

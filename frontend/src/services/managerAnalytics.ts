@@ -125,7 +125,7 @@ export function computeStudentAnalytics(
   course: Course | null,
   localChallengeResults: ReadonlyMap<string, StoredChallengeResult> = new Map(),
 ): StudentProgressAnalytics {
-  if (!course) {
+  if (!course || !remote) {
     return EMPTY_ANALYTICS;
   }
 

@@ -18,10 +18,10 @@ export const permissionLabels: Record<string, { title: string; detail: string }>
   "platform:view": { title: "Ver a plataforma", detail: "O painel da plataforma e a matriz de papéis." },
   "leadership:view": { title: "Visão de gestão", detail: "O progresso, a governança e os direcionamentos dos colaboradores." },
   "analytics:view-all": { title: "Análises do sistema", detail: "Linha do tempo e métricas globais." },
-  "user:manage": { title: "Gerenciar usuários", detail: "Criar estudantes, atualizar, desativar e reativar." },
+  "user:manage": { title: "Gerenciar usuários", detail: "Atualizar, desativar e reativar contas; a criação depende do modo de armazenamento." },
   "user:create-administrator": {
-    title: "Criar administradores",
-    detail: "Somente um administrador cria outro administrador.",
+    title: "Conceder acesso de administrador",
+    detail: "Somente um administrador concede esse papel a outra pessoa.",
   },
 };
 

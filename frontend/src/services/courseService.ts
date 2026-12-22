@@ -302,7 +302,7 @@ export function createCourse(data: CreateCourseInput): Course {
     lessons,
   };
 
-  writeCustomCourses([...readCustomCoursesFromStorage(), created]);
+  writeCustomCourses([...readCustomCourses(undefined, true), created]);
 
   notifyCatalogChanged();
   return withDynamicProgress(created);
@@ -312,7 +312,7 @@ export function updateCourse(courseId: string, data: CreateCourseInput): Course 
   if (CORPORATE_CATALOG.some((course) => course.id === courseId)) {
     throw new Error("Os cursos nativos do catálogo não podem ser alterados.");
   }
-  const courses = readCustomCoursesFromStorage();
+  const courses = readCustomCourses(undefined, true);
   const index = courses.findIndex((course) => course.id === courseId);
   if (index < 0) throw new Error("Curso customizado não encontrado.");
 
@@ -409,7 +409,7 @@ export function deleteCourse(courseId: string): void {
   if (CORPORATE_CATALOG.some((course) => course.id === courseId)) {
     throw new Error("Os cursos nativos do catálogo não podem ser excluídos.");
   }
-  const courses = readCustomCoursesFromStorage();
+  const courses = readCustomCourses(undefined, true);
   if (!courses.some((course) => course.id === courseId)) {
     throw new Error("Curso customizado não encontrado.");
   }

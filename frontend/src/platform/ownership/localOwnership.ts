@@ -19,6 +19,7 @@ import type { User } from "../identity/identity";
 // Runs once per page load, before the stores, the synchronization or the app load.
 
 const OWNER_KEY = "devlife.owner.v1";
+const BINDING_PENDING_KEY = "devlife.binding.pending.v1";
 const STASH_PREFIX = "devlife.stash.";
 const LEGACY = "legacy";
 // The id the browser's learner always had in the local mode (identity.LOCAL_USER_ID): the data nobody claimed is theirs.
@@ -42,6 +43,7 @@ const SHARED_PREFIXES = [
   "devlife.sidebar.",
   // This module's own bookkeeping: the owner, the storage version and what is set aside.
   OWNER_KEY,
+  BINDING_PENDING_KEY,
   "devlife.storage.",
   STASH_PREFIX,
 ];
@@ -85,25 +87,47 @@ export function getLocalDataOwner(storage: Storage = window.localStorage): strin
   }
 }
 
-// Moves keys from one namespace to another: copies them all first and only then
-// removes the originals, so an interruption can duplicate but never lose.
+interface BindingJournal {
+  version: 1;
+  from: string | null;
+  to: string;
+  source: string;
+  current: string[];
+  own: string[];
+  phase: "stash" | "restore";
+}
+
+function readJournal(raw: string): BindingJournal {
+  const parsed: unknown = JSON.parse(raw);
+  if (typeof parsed !== "object" || parsed === null) throw new Error("Registro de troca inválido.");
+  const journal = parsed as Partial<BindingJournal>;
+  const prefix = `${STASH_PREFIX}${journal.source}.`;
+  if (
+    journal.version !== 1 || (journal.from !== null && typeof journal.from !== "string") ||
+    typeof journal.to !== "string" || !journal.to || journal.from === journal.to || typeof journal.source !== "string" ||
+    (journal.source !== journal.to && journal.source !== LEGACY) ||
+    (journal.phase !== "stash" && journal.phase !== "restore") ||
+    !Array.isArray(journal.current) || !journal.current.every((key) => typeof key === "string" && isPersonal(key)) ||
+    !Array.isArray(journal.own) || !journal.own.every((key) => typeof key === "string" && key.startsWith(prefix) && isPersonal(key.slice(prefix.length)))
+  ) throw new Error("Registro de troca inválido.");
+  return journal as BindingJournal;
+}
+
+// Copies every key before removing any originals. Existing copies must agree so
+// a retry cannot overwrite a different value after an interrupted switch.
 function move(storage: Storage, keys: string[], to: (key: string) => string): void {
-  const copied: string[] = [];
-
-  try {
-    for (const key of keys) {
-      const value = storage.getItem(key);
-
-      if (value !== null) {
-        storage.setItem(to(key), value);
-        copied.push(to(key));
-      }
+  for (const key of keys) {
+    const value = storage.getItem(key);
+    const destination = to(key);
+    const existing = storage.getItem(destination);
+    if (value === null) {
+      if (existing === null) throw new Error("Dados ausentes durante a troca de conta.");
+    } else if (existing !== null && existing !== value) {
+      throw new Error("Dados conflitantes durante a troca de conta.");
+    } else if (existing === null) {
+      storage.setItem(destination, value);
     }
-  } catch (error) {
-    copied.forEach((key) => storage.removeItem(key));
-    throw error;
   }
-
   keys.forEach((key) => storage.removeItem(key));
 }
 
@@ -122,6 +146,24 @@ function stashedKeys(storage: Storage, owner: string): string[] {
   return keys;
 }
 
+function resumeBinding(storage: Storage, journal: BindingJournal): void {
+  const owner = storage.getItem(OWNER_KEY);
+  if (owner !== journal.from && owner !== journal.to) throw new Error("Dono dos dados mudou durante a troca.");
+  if (journal.phase === "stash" && owner !== journal.from) throw new Error("Dono dos dados mudou durante a troca.");
+
+  if (journal.phase === "stash") {
+    const from = journal.from ?? LEGACY;
+    move(storage, journal.current, (key) => `${STASH_PREFIX}${from}.${key}`);
+    journal.phase = "restore";
+    storage.setItem(BINDING_PENDING_KEY, JSON.stringify(journal));
+  }
+
+  const prefix = `${STASH_PREFIX}${journal.source}.`;
+  move(storage, journal.own, (key) => key.slice(prefix.length));
+  storage.setItem(OWNER_KEY, journal.to);
+  storage.removeItem(BINDING_PENDING_KEY);
+}
+
 // The bootstrap administrator: the administrator nobody created.
 export function isBootstrapAdministrator(user: Pick<User, "role" | "createdBy">): boolean {
   return user.role === "ADMIN" && user.createdBy === null;
@@ -132,6 +174,10 @@ export function bindLocalDataToUser(
   storage: Storage = window.localStorage,
 ): OwnershipOutcome {
   try {
+    const pending = storage.getItem(BINDING_PENDING_KEY);
+    if (pending !== null) {
+      resumeBinding(storage, readJournal(pending));
+    }
     const owner = storage.getItem(OWNER_KEY);
 
     if (owner === user.id) {
@@ -147,13 +193,6 @@ export function bindLocalDataToUser(
       return { result: current.length > 0 ? "claimed" : "fresh", previousOwner: null };
     }
 
-    // Somebody else's data (or data nobody claimed): set it aside under its owner.
-    const from = owner ?? LEGACY;
-
-    if (current.length > 0) {
-      move(storage, current, (key) => `${STASH_PREFIX}${from}.${key}`);
-    }
-
     // And bring back this user's own, if they were here before; the bootstrap administrator
     // also gets back the legacy data that waited for them.
     let own = stashedKeys(storage, user.id);
@@ -164,14 +203,14 @@ export function bindLocalDataToUser(
       source = LEGACY;
     }
 
-    const prefix = `${STASH_PREFIX}${source}.`;
-
-    move(storage, own, (key) => key.slice(prefix.length));
-    storage.setItem(OWNER_KEY, user.id);
+    const journal: BindingJournal = { version: 1, from: owner, to: user.id, source, current, own, phase: "stash" };
+    const serialized = JSON.stringify(journal);
+    readJournal(serialized);
+    storage.setItem(BINDING_PENDING_KEY, serialized);
+    resumeBinding(storage, journal);
 
     return { result: current.length > 0 || own.length > 0 ? "switched" : "fresh", previousOwner: owner };
   } catch (error) {
-    // Without a working storage nothing is shared: the app has no local data to mix up.
     console.error("[devlife] Could not bind the browser's learning data to the user:", error);
 
     return { result: "failed", previousOwner: null };
@@ -257,6 +296,9 @@ export function migrateStorage(storage: Storage = window.localStorage): StorageM
   const actions: string[] = [];
 
   try {
+    if (storage.getItem(BINDING_PENDING_KEY) !== null) {
+      return { before, after: before, actions: ["migração adiada até a recuperação da troca de conta"] };
+    }
     // A sync record this version cannot read is rebuilt by the next sync; the data is never touched.
     const raw = storage.getItem(SYNC_META_KEY);
 

@@ -71,6 +71,7 @@ import {
   subscribeToChallengeResults,
 } from "../../services/lessonChallengeService";
 import type { StoredChallengeResult } from "../../services/lessonChallengeService";
+import { isFirebaseMode } from "../../persistence/config";
 
 const EMPTY_CHALLENGE_RESULTS: ReadonlyMap<string, StoredChallengeResult> = new Map();
 
@@ -90,7 +91,13 @@ export default function ManagerView() {
   const { session } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [selectedUserId, setSelectedUserId] = useState<string>("");
-  const [remoteProgress, setRemoteProgress] = useState<RemoteUserProgress | null>(null);
+  const [progressRevision, setProgressRevision] = useState(0);
+  const [progressState, setProgressState] = useState<{
+    userId: string;
+    revision: number;
+    progress: RemoteUserProgress | null;
+    error: boolean;
+  } | null>(null);
   const [loadingUsers, setLoadingUsers] = useState(true);
   const [usersError, setUsersError] = useState<string | null>(null);
   const [expandedModules, setExpandedModules] = useState<Record<string, boolean>>({});
@@ -226,12 +233,23 @@ export default function ManagerView() {
     }
 
     let active = true;
-    getUserProgress(selectedUser.id).then((progress) => {
-      if (active) {
-        setRemoteProgress(progress ?? { userId: selectedUser.id, lastConceptId: null, concepts: {} });
-      }
-    });
+    getUserProgress(selectedUser.id)
+      .then((progress) => {
+        if (active) setProgressState({ userId: selectedUser.id, revision: progressRevision, progress, error: progress === null });
+      })
+      .catch((error: unknown) => {
+        console.error("[devlife] Não foi possível carregar o progresso do colaborador:", error);
+        if (active) setProgressState({ userId: selectedUser.id, revision: progressRevision, progress: null, error: true });
+      });
 
+    return () => {
+      active = false;
+    };
+  }, [selectedUser, progressRevision]);
+
+  useEffect(() => {
+    if (!selectedUser) return;
+    let active = true;
     Promise.all([
       getManagerFeedback(selectedUser.id),
       getManagerFeedbackHistory(selectedUser.id),
@@ -244,6 +262,9 @@ export default function ManagerView() {
         setFeedbackSprintTag(fb?.sprintTag ?? "");
         setFeedbackError(null);
       }
+    }).catch((error: unknown) => {
+      console.error("[devlife] Não foi possível carregar os direcionamentos:", error);
+      if (active) setFeedbackError("Não foi possível carregar os direcionamentos deste colaborador.");
     });
 
     return () => {
@@ -430,8 +451,11 @@ export default function ManagerView() {
     analyticsUserId === session.userId
       ? currentUserChallengeResults
       : EMPTY_CHALLENGE_RESULTS;
+  const currentProgress = progressState && progressState.userId === analyticsUserId && progressState.revision === progressRevision
+    ? progressState
+    : null;
   const analytics = computeStudentAnalytics(
-    remoteProgress && remoteProgress.userId === analyticsUserId ? remoteProgress : null,
+    currentProgress?.progress ?? null,
     analyticsUserId === session.userId,
     selectedCourse,
     selectedChallengeResults,
@@ -597,7 +621,7 @@ export default function ManagerView() {
                 {trainingStatus}
               </span>
 
-              <Button
+              {!isFirebaseMode() ? <Button
                 variant="neutral"
                 onClick={() => {
                   setPasswordError(null);
@@ -609,7 +633,7 @@ export default function ManagerView() {
               >
                 <KeyRound size={16} strokeWidth={1.8} aria-hidden="true" />
                 Alterar Minha Senha
-              </Button>
+              </Button> : <span>Para alterar sua senha, use “Esqueci minha senha” na tela de entrada.</span>}
 
               <Button
                 variant="primary"
@@ -657,7 +681,16 @@ export default function ManagerView() {
               </>
             ) : (
               <p className="analytics-empty" role="status">
-                A trilha deste colaborador não está disponível neste dispositivo. As métricas e os relatórios ficam ocultos para evitar números incorretos.
+                {!currentProgress
+                  ? "Carregando o progresso do colaborador…"
+                  : currentProgress.error
+                    ? "Não foi possível carregar o progresso. As métricas e os relatórios estão indisponíveis."
+                    : "A trilha deste colaborador não está disponível neste dispositivo. As métricas e os relatórios ficam ocultos para evitar números incorretos."}
+                {currentProgress?.error && (
+                  <Button type="button" variant="neutral" onClick={() => setProgressRevision((value) => value + 1)}>
+                    Tentar novamente
+                  </Button>
+                )}
               </p>
             )}
           </div>

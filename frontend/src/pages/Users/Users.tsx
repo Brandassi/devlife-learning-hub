@@ -12,6 +12,7 @@ import type { UserFilters } from "../../platform/auth/userService";
 import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { getCourses } from "../../services/courseService";
+import { isFirebaseMode } from "../../persistence/config";
 
 type Panel = { mode: "create" } | { mode: "edit"; user: User } | null;
 
@@ -84,13 +85,17 @@ export default function Users() {
       <PlatformHeader
         title="Usuários"
         subtitle="Quem tem acesso à Devlife. Contas não são excluídas: uma pessoa é desativada e pode ser reativada."
-        actions={
+        actions={!isFirebaseMode() ? (
           <Button variant="primary" onClick={() => setPanel({ mode: "create" })}>
             <UserPlus size={16} strokeWidth={1.8} aria-hidden="true" />
             Novo usuário
           </Button>
-        }
+        ) : undefined}
       />
+
+      {isFirebaseMode() && (
+        <p>Para adicionar uma pessoa, peça que ela crie a própria conta na tela de entrada. Depois, ajuste seu papel aqui.</p>
+      )}
 
       {panel && (
         <Card>
@@ -171,6 +176,7 @@ export default function Users() {
           currentUserId={session.userId}
           nowMs={nowMs}
           busyId={busyId}
+          canDelete={!isFirebaseMode()}
           onEdit={(user) => setPanel({ mode: "edit", user })}
           onDisable={(user) => void change(user, disableUser)}
           onActivate={(user) => void change(user, activateUser)}

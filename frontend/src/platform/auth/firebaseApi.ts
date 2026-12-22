@@ -129,7 +129,8 @@ async function setStatus(id: string, status: "ACTIVE" | "DISABLED"): Promise<{ u
 
 async function progressOf(id: string): Promise<Json> {
   const { db } = getFirebase();
-  const page = await getDocs(query(collection(db, "users", id, "records"), where("deleted", "==", false)));
+  const page = await getDocs(query(collection(db, "users", id, "records"),
+    where("section", "in", ["progress", "practice"]), where("deleted", "==", false)));
   const concepts: Record<string, unknown> = {};
   const attempts: Record<string, unknown> = {};
   let lastConceptId: string | null = null;
@@ -233,6 +234,14 @@ async function patchFeedback(id: string, patch: Json): Promise<{ feedback: Json 
 const DAY_MS = 86_400_000;
 const TIMELINE_DAYS = 14;
 
+async function mapInBatches<T, R>(items: readonly T[], task: (item: T) => Promise<R>): Promise<R[]> {
+  const result: R[] = [];
+  for (let index = 0; index < items.length; index += 10) {
+    result.push(...await Promise.all(items.slice(index, index + 10).map(task)));
+  }
+  return result;
+}
+
 function parsedValue(record: DocumentData): Json | null {
   try {
     const value: unknown = typeof record.valueJson === "string" ? JSON.parse(record.valueJson) : null;
@@ -256,8 +265,9 @@ async function platformSummary(): Promise<Json> {
   let completed = 0;
   let inProgress = 0;
 
-  for (const user of users) {
-    for (const lesson of await recordsOf(user.id, "progress")) {
+  const progressByUser = await mapInBatches(users, (user) => recordsOf(user.id, "progress"));
+  for (const lessons of progressByUser) {
+    for (const lesson of lessons) {
       if (lesson.status === "COMPLETED") completed += 1;
       else if (lesson.status === "IN_PROGRESS") inProgress += 1;
     }
@@ -285,23 +295,33 @@ async function platformAnalytics(): Promise<Json> {
   const users = await allUsers();
   const since = new Date(Date.now() - (TIMELINE_DAYS - 1) * DAY_MS).toISOString().slice(0, 10);
   const days = new Map<string, { started: number; completed: number }>();
-  const rows: Record<string, number> = { progress: 0, timeline: 0, practice: 0, reviews: 0, notes: 0, events: 0 };
+  const rows: Record<string, number> = { progress: 0, timeline: 0, practice: 0, reviews: 0, events: 0 };
   let completedConcepts = 0;
 
-  for (const user of users) {
-    // The "@last" marker of the Progress section is not a lesson.
-    const marker = await getDoc(doc(db, "users", user.id, "records", `progress__${encodeURIComponent("@last")}`));
-
-    for (const section of ["progress", "practice", "reviews", "notes"]) {
-      const total = await getCountFromServer(query(collection(db, "users", user.id, "records"), where("section", "==", section), where("deleted", "==", false)));
-
-      rows[section] += total.data().count - (section === "progress" && marker.exists() && marker.data().deleted === false ? 1 : 0);
-    }
-
-    rows.events += (await getCountFromServer(collection(db, "users", user.id, "events"))).data().count;
-
-    const timeline = await recordsOf(user.id, "timeline");
-
+  const perUser = await mapInBatches(users, async (user) => {
+    const records = collection(db, "users", user.id, "records");
+    const countSection = (section: string) => getCountFromServer(query(records, where("section", "==", section), where("deleted", "==", false)));
+    const [marker, progress, practice, reviews, events, timeline] = await Promise.all([
+      getDoc(doc(db, "users", user.id, "records", `progress__${encodeURIComponent("@last")}`)),
+      countSection("progress"),
+      countSection("practice"),
+      countSection("reviews"),
+      getCountFromServer(collection(db, "users", user.id, "events")),
+      recordsOf(user.id, "timeline"),
+    ]);
+    return {
+      progress: progress.data().count - (marker.exists() && marker.data().deleted === false ? 1 : 0),
+      practice: practice.data().count,
+      reviews: reviews.data().count,
+      events: events.data().count,
+      timeline,
+    };
+  });
+  for (const { progress, practice, reviews, events, timeline } of perUser) {
+    rows.progress += progress;
+    rows.practice += practice;
+    rows.reviews += reviews;
+    rows.events += events;
     rows.timeline += timeline.length;
 
     for (const entry of timeline) {

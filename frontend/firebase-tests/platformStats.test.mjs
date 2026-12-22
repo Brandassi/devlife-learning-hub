@@ -88,7 +88,8 @@ test("the platform summary and analytics are counted from the accounts and the l
 
   const analytics = await apiModule.api("platform/analytics");
 
-  assert.deepEqual(Object.fromEntries(Object.keys(analytics.rows).map((key) => [key, grew(analytics.rows[key], before.analytics.rows[key])])), { progress: 3, timeline: 2, practice: 1, reviews: 0, notes: 1, events: 1 });
+  assert.deepEqual(Object.fromEntries(Object.keys(analytics.rows).map((key) => [key, grew(analytics.rows[key], before.analytics.rows[key])])), { progress: 3, timeline: 2, practice: 1, reviews: 0, events: 1 });
+  assert.equal("notes" in analytics.rows, false, "personal notes are not exposed in aggregate analytics");
   assert.equal(grew(analytics.completedConcepts, before.analytics.completedConcepts), 2, "every lesson with a completion moment counts");
 
   const byDay = new Map(analytics.timelineByDay.filter((row) => row.type === "lesson_completed").map((row) => [row.day, row.total]));

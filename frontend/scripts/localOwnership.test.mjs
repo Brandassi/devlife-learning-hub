@@ -71,6 +71,145 @@ test("two people on one browser never see each other's data, and nothing is lost
   assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"ana"}');
 });
 
+test("an interrupted switch resumes without attributing the previous owner's data to another account", () => {
+  const s = new MemoryStorage();
+  own.bindLocalDataToUser(ADMIN, s);
+  learner(s, "admin");
+  const set = s.setItem.bind(s);
+  s.setItem = (key, value) => {
+    if (key.startsWith("devlife.stash.")) throw new Error("quota");
+    set(key, value);
+  };
+  const oldError = console.error;
+  console.error = () => {};
+  try {
+    assert.equal(own.bindLocalDataToUser(ANA, s).result, "failed");
+    s.setItem = set;
+    assert.equal(own.bindLocalDataToUser(ANA, s).result, "same");
+    assert.equal(s.getItem("notes:java-vars"), null);
+    assert.equal(s.getItem("devlife.owner.v1"), "ana-2");
+    assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+    assert.equal(s.getItem("notes:java-vars"), "nota admin");
+  } finally {
+    console.error = oldError;
+  }
+});
+
+test("switches resume after every storage mutation without losing either account", () => {
+  const initial = new MemoryStorage();
+  own.migrateStorage(initial);
+  own.bindLocalDataToUser(ADMIN, initial); learner(initial, "admin");
+  own.bindLocalDataToUser(ANA, initial); learner(initial, "ana");
+  own.bindLocalDataToUser(ADMIN, initial);
+  const snapshot = initial.snapshot();
+  const copy = () => {
+    const storage = new MemoryStorage();
+    storage.map = new Map(Object.entries(snapshot));
+    return storage;
+  };
+  const baseline = copy();
+  let operations = 0;
+  const baselineSet = baseline.setItem.bind(baseline);
+  const baselineRemove = baseline.removeItem.bind(baseline);
+  baseline.setItem = (key, value) => { operations += 1; baselineSet(key, value); };
+  baseline.removeItem = (key) => { operations += 1; baselineRemove(key); };
+  own.bindLocalDataToUser(ANA, baseline);
+  const expected = baseline.snapshot();
+
+  const oldError = console.error;
+  console.error = () => {};
+  try {
+    for (const after of [false, true]) {
+      for (let failAt = 1; failAt <= operations; failAt += 1) {
+        const s = copy();
+        const set = s.setItem.bind(s);
+        const remove = s.removeItem.bind(s);
+        let count = 0;
+        const fail = (operation) => {
+          count += 1;
+          if (count === failAt && !after) throw new Error("interrupted");
+          operation();
+          if (count === failAt && after) throw new Error("interrupted");
+        };
+        s.setItem = (key, value) => fail(() => set(key, value));
+        s.removeItem = (key) => fail(() => remove(key));
+        assert.equal(own.bindLocalDataToUser(ANA, s).result, "failed", `failure ${failAt}, after=${after}`);
+        s.setItem = set;
+        s.removeItem = remove;
+        own.migrateStorage(s);
+        assert.notEqual(own.bindLocalDataToUser(ANA, s).result, "failed", `recovery ${failAt}, after=${after}`);
+        assert.deepEqual(s.snapshot(), expected, `data after recovery ${failAt}, after=${after}`);
+        assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+        assert.deepEqual(s.snapshot(), snapshot, `original owner ${failAt}, after=${after}`);
+      }
+    }
+  } finally {
+    console.error = oldError;
+  }
+});
+
+test("an old or corrupted pending marker remains blocked without changing data", () => {
+  const s = new MemoryStorage();
+  own.bindLocalDataToUser(ADMIN, s); learner(s, "admin");
+  s.setItem("devlife.binding.pending.v1", "1");
+  const before = s.snapshot();
+  const oldError = console.error;
+  console.error = () => {};
+  try {
+    own.migrateStorage(s);
+    assert.equal(own.bindLocalDataToUser(ANA, s).result, "failed");
+    assert.deepEqual(s.snapshot(), before);
+  } finally {
+    console.error = oldError;
+  }
+});
+
+test("recovery finishes the interrupted switch even when a different person signs in next", () => {
+  const s = new MemoryStorage();
+  own.bindLocalDataToUser(ADMIN, s); learner(s, "admin");
+  own.bindLocalDataToUser(ANA, s); learner(s, "ana");
+  own.bindLocalDataToUser(ADMIN, s);
+  const before = s.snapshot();
+  const set = s.setItem.bind(s);
+  s.setItem = (key, value) => {
+    if (key.startsWith("devlife.stash.admin-1.")) throw new Error("quota");
+    set(key, value);
+  };
+  const oldError = console.error;
+  console.error = () => {};
+  try {
+    assert.equal(own.bindLocalDataToUser(ANA, s).result, "failed");
+    s.setItem = set;
+    assert.equal(own.bindLocalDataToUser(ADMIN, s).result, "switched");
+    assert.deepEqual(s.snapshot(), before);
+  } finally {
+    console.error = oldError;
+  }
+});
+
+test("a conflicting stored copy stops a switch without overwriting either value", () => {
+  const s = new MemoryStorage();
+  own.bindLocalDataToUser(ADMIN, s); learner(s, "admin");
+  s.setItem("devlife.stash.admin-1.notes:java-vars", "outra nota");
+  const oldError = console.error;
+  console.error = () => {};
+  try {
+    assert.equal(own.bindLocalDataToUser(ANA, s).result, "failed");
+    assert.equal(s.getItem("notes:java-vars"), "nota admin");
+    assert.equal(s.getItem("devlife.stash.admin-1.notes:java-vars"), "outra nota");
+    assert.equal(s.getItem("devlife.owner.v1"), "admin-1");
+  } finally {
+    console.error = oldError;
+  }
+});
+
+test("startup stops before synchronization when account binding fails", () => {
+  const main = readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
+  const binding = main.indexOf('if (bound.result === "failed")');
+  const stop = main.indexOf("return;", binding);
+  assert.ok(binding >= 0 && stop > binding && stop < main.indexOf("await startPersistence()"));
+});
+
 test("note conflict drafts stay isolated with their owner, like the notes they protect", () => {
   const s = new MemoryStorage(); shared(s);
   own.bindLocalDataToUser(ADMIN, s);

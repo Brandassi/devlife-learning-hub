@@ -69,6 +69,13 @@ The server separates users; the browser's storage is one place per origin and th
 - data that predates this (no owner) belongs to the bootstrap administrator, as in the migration: he keeps it in place, anybody else starts clean and it waits for him in the `legacy` stash;
 - another tab signing somebody else in reloads this tab (`storage` event).
 
+The switch records its owners, keys and phase before moving data. If it is interrupted,
+the next sign-in resumes it before opening the app or starting sync. Conflicting copies
+or unavailable storage stop the app rather than overwrite data. Free storage and reload;
+if the error remains, contact support without clearing browser data. An older pending
+marker without this information cannot be resumed automatically and also requires support.
+Storage migration is deferred while a switch is pending.
+
 Shared on purpose: the auth token, the device registry, flash messages and the graph layout cache.
 
 The Platform area has a new **Propriedade** page (`/ownership`, admin only) and the Runtime card shows Owned Users / Devices / Sessions.

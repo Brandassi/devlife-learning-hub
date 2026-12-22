@@ -13,6 +13,7 @@ export default function UsersTable({
   currentUserId,
   nowMs,
   busyId,
+  canDelete,
   onEdit,
   onDisable,
   onActivate,
@@ -22,6 +23,7 @@ export default function UsersTable({
   currentUserId: string;
   nowMs: number;
   busyId: string | null;
+  canDelete: boolean;
   onEdit: (user: User) => void;
   onDisable: (user: User) => void;
   onActivate: (user: User) => void;
@@ -126,7 +128,7 @@ export default function UsersTable({
                           </Button>
                         ))}
 
-                      {!self && (
+                      {!self && canDelete && (
                         <Button
                           size="sm"
                           variant="danger"

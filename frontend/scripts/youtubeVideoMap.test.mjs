@@ -59,6 +59,7 @@ test("the first and the last lessons are the ones expected", () => {
   assert.equal(videos.getYouTubeVideoId("nao-existe"), null);
   assert.equal(videos.getYouTubeVideoId("__proto__"), null);
   assert.equal(videos.youtubeWatchUrl("NZDzuve7kho"), "https://www.youtube.com/watch?v=NZDzuve7kho");
+  assert.equal(videos.youtubeEmbedUrl("NZDzuve7kho"), "https://www.youtube-nocookie.com/embed/NZDzuve7kho?playsinline=1&rel=0");
   assert.equal(videos.listYouTubeVideos().length, 116);
 });
 
@@ -121,6 +122,9 @@ test("the YouTube player offers an accessible fallback on errors/timeouts withou
   ]);
 
   assert.match(player, /onError:\s*\(\{\s*data\s*\}\)\s*=>[\s\S]*?showFailure\(describePlayerError\(data\)\)/);
+  assert.match(player, /if \(!tracking\) \{\s*return undefined;/);
+  assert.match(player, /src=\{youtubeEmbedUrl\(videoId\)\}/);
+  assert.match(player, /playerReady \? player\.getCurrentTime\(\)/);
   assert.match(player, /PLAYER_READY_TIMEOUT_MS/);
   assert.match(player, /O player do YouTube demorou para carregar/);
   assert.match(player, /role="alert"/);

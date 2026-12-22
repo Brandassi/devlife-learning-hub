@@ -8,6 +8,7 @@
     "node": ">=18"
   },
   "scripts": {
+    "dev": "npm --prefix frontend run dev --",
     "devlife": "node runtime/devlife.mjs",
     "devlife:status": "node runtime/devlife.mjs status",
     "devlife:backend": "node runtime/devlife.mjs backend",

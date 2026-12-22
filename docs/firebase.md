@@ -37,6 +37,10 @@ variable names. It never falls back to a stored profile and has no way in.
 
 ## 2. Running it
 
+From the project root or `frontend/`, `npm run dev` starts the frontend in Firebase mode and loads
+`frontend/.env.firebase`. Both commands require the frontend dependencies to be installed first. A server already
+running must be restarted after this change.
+
 | What | Command (in `frontend/`) |
 |---|---|
 | Emulators (Auth 9099, Firestore 8080, Hosting 5000) | `npm run firebase:emulators` |

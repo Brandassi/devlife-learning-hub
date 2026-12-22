@@ -27,6 +27,9 @@ export function listYouTubeVideos(): Array<YouTubeVideoEntry & { conceptId: stri
 
 export const youtubeWatchUrl = (videoId: string): string => `https://www.youtube.com/watch?v=${videoId}`;
 
+export const youtubeEmbedUrl = (videoId: string): string =>
+  `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0`;
+
 // The embed is on in the Firebase mode; the MP4 files stay what the other modes play.
 export const youtubeEmbedEnabled = (): boolean => isFirebaseMode();
 

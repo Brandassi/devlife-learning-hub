@@ -18,9 +18,11 @@ O canal que publica é **Java&Cia**: confirme que é o canal que você autorizou
 
 ## O player
 
-`YouTubeLesson.tsx` usa a **IFrame Player API** oficial com os controles nativos, `playsinline`, o host de privacidade
-`youtube-nocookie.com` e o `origin` do app. O script do YouTube só é pedido quando uma aula com vídeo do YouTube é aberta, e só o
-vídeo dessa aula é criado. Não baixa, não reenvia e não altera o player. Teclado e celular são os do próprio player.
+`YouTubeLesson.tsx` usa o embed oficial do YouTube com controles nativos e o host de privacidade `youtube-nocookie.com`.
+Com o rastreamento desligado (padrão), usa um iframe simples; não carrega a IFrame Player API nem ativa comunicação JavaScript
+com o player. A API só é carregada quando `VITE_YOUTUBE_PROGRESS_TRACKING=true`, usando o host de privacidade. O vídeo é criado
+apenas ao abrir sua aula.
+Não baixa, não reenvia e não altera o player. Teclado e celular são os do próprio player.
 
 Se o embed falhar (API bloqueada pela rede, vídeo removido/privado, incorporação desabilitada: códigos 2, 5, 100, 101, 150), a aula mostra a
 mensagem e o link **Assistir no YouTube**. Nada é marcado como concluído e nenhum progresso é gravado.

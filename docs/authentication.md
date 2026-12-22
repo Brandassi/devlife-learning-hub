@@ -82,7 +82,7 @@ Errors are `{"error": {"code", "message", "field"?}}`; validation failures name 
 DEVLIFE_MYSQL_PASSWORD=... mvn exec:java -Ddevlife.main=com.devlife.persistence.StorageServerRunner -Dexec.args=--init-schema
 # the bridge (accounts need storage.mode=hybrid or mysql)
 DEVLIFE_MYSQL_PASSWORD=... MAVEN_OPTS="-Djava.net.preferIPv4Stack=true" mvn exec:java -Ddevlife.main=com.devlife.persistence.StorageServerRunner
-cd frontend && npm run dev     # http://localhost:5173 → /login
+cd frontend && VITE_STORAGE_MODE=hybrid ./node_modules/.bin/vite --mode development  # http://localhost:5173 → /login
 ```
 
 Without the bridge nobody can sign in: the login page says so and offers to retry. The learner's data stays in the browser's storage meanwhile.

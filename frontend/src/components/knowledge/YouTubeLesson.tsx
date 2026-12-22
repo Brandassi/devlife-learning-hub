@@ -11,7 +11,7 @@ import {
 import { CoverageTracker } from "../../services/videoCoverage";
 import { describePlayerError, loadYouTubeIframeApi, PlayerState } from "../../services/youtubeIframeApi";
 import type { YouTubePlayer } from "../../services/youtubeIframeApi";
-import { youtubeTrackingEnabled, youtubeWatchUrl } from "../../services/youtubeVideos";
+import { youtubeEmbedUrl, youtubeTrackingEnabled, youtubeWatchUrl } from "../../services/youtubeVideos";
 
 // The official YouTube player (IFrame Player API) with its own controls, for a lesson whose video is on YouTube. Only
 // the video of the lesson that is open is created, through the privacy-enhanced host (youtube-nocookie.com).
@@ -30,7 +30,6 @@ const POLL_MS = 250;
 const CHECKPOINT_EVERY_MS = 10_000;
 const PLAYER_READY_TIMEOUT_MS = 15_000;
 const PRIVACY_HOST = "https://www.youtube-nocookie.com";
-
 export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLessonProps) {
   const holder = useRef<HTMLDivElement>(null);
   const [failure, setFailure] = useState<{ videoId: string; message: string } | null>(null);
@@ -43,6 +42,10 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
   }, [focus]);
 
   useEffect(() => {
+    if (!tracking) {
+      return undefined;
+    }
+
     const container = holder.current;
 
     if (container === null) {
@@ -55,17 +58,18 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
 
     const tracker = tracking ? new CoverageTracker(getYouTubeCoverage(conceptId, videoId)) : null;
     let player: YouTubePlayer | null = null;
+    let playerReady = false;
     let disposed = false;
     let playerFailed = false;
     let pollTimer: number | undefined;
     let playerReadyTimer: number | undefined;
     let lastCheckpoint = Date.now();
 
-    const position = (): number => (player ? player.getCurrentTime() : 0);
-    const rate = (): number => (player ? player.getPlaybackRate() : 1);
+    const position = (): number => (player && playerReady ? player.getCurrentTime() : 0);
+    const rate = (): number => (player && playerReady ? player.getPlaybackRate() : 1);
 
     const checkpoint = () => {
-      if (player === null) {
+      if (player === null || !playerReady) {
         return;
       }
 
@@ -116,6 +120,9 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
     // Nothing is being watched any more: the last stretch is counted and the lesson saved.
     const settle = () => {
       stopPolling();
+      if (!playerReady) {
+        return;
+      }
       tracker?.stop(position(), Date.now(), rate());
       checkpoint();
       flushProgress();
@@ -124,7 +131,7 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
     const onHidden = () => {
       if (document.visibilityState === "hidden") {
         settle();
-      } else if (player?.getPlayerState() === PlayerState.PLAYING) {
+      } else if (playerReady && player?.getPlayerState() === PlayerState.PLAYING) {
         tracker?.play(position(), Date.now());
         startPolling();
       }
@@ -161,6 +168,7 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
           },
           events: {
             onReady: () => {
+              playerReady = true;
               if (playerReadyTimer !== undefined) {
                 window.clearTimeout(playerReadyTimer);
                 playerReadyTimer = undefined;
@@ -235,7 +243,16 @@ export default function YouTubeLesson({ conceptId, title, videoId }: YouTubeLess
 
   return (
     <div className="learning-video learning-video--embed">
-      <div className="learning-video__youtube" ref={holder} role="region" aria-label={`Vídeo da aula: ${title}`} />
+      <div className="learning-video__youtube" ref={holder} role="region" aria-label={`Vídeo da aula: ${title}`}>
+        {!tracking && (
+          <iframe
+            src={youtubeEmbedUrl(videoId)}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        )}
+      </div>
       <p className="learning-video__alternative">
         Problemas com o player?{" "}
         <a href={youtubeWatchUrl(videoId)} target="_blank" rel="noopener noreferrer">

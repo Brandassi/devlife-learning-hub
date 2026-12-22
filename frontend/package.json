@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --mode firebase",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test:contract": "node --test scripts/*.test.mjs",

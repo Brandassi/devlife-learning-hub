@@ -390,21 +390,7 @@ CREATE TABLE IF NOT EXISTS manager_feedbacks (
     CONSTRAINT fk_fb_manager FOREIGN KEY (manager_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE = InnoDB;
 
--- What a learner did in the API governance exercises and in the War Room Lab, kept in MySQL so leadership can
--- read it from any device (the browser's localStorage stays the immediate cache).
-CREATE TABLE IF NOT EXISTS user_governance_decisions (
-    id             BIGINT       NOT NULL AUTO_INCREMENT,
-    user_id        CHAR(36)     NOT NULL,
-    request_id     VARCHAR(64)  NOT NULL,
-    status         VARCHAR(24)  NOT NULL,
-    attempts       INT          NOT NULL DEFAULT 1,
-    auditor_notes  TEXT         NULL,
-    decided_at     DATETIME(3)  NOT NULL,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_ugd_user_request (user_id, request_id),
-    CONSTRAINT fk_ugd_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE = InnoDB;
-
+-- OpenAPI audit and War Room records are kept in MySQL so leadership can read them across devices.
 CREATE TABLE IF NOT EXISTS user_incident_resolutions (
     id               BIGINT       NOT NULL AUTO_INCREMENT,
     user_id          CHAR(36)     NOT NULL,

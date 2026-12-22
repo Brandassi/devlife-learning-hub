@@ -15,6 +15,7 @@ interface ConflictInspectorProps {
   deviceNames: ReadonlyMap<string, string>;
   currentDeviceId: string | null;
   onBack: () => void;
+  onUnsavedChange: (unsaved: boolean) => void;
   // The conflict is settled (here) or turned out to be settled already (elsewhere).
   onDone: () => void;
 }
@@ -29,12 +30,13 @@ function whereOf(id: string | null, names: ReadonlyMap<string, string>, current:
 
 // Looks at one note that was edited on two devices, side by side, and settles it. Nothing here deletes a version:
 // both texts stay in the conflict's record whatever is chosen.
-export default function ConflictInspector({ conflict, title, deviceNames, currentDeviceId, onBack, onDone }: ConflictInspectorProps) {
+export default function ConflictInspector({ conflict, title, deviceNames, currentDeviceId, onBack, onDone, onUnsavedChange }: ConflictInspectorProps) {
   const view = useMemo(() => viewOf(conflict, currentDeviceId), [conflict, currentDeviceId]);
   const segments = useMemo(() => diffNotes(view.mine ?? "", view.theirs ?? ""), [view]);
   const stats = useMemo(() => diffStats(segments), [segments]);
   const [merging, setMerging] = useState(false);
   const [draft, setDraft] = useState(() => suggestMerge(view.mine, view.theirs));
+  const [draftChanged, setDraftChanged] = useState(false);
   const [busy, setBusy] = useState<ResolveChoice | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -71,7 +73,18 @@ export default function ConflictInspector({ conflict, title, deviceNames, curren
 
   return (
     <div className="conflict-inspector">
-      <button type="button" className="conflict-back" onClick={onBack} disabled={working}>
+      <button
+        type="button"
+        className="conflict-back"
+        onClick={() => {
+          if (draftChanged) {
+            setError("Seu texto mesclado ainda não foi salvo. Salve a mesclagem ou cancele explicitamente antes de voltar.");
+            return;
+          }
+          onBack();
+        }}
+        disabled={working}
+      >
         <ArrowLeft size={15} strokeWidth={1.6} aria-hidden="true" />
         Todos os conflitos
       </button>
@@ -116,7 +129,11 @@ export default function ConflictInspector({ conflict, title, deviceNames, curren
             id="conflict-merge-text"
             className="conflict-merge__editor"
             value={draft}
-            onChange={(event) => setDraft(event.target.value)}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              setDraftChanged(true);
+              onUnsavedChange(true);
+            }}
             rows={9}
             spellCheck
             autoFocus
@@ -136,7 +153,19 @@ export default function ConflictInspector({ conflict, title, deviceNames, curren
               {busy === "custom" ? "Salvando…" : "Salvar versão mesclada"}
             </Button>
 
-            <Button variant="neutral" size="sm" subtle onClick={() => setMerging(false)} disabled={working}>
+            <Button
+              variant="neutral"
+              size="sm"
+              subtle
+              onClick={() => {
+                setDraft(suggestMerge(view.mine, view.theirs));
+                setDraftChanged(false);
+                onUnsavedChange(false);
+                setError(null);
+                setMerging(false);
+              }}
+              disabled={working}
+            >
               Cancelar
             </Button>
           </div>

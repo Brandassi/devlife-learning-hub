@@ -132,6 +132,13 @@ export async function downloadBackup(suffix = ""): Promise<{ fileName: string; s
 
 // Reads and validates a backup file; throws a StorageError if it cannot be restored.
 export async function readBackupFile(file: File): Promise<ParsedBackup> {
+  if (file.size === 0) {
+    throw new StorageError("CORRUPT_BACKUP", "O arquivo de backup está vazio");
+  }
+  if (file.size > 16 * 1024 * 1024) {
+    throw new StorageError("CORRUPT_BACKUP", "O arquivo é grande demais para ser um backup do DevLife");
+  }
+
   let text: string;
 
   try {
@@ -164,13 +171,14 @@ export async function restoreBackup(
   { saveCopy }: { saveCopy: boolean },
 ): Promise<never> {
   try {
+    const validated = parseBackup(JSON.stringify(parsed.backup), getBackupCatalog());
     const copy = saveCopy ? await downloadBackup("-before-restore") : null;
 
     flushStores();
 
     const backup: BackupFile = parsed.missingOptional.includes("notes")
-      ? { ...parsed.backup, notes: (await localProvider.loadNotes()) ?? { concepts: {} } }
-      : parsed.backup;
+      ? { ...validated.backup, notes: (await localProvider.loadNotes()) ?? { concepts: {} } }
+      : validated.backup;
 
     await localProvider.saveSnapshot(backup);
 

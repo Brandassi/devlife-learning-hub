@@ -68,6 +68,9 @@ export function parseBackup(text: string, catalog: Catalog = {}): ParsedBackup {
   if (text.length > MAX_BACKUP_BYTES) {
     throw new StorageError("CORRUPT_BACKUP", "O arquivo é grande demais para ser um backup do DevLife");
   }
+  if (text.trim().length === 0) {
+    throw new StorageError("CORRUPT_BACKUP", "O arquivo de backup está vazio");
+  }
 
   let root: unknown;
 

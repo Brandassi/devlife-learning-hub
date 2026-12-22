@@ -11,6 +11,7 @@ const vite = await createServer({
   optimizeDeps: { noDiscovery: true, include: [] },
 });
 const { parseBackup } = await vite.ssrLoadModule("/src/persistence/backupValidation.ts");
+const { BACKUP_VERSION } = await vite.ssrLoadModule("/src/persistence/schema.ts");
 
 test.after(() => vite.close());
 
@@ -101,5 +102,53 @@ test("legacy review status and partial progress migrate to the three lesson stat
       partial: "IN_PROGRESS",
       empty: "NOT_STARTED",
     },
+  );
+});
+
+function validBackup(overrides = {}) {
+  return {
+    version: BACKUP_VERSION,
+    createdAt: "2026-11-14T00:00:00.000Z",
+    progress: { lastConceptId: "c1", concepts: { c1: {
+      currentTime: 50, duration: 100, watchedPercent: 50, status: "IN_PROGRESS", injected: true,
+    } } },
+    timeline: { lessons: [{ conceptId: "c1", startedAt: "2026-11-13T00:00:00.000Z" }] },
+    reviews: { history: {}, schedule: {} },
+    practice: { results: {} },
+    mastery: { snapshotAt: "2026-11-14T00:00:00.000Z", concepts: {} },
+    notes: { concepts: { c1: "Anotação", unknown: "não importar" } },
+    xp: { awards: { hidden: 100 } },
+    ...overrides,
+  };
+}
+
+test("valid backups are parsed and sanitized before they can be restored", () => {
+  const parsed = parseBackup(JSON.stringify(validBackup()), {
+    conceptIds: new Set(["c1"]),
+  });
+
+  assert.equal(parsed.backup.version, BACKUP_VERSION);
+  assert.deepEqual(Object.keys(parsed.backup.progress.concepts.c1).sort(), [
+    "currentTime", "duration", "status", "watchedPercent",
+  ]);
+  assert.deepEqual(parsed.backup.notes.concepts, { c1: "Anotação" });
+  assert.equal(Object.hasOwn(parsed.backup, "xp"), false);
+  assert.deepEqual(parsed.dropped.find(({ section }) => section === "notes"), {
+    section: "notes", invalid: 0, unknown: 1,
+  });
+  assert.equal(parsed.summary.notes, 1);
+});
+
+test("empty, malformed JSON, unsupported versions and invalid structures are rejected with clear errors", () => {
+  assert.throws(() => parseBackup(""), /está vazio/);
+  assert.throws(() => parseBackup("  \n\t"), /está vazio/);
+  assert.throws(() => parseBackup("{broken"), /JSON válido/);
+  assert.throws(
+    () => parseBackup(JSON.stringify(validBackup({ version: BACKUP_VERSION + 1 }))),
+    /não é suportada/,
+  );
+  assert.throws(
+    () => parseBackup(JSON.stringify(validBackup({ progress: [] }))),
+    /seção "progress" não é um objeto/,
   );
 });

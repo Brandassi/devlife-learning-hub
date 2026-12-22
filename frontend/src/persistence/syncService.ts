@@ -126,6 +126,7 @@ const HIDDEN_HEARTBEAT_MS = 60_000;
 const APP_VERSION = "sprint-24";
 const CHECK_INTERVAL_MS = 4_000;
 const MAX_BACKOFF_MS = 60_000;
+const MAX_AUTOMATIC_RETRIES = 8;
 const BOOT_TIMEOUT_MS = 6_000;
 
 const mode = persistenceConfig.mode;
@@ -148,6 +149,14 @@ let pendingConflict: { local: BackupFile | null; remote: BackupFile | null } | n
 let lastPending = 0;
 let heartbeatTimer: number | null = null;
 let lastHeartbeatAt = 0;
+
+function scheduleRetry(): void {
+  failures += 1;
+  nextAttemptAt =
+    failures >= MAX_AUTOMATIC_RETRIES
+      ? Number.POSITIVE_INFINITY
+      : Date.now() + Math.min(MAX_BACKOFF_MS, CHECK_INTERVAL_MS * 2 ** failures);
+}
 
 export function getSyncStatus(): SyncStatus {
   return status;
@@ -534,8 +543,7 @@ async function run(allowPull: boolean, trigger: SyncTrigger): Promise<Reconciled
       detail: failure.code,
     });
     inFlight = null;
-    failures += 1;
-    nextAttemptAt = Date.now() + Math.min(MAX_BACKOFF_MS, CHECK_INTERVAL_MS * 2 ** failures);
+    scheduleRetry();
 
     return "failed";
   } finally {
@@ -589,8 +597,7 @@ async function runV3(trigger: SyncTrigger): Promise<Reconciled | "failed"> {
     const failure = fail(error);
 
     emit({ operation: "sync", trigger, outcome: "failed", records: 0, detail: failure.code });
-    failures += 1;
-    nextAttemptAt = Date.now() + Math.min(MAX_BACKOFF_MS, CHECK_INTERVAL_MS * 2 ** failures);
+    scheduleRetry();
 
     return "failed";
   } finally {
@@ -634,8 +641,7 @@ async function heartbeat(): Promise<void> {
     }
   } catch (error) {
     fail(error);
-    failures += 1;
-    nextAttemptAt = Date.now() + Math.min(MAX_BACKOFF_MS, CHECK_INTERVAL_MS * 2 ** failures);
+    scheduleRetry();
   }
 }
 
@@ -709,8 +715,9 @@ export async function startPersistence(): Promise<void> {
   if (engine !== null) {
     heartbeatTimer ??= window.setInterval(() => void heartbeat(), HEARTBEAT_MS);
     window.addEventListener("online", () => {
+      failures = 0;
       nextAttemptAt = 0;
-      void heartbeat();
+      void runV3("auto");
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
@@ -730,6 +737,7 @@ export async function startPersistence(): Promise<void> {
 // Pushes or pulls now. After a pull the page reloads, so the stores read what
 // was just loaded.
 async function syncNowWork(): Promise<Reconciled | "failed"> {
+  failures = 0;
   nextAttemptAt = 0;
 
   if (engine !== null) {
@@ -863,6 +871,7 @@ async function pushAfterRestoreWork(restored: BackupFile): Promise<StorageError 
     setStatus({ conflict: null });
 
     const failure = fail(error);
+    scheduleRetry();
 
     emit({
       operation: "push",

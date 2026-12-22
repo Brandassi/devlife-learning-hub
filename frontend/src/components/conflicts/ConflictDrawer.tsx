@@ -10,7 +10,7 @@ import { concepts } from "../../services/generatedData";
 import ConflictInspector from "./ConflictInspector";
 
 const titles = new Map(concepts.map((concept) => [concept.id, concept.title]));
-const titleOf = (key: string): string => titles.get(key) ?? key;
+const titleOf = (_key: string): string => titles.get(_key) ?? "Anotação de aula";
 
 // The Conflict Center: notes that were edited on two devices, listed and settled one by one. A drawer, not a page:
 // it opens over whatever the person was doing and leaves it as it was.
@@ -20,12 +20,34 @@ export default function ConflictDrawer() {
   const preview = useThemePreview();
   const panel = useRef<HTMLElement | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [draftState, setDraftState] = useState<{ conflictId: number; unsaved: boolean } | null>(null);
+  const [closeWarning, setCloseWarning] = useState<{ conflictId: number; message: string } | null>(null);
+  const hasUnsavedDraft = selected !== null && draftState?.conflictId === selected && draftState.unsaved;
+
+  function warnAboutUnsavedDraft() {
+    if (selected !== null && hasUnsavedDraft) {
+      setCloseWarning({
+        conflictId: selected,
+        message: "Há texto mesclado ainda não salvo. Salve a mesclagem ou cancele explicitamente antes de fechar.",
+      });
+      return true;
+    }
+    return false;
+  }
+
+  function requestClose() {
+    if (warnAboutUnsavedDraft()) return;
+    conflictCenter.close();
+  }
+
+  function requestBack() {
+    if (warnAboutUnsavedDraft()) return;
+    conflictCenter.select(null);
+  }
+
   useDialogFocus(
     panel,
-    () => {
-      if (selected !== null) conflictCenter.select(null);
-      else conflictCenter.close();
-    },
+    requestClose,
     open,
   );
 
@@ -59,7 +81,7 @@ export default function ConflictDrawer() {
 
   return (
     <div className="conflict-drawer" role="presentation">
-      <div className="conflict-drawer__scrim" onClick={() => conflictCenter.close()} aria-hidden="true" />
+      <div className="conflict-drawer__scrim" onClick={requestClose} aria-hidden="true" />
 
       <aside ref={panel} className="conflict-drawer__panel" role="dialog" aria-modal="true" aria-labelledby="conflict-drawer-title" tabIndex={-1}>
         <header className="conflict-drawer__header">
@@ -71,7 +93,7 @@ export default function ConflictDrawer() {
             <p className="conflict-drawer__subtitle">Anotações editadas em dois dispositivos</p>
           </div>
 
-          <button type="button" className="conflict-drawer__close" onClick={() => conflictCenter.close()} aria-label="Fechar">
+          <button type="button" className="conflict-drawer__close" onClick={requestClose} aria-label="Fechar">
             <X size={18} strokeWidth={1.6} aria-hidden="true" />
           </button>
         </header>
@@ -84,16 +106,25 @@ export default function ConflictDrawer() {
               title={titleOf(current.key)}
               deviceNames={data.deviceNames}
               currentDeviceId={data.currentDeviceId}
-              onBack={() => conflictCenter.select(null)}
+              onUnsavedChange={(unsaved) => {
+                setDraftState({ conflictId: current.id, unsaved });
+                if (unsaved) setCloseWarning(null);
+              }}
+              onBack={requestBack}
               onDone={() => {
+                setDraftState({ conflictId: current.id, unsaved: false });
+                setCloseWarning(null);
                 conflictCenter.select(null);
                 data.reload();
               }}
             />
           ) : data.failed && data.conflicts.length === 0 ? (
-            <p className="conflict-empty" role="status">
-              Não foi possível carregar os conflitos agora. A Devlife tenta de novo sozinha.
-            </p>
+            <div className="conflict-load-error" role="alert">
+              <p>Não foi possível carregar os conflitos. Seus dados continuam preservados.</p>
+              <button type="button" className="conflict-load-error__retry" onClick={data.reload}>
+                Tentar carregar novamente
+              </button>
+            </div>
           ) : data.conflicts.length === 0 && preview && !data.loading ? (
             <MascotSpotlight variant="empty-state" title="Tudo em dia" text="Nenhum conflito: suas anotações estão iguais em todos os dispositivos." />
           ) : data.conflicts.length === 0 ? (
@@ -126,6 +157,7 @@ export default function ConflictDrawer() {
               })}
             </ul>
           )}
+          {closeWarning?.conflictId === selected && <p className="conflict-error" role="alert">{closeWarning.message}</p>}
         </div>
       </aside>
     </div>

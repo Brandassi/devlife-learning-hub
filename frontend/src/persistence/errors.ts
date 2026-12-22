@@ -84,7 +84,6 @@ export function isUnavailable(code: StorageErrorCode): boolean {
     code === "MISSING_SCHEMA" ||
     code === "STORAGE_DISABLED" ||
     code === "UNAUTHENTICATED" ||
-    code === "SESSION_EXPIRED" ||
-    code === "FORBIDDEN"
+    code === "SESSION_EXPIRED"
   );
 }

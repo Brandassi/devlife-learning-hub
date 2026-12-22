@@ -314,6 +314,42 @@ test("the same change retried keeps the same operation id (the server answers DU
   assert.equal(ids[0], ids[1]);
 });
 
+test("offline edits stay pending and are pushed unchanged after the connection returns", async () => {
+  const b = browser();
+  b.state.data.progress.concepts = { x: lesson(35) };
+  let online = false;
+  const calls = [];
+  const s = server({
+    push: (body) => {
+      calls.push(body);
+      if (!online) throw new Error("network down");
+      return ok(body, {
+        results: body.ops.map((op) => ({
+          opId: op.opId,
+          section: op.section,
+          key: op.key,
+          status: "APPLIED",
+          version: 1,
+        })),
+      });
+    },
+  });
+  const engine = createEngine({ ...b.deps, client: s.client });
+
+  await assert.rejects(engine.cycle("offline"));
+  assert.equal(await engine.pendingCount(), 1);
+  assert.equal(b.state.data.progress.concepts.x.watchedPercent, 35);
+
+  online = true;
+  const result = await engine.cycle("online");
+
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[0].ops, calls[1].ops, "the offline operation is retried intact");
+  assert.equal(result.pending, 0);
+  assert.equal(await engine.pendingCount(), 0);
+  assert.equal(b.state.data.progress.concepts.x.watchedPercent, 35);
+});
+
 test("the server says the position is gone (resyncRequired): the browser starts again from a snapshot and loses nothing", async () => {
   const b = browser();
 

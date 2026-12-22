@@ -7568,23 +7568,30 @@ a.learning-path__card:hover {
   --warning-text: var(--text-primary);
   --border-radius: 16px;
   font-family: inherit;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
 }
 
 .devlife-toast[data-sonner-toast] {
+  max-width: calc(100vw - 24px);
+  min-width: 0;
   padding: 14px 16px;
   box-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
   font-family: inherit;
+  overflow-wrap: anywhere;
 }
 
 .devlife-toast [data-title] {
   font-size: 14px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .devlife-toast [data-description] {
   color: var(--text-tertiary);
   font-size: 13px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .devlife-toast[data-type="success"] [data-icon] {
@@ -13553,11 +13560,11 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .bridge-toast-region {
   position: fixed;
-  right: 20px;
-  bottom: 20px;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
   z-index: 1300;
   display: flex;
-  max-width: calc(100% - 32px);
+  max-width: calc(100vw - 24px);
   pointer-events: none;
 }
 
@@ -13566,7 +13573,9 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 10px;
-  max-width: 100%;
+  width: 100%;
+  max-width: min(520px, calc(100vw - 24px));
+  min-width: 0;
   padding: 12px 14px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;
@@ -13576,6 +13585,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   font-size: 13.5px;
   pointer-events: auto;
   animation: bridgeFadeIn 180ms ease-out;
+  overflow-wrap: anywhere;
 }
 
 .bridge-toast svg {
@@ -13584,10 +13594,13 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .bridge-toast__text {
+  min-width: 0;
   font-weight: 650;
+  overflow-wrap: anywhere;
 }
 
 .bridge-toast__link {
+  overflow-wrap: anywhere;
   color: var(--accent-soft);
   font-weight: 650;
   text-decoration: none;
@@ -13635,9 +13648,9 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 @media (max-width: 768px) {
   .bridge-toast-region {
-    right: 16px;
-    left: 16px;
-    bottom: 16px;
+    right: max(12px, env(safe-area-inset-right, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
     justify-content: center;
   }
 
@@ -13812,13 +13825,62 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .course-completed-modal {
+  width: min(620px, 100%);
   max-width: 620px;
+  max-height: min(88vh, 760px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px);
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.course-completed-modal-overlay {
+  position: fixed;
+  z-index: 1400;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top, 0px))
+    max(12px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(12px, env(safe-area-inset-left, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(10, 10, 12, 0.68);
+  backdrop-filter: blur(4px);
+}
+
+.course-completed-modal .course-modal__close {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .course-completed-modal__hero {
   display: flex;
   align-items: center;
   gap: 14px;
+}
+
+.course-completed-modal__hero > div {
+  min-width: 0;
+}
+
+.course-completed-modal__title,
+.course-completed-modal__course-name {
+  overflow-wrap: anywhere;
+}
+
+.course-completed-modal__title {
+  margin-top: 4px;
+}
+
+.course-completed-modal__course-name {
+  margin: 4px 0 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .course-completed-modal__trophy {
@@ -13840,13 +13902,14 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .course-completed-modal__lead {
   margin: 0;
-  color: #B4B4BC;
+  color: var(--text-secondary);
   font-size: 15px;
   line-height: 1.55;
+  overflow-wrap: anywhere;
 }
 
 .course-completed-modal__lead strong {
-  color: #F5F5F7;
+  color: var(--text-primary);
 }
 
 .course-completed-modal__section {
@@ -13871,7 +13934,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 .course-completed-modal__modules {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -13891,6 +13954,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   color: #F5F5F7;
   font-size: 13px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .course-completed-modal__check {
@@ -13903,6 +13967,24 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.course-completed-modal__actions > .btn {
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .course-completed-modal__actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .course-completed-modal__actions > .btn {
+    width: 100%;
+  }
 }
 
 /* Lesson Challenge Card (PR Review Lab) & Playbook ------------------------- */

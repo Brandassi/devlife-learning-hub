@@ -1,6 +1,5 @@
 import { useVideoProgress } from "../../hooks/useVideoProgress";
 import { notify } from "../../platform/notifications/notify";
-import { triggerLessonConfetti } from "../../services/celebrationService";
 import { getLessonProgressMode } from "../../services/videoService";
 import { colors } from "../../theme";
 import type { ConceptStatus } from "../../types/Concept";
@@ -69,9 +68,10 @@ export default function StudyProgressBlock({
             size="sm"
             variant="neutral"
             onClick={() => {
-              completeLesson(conceptId);
-              triggerLessonConfetti();
-              notify.lessonCompleted();
+              const completion = completeLesson(conceptId);
+              if (completion === "lesson-completed") {
+                notify.lessonCompleted();
+              }
             }}
           >
             {mode !== "manual" && status === "IN_PROGRESS"

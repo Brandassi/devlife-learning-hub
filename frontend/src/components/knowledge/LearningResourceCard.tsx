@@ -2,7 +2,6 @@ import { CheckCircle2, VideoOff } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { SyntheticEvent } from "react";
 import { notify } from "../../platform/notifications/notify";
-import { triggerLessonConfetti } from "../../services/celebrationService";
 import {
   completeLesson,
   flushProgress,
@@ -42,10 +41,11 @@ function LocalVideo({
   const isCompleted = videoProgress?.status === "COMPLETED";
 
   const handleCompleteLesson = () => {
-    completeLesson(conceptId);
+    const completion = completeLesson(conceptId);
     flushProgress();
-    triggerLessonConfetti();
-    notify.lessonCompleted(title);
+    if (completion === "lesson-completed") {
+      notify.lessonCompleted(title);
+    }
   };
 
   // Whatever was played is already in memory: write it when leaving.

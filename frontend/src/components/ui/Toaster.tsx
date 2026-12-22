@@ -9,6 +9,9 @@ export default function Toaster() {
       position="bottom-right"
       closeButton
       visibleToasts={3}
+      offset={{ right: 12, bottom: 12 }}
+      mobileOffset={{ left: 12, right: 12, bottom: 12 }}
+      style={{ zIndex: 1300 }}
       toastOptions={{ classNames: { toast: "devlife-toast" } }}
     />
   );

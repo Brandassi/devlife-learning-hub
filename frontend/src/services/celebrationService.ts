@@ -1,7 +1,8 @@
 import confetti from "canvas-confetti";
 
 const CELEBRATION_COLORS = ["#30D158", "#0A84FF", "#FFD60A", "#BF5AF2", "#FF9F0A"];
-const COURSE_COMPLETION_MODAL_FLAG_KEY = "devlife.course_celebrated.v1";
+const COURSE_COMPLETION_MODAL_FLAG_KEY = "devlife.course_celebrated.v2";
+const LEGACY_COURSE_COMPLETION_MODAL_FLAG_KEY = "devlife.course_celebrated.v1";
 
 const courseCompletionListeners = new Set<() => void>();
 let courseCompletionModalOpen = false;
@@ -100,48 +101,75 @@ export function triggerCourseCompletedCelebration(): void {
   }, 450);
 }
 
-export function hasCelebratedCourseCompletion(): boolean {
+function courseCompletionFlagKey(scope: string): string {
+  return `${COURSE_COMPLETION_MODAL_FLAG_KEY}:${encodeURIComponent(scope)}`;
+}
+
+export function hasCelebratedCourseCompletion(scope = "default"): boolean {
   if (typeof window === "undefined" || !window.localStorage) {
     return false;
   }
 
   try {
-    return window.localStorage.getItem(COURSE_COMPLETION_MODAL_FLAG_KEY) === "true";
+    const key = courseCompletionFlagKey(scope);
+
+    if (window.localStorage.getItem(key) === "true") {
+      return true;
+    }
+
+    if (window.localStorage.getItem(LEGACY_COURSE_COMPLETION_MODAL_FLAG_KEY) === "true") {
+      window.localStorage.setItem(key, "true");
+      window.localStorage.removeItem(LEGACY_COURSE_COMPLETION_MODAL_FLAG_KEY);
+      return true;
+    }
+
+    return false;
   } catch {
     return false;
   }
 }
 
-export function markCourseCompletionCelebrated(): void {
+export function markCourseCompletionCelebrated(scope = "default"): void {
   if (typeof window === "undefined" || !window.localStorage) {
     return;
   }
 
   try {
-    window.localStorage.setItem(COURSE_COMPLETION_MODAL_FLAG_KEY, "true");
+    window.localStorage.setItem(courseCompletionFlagKey(scope), "true");
   } catch {
     // Ignore storage write errors.
   }
 }
 
-export function clearCourseCompletionCelebrated(): void {
+export function clearCourseCompletionCelebrated(scope = "default"): void {
   if (typeof window === "undefined" || !window.localStorage || typeof window.localStorage.removeItem !== "function") {
     return;
   }
 
   try {
-    window.localStorage.removeItem(COURSE_COMPLETION_MODAL_FLAG_KEY);
+    window.localStorage.removeItem(courseCompletionFlagKey(scope));
+    if (scope === "default") {
+      window.localStorage.removeItem(LEGACY_COURSE_COMPLETION_MODAL_FLAG_KEY);
+    }
   } catch {
     // Ignore storage errors.
   }
 }
 
 export function openCourseCompletedModal(): void {
+  if (courseCompletionModalOpen) {
+    return;
+  }
+
   courseCompletionModalOpen = true;
   courseCompletionListeners.forEach((listener) => listener());
 }
 
 export function closeCourseCompletedModal(): void {
+  if (!courseCompletionModalOpen) {
+    return;
+  }
+
   courseCompletionModalOpen = false;
   courseCompletionListeners.forEach((listener) => listener());
 }

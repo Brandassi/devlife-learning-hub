@@ -475,21 +475,25 @@ function notifyVideo(conceptId: string): void {
   videoListeners.get(conceptId)?.forEach((listener) => listener());
 }
 
-function checkAndCelebrateCourseCompletion(wasCompletedBefore: boolean): void {
+function checkAndCelebrateCourseCompletion(wasCompletedBefore: boolean): boolean {
   if (wasCompletedBefore || pathIds.length === 0) {
-    return;
+    return false;
   }
 
+  const scope = ensureScope();
   const all = getRecords();
   const completedCount = pathIds.filter((id) =>
     isLearned(all.get(id)?.status ?? "NOT_STARTED"),
   ).length;
 
-  if (completedCount >= pathIds.length && !hasCelebratedCourseCompletion()) {
-    markCourseCompletionCelebrated();
+  if (completedCount >= pathIds.length && !hasCelebratedCourseCompletion(scope.key)) {
+    markCourseCompletionCelebrated(scope.key);
     triggerCourseCompletedCelebration();
     openCourseCompletedModal();
+    return true;
   }
+
+  return false;
 }
 
 export function subscribeToProgress(listener: () => void): () => void {
@@ -650,8 +654,9 @@ export function recordVideoProgress(
     publish();
     writeNow();
     if (status === "COMPLETED") {
-      triggerLessonConfetti();
-      checkAndCelebrateCourseCompletion(wasAllCompleted);
+      if (!checkAndCelebrateCourseCompletion(wasAllCompleted)) {
+        triggerLessonConfetti();
+      }
     }
     return;
   }
@@ -706,8 +711,9 @@ export function recordYouTubeCheckpoint(conceptId: string, checkpoint: Checkpoin
     writeNow();
 
     if (next.status === "COMPLETED") {
-      triggerLessonConfetti();
-      checkAndCelebrateCourseCompletion(wasAllCompleted);
+      if (!checkAndCelebrateCourseCompletion(wasAllCompleted)) {
+        triggerLessonConfetti();
+      }
     }
 
     return;
@@ -857,16 +863,18 @@ export function startLesson(conceptId: string): void {
 }
 
 // Conclui uma aula (status COMPLETED), disparando a atualização do estado e removendo o atalho da Sidebar.
-export function completeLesson(conceptId: string): void {
+export type LessonCompletionResult = "unchanged" | "lesson-completed" | "course-completed";
+
+export function completeLesson(conceptId: string): LessonCompletionResult {
   if (!knownIds.has(conceptId)) {
-    return;
+    return "unchanged";
   }
 
   const all = getRecords();
   const previous = all.get(conceptId);
 
   if (!shouldEmitLessonCompleted(previous)) {
-    return;
+    return "unchanged";
   }
 
   const wasAllCompleted =
@@ -901,6 +909,11 @@ export function completeLesson(conceptId: string): void {
   writeNow();
   publish();
   notifyVideo(conceptId);
-  triggerLessonConfetti();
-  checkAndCelebrateCourseCompletion(wasAllCompleted);
+  const courseCompleted = checkAndCelebrateCourseCompletion(wasAllCompleted);
+
+  if (!courseCompleted) {
+    triggerLessonConfetti();
+  }
+
+  return courseCompleted ? "course-completed" : "lesson-completed";
 }

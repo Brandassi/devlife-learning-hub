@@ -191,14 +191,6 @@ export const notify = {
     });
   },
 
-  courseCompleted(title: string) {
-    toast.success("Trilha 100% concluída!", {
-      id: "course-completed",
-      description: `Parabéns! Você dominou todos os módulos de ${title}.`,
-      duration: LONG,
-    });
-  },
-
   courseCompletedShared(title: string) {
     toast.success("Conquista copiada!", {
       id: "course-completed-shared",

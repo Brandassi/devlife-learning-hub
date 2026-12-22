@@ -17,7 +17,6 @@ import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useScrollToHash } from "../../hooks/useScrollToHash";
 import { notify } from "../../platform/notifications/notify";
 import { paths } from "../../routes";
-import { triggerLessonConfetti } from "../../services/celebrationService";
 import { getConceptContent } from "../../services/contentService";
 import { getConceptDetail } from "../../services/knowledgeService";
 import { completeLesson } from "../../services/progressService";
@@ -57,9 +56,10 @@ export default function Concept() {
             ];
 
         const handleCompleteLesson = () => {
-          completeLesson(concept.id);
-          triggerLessonConfetti();
-          notify.lessonCompleted(concept.title);
+          const completion = completeLesson(concept.id);
+          if (completion === "lesson-completed") {
+            notify.lessonCompleted(concept.title);
+          }
         };
 
         return (

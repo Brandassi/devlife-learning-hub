@@ -1,5 +1,6 @@
 import { Award, CheckCircle2, Share2, Sparkles, Trophy, X } from "lucide-react";
 import { useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { notify } from "../../platform/notifications/notify";
 import {
@@ -8,8 +9,9 @@ import {
   subscribeCourseCompletedModal,
   triggerCourseCompletedCelebration,
 } from "../../services/celebrationService";
-import { DEFAULT_COURSE_ID, getCourseById } from "../../services/courseService";
+import { getActiveCourse } from "../../services/courseService";
 import { concepts, knowledgeAreas } from "../../services/generatedData";
+import { paths } from "../../routes";
 import Button from "../ui/Button";
 
 export interface CourseCompletedModalProps {
@@ -31,13 +33,13 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
 
   useDialogFocus(dialogRef, handleClose, isOpen);
 
-  if (!isOpen) {
+  if (!isOpen || typeof document === "undefined") {
     return null;
   }
 
-  const course = getCourseById(DEFAULT_COURSE_ID);
-  const courseTitle = course?.title ?? "Java & Arquitetura Backend";
-  const totalLessons = concepts.length;
+  const course = getActiveCourse();
+  const courseTitle = course.title;
+  const totalLessons = course.lessonsCount || concepts.length;
 
   async function handleShareAchievement() {
     const shareText = `Concluí 100% da trilha "${courseTitle}" (${totalLessons} aulas e ${knowledgeAreas.length} módulos) na plataforma DevLife Learning Hub!`;
@@ -55,13 +57,14 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
     notify.courseCompletedShared(courseTitle);
   }
 
-  return (
+  return createPortal(
     <div
       ref={dialogRef}
-      className="course-modal-backdrop"
+      className="course-completed-modal-overlay"
       role="dialog"
       aria-modal="true"
       aria-labelledby="course-completed-modal-title"
+      aria-describedby="course-completed-modal-summary"
       tabIndex={-1}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -80,9 +83,10 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
                 <Sparkles size={13} aria-hidden="true" />
                 Trilha 100% Dominada
               </span>
-              <h2 id="course-completed-modal-title" className="card-title" style={{ marginTop: "4px" }}>
-                Parabéns! Formação Concluída
+              <h2 id="course-completed-modal-title" className="card-title course-completed-modal__title">
+                Parabéns! Trilha concluída
               </h2>
+              <p className="course-completed-modal__course-name">{courseTitle}</p>
             </div>
           </div>
 
@@ -97,7 +101,7 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
         </div>
 
         <div className="course-completed-modal__body">
-          <p className="course-completed-modal__lead">
+          <p id="course-completed-modal-summary" className="course-completed-modal__lead">
             Você finalizou todas as <strong>{totalLessons} aulas</strong> de{" "}
             <strong>{courseTitle}</strong> e consolidou os fundamentos técnicos em todos os{" "}
             <strong>{knowledgeAreas.length} módulos</strong> da trilha.
@@ -130,11 +134,21 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
             <Share2 size={15} aria-hidden="true" />
             {sharedFeedback ? "Conquista copiada!" : "Compartilhar conquista"}
           </Button>
+          <Button to={paths.analytics} variant="neutral" size="sm" onClick={handleClose}>
+            Ver meu progresso
+          </Button>
+          <Button to={paths.courses} variant="neutral" size="sm" onClick={handleClose}>
+            Explorar trilhas
+          </Button>
+          <Button to={paths.home} variant="neutral" size="sm" onClick={handleClose}>
+            Voltar ao início
+          </Button>
           <Button type="button" variant="primary" size="sm" onClick={handleClose}>
             Fechar e continuar
           </Button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

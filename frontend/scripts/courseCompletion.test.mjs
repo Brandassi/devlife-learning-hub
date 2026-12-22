@@ -97,6 +97,9 @@ test("completion dialog is fixed, centered, accessible, scrollable and usable at
   assert.match(modal, /useDialogFocus\(dialogRef, handleClose, isOpen\)/);
   assert.match(modal, /createPortal\([\s\S]*document\.body/);
   assert.match(modal, /courseTitle = course\.title/);
+  assert.match(modal, /const courseModules = course\.modules \?\? knowledgeAreas/);
+  assert.match(modal, /courseModules\.map/);
+  assert.match(modal, /courseModules\.length/);
   assert.match(modal, /<h2[^>]*>[\s\S]*?Parabéns! Trilha concluída/);
   assert.match(modal, /to=\{paths\.analytics\}[^>]*onClick=\{handleClose\}/);
   assert.match(modal, /to=\{paths\.courses\}[^>]*onClick=\{handleClose\}/);

@@ -57,248 +57,33 @@ import type { ManagerFeedbackRecord, RemoteUserProgress } from "../../platform/a
 import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { paths } from "../../routes";
-import { getActiveCourse, getUserCourse } from "../../services/courseService";
+import {
+  getActiveCourse,
+  subscribeActiveCourse,
+  getUserCourseIfAvailable,
+} from "../../services/courseService";
+import {
+  computeStudentAnalytics,
+  getCourseAnalyticsConceptIds,
+} from "../../services/managerAnalytics";
 import {
   getConceptChallengeResult,
   subscribeToChallengeResults,
 } from "../../services/lessonChallengeService";
-import {
-  concepts as generatedConcepts,
-  knowledgeAreas as generatedAreas,
-} from "../../services/generatedData";
-import type { ConceptStatus } from "../../types/Concept";
+import type { StoredChallengeResult } from "../../services/lessonChallengeService";
 
-interface StudentLessonItem {
-  id: string;
-  title: string;
-  order: number;
-  status: ConceptStatus;
-  exerciseValidated: boolean;
-  exerciseAccuracy: number | null;
-}
+const EMPTY_CHALLENGE_RESULTS: ReadonlyMap<string, StoredChallengeResult> = new Map();
 
-interface StudentModuleMetric {
-  id: string;
-  title: string;
-  completed: number;
-  inProgress: number;
-  total: number;
-  percent: number;
-  status: "COMPLETED" | "IN_PROGRESS" | "NOT_STARTED";
-  lessons: StudentLessonItem[];
-}
-
-interface StudentProgressAnalytics {
-  completedLessons: number;
-  totalLessons: number;
-  progressPercent: number;
-  completedModules: number;
-  totalModules: number;
-  currentLessonTitle: string;
-  currentLessonModule: string;
-  exerciseMasteryPercent: number | null;
-  completedChallengesCount: number;
-  totalAttemptedChallenges: number;
-  modules: StudentModuleMetric[];
-}
-
-function normalizeStatus(
-  rawStatus: string | undefined,
-  watchedPercent = 0,
-  currentTime = 0,
-): ConceptStatus {
-  if (rawStatus === "COMPLETED" || rawStatus === "REVIEW_NEEDED" || watchedPercent >= 98) {
-    return "COMPLETED";
-  }
-  if (rawStatus === "IN_PROGRESS" || watchedPercent > 0 || currentTime > 0) {
-    return "IN_PROGRESS";
-  }
-  return "NOT_STARTED";
-}
-
-function computeStudentAnalytics(
-  remote: RemoteUserProgress | null,
-  isCurrentSessionUser: boolean,
-): StudentProgressAnalytics {
-  const remoteConcepts = remote?.concepts ?? {};
-  const remoteAttempts = remote?.exerciseAttempts ?? {};
-  const knownConceptIds = new Set(generatedConcepts.map((c) => c.id));
-
-  // Agrega tentativas por conceito e totais globais
-  const attemptsByConcept = new Map<string, { total: number; correct: number }>();
-  let totalCorrectExercises = 0;
-  let totalAttemptedExercises = 0;
-
-  for (const [exerciseId, attempt] of Object.entries(remoteAttempts)) {
-    const strippedId = exerciseId.replace(/^pr-review-/, "").replace(/-\d+$/, "");
-    const cId =
-      attempt.conceptId ??
-      (knownConceptIds.has(strippedId) ? strippedId : undefined);
-    totalAttemptedExercises += 1;
-    if (attempt.correct) {
-      totalCorrectExercises += 1;
-    }
-    if (cId) {
-      const current = attemptsByConcept.get(cId) ?? { total: 0, correct: 0 };
-      current.total += 1;
-      if (attempt.correct) {
-        current.correct += 1;
-      }
-      attemptsByConcept.set(cId, current);
+function loadCurrentCourseChallengeResults(): Map<string, StoredChallengeResult> {
+  const results = new Map<string, StoredChallengeResult>();
+  const course = getActiveCourse();
+  for (const conceptId of getCourseAnalyticsConceptIds(course)) {
+    const result = getConceptChallengeResult(conceptId);
+    if (result) {
+      results.set(conceptId, result);
     }
   }
-
-  // Se o aluno selecionado for o usuário da sessão atual, incorpora também os desafios salvos localmente
-  if (isCurrentSessionUser) {
-    for (const concept of generatedConcepts) {
-      const localChallenge = getConceptChallengeResult(concept.id);
-      if (localChallenge && !attemptsByConcept.has(concept.id)) {
-        attemptsByConcept.set(concept.id, {
-          total: 1,
-          correct: localChallenge.correct ? 1 : 0,
-        });
-        totalAttemptedExercises += 1;
-        if (localChallenge.correct) {
-          totalCorrectExercises += 1;
-        }
-      } else if (localChallenge?.correct) {
-        const existing = attemptsByConcept.get(concept.id);
-        if (existing && existing.correct === 0) {
-          existing.correct = 1;
-          totalCorrectExercises += 1;
-        }
-      }
-    }
-  }
-
-  const statusByConceptId = new Map<string, ConceptStatus>();
-
-  for (const concept of generatedConcepts) {
-    const remoteEntry = remoteConcepts[concept.id];
-
-    if (remoteEntry) {
-      statusByConceptId.set(
-        concept.id,
-        normalizeStatus(remoteEntry.status, remoteEntry.watchedPercent, remoteEntry.currentTime),
-      );
-    } else {
-      statusByConceptId.set(concept.id, "NOT_STARTED");
-    }
-  }
-
-  const areaTitleById = new Map(generatedAreas.map((area) => [area.id, area.title]));
-
-  let completedLessons = 0;
-  let activeConcept =
-    (remote?.lastConceptId
-      ? generatedConcepts.find((item) => item.id === remote.lastConceptId)
-      : undefined) ?? null;
-
-  for (const concept of generatedConcepts) {
-    const status = statusByConceptId.get(concept.id) ?? "NOT_STARTED";
-    if (status === "COMPLETED") {
-      completedLessons += 1;
-    } else if (status === "IN_PROGRESS" && activeConcept === null) {
-      activeConcept = concept;
-    }
-  }
-
-  if (activeConcept === null && completedLessons > 0 && completedLessons < generatedConcepts.length) {
-    activeConcept =
-      generatedConcepts.find(
-        (concept) => (statusByConceptId.get(concept.id) ?? "NOT_STARTED") !== "COMPLETED",
-      ) ?? null;
-  }
-
-  const totalLessons = generatedConcepts.length;
-  const progressRatio = totalLessons === 0 ? 0 : (completedLessons / totalLessons) * 100;
-  const progressPercent = Math.round(progressRatio * 10) / 10;
-
-  const modules: StudentModuleMetric[] = generatedAreas.map((area) => {
-      const areaConcepts = generatedConcepts.filter((concept) => concept.areaId === area.id);
-      const total = areaConcepts.length;
-      let completed = 0;
-      let inProgress = 0;
-
-      const lessons: StudentLessonItem[] = areaConcepts.map((concept, idx) => {
-        const st = statusByConceptId.get(concept.id) ?? "NOT_STARTED";
-        if (st === "COMPLETED") {
-          completed += 1;
-        } else if (st === "IN_PROGRESS") {
-          inProgress += 1;
-        }
-
-        const cStats = attemptsByConcept.get(concept.id);
-        const exerciseValidated = Boolean(cStats && cStats.correct > 0);
-        const exerciseAccuracy =
-          cStats && cStats.total > 0
-            ? Math.round((cStats.correct / cStats.total) * 100)
-            : null;
-
-        return {
-          id: concept.id,
-          title: concept.title,
-          order: idx + 1,
-          status: st,
-          exerciseValidated,
-          exerciseAccuracy: exerciseAccuracy !== null ? Math.min(100, exerciseAccuracy) : null,
-        };
-      });
-
-      const percent = total === 0 ? 0 : Math.round((completed / total) * 100);
-      const status: StudentModuleMetric["status"] =
-        total > 0 && completed === total
-          ? "COMPLETED"
-          : completed > 0 || inProgress > 0
-            ? "IN_PROGRESS"
-            : "NOT_STARTED";
-
-      return {
-        id: area.id,
-        title: area.title,
-        completed,
-        inProgress,
-        total,
-        percent,
-        status,
-        lessons,
-      };
-    });
-
-  const completedModules = modules.filter((m) => m.status === "COMPLETED").length;
-
-  const exerciseMasteryPercent =
-    totalAttemptedExercises === 0
-      ? null
-      : Math.round((totalCorrectExercises / totalAttemptedExercises) * 1000) / 10;
-
-  const currentLessonTitle =
-    completedLessons >= totalLessons && totalLessons > 0
-      ? "Trilha concluída"
-      : activeConcept
-        ? activeConcept.title
-        : "Não iniciada";
-
-  const currentLessonModule =
-    completedLessons >= totalLessons && totalLessons > 0
-      ? "Todos os módulos finalizados"
-      : activeConcept
-        ? `Módulo: ${areaTitleById.get(activeConcept.areaId) ?? "Área da trilha"}`
-        : `Próxima: ${generatedConcepts[0]?.title ?? "Introdução"}`;
-
-  return {
-    completedLessons,
-    totalLessons,
-    progressPercent,
-    completedModules,
-    totalModules: modules.length,
-    currentLessonTitle,
-    currentLessonModule,
-    exerciseMasteryPercent,
-    completedChallengesCount: totalCorrectExercises,
-    totalAttemptedChallenges: totalAttemptedExercises,
-    modules,
-  };
+  return results;
 }
 
 export default function ManagerView() {
@@ -330,12 +115,16 @@ export default function ManagerView() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
   const [savingPassword, setSavingPassword] = useState(false);
-  const [challengeRevision, setChallengeRevision] = useState(0);
+  const [currentUserChallengeResults, setCurrentUserChallengeResults] = useState(loadCurrentCourseChallengeResults);
 
   useEffect(() => {
-    return subscribeToChallengeResults(() => {
-      setChallengeRevision((rev) => rev + 1);
-    });
+    const refresh = () => setCurrentUserChallengeResults(loadCurrentCourseChallengeResults());
+    const unsubscribeChallenges = subscribeToChallengeResults(refresh);
+    const unsubscribeCourse = subscribeActiveCourse(refresh);
+    return () => {
+      unsubscribeChallenges();
+      unsubscribeCourse();
+    };
   }, []);
 
   const [reportData, setReportData] = useState<ExecutiveReportData | null>(null);
@@ -565,6 +354,10 @@ export default function ManagerView() {
   }
 
   async function buildSelectedReport(): Promise<ExecutiveReportData> {
+    if (!analytics.available) {
+      throw new Error("A definição desta trilha não está disponível para gerar o relatório.");
+    }
+
     return buildExecutiveReportData(selectedUser?.id ?? session.userId, {
       currentUserId: session.userId,
       collaboratorName,
@@ -584,7 +377,7 @@ export default function ManagerView() {
           percent: module.percent,
         })),
       },
-      fetchVideoSeconds: () => getVideoStudySeconds(generatedConcepts.map(({ id }) => id)),
+      fetchVideoSeconds: () => getVideoStudySeconds(getCourseAnalyticsConceptIds(activeCourse)),
     });
   }
 
@@ -622,22 +415,32 @@ export default function ManagerView() {
     }
   }
 
-  const analytics = useMemo(
-    () =>
-      computeStudentAnalytics(
-        remoteProgress && remoteProgress.userId === selectedUser?.id ? remoteProgress : null,
-        selectedUser?.id === session.userId,
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [selectedUser?.id, session.userId, remoteProgress, challengeRevision],
+  const analyticsUserId = selectedUser?.id;
+  const selectedUserCourseId = selectedUser?.courseId;
+  const selectedCourse = useMemo(
+    () => analyticsUserId === session.userId
+      ? getActiveCourse()
+      : analyticsUserId
+        ? getUserCourseIfAvailable(analyticsUserId, selectedUserCourseId)
+        : getActiveCourse(),
+    [analyticsUserId, selectedUserCourseId, session.userId],
   );
-
-  const activeCourse = selectedUser
-    ? getUserCourse(selectedUser.id, selectedUser.courseId)
-    : getActiveCourse();
+  const activeCourse = selectedCourse ?? getActiveCourse();
+  const selectedChallengeResults =
+    analyticsUserId === session.userId
+      ? currentUserChallengeResults
+      : EMPTY_CHALLENGE_RESULTS;
+  const analytics = computeStudentAnalytics(
+    remoteProgress && remoteProgress.userId === analyticsUserId ? remoteProgress : null,
+    analyticsUserId === session.userId,
+    selectedCourse,
+    selectedChallengeResults,
+  );
   const collaboratorName = selectedUser ? fullName(selectedUser) : "Colaborador DevLife";
   const collaboratorHandle = selectedUser?.username ? `@${selectedUser.username}` : "";
   const collaboratorEmail = selectedUser?.email ?? "";
+  const courseTitle = selectedCourse?.title ?? "Trilha indisponível neste dispositivo";
+  const courseCategory = selectedCourse?.category ?? "Indisponível";
 
   const progressFormatted = analytics.progressPercent.toLocaleString("pt-BR", {
     minimumFractionDigits: analytics.progressPercent % 1 === 0 ? 0 : 1,
@@ -651,8 +454,9 @@ export default function ManagerView() {
         maximumFractionDigits: 1,
       });
 
-  const trainingStatus =
-    analytics.progressPercent >= 100
+  const trainingStatus = !analytics.available
+    ? "Dados da trilha indisponíveis"
+    : analytics.progressPercent >= 100
       ? "Formação Concluída"
       : analytics.completedLessons > 0
         ? "Em Capacitação Ativa"
@@ -661,22 +465,32 @@ export default function ManagerView() {
   const kpis = [
     {
       label: "Aulas Concluídas / Total",
-      value: `${analytics.completedLessons} / ${analytics.totalLessons} aulas`,
-      detail: `${analytics.completedLessons} de ${analytics.totalLessons} aulas finalizadas na trilha`,
+      value: analytics.available ? `${analytics.completedLessons} / ${analytics.totalLessons} aulas` : "Indisponível",
+      detail: analytics.available
+        ? `${analytics.completedLessons} de ${analytics.totalLessons} aulas finalizadas na trilha`
+        : "A definição da trilha não está disponível neste dispositivo.",
       icon: GraduationCap,
     },
     {
       label: "Maturidade em Code Review & Boas Práticas",
-      value: masteryFormatted === null ? "Sem tentativas" : `${masteryFormatted}% de assertividade`,
-      detail: analytics.totalAttemptedChallenges === 0
-        ? "Nenhum cenário de PR respondido até o momento"
-        : `${analytics.completedChallengesCount} de ${analytics.totalAttemptedChallenges} cenários de PR analisados com sucesso`,
+      value: !analytics.available
+        ? "Indisponível"
+        : masteryFormatted === null
+          ? "Sem tentativas"
+          : `${masteryFormatted}% de assertividade`,
+      detail: !analytics.available
+        ? "As tentativas não podem ser relacionadas a uma trilha indisponível."
+        : analytics.totalAttemptedChallenges === 0
+          ? "Nenhum cenário de PR respondido até o momento"
+          : `${analytics.completedChallengesCount} de ${analytics.totalAttemptedChallenges} cenários de PR analisados com sucesso`,
       icon: Target,
     },
     {
       label: "Módulos Concluídos / Total",
-      value: `${analytics.completedModules} / ${analytics.totalModules} módulos`,
-      detail: "Módulos com 100% das aulas concluídas",
+      value: analytics.available ? `${analytics.completedModules} / ${analytics.totalModules} módulos` : "Indisponível",
+      detail: analytics.available
+        ? "Módulos com 100% das aulas concluídas"
+        : "O conteúdo deste curso não está disponível neste dispositivo.",
       icon: Award,
     },
     {
@@ -732,14 +546,14 @@ export default function ManagerView() {
             >
               {users.length === 0 ? (
                 <option value={selectedUser?.id ?? ""}>
-                  {collaboratorName} ({collaboratorEmail || "Sem e-mail"}) — {activeCourse.title}
+                  {collaboratorName} ({collaboratorEmail || "Sem e-mail"}) — {courseTitle}
                 </option>
               ) : (
                 users.map((user) => {
-                  const userCourse = getUserCourse(user.id, user.courseId);
+                  const userCourse = getUserCourseIfAvailable(user.id, user.courseId);
                   return (
                     <option key={user.id} value={user.id}>
-                      {fullName(user)} ({user.email} · @{user.username}) — {userCourse.title}
+                      {fullName(user)} ({user.email} · @{user.username}) — {userCourse?.title ?? "Trilha indisponível neste dispositivo"}
                     </option>
                   );
                 })
@@ -771,9 +585,9 @@ export default function ManagerView() {
                     <span aria-hidden="true">·</span>
                   </>
                 )}
-                <span>Área: {activeCourse.category}</span>
+                <span>Área: {courseCategory}</span>
                 <span aria-hidden="true">·</span>
-                <strong>Trilha ativa: {activeCourse.title}</strong>
+                <strong>Trilha ativa: {courseTitle}</strong>
               </p>
             </div>
 
@@ -800,7 +614,7 @@ export default function ManagerView() {
               <Button
                 variant="primary"
                 onClick={() => void handlePrintReport()}
-                disabled={preparingReport}
+                disabled={preparingReport || !analytics.available}
                 className="manager-print-btn"
               >
                 <Printer size={16} strokeWidth={1.8} aria-hidden="true" />
@@ -809,7 +623,7 @@ export default function ManagerView() {
               <Button
                 variant="neutral"
                 onClick={() => void handleExportReport("csv")}
-                disabled={preparingReport}
+                disabled={preparingReport || !analytics.available}
                 className="manager-report-export-btn"
               >
                 <Download size={16} aria-hidden="true" />
@@ -818,7 +632,7 @@ export default function ManagerView() {
               <Button
                 variant="neutral"
                 onClick={() => void handleExportReport("json")}
-                disabled={preparingReport}
+                disabled={preparingReport || !analytics.available}
                 className="manager-report-export-btn"
               >
                 <Download size={16} aria-hidden="true" />
@@ -830,14 +644,22 @@ export default function ManagerView() {
           </div>
 
           <div className="manager-hero__progress">
-            <div className="manager-hero__progress-meta">
-              <span>Taxa de conclusão da formação ({activeCourse.title})</span>
-              <strong>{progressFormatted}%</strong>
-            </div>
-            <ProgressBar
-              value={Math.round(analytics.progressPercent)}
-              label={`Taxa de conclusão geral: ${progressFormatted}%`}
-            />
+            {analytics.available ? (
+              <>
+                <div className="manager-hero__progress-meta">
+                  <span>Taxa de conclusão da formação ({courseTitle})</span>
+                  <strong>{progressFormatted}%</strong>
+                </div>
+                <ProgressBar
+                  value={Math.round(analytics.progressPercent)}
+                  label={`Taxa de conclusão geral: ${progressFormatted}%`}
+                />
+              </>
+            ) : (
+              <p className="analytics-empty" role="status">
+                A trilha deste colaborador não está disponível neste dispositivo. As métricas e os relatórios ficam ocultos para evitar números incorretos.
+              </p>
+            )}
           </div>
         </section>
 
@@ -893,12 +715,15 @@ export default function ManagerView() {
               <h2 id="manager-competencies-title">Mapeamento de Competências Técnicas</h2>
             </div>
             <span className="analytics-section__count">
-              {analytics.completedModules} de {analytics.totalModules} módulos concluídos
+              {analytics.available
+                ? `${analytics.completedModules} de ${analytics.totalModules} módulos concluídos`
+                : "Métricas indisponíveis"}
             </span>
           </div>
 
-          <div className="analytics-modules-grid manager-competencies-grid">
-            {analytics.modules.map((module) => {
+          {analytics.available ? (
+            <div className="analytics-modules-grid manager-competencies-grid">
+              {analytics.modules.map((module) => {
               const isCompleted = module.status === "COMPLETED";
               const isInProgress = module.status === "IN_PROGRESS";
               const isExpanded = Boolean(expandedModules[module.id]);
@@ -1015,8 +840,13 @@ export default function ManagerView() {
                   )}
                 </article>
               );
-            })}
-          </div>
+              })}
+            </div>
+          ) : (
+            <p className="analytics-empty" role="status">
+              O curso associado ao colaborador não pode ser encontrado neste dispositivo. Nenhum dado de outra trilha é usado como substituto.
+            </p>
+          )}
         </section>
 
         <section

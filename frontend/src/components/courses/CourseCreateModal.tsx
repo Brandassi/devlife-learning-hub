@@ -878,6 +878,47 @@ export default function CourseCreateModal({
                         </tbody>
                       </table>
                     </div>
+                    <ol className="course-ingestion__mobile-list" aria-label="Aulas importadas da playlist">
+                      {playlistLessons.map((lesson, idx) => (
+                        <li className="course-ingestion__mobile-card" key={`mobile:${lesson.id}`}>
+                          <strong>Aula {String(lesson.order).padStart(2, "0")}</strong>
+                          <label>
+                            <span>Título da aula</span>
+                            <input
+                              type="text"
+                              className="field__input course-ingestion__inline-input"
+                              value={lesson.title}
+                              aria-label={`Título da aula importada ${lesson.order}`}
+                              onChange={(event) => handlePlaylistLessonTitle(idx, event.target.value)}
+                            />
+                          </label>
+                          <div className="course-ingestion__mobile-video">
+                            <span>Vídeo</span>
+                            <code className="course-ingestion__code">{lesson.videoId}</code>
+                          </div>
+                          <label>
+                            <span>Módulo</span>
+                            <select
+                              className="field__input field__select course-ingestion__inline-select"
+                              aria-label={`Módulo da aula importada ${lesson.order}`}
+                              value={lesson.moduleId ?? modules[0]?.id ?? `${draftId}--module--1`}
+                              onChange={(event) => handlePreviewModule(idx, event.target.value)}
+                            >
+                              {(modules.length ? modules : [{ id: `${draftId}--module--1`, title: "Módulo 1", order: 1, lessonIds: [] }]).map((module) => (
+                                <option key={module.id} value={module.id}>{module.title}</option>
+                              ))}
+                            </select>
+                          </label>
+                          <div className="course-ingestion__row-actions">
+                            <button type="button" className="course-modal__close" aria-label={`Mover prévia da aula ${lesson.order} para cima`} onClick={() => handlePreviewMove(idx, -1)} disabled={idx === 0}>↑</button>
+                            <button type="button" className="course-modal__close" aria-label={`Mover prévia da aula ${lesson.order} para baixo`} onClick={() => handlePreviewMove(idx, 1)} disabled={idx === playlistLessons.length - 1}>↓</button>
+                            <button type="button" className="course-modal__close" aria-label={`Remover prévia da aula ${lesson.order}`} onClick={() => setPlaylistLessons((current) => current.filter((_, lessonIndex) => lessonIndex !== idx))}>
+                              <Trash2 size={14} aria-hidden="true" />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
                     <div className="course-ingestion__local-toolbar">
                       <span className="field__hint">Confira os itens antes de aplicar. O reimport não substitui aulas sem confirmação.</span>
                       <div className="course-ingestion__local-actions">

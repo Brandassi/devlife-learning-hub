@@ -6706,14 +6706,19 @@ a.learning-path__card:hover {
 .course-modal__close {
   display: inline-grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface-field);
   color: var(--text-secondary);
   cursor: pointer;
   transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.course-modal .field__input,
+.course-modal .btn {
+  min-height: 44px;
 }
 
 .course-modal__close:hover {
@@ -6929,6 +6934,10 @@ a.learning-path__card:hover {
   overflow: auto;
   border-radius: 12px;
   border: 1px solid var(--line);
+}
+
+.course-ingestion__mobile-list {
+  display: none;
 }
 
 .course-ingestion__table {
@@ -7209,6 +7218,53 @@ a.learning-path__card:hover {
 
   .course-ingestion__table {
     min-width: 500px;
+  }
+
+  .course-ingestion__table-wrap {
+    display: none;
+  }
+
+  .course-ingestion__mobile-list {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .course-ingestion__mobile-card {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-quiet);
+  }
+
+  .course-ingestion__mobile-card > label,
+  .course-ingestion__mobile-video {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  .course-ingestion__mobile-card .course-ingestion__inline-input,
+  .course-ingestion__mobile-card .course-ingestion__inline-select {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    font-size: 14px;
+  }
+
+  .course-ingestion__mobile-card .course-ingestion__code {
+    max-width: 100%;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .course-ingestion__local-actions,

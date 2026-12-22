@@ -81,6 +81,7 @@ test("custom course CRUD preserves stable lesson progress/order and plays the ex
   assert.equal(created.lessonsCount, 2);
   assert.equal(created.modulesCount, 2);
   assert.equal(courses.isLearningPathAvailable(courses.getCourseById(courseId)), true);
+  assert.equal(courses.getUserCourseIfAvailable("student-custom", courseId)?.id, courseId);
   assert.ok(courses.setActiveCourse(courseId));
 
   const concepts = await knowledge.getConcepts(courseId);
@@ -189,4 +190,48 @@ test("native course ids cannot be edited or deleted; deleting a custom course fa
     true,
     "deleting a course does not erase its historical progress record",
   );
+});
+
+test("replacing a local video file starts a new lesson identity without erasing old progress", async () => {
+  const courseId = "custom-local-video-identity-test";
+  const moduleId = `${courseId}--module--1`;
+  const lessonId = `${courseId}--lesson--local`;
+  const originalLesson = {
+    id: lessonId,
+    order: 1,
+    title: "Aula com vídeo local",
+    moduleId,
+    source: "local-mp4",
+    videoUrl: "blob:first-video",
+    localFile: "primeiro-video.mp4",
+  };
+
+  courses.createCourse({
+    id: courseId,
+    title: "Curso de vídeo local",
+    category: "Backend",
+    description: "Teste da identidade de progresso para vídeos locais.",
+    modules: [{ id: moduleId, title: "Módulo 1", order: 1, lessonIds: [lessonId] }],
+    lessons: [originalLesson],
+    videoSource: "local-mp4",
+  });
+  courses.setActiveCourse(courseId);
+  progress.completeLesson(lessonId);
+  assert.equal(progress.getVideoProgress(lessonId)?.status, "COMPLETED");
+
+  courses.updateCourse(courseId, {
+    title: "Curso de vídeo local",
+    category: "Backend",
+    description: "Teste da identidade de progresso para vídeos locais.",
+    modules: [{ id: moduleId, title: "Módulo 1", order: 1, lessonIds: [lessonId] }],
+    lessons: [{ ...originalLesson, videoUrl: "blob:replacement-video", localFile: "segundo-video.mp4" }],
+    videoSource: "local-mp4",
+  });
+
+  const updatedLesson = (await knowledge.getConcepts(courseId))[0];
+  assert.notEqual(updatedLesson.id, lessonId);
+  assert.equal(updatedLesson.status, "NOT_STARTED");
+  assert.equal(progress.getVideoProgress(lessonId)?.status, "COMPLETED");
+  courses.deleteCourse(courseId);
+  assert.equal(courses.getUserCourseIfAvailable("student-custom", courseId), null);
 });

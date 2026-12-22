@@ -39,10 +39,11 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
 
   const course = getActiveCourse();
   const courseTitle = course.title;
-  const totalLessons = course.lessonsCount || concepts.length;
+  const courseModules = course.modules ?? knowledgeAreas;
+  const totalLessons = course.lessons?.length ?? (course.lessonsCount || concepts.length);
 
   async function handleShareAchievement() {
-    const shareText = `Concluí 100% da trilha "${courseTitle}" (${totalLessons} aulas e ${knowledgeAreas.length} módulos) na plataforma DevLife Learning Hub!`;
+    const shareText = `Concluí 100% da trilha "${courseTitle}" (${totalLessons} aulas e ${courseModules.length} módulos) na plataforma DevLife Learning Hub!`;
 
     try {
       if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
@@ -104,17 +105,17 @@ export default function CourseCompletedModal({ open, onClose }: CourseCompletedM
           <p id="course-completed-modal-summary" className="course-completed-modal__lead">
             Você finalizou todas as <strong>{totalLessons} aulas</strong> de{" "}
             <strong>{courseTitle}</strong> e consolidou os fundamentos técnicos em todos os{" "}
-            <strong>{knowledgeAreas.length} módulos</strong> da trilha.
+            <strong>{courseModules.length} módulos</strong> da trilha.
           </p>
 
           <div className="course-completed-modal__section">
             <div className="course-completed-modal__section-head">
               <Award size={16} aria-hidden="true" />
-              <span>Módulos dominados ({knowledgeAreas.length})</span>
+              <span>Módulos dominados ({courseModules.length})</span>
             </div>
 
             <ul className="course-completed-modal__modules" aria-label="Módulos dominados">
-              {knowledgeAreas.map((area) => (
+            {courseModules.map((area) => (
                 <li key={area.id} className="course-completed-modal__module-item celebrate-pop">
                   <CheckCircle2
                     size={16}

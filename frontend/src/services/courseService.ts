@@ -344,7 +344,11 @@ function createCourseRecord(data: CreateCourseInput, previous: Course): Course {
     const nextVideoId = lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl);
     const mediaChanged = Boolean(
       prior &&
-      (prior.source !== lesson.source || previousVideoId !== nextVideoId),
+      (
+        prior.source !== lesson.source ||
+        previousVideoId !== nextVideoId ||
+        prior.localFile !== lesson.localFile
+      ),
     );
     let id = lesson.id;
     if (mediaChanged) {
@@ -625,8 +629,17 @@ export function getUserCourseId(userId: string, fallbackCourseId?: string): stri
 }
 
 export function getUserCourse(userId: string, fallbackCourseId?: string): Course {
-  const courseId = getUserCourseId(userId, fallbackCourseId);
-  return getCourseById(courseId) ?? withDynamicProgress(CORPORATE_CATALOG[0]);
+  return getUserCourseIfAvailable(userId, fallbackCourseId) ?? withDynamicProgress(CORPORATE_CATALOG[0]);
+}
+
+export function getUserCourseIfAvailable(
+  userId: string,
+  fallbackCourseId?: string,
+): Course | null {
+  const map = readUserEnrollmentsMap();
+  const candidate = map[userId] ?? fallbackCourseId ?? DEFAULT_COURSE_ID;
+  const course = getCourseById(candidate);
+  return isLearningPathAvailable(course) ? course : null;
 }
 
 export function setUserCourse(userId: string, courseId: string): Course | null {

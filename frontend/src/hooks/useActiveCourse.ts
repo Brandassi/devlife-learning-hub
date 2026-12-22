@@ -1,17 +1,16 @@
 import { useSyncExternalStore } from "react";
 import {
+  getActiveCourseRevision,
   getActiveCourse,
-  getActiveCourseId,
-  getCourseById,
   subscribeActiveCourse,
 } from "../services/courseService";
 
 export function useActiveCourse() {
-  const courseId = useSyncExternalStore(
+  useSyncExternalStore(
     subscribeActiveCourse,
-    getActiveCourseId,
-    getActiveCourseId,
+    getActiveCourseRevision,
+    getActiveCourseRevision,
   );
 
-  return getCourseById(courseId) ?? getActiveCourse();
+  return getActiveCourse();
 }

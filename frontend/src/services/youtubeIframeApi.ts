@@ -9,6 +9,7 @@ export interface YouTubePlayer {
   getDuration(): number;
   getPlaybackRate(): number;
   getPlayerState(): number;
+  getPlaylist?(): string[];
   destroy(): void;
 }
 
@@ -18,7 +19,7 @@ export interface YouTubePlayerEvent {
 }
 
 export interface YouTubePlayerOptions {
-  videoId: string;
+  videoId?: string;
   host?: string;
   width?: string | number;
   height?: string | number;

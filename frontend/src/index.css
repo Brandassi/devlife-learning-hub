@@ -6873,6 +6873,7 @@ a.learning-path__card:hover {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
+  min-height: 44px;
   border-radius: 9px;
   border: 0;
   background: transparent;
@@ -6966,6 +6967,96 @@ a.learning-path__card:hover {
   color: var(--text-tertiary);
 }
 
+.course-ingestion__preview-details {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.course-ingestion__row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.course-ingestion__row-actions .course-modal__close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.course-editor-structure {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface-quiet);
+}
+
+.course-editor-structure__header,
+.course-editor-structure__lessons-header,
+.course-editor-module__heading,
+.course-editor-lesson__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.course-editor-structure__header h3,
+.course-editor-structure__lessons-header h4 {
+  margin: 3px 0;
+}
+
+.course-editor-structure__header .field__hint {
+  max-width: 70ch;
+  margin: 4px 0 0;
+}
+
+.course-editor-structure__modules,
+.course-editor-structure__lessons {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-editor-module,
+.course-editor-lesson {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg-surface, #131316);
+}
+
+.course-editor-lesson__heading strong,
+.course-editor-module__heading strong {
+  overflow-wrap: anywhere;
+}
+
+.course-editor-structure__empty {
+  margin: 0;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.course-card__custom-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .learning-video__iframe {
   display: block;
   width: 100%;
@@ -7054,11 +7145,113 @@ a.learning-path__card:hover {
   .course-modal__row {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .course-modal-overlay {
+    place-items: start center;
+    overflow-y: auto;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
+  }
+
+  .course-modal.course-modal--wide {
+    width: 100%;
+    max-height: calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    padding: 14px;
+    border-radius: 16px;
+  }
+
+  .course-ingestion {
+    padding: 10px;
+  }
+
+  .course-ingestion__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .course-ingestion__tab {
+    justify-content: center;
+    min-width: 0;
+    padding-inline: 6px;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .course-ingestion__playlist-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 84px;
+    align-items: end;
+  }
+
+  .course-ingestion__playlist-bar > .field:first-child {
+    min-width: 0;
+  }
+
+  .course-ingestion__count-field {
+    width: auto;
+    min-width: 0;
+  }
+
+  .course-ingestion__playlist-btn {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+
+  .course-ingestion__playlist-btn .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .course-ingestion__table-wrap {
+    max-width: 100%;
+    overscroll-behavior-inline: contain;
+  }
+
+  .course-ingestion__table {
+    min-width: 500px;
+  }
+
+  .course-ingestion__local-actions,
+  .course-modal__actions {
+    width: 100%;
+  }
+
+  .course-modal__actions {
+    justify-content: stretch;
+  }
+
+  .course-modal__actions .btn {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+
+  .course-editor-structure {
+    padding: 10px;
+  }
+
+  .course-editor-structure__header > .btn,
+  .course-editor-structure__lessons-header > .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .course-card__custom-actions {
+    justify-content: stretch;
+  }
+
+  .course-card__custom-actions .btn {
+    flex: 1 1 120px;
+    min-height: 44px;
+  }
+
+  .courses-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  }
 }
 
 .courses-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 20px;
 }
 

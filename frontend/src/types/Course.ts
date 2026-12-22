@@ -18,6 +18,7 @@ export interface CourseModuleItem {
   title: string;
   order: number;
   lessonIds: string[];
+  description?: string;
 }
 
 export interface CourseVideoLesson {
@@ -26,8 +27,10 @@ export interface CourseVideoLesson {
   title: string;
   moduleId?: string;
   moduleTitle?: string;
+  description?: string;
   source: VideoIngestionSource;
   videoUrl: string;
+  videoId?: string;
   localFile?: string;
   playlistId?: string;
   authorName?: string;
@@ -60,6 +63,7 @@ export interface Course {
 }
 
 export interface CreateCourseInput {
+  id?: string;
   title: string;
   category: string;
   description: string;

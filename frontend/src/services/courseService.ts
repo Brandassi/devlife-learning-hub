@@ -1,8 +1,20 @@
 import { concepts, knowledgeAreas } from "./generatedData";
 import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
-import { calculatePercentage, getProgressSnapshot, setProgressCourseId } from "./progressService";
+import {
+  calculatePercentage,
+  getProgressSnapshot,
+  refreshProgressStructure,
+  setProgressCourseId,
+} from "./progressService";
 import { DEFAULT_COURSE_ID } from "./courseIdentity";
+import {
+  CUSTOM_COURSES_STORAGE_KEY,
+  getStoredCustomCourse,
+  readCustomCourses,
+  writeCustomCourses,
+} from "./customCourseStorage";
+import { extractYouTubePlaylistId, extractYouTubeVideoId } from "./youtubePlaylistService";
 import type { Course, CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 
 export type { CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
@@ -10,7 +22,8 @@ export { DEFAULT_COURSE_ID } from "./courseIdentity";
 
 export const ACTIVE_COURSE_STORAGE_KEY = "devlife.active_course.v1";
 export const USER_ENROLLMENTS_STORAGE_KEY = "devlife.user_enrollments.v1";
-export const CUSTOM_COURSES_STORAGE_KEY = "devlife.custom_courses.v1";
+export { CUSTOM_COURSES_STORAGE_KEY } from "./customCourseStorage";
+export { extractYouTubePlaylistId } from "./youtubePlaylistService";
 
 const CORPORATE_CATALOG: readonly Course[] = [
   {
@@ -58,6 +71,20 @@ const CORPORATE_CATALOG: readonly Course[] = [
 ];
 
 const listeners = new Set<() => void>();
+let catalogRevision = 0;
+
+function notifyCatalogChanged(): void {
+  catalogRevision += 1;
+  listeners.forEach((listener) => listener());
+}
+
+export function getActiveCourseRevision(): number {
+  return catalogRevision;
+}
+
+export function isNativeCourseId(courseId: string): boolean {
+  return CORPORATE_CATALOG.some((course) => course.id === courseId);
+}
 
 export function slugifyCourseTitle(value: string): string {
   return value
@@ -98,31 +125,16 @@ export function hasUsefulCourseDescription(value: unknown): value is string {
 export function isLearningPathAvailable(
   course: Course | undefined,
 ): course is Course & { learningPathStatus: "AVAILABLE" } {
-  return course?.id === DEFAULT_COURSE_ID && course.learningPathStatus === "AVAILABLE";
+  if (!course) return false;
+  const native = CORPORATE_CATALOG.find((item) => item.id === course.id);
+  if (native) return native.learningPathStatus === "AVAILABLE";
+
+  const stored = getStoredCustomCourse(course.id);
+  return Boolean(stored && (stored.lessons?.length ?? 0) > 0);
 }
 
 function readCustomCoursesFromStorage(): Course[] {
-  if (typeof window === "undefined") {
-    return [];
-  }
-
-  try {
-    const raw = window.localStorage.getItem(CUSTOM_COURSES_STORAGE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (Array.isArray(parsed)) {
-      return parsed.filter(
-        (item): item is Course =>
-          Boolean(item) &&
-          typeof item === "object" &&
-          typeof (item as Course).id === "string" &&
-          typeof (item as Course).title === "string",
-      );
-    }
-  } catch {
-    // Ignore storage read errors.
-  }
-
-  return [];
+  return readCustomCourses();
 }
 
 function getAllCatalogCourses(): Course[] {
@@ -161,10 +173,15 @@ function readActiveCourseIdFromStorage(): string {
 
 function withDynamicProgress(course: Course): Course {
   if (!isLearningPathAvailable(course)) {
-    return { ...course, modulesCount: 0, lessonsCount: 0, progress: 0 };
+    return {
+      ...course,
+      modulesCount: course.modules?.length ?? 0,
+      lessonsCount: course.lessons?.length ?? 0,
+      progress: 0,
+    };
   }
 
-  if (course.id === DEFAULT_COURSE_ID || course.isDefault) {
+  if (CORPORATE_CATALOG.some((item) => item.id === course.id)) {
     const snapshot = getProgressSnapshot();
     const total = concepts.length || course.lessonsCount;
     const progress = calculatePercentage(snapshot.completedIds.size, total);
@@ -176,7 +193,22 @@ function withDynamicProgress(course: Course): Course {
     };
   }
 
-  return { ...course, progress: course.progress ?? 0 };
+  const progress = getProgressSnapshot();
+  if (progress.courseId !== course.id) {
+    return {
+      ...course,
+      modulesCount: course.modules?.length ?? 0,
+      lessonsCount: course.lessons?.length ?? 0,
+      progress: course.progress ?? 0,
+    };
+  }
+  const completed = (course.lessons ?? []).filter((lesson) => progress.completedIds.has(lesson.id)).length;
+  return {
+    ...course,
+    modulesCount: course.modules?.length ?? 0,
+    lessonsCount: course.lessons?.length ?? 0,
+    progress: calculatePercentage(completed, course.lessons?.length ?? 0),
+  };
 }
 
 export function getCourses(): Course[] {
@@ -190,6 +222,7 @@ export function getCourseById(id: string): Course | undefined {
 
 export function createCourse(data: CreateCourseInput): Course {
   const title = data.title.trim();
+  if (!title) throw new Error("Informe o título do curso.");
   const category = data.category.trim() || "Backend";
   const description = data.description.trim();
   const baseSlug = slugifyCourseTitle(data.slug?.trim() || title) || `trilha-${Date.now()}`;
@@ -201,59 +234,192 @@ export function createCourse(data: CreateCourseInput): Course {
     slug = `${baseSlug}-${counter}`;
     counter += 1;
   }
+  const id = data.id?.trim() || slug;
+  if (
+    CORPORATE_CATALOG.some((course) => course.id === id) ||
+    existing.some((course) => course.id === id)
+  ) {
+    throw new Error("O identificador do curso já está em uso.");
+  }
 
-  const lessons = data.lessons ?? [];
-  const modules: CourseModuleItem[] =
-    data.modules && data.modules.length > 0
-      ? data.modules
-      : lessons.length > 0
-        ? Array.from({ length: Math.max(1, Math.ceil(lessons.length / 6)) }, (_, mIdx) => {
-            const chunk = lessons.slice(mIdx * 6, (mIdx + 1) * 6);
-            return {
-              id: `${slug}-modulo-${mIdx + 1}`,
-              title: `Módulo ${mIdx + 1} · ${title}`,
-              order: mIdx + 1,
-              lessonIds: chunk.map((item) => item.id),
-            };
-          })
+  const lessonInput = data.lessons ?? [];
+  const moduleInput = data.modules ?? [];
+  const modulesSeed: CourseModuleItem[] =
+    moduleInput.length > 0
+      ? moduleInput
+      : lessonInput.length > 0
+        ? [{ id: `${id}--module--1`, title: "Módulo 1", order: 1, lessonIds: [] }]
         : [];
+  const modulesByLesson = new Map(
+    modulesSeed.flatMap((module) => module.lessonIds.map((lessonId) => [lessonId, module.id] as const)),
+  );
+  const lessons: CourseVideoLesson[] = lessonInput.map((lesson, index) => {
+    const moduleId = lesson.moduleId && modulesSeed.some((module) => module.id === lesson.moduleId)
+      ? lesson.moduleId
+      : modulesByLesson.get(lesson.id) ?? modulesSeed[0]?.id;
+    return {
+      ...lesson,
+      order: index + 1,
+      ...(moduleId ? { moduleId } : {}),
+      ...(moduleId
+        ? { moduleTitle: modulesSeed.find((module) => module.id === moduleId)?.title }
+        : {}),
+    };
+  });
+  const lessonsByModule = new Map<string, string[]>();
+  for (const lesson of lessons) {
+    if (!lesson.moduleId) continue;
+    const moduleLessons = lessonsByModule.get(lesson.moduleId) ?? [];
+    moduleLessons.push(lesson.id);
+    lessonsByModule.set(lesson.moduleId, moduleLessons);
+  }
+  const modules: CourseModuleItem[] = modulesSeed.map((module, index) => ({
+    ...module,
+    order: index + 1,
+    title: module.title.trim() || `Módulo ${index + 1}`,
+    lessonIds: lessonsByModule.get(module.id) ?? [],
+  }));
 
   const created: Course = {
-    id: slug,
+    id,
     slug,
     title,
     category,
     description,
     level: data.level ?? "Intermediário",
-    modulesCount: data.modulesCount ?? (modules.length > 0 ? modules.length : 4),
-    lessonsCount: data.lessonsCount ?? (lessons.length > 0 ? lessons.length : 24),
+    modulesCount: modules.length,
+    lessonsCount: lessons.length,
     isDefault: false,
-    status: "PUBLISHED",
-    learningPathStatus: "COMING_SOON",
+    status: lessons.length > 0 ? "PUBLISHED" : "DRAFT",
+    learningPathStatus: lessons.length > 0 ? "AVAILABLE" : "COMING_SOON",
     progress: 0,
     videoSource: data.videoSource,
     youtubePlaylistUrl: data.youtubePlaylistUrl,
     youtubePlaylistId: data.youtubePlaylistId,
     authorName: data.authorName,
     thumbnailUrl: data.thumbnailUrl,
-    modules: modules.length > 0 ? modules : undefined,
-    lessons: lessons.length > 0 ? lessons : undefined,
+    modules,
+    lessons,
   };
 
-  if (typeof window !== "undefined") {
-    try {
-      const currentCustom = readCustomCoursesFromStorage();
-      window.localStorage.setItem(
-        CUSTOM_COURSES_STORAGE_KEY,
-        JSON.stringify([...currentCustom, created]),
-      );
-    } catch {
-      // Ignore storage write errors.
-    }
-  }
+  writeCustomCourses([...readCustomCoursesFromStorage(), created]);
 
-  listeners.forEach((listener) => listener());
+  notifyCatalogChanged();
   return withDynamicProgress(created);
+}
+
+export function updateCourse(courseId: string, data: CreateCourseInput): Course {
+  if (CORPORATE_CATALOG.some((course) => course.id === courseId)) {
+    throw new Error("Os cursos nativos do catálogo não podem ser alterados.");
+  }
+  const courses = readCustomCoursesFromStorage();
+  const index = courses.findIndex((course) => course.id === courseId);
+  if (index < 0) throw new Error("Curso customizado não encontrado.");
+
+  const previous = courses[index];
+  const updated = createCourseRecord(data, previous);
+  courses[index] = updated;
+  writeCustomCourses(courses);
+  refreshProgressStructure();
+  notifyCatalogChanged();
+  return withDynamicProgress(updated);
+}
+
+function createCourseRecord(data: CreateCourseInput, previous: Course): Course {
+  const title = data.title.trim();
+  if (!title) throw new Error("Informe o título do curso.");
+  const moduleSeeds = data.modules ?? previous.modules ?? [];
+  const lessonSeeds = data.lessons ?? previous.lessons ?? [];
+  const lessonModule = new Map(
+    moduleSeeds.flatMap((module) => module.lessonIds.map((lessonId) => [lessonId, module.id] as const)),
+  );
+  const usedLessonIds = new Set<string>();
+  const lessons = lessonSeeds.map((lesson, index) => {
+    const moduleId =
+      lesson.moduleId && moduleSeeds.some((module) => module.id === lesson.moduleId)
+        ? lesson.moduleId
+        : lessonModule.get(lesson.id) ?? moduleSeeds[0]?.id;
+    const prior = previous.lessons?.find((item) => item.id === lesson.id);
+    const previousVideoId = prior?.videoId ?? extractYouTubeVideoId(prior?.videoUrl ?? "");
+    const nextVideoId = lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl);
+    const mediaChanged = Boolean(
+      prior &&
+      (prior.source !== lesson.source || previousVideoId !== nextVideoId),
+    );
+    let id = lesson.id;
+    if (mediaChanged) {
+      const base = `${previous.id}--lesson--${nextVideoId ?? `manual-${Date.now()}-${index + 1}`}`;
+      id = base;
+      let suffix = 2;
+      while (usedLessonIds.has(id) || previous.lessons?.some((item) => item.id === id)) {
+        id = `${base}--${suffix++}`;
+      }
+    } else if (usedLessonIds.has(id)) {
+      throw new Error("Cada aula precisa ter um identificador único.");
+    }
+    usedLessonIds.add(id);
+    return {
+      ...lesson,
+      id,
+      videoId: nextVideoId ?? undefined,
+      order: index + 1,
+      ...(moduleId ? { moduleId, moduleTitle: moduleSeeds.find((module) => module.id === moduleId)?.title } : {}),
+    };
+  });
+  const lessonIdsByModule = new Map<string, string[]>();
+  lessons.forEach((lesson) => {
+    if (lesson.moduleId) {
+      const current = lessonIdsByModule.get(lesson.moduleId) ?? [];
+      current.push(lesson.id);
+      lessonIdsByModule.set(lesson.moduleId, current);
+    }
+  });
+  const modules = moduleSeeds.map((module, index) => ({
+    ...module,
+    title: module.title.trim() || `Módulo ${index + 1}`,
+    order: index + 1,
+    lessonIds: lessonIdsByModule.get(module.id) ?? [],
+  }));
+  const record: Course = {
+    ...previous,
+    title,
+    category: data.category.trim() || "Backend",
+    description: data.description.trim(),
+    level: data.level ?? "Intermediário",
+    videoSource: data.videoSource ?? previous.videoSource,
+    youtubePlaylistUrl: data.youtubePlaylistUrl?.trim() || undefined,
+    youtubePlaylistId: data.youtubePlaylistId || undefined,
+    authorName: data.authorName,
+    thumbnailUrl: data.thumbnailUrl,
+    modules,
+    lessons,
+    modulesCount: modules.length,
+    lessonsCount: lessons.length,
+    status: lessons.length > 0 ? "PUBLISHED" : "DRAFT",
+    learningPathStatus: lessons.length > 0 ? "AVAILABLE" : "COMING_SOON",
+  };
+  return record;
+}
+
+export function deleteCourse(courseId: string): void {
+  if (CORPORATE_CATALOG.some((course) => course.id === courseId)) {
+    throw new Error("Os cursos nativos do catálogo não podem ser excluídos.");
+  }
+  const courses = readCustomCoursesFromStorage();
+  if (!courses.some((course) => course.id === courseId)) {
+    throw new Error("Curso customizado não encontrado.");
+  }
+  const wasActive = readActiveCourseIdFromStorage() === courseId;
+  writeCustomCourses(courses.filter((course) => course.id !== courseId));
+  if (wasActive) {
+    try {
+      window.localStorage.setItem(ACTIVE_COURSE_STORAGE_KEY, DEFAULT_COURSE_ID);
+    } catch {
+      // The deleted active ID is no longer resolvable; the next read falls back to native Java.
+    }
+    setProgressCourseId(DEFAULT_COURSE_ID);
+  }
+  notifyCatalogChanged();
 }
 
 export interface LocalVideoAsset {
@@ -278,34 +444,6 @@ export function getLocalVideoAssets(): LocalVideoAsset[] {
         .join(" "),
     url: videoAssetUrl(entry.file),
   }));
-}
-
-export function extractYouTubePlaylistId(input: string): string | null {
-  const trimmed = input.trim();
-  if (!trimmed) {
-    return null;
-  }
-
-  try {
-    const url = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
-    const listParam = url.searchParams.get("list");
-    if (listParam && /^[A-Za-z0-9_-]{6,}$/.test(listParam)) {
-      return listParam;
-    }
-  } catch {
-    // Fallback to regex / raw ID matching below.
-  }
-
-  const match = /[?&]list=([A-Za-z0-9_-]{6,})/.exec(trimmed);
-  if (match) {
-    return match[1];
-  }
-
-  if (/^(PL|UU|LL|FL|OL|RD)[A-Za-z0-9_-]{4,}$/.test(trimmed) || /^[A-Za-z0-9_-]{12,}$/.test(trimmed)) {
-    return trimmed;
-  }
-
-  return null;
 }
 
 export function generatePlaylistLessons(
@@ -429,7 +567,7 @@ export function setActiveCourse(courseId: string): Course | null {
     }
   }
 
-  listeners.forEach((listener) => listener());
+  notifyCatalogChanged();
   return target;
 }
 
@@ -444,16 +582,21 @@ function handleCourseStorage(event: StorageEvent): void {
   if (
     event.key !== ACTIVE_COURSE_STORAGE_KEY &&
     event.key !== USER_ENROLLMENTS_STORAGE_KEY &&
+    event.key !== CUSTOM_COURSES_STORAGE_KEY &&
     event.key !== null
   ) {
     return;
   }
 
-  if (event.key === ACTIVE_COURSE_STORAGE_KEY || event.key === null) {
+  if (
+    event.key === ACTIVE_COURSE_STORAGE_KEY ||
+    event.key === CUSTOM_COURSES_STORAGE_KEY ||
+    event.key === null
+  ) {
     setProgressCourseId(readActiveCourseIdFromStorage());
   }
 
-  listeners.forEach((listener) => listener());
+  notifyCatalogChanged();
 }
 
 function readUserEnrollmentsMap(): Record<string, string> {
@@ -502,7 +645,7 @@ export function setUserCourse(userId: string, courseId: string): Course | null {
     }
   }
 
-  listeners.forEach((listener) => listener());
+  notifyCatalogChanged();
   return target;
 }
 

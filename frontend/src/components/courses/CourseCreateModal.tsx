@@ -1,20 +1,24 @@
 import { Film, Link2, Plus, Sparkles, Trash2, X } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import {
   createCourse,
   extractYouTubePlaylistId,
-  fetchYouTubeOEmbed,
-  generatePlaylistLessons,
   getLocalVideoAssets,
   slugifyCourseTitle,
-  type YouTubeOEmbedMetadata,
+  updateCourse,
 } from "../../services/courseService";
+import {
+  extractYouTubeVideoId,
+  importYouTubePlaylist,
+  type ImportedPlaylist,
+} from "../../services/youtubePlaylistService";
 import type {
   Course,
   CourseCategory,
   CourseLevel,
+  CourseModuleItem,
   CourseVideoLesson,
   VideoIngestionSource,
 } from "../../types/Course";
@@ -36,11 +40,33 @@ interface CourseCreateModalProps {
   open: boolean;
   onClose: () => void;
   onCreated?: (course: Course) => void;
+  initialCourse?: Course | null;
+  onSaved?: (course: Course) => void;
 }
 
-export default function CourseCreateModal({ open, onClose, onCreated }: CourseCreateModalProps) {
+function makeStableId(): string {
+  return `custom-${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`}`;
+}
+
+function makeLessonId(courseId: string, videoId: string, used: Set<string>): string {
+  const base = `${courseId}--lesson--${videoId}`;
+  let candidate = base;
+  let suffix = 2;
+  while (used.has(candidate)) candidate = `${base}--${suffix++}`;
+  used.add(candidate);
+  return candidate;
+}
+
+export default function CourseCreateModal({
+  open,
+  onClose,
+  onCreated,
+  initialCourse = null,
+  onSaved,
+}: CourseCreateModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const localAssets = useMemo(() => getLocalVideoAssets(), []);
+  const [draftId, setDraftId] = useState(() => initialCourse?.id ?? makeStableId());
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<CourseCategory>("Backend");
   const [level, setLevel] = useState<CourseLevel>("Intermediário");
@@ -50,11 +76,15 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
 
   const [videoSource, setVideoSource] = useState<VideoIngestionSource>("youtube-playlist");
   const [playlistUrl, setPlaylistUrl] = useState("");
-  const [playlistCount, setPlaylistCount] = useState(6);
+  const [playlistCount, setPlaylistCount] = useState(250);
   const [playlistLessons, setPlaylistLessons] = useState<CourseVideoLesson[]>([]);
   const [playlistError, setPlaylistError] = useState<string | null>(null);
-  const [oembedMeta, setOembedMeta] = useState<YouTubeOEmbedMetadata | null>(null);
+  const [playlistInfo, setPlaylistInfo] = useState<ImportedPlaylist | null>(null);
   const [fetchingOembed, setFetchingOembed] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [modules, setModules] = useState<CourseModuleItem[]>([]);
+  const [lessons, setLessons] = useState<CourseVideoLesson[]>([]);
 
   const [localPairings, setLocalPairings] = useState<
     { id: string; title: string; file: string }[]
@@ -69,6 +99,52 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
   const [errors, setErrors] = useState<{ title?: string; description?: string; slug?: string }>({});
 
   useDialogFocus(dialogRef, onClose, open);
+
+  useEffect(() => {
+    if (!open) return;
+    const course = initialCourse ?? null;
+    // Reset the editable draft when the modal opens or switches records; this is intentional prop-to-form synchronization.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setDraftId(course?.id ?? makeStableId());
+    setTitle(course?.title ?? "");
+    setCategory((course?.category as CourseCategory) ?? "Backend");
+    setLevel(course?.level ?? "Intermediário");
+    setDescription(course?.description ?? "");
+    setSlug(course?.slug ?? "");
+    setSlugEdited(Boolean(course));
+    setVideoSource(course?.videoSource ?? "youtube-playlist");
+    setPlaylistUrl(course?.youtubePlaylistUrl ?? "");
+    setPlaylistCount(Math.max(1, Math.min(250, course?.lessons?.length ?? 250)));
+    setPlaylistLessons([]);
+    setPlaylistError(null);
+    setPlaylistInfo(null);
+    setFetchingOembed(false);
+    setFormError(null);
+    setSaving(false);
+    setErrors({});
+    setModules(course?.modules ?? []);
+    setLessons(
+      (course?.lessons ?? []).map((lesson) => ({
+        ...lesson,
+        videoId: lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl) ?? undefined,
+      })),
+    );
+    setLocalPairings(
+      course?.lessons?.some((lesson) => lesson.source === "local-mp4")
+        ? course.lessons
+            .filter((lesson) => lesson.source === "local-mp4")
+            .map((lesson) => ({
+              id: lesson.id,
+              title: lesson.title,
+              file: lesson.localFile ?? "",
+            }))
+        : localAssets.slice(0, 4).map((asset, index) => ({
+            id: `local-${index + 1}`,
+            title: asset.defaultTitle,
+            file: asset.file,
+          })),
+    );
+  }, [initialCourse, localAssets, open]);
 
   if (!open) {
     return null;
@@ -89,38 +165,207 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
   async function handleImportPlaylist() {
     setPlaylistError(null);
     setFetchingOembed(true);
-    const meta = await fetchYouTubeOEmbed(playlistUrl);
-    setFetchingOembed(false);
-
-    if (meta) {
-      setOembedMeta(meta);
-      if (!title.trim()) {
-        handleTitleChange(meta.title);
-      }
-      if (!description.trim()) {
-        setDescription(`Formação importada via YouTube (${meta.authorName}): ${meta.title}.`);
-      }
+    setPlaylistInfo(null);
+    try {
+      const imported = await importYouTubePlaylist(playlistUrl, { maxItems: playlistCount });
+      setPlaylistInfo(imported);
+      setPlaylistLessons(
+        imported.lessons.map((lesson) => ({
+          ...lesson,
+          moduleId: modules[0]?.id,
+          moduleTitle: modules[0]?.title,
+        })),
+      );
+    } catch (error) {
+      setPlaylistError(error instanceof Error ? error.message : "Não foi possível importar a playlist.");
+    } finally {
+      setFetchingOembed(false);
     }
-
-    const baseTitle = title.trim() || meta?.title || "Formação Técnica";
-    const parsed = generatePlaylistLessons(playlistUrl, baseTitle, playlistCount);
-    if (!parsed) {
-      setPlaylistError("Informe uma URL ou ID válido de playlist do YouTube (ex.: youtube.com/playlist?list=PL...).");
-      return;
-    }
-    setPlaylistLessons(
-      parsed.lessons.map((lesson) => ({
-        ...lesson,
-        authorName: meta?.authorName,
-        thumbnailUrl: meta?.thumbnailUrl,
-      })),
-    );
   }
 
   function handlePlaylistLessonTitle(index: number, nextLessonTitle: string) {
     setPlaylistLessons((current) =>
       current.map((item, idx) => (idx === index ? { ...item, title: nextLessonTitle } : item)),
     );
+  }
+
+  function handlePreviewMove(index: number, offset: number) {
+    setPlaylistLessons((current) => {
+      const target = index + offset;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((lesson, order) => ({ ...lesson, order: order + 1 }));
+    });
+  }
+
+  function handlePreviewModule(index: number, moduleId: string) {
+    const module = modules.find((item) => item.id === moduleId);
+    setPlaylistLessons((current) =>
+      current.map((lesson, lessonIndex) =>
+        lessonIndex === index
+          ? { ...lesson, moduleId, moduleTitle: module?.title }
+          : lesson,
+      ),
+    );
+  }
+
+  function handleAddModule() {
+    const nextOrder = modules.length + 1;
+    setModules((current) => [
+      ...current,
+      {
+        id: `${draftId}--module--${nextOrder}-${Date.now()}`,
+        title: `Módulo ${nextOrder}`,
+        order: nextOrder,
+        lessonIds: [],
+        description: "",
+      },
+    ]);
+  }
+
+  function handleModuleChange(index: number, field: "title" | "description", value: string) {
+    setModules((current) =>
+      current.map((module, moduleIndex) =>
+        moduleIndex === index ? { ...module, [field]: value } : module,
+      ),
+    );
+  }
+
+  function handleModuleMove(index: number, offset: number) {
+    setModules((current) => {
+      const target = index + offset;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((module, order) => ({ ...module, order: order + 1 }));
+    });
+  }
+
+  function handleRemoveModule(index: number) {
+    if (modules.length <= 1 && lessons.length > 0) {
+      setFormError("Mantenha ao menos um módulo enquanto o curso tiver aulas.");
+      return;
+    }
+    const removed = modules[index];
+    const replacement = modules.find((_, moduleIndex) => moduleIndex !== index);
+    setModules((current) => current.filter((_, moduleIndex) => moduleIndex !== index));
+    if (replacement) {
+      setLessons((current) =>
+        current.map((lesson) =>
+          lesson.moduleId === removed.id
+            ? { ...lesson, moduleId: replacement.id, moduleTitle: replacement.title }
+            : lesson,
+        ),
+      );
+    }
+  }
+
+  function handleAddLesson() {
+    let targetModule = modules[0];
+    if (!targetModule) {
+      targetModule = {
+        id: `${draftId}--module--1`,
+        title: "Módulo 1",
+        order: 1,
+        lessonIds: [],
+      };
+      setModules([targetModule]);
+    }
+    const id = `${draftId}--lesson--manual-${Date.now()}`;
+    setLessons((current) => [
+      ...current,
+      {
+        id,
+        order: current.length + 1,
+        title: `Aula ${current.length + 1}`,
+        moduleId: targetModule.id,
+        moduleTitle: targetModule.title,
+        source: "youtube-playlist",
+        videoUrl: "",
+      },
+    ]);
+  }
+
+  function handleLessonChange(
+    index: number,
+    field: "title" | "description" | "videoUrl" | "moduleId",
+    value: string,
+  ) {
+    setLessons((current) =>
+      current.map((lesson, lessonIndex) => {
+        if (lessonIndex !== index) return lesson;
+        const module = field === "moduleId" ? modules.find((item) => item.id === value) : undefined;
+        return {
+          ...lesson,
+          [field]: value,
+          ...(field === "moduleId" ? { moduleTitle: module?.title } : {}),
+        };
+      }),
+    );
+  }
+
+  function handleLessonMove(index: number, offset: number) {
+    setLessons((current) => {
+      const target = index + offset;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next.map((lesson, order) => ({ ...lesson, order: order + 1 }));
+    });
+  }
+
+  function handleRemoveLesson(index: number) {
+    setLessons((current) => current.filter((_, lessonIndex) => lessonIndex !== index));
+  }
+
+  function applyPlaylistPreview(replace: boolean) {
+    if (replace && !window.confirm("Substituir as aulas atuais? Aulas removidas sairão da jornada, mas o histórico local será preservado.")) {
+      return;
+    }
+    const currentByVideo = new Map(
+      lessons
+        .map((lesson) => [lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl), lesson] as const)
+        .filter((entry): entry is readonly [string, CourseVideoLesson] => Boolean(entry[0])),
+    );
+    const usedIds = new Set(replace ? [] : lessons.map((lesson) => lesson.id));
+    const firstModule = modules[0] ?? {
+      id: `${draftId}--module--1`,
+      title: "Módulo 1",
+      order: 1,
+      lessonIds: [],
+    };
+    const nextModules = modules.length > 0 ? modules : [firstModule];
+    const imported = playlistLessons
+      .filter((lesson) => {
+        const videoId = lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl);
+        return Boolean(videoId) && (replace || !currentByVideo.has(videoId!));
+      })
+      .map((lesson) => {
+        const videoId = lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl)!;
+        const matched = currentByVideo.get(videoId);
+        const moduleId = lesson.moduleId && nextModules.some((module) => module.id === lesson.moduleId)
+          ? lesson.moduleId
+          : firstModule.id;
+        return {
+          ...lesson,
+          id: matched?.id ?? makeLessonId(draftId, videoId, usedIds),
+          videoId,
+          moduleId,
+          moduleTitle: nextModules.find((module) => module.id === moduleId)?.title,
+          source: "youtube-playlist" as const,
+        };
+      });
+    const retained = replace ? [] : lessons;
+    const combined = [...retained, ...imported].map((lesson, order) => ({ ...lesson, order: order + 1 }));
+    setModules(nextModules.map((module, order) => ({
+      ...module,
+      order: order + 1,
+      lessonIds: combined.filter((lesson) => lesson.moduleId === module.id).map((lesson) => lesson.id),
+    })));
+    setLessons(combined);
+    setPlaylistLessons([]);
+    setFormError(null);
   }
 
   function handleAddLocalRow() {
@@ -169,8 +414,17 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
     setLocalPairings((current) => current.filter((_, idx) => idx !== index));
   }
 
+  function handleSourceTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const nextSource = event.key === "ArrowLeft" || event.key === "Home" ? "youtube-playlist" : "local-mp4";
+    setVideoSource(nextSource);
+    document.getElementById(nextSource === "youtube-playlist" ? "course-source-youtube-tab" : "course-source-local-tab")?.focus();
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (saving) return;
 
     const trimmedTitle = title.trim();
     const trimmedDescription = description.trim();
@@ -192,62 +446,124 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
       return;
     }
 
-    let resolvedLessons: CourseVideoLesson[] = [];
-    let resolvedPlaylistId: string | undefined;
-
-    if (videoSource === "youtube-playlist") {
-      if (playlistLessons.length > 0) {
-        resolvedLessons = playlistLessons;
-        resolvedPlaylistId = playlistLessons[0]?.playlistId;
-      } else if (playlistUrl.trim()) {
-        const generated = generatePlaylistLessons(playlistUrl, trimmedTitle, playlistCount);
-        if (generated) {
-          resolvedLessons = generated.lessons;
-          resolvedPlaylistId = generated.playlistId;
-        }
-      }
-    } else {
-      resolvedLessons = localPairings
-        .filter((row) => row.file && row.title.trim())
-        .map((row, idx) => ({
-          id: `${effectiveSlug}-aula-${idx + 1}`,
-          order: idx + 1,
-          title: row.title.trim(),
-          source: "local-mp4" as const,
-          localFile: row.file,
-          videoUrl: videoAssetUrl(row.file),
-        }));
+    if (playlistLessons.length > 0) {
+      setFormError("Revise e adicione a prévia importada à estrutura antes de salvar.");
+      return;
+    }
+    if (playlistUrl.trim() && !extractYouTubePlaylistId(playlistUrl)) {
+      setPlaylistError("O endereço não contém um ID de playlist válido.");
+      return;
     }
 
-    const created = createCourse({
-      title: trimmedTitle,
-      category,
-      level,
-      description: trimmedDescription,
-      slug: effectiveSlug,
-      videoSource,
-      youtubePlaylistUrl: playlistUrl.trim() || undefined,
-      youtubePlaylistId: resolvedPlaylistId ?? (extractYouTubePlaylistId(playlistUrl) || undefined),
-      authorName: oembedMeta?.authorName,
-      thumbnailUrl: oembedMeta?.thumbnailUrl,
-      lessons: resolvedLessons,
-      lessonsCount: resolvedLessons.length > 0 ? resolvedLessons.length : undefined,
-    });
+    let resolvedLessons: CourseVideoLesson[];
+    if (videoSource === "local-mp4") {
+      const current = new Map((initialCourse?.lessons ?? []).map((lesson) => [lesson.id, lesson]));
+      const moduleId = modules[0]?.id;
+      resolvedLessons = localPairings
+        .filter((row) => row.file && row.title.trim())
+        .map((row, index) => {
+          const previous = current.get(row.id);
+          return {
+            id: previous?.id ?? `${draftId}--lesson--local-${index + 1}`,
+            order: index + 1,
+            title: row.title.trim(),
+            moduleId,
+            moduleTitle: modules[0]?.title,
+            source: "local-mp4" as const,
+            localFile: row.file,
+            videoUrl: videoAssetUrl(row.file),
+          };
+        });
+    } else {
+      const usedIds = new Set(lessons.map((lesson) => lesson.id));
+      resolvedLessons = [];
+      for (let index = 0; index < lessons.length; index += 1) {
+        const lesson = lessons[index];
+        const rawVideoUrl = lesson.videoUrl.trim();
+            const videoId = (rawVideoUrl ? extractYouTubeVideoId(rawVideoUrl) : undefined) ?? undefined;
+        if (rawVideoUrl && !videoId) {
+          setFormError(`O link da aula ${index + 1} não é um vídeo válido do YouTube.`);
+          return;
+        }
+        if (!lesson.title.trim()) {
+          setFormError(`Informe o título da aula ${index + 1}.`);
+          return;
+        }
+        const oldLesson = initialCourse?.lessons?.find((item) => item.id === lesson.id);
+        const oldVideoId = oldLesson?.videoId ?? extractYouTubeVideoId(oldLesson?.videoUrl ?? "");
+        const id =
+          oldVideoId && videoId && oldVideoId !== videoId
+            ? makeLessonId(draftId, videoId, usedIds)
+            : lesson.id;
+        resolvedLessons.push({
+          ...lesson,
+          id,
+          order: index + 1,
+          title: lesson.title.trim(),
+          videoId,
+          source: "youtube-playlist",
+          ...(videoId
+            ? {
+                videoUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0`,
+              }
+            : { videoUrl: "" }),
+        });
+      }
+    }
 
-    setTitle("");
-    setCategory("Backend");
-    setLevel("Intermediário");
-    setDescription("");
-    setSlug("");
-    setSlugEdited(false);
-    setPlaylistUrl("");
-    setPlaylistLessons([]);
-    setPlaylistError(null);
-    setOembedMeta(null);
-    setErrors({});
+    let resolvedModules = modules;
+    if (resolvedLessons.length > 0 && resolvedModules.length === 0) {
+      resolvedModules = [{
+        id: `${draftId}--module--1`,
+        title: "Módulo 1",
+        order: 1,
+        lessonIds: [],
+      }];
+    }
+    resolvedLessons = resolvedLessons.map((lesson) => ({
+      ...lesson,
+      ...(lesson.moduleId && resolvedModules.some((module) => module.id === lesson.moduleId)
+        ? {}
+        : resolvedModules[0]
+          ? { moduleId: resolvedModules[0].id, moduleTitle: resolvedModules[0].title }
+          : {}),
+    }));
+    resolvedModules = resolvedModules.map((module, index) => ({
+      ...module,
+      title: module.title.trim() || `Módulo ${index + 1}`,
+      description: module.description?.trim() ?? "",
+      order: index + 1,
+      lessonIds: resolvedLessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => lesson.id),
+    }));
 
-    onCreated?.(created);
-    onClose();
+    setSaving(true);
+    setFormError(null);
+    try {
+      const input = {
+        id: draftId,
+        title: trimmedTitle,
+        category,
+        level,
+        description: trimmedDescription,
+        slug: effectiveSlug,
+        videoSource,
+        youtubePlaylistUrl: playlistUrl.trim() || undefined,
+        youtubePlaylistId: playlistInfo?.playlistId ?? extractYouTubePlaylistId(playlistUrl) ?? undefined,
+        authorName: playlistInfo?.authorName,
+        modules: resolvedModules,
+        lessons: resolvedLessons,
+      };
+      const saved = initialCourse
+        ? updateCourse(initialCourse.id, input)
+        : createCourse(input);
+      if (initialCourse) onSaved?.(saved);
+      else onCreated?.(saved);
+      onClose();
+    } catch (error) {
+      setFormError(error instanceof Error ? error.message : "Não foi possível salvar o curso. Tente novamente.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   const detectedPlaylistId = extractYouTubePlaylistId(playlistUrl);
@@ -273,7 +589,7 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
           <div>
             <span className="eyebrow">Catálogo de Capacitação</span>
             <h2 id="course-create-modal-title" className="course-modal__title">
-              Novo Curso
+              {initialCourse ? "Editar curso" : "Novo Curso"}
             </h2>
           </div>
 
@@ -300,9 +616,10 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}
               aria-invalid={errors.title ? "true" : undefined}
+              aria-describedby={errors.title ? "course-title-error" : undefined}
             />
             {errors.title && (
-              <span className="field__error" role="alert">
+              <span id="course-title-error" className="field__error" role="alert">
                 {errors.title}
               </span>
             )}
@@ -357,10 +674,13 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
               placeholder="arquitetura-de-microsservicos"
               value={slug}
               onChange={(event) => handleSlugChange(event.target.value)}
+              readOnly={Boolean(initialCourse)}
+              aria-describedby={initialCourse ? "course-slug-hint" : errors.slug ? "course-slug-error" : undefined}
               aria-invalid={errors.slug ? "true" : undefined}
             />
+            {initialCourse && <span id="course-slug-hint" className="field__hint">Identificador estável: não muda ao renomear o curso.</span>}
             {errors.slug && (
-              <span className="field__error" role="alert">
+              <span id="course-slug-error" className="field__error" role="alert">
                 {errors.slug}
               </span>
             )}
@@ -378,9 +698,10 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
               value={description}
               onChange={(event) => setDescription(event.target.value)}
               aria-invalid={errors.description ? "true" : undefined}
+              aria-describedby={errors.description ? "course-description-error" : undefined}
             />
             {errors.description && (
-              <span className="field__error" role="alert">
+              <span id="course-description-error" className="field__error" role="alert">
                 {errors.description}
               </span>
             )}
@@ -393,27 +714,35 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
                 <h3 className="course-ingestion__title">Ingestão de Vídeos das Aulas</h3>
               </div>
 
-              <div className="course-ingestion__tabs" role="tablist" aria-label="Fonte dos vídeos">
+              <div className="course-ingestion__tabs" role="tablist" aria-label="Fonte dos vídeos" aria-orientation="horizontal">
                 <button
                   type="button"
+                  id="course-source-youtube-tab"
                   role="tab"
                   aria-selected={videoSource === "youtube-playlist"}
+                  aria-controls={videoSource === "youtube-playlist" ? "course-source-youtube-panel" : undefined}
+                  tabIndex={videoSource === "youtube-playlist" ? 0 : -1}
                   className={`course-ingestion__tab${
                     videoSource === "youtube-playlist" ? " course-ingestion__tab--active" : ""
                   }`}
                   onClick={() => setVideoSource("youtube-playlist")}
+                  onKeyDown={handleSourceTabKeyDown}
                 >
                   <Link2 size={14} strokeWidth={1.8} aria-hidden="true" />
                   Playlist do YouTube
                 </button>
                 <button
                   type="button"
+                  id="course-source-local-tab"
                   role="tab"
                   aria-selected={videoSource === "local-mp4"}
+                  aria-controls={videoSource === "local-mp4" ? "course-source-local-panel" : undefined}
+                  tabIndex={videoSource === "local-mp4" ? 0 : -1}
                   className={`course-ingestion__tab${
                     videoSource === "local-mp4" ? " course-ingestion__tab--active" : ""
                   }`}
                   onClick={() => setVideoSource("local-mp4")}
+                  onKeyDown={handleSourceTabKeyDown}
                 >
                   <Film size={14} strokeWidth={1.8} aria-hidden="true" />
                   Vídeos Locais (.mp4)
@@ -422,7 +751,7 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
             </div>
 
             {videoSource === "youtube-playlist" ? (
-              <div className="course-ingestion__panel">
+              <div id="course-source-youtube-panel" className="course-ingestion__panel" role="tabpanel" aria-labelledby="course-source-youtube-tab" tabIndex={0}>
                 <div className="course-ingestion__playlist-bar">
                   <div className="field" style={{ flex: 1 }}>
                     <label className="field__label" htmlFor="course-youtube-playlist">
@@ -447,9 +776,9 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
                       className="field__input"
                       type="number"
                       min={1}
-                      max={50}
+                      max={250}
                       value={playlistCount}
-                      onChange={(event) => setPlaylistCount(Number(event.target.value) || 1)}
+                      onChange={(event) => setPlaylistCount(Math.max(1, Math.min(250, Number(event.target.value) || 1)))}
                     />
                   </div>
 
@@ -459,26 +788,34 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
                       variant="neutral"
                       size="sm"
                       disabled={fetchingOembed}
+                      aria-busy={fetchingOembed}
                       onClick={() => void handleImportPlaylist()}
                     >
                       <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
-                      {fetchingOembed ? "Consultando oEmbed…" : "Gerar Aulas da Playlist"}
+                      {fetchingOembed ? "Importando playlist…" : "Importar playlist"}
                     </Button>
                   </div>
                 </div>
+                <p className="field__hint">
+                  Uma chave VITE configurada fica pública no navegador; restrinja por domínio/referrer e acompanhe a cota. Sem chave, a lista é consultada pelo player oficial.
+                </p>
 
-                {(detectedPlaylistId || oembedMeta) && (
-                  <p className="field__hint">
+                {(detectedPlaylistId || playlistInfo) && (
+                  <p className="field__hint" role="status" aria-live="polite">
                     {detectedPlaylistId && (
                       <>
                         Playlist detectada: <code>{detectedPlaylistId}</code>
                       </>
                     )}
-                    {oembedMeta && (
-                      <>
-                        {" "}
-                        · Título oEmbed: <strong>{oembedMeta.title}</strong> ({oembedMeta.authorName})
-                      </>
+                    {playlistInfo && (
+                      <span>
+                        {" "}· {playlistInfo.totalResults} item(ns); {playlistInfo.lessons.length} importado(s)
+                        {playlistInfo.ignoredCount > 0 ? `; ${playlistInfo.ignoredCount} ignorado(s)` : ""}
+                        {playlistInfo.truncated ? "; limite seguro atingido" : ""}
+                        {playlistInfo.titleFallbackCount > 0
+                          ? `; ${playlistInfo.titleFallbackCount} título(s) precisam de revisão manual`
+                          : ""}
+                      </span>
                     )}
                   </p>
                 )}
@@ -490,40 +827,71 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
                 )}
 
                 {playlistLessons.length > 0 && (
-                  <div className="course-ingestion__table-wrap">
-                    <table className="course-ingestion__table" aria-label="Aulas importadas da playlist">
-                      <thead>
-                        <tr>
-                          <th scope="col">#</th>
-                          <th scope="col">Título da Aula</th>
-                          <th scope="col">Link Embutido</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {playlistLessons.map((lesson, idx) => (
-                          <tr key={lesson.id}>
-                            <td>{String(lesson.order).padStart(2, "0")}</td>
-                            <td>
-                              <input
-                                type="text"
-                                className="field__input course-ingestion__inline-input"
-                                value={lesson.title}
-                                aria-label={`Título da aula ${lesson.order}`}
-                                onChange={(event) => handlePlaylistLessonTitle(idx, event.target.value)}
-                              />
-                            </td>
-                            <td>
-                              <code className="course-ingestion__code">{lesson.videoUrl}</code>
-                            </td>
+                  <>
+                    <div className="course-ingestion__table-wrap">
+                      <table className="course-ingestion__table" aria-label="Aulas importadas da playlist">
+                        <thead>
+                          <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Título da Aula</th>
+                            <th scope="col">Vídeo / Módulo</th>
+                            <th scope="col"><span className="visually-hidden">Ordenação e remoção</span></th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody>
+                          {playlistLessons.map((lesson, idx) => (
+                            <tr key={lesson.id}>
+                              <td>{String(lesson.order).padStart(2, "0")}</td>
+                              <td>
+                                <input
+                                  type="text"
+                                  className="field__input course-ingestion__inline-input"
+                                  value={lesson.title}
+                                  aria-label={`Título da aula importada ${lesson.order}`}
+                                  onChange={(event) => handlePlaylistLessonTitle(idx, event.target.value)}
+                                />
+                              </td>
+                              <td>
+                                <div className="course-ingestion__preview-details">
+                                  <code className="course-ingestion__code">{lesson.videoId}</code>
+                                  <select
+                                    className="field__input field__select course-ingestion__inline-select"
+                                    aria-label={`Módulo da aula importada ${lesson.order}`}
+                                    value={lesson.moduleId ?? modules[0]?.id ?? `${draftId}--module--1`}
+                                    onChange={(event) => handlePreviewModule(idx, event.target.value)}
+                                  >
+                                    {(modules.length ? modules : [{ id: `${draftId}--module--1`, title: "Módulo 1", order: 1, lessonIds: [] }]).map((module) => (
+                                      <option key={module.id} value={module.id}>{module.title}</option>
+                                    ))}
+                                  </select>
+                                </div>
+                              </td>
+                              <td className="course-ingestion__row-actions">
+                                <button type="button" className="course-modal__close" aria-label={`Mover prévia da aula ${lesson.order} para cima`} onClick={() => handlePreviewMove(idx, -1)} disabled={idx === 0}>↑</button>
+                                <button type="button" className="course-modal__close" aria-label={`Mover prévia da aula ${lesson.order} para baixo`} onClick={() => handlePreviewMove(idx, 1)} disabled={idx === playlistLessons.length - 1}>↓</button>
+                                <button type="button" className="course-modal__close" aria-label={`Remover prévia da aula ${lesson.order}`} onClick={() => setPlaylistLessons((current) => current.filter((_, lessonIndex) => lessonIndex !== idx))}>
+                                  <Trash2 size={14} aria-hidden="true" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="course-ingestion__local-toolbar">
+                      <span className="field__hint">Confira os itens antes de aplicar. O reimport não substitui aulas sem confirmação.</span>
+                      <div className="course-ingestion__local-actions">
+                        <Button type="button" variant="neutral" size="sm" onClick={() => applyPlaylistPreview(false)}>Adicionar aulas novas</Button>
+                        {initialCourse && (
+                          <Button type="button" variant="danger" size="sm" onClick={() => applyPlaylistPreview(true)}>Substituir aulas…</Button>
+                        )}
+                      </div>
+                    </div>
+                  </>
                 )}
               </div>
             ) : (
-              <div className="course-ingestion__panel">
+              <div id="course-source-local-panel" className="course-ingestion__panel" role="tabpanel" aria-labelledby="course-source-local-tab" tabIndex={0}>
                 <div className="course-ingestion__local-toolbar">
                   <span className="field__hint">
                     {localAssets.length} arquivos <code>.mp4</code> encontrados em <code>public/videos/</code>
@@ -598,12 +966,135 @@ export default function CourseCreateModal({ open, onClose, onCreated }: CourseCr
             )}
           </section>
 
+          <section className="course-editor-structure" aria-labelledby="course-structure-title">
+            <header className="course-editor-structure__header">
+              <div>
+                <span className="eyebrow">Conteúdo do curso</span>
+                <h3 id="course-structure-title">Módulos e aulas</h3>
+                <p className="field__hint">A ordem e os vínculos são salvos no navegador deste usuário. O progresso das aulas preservadas permanece separado por curso.</p>
+              </div>
+              <Button type="button" variant="neutral" size="sm" onClick={handleAddModule}>
+                <Plus size={15} aria-hidden="true" /> Adicionar módulo
+              </Button>
+            </header>
+
+            {modules.length === 0 && (
+              <p className="course-editor-structure__empty" role="status">Nenhum módulo ainda. Adicione um módulo para organizar as aulas.</p>
+            )}
+
+            <div className="course-editor-structure__modules">
+              {modules.map((module, index) => (
+                <article className="course-editor-module" key={module.id}>
+                  <div className="course-editor-module__heading">
+                    <strong>Módulo {index + 1}</strong>
+                    <div className="course-ingestion__row-actions">
+                      <button type="button" className="course-modal__close" aria-label={`Mover módulo ${module.title} para cima`} onClick={() => handleModuleMove(index, -1)} disabled={index === 0}>↑</button>
+                      <button type="button" className="course-modal__close" aria-label={`Mover módulo ${module.title} para baixo`} onClick={() => handleModuleMove(index, 1)} disabled={index === modules.length - 1}>↓</button>
+                      <button type="button" className="course-modal__close" aria-label={`Remover módulo ${module.title}`} onClick={() => handleRemoveModule(index)}>
+                        <Trash2 size={14} aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  <label className="field__label" htmlFor={`course-module-title-${index}`}>Título do módulo</label>
+                  <input
+                    id={`course-module-title-${index}`}
+                    className="field__input"
+                    value={module.title}
+                    onChange={(event) => handleModuleChange(index, "title", event.target.value)}
+                  />
+                  <label className="field__label" htmlFor={`course-module-description-${index}`}>Resumo do módulo</label>
+                  <textarea
+                    id={`course-module-description-${index}`}
+                    className="field__input course-modal__textarea"
+                    rows={2}
+                    value={module.description ?? ""}
+                    onChange={(event) => handleModuleChange(index, "description", event.target.value)}
+                  />
+                </article>
+              ))}
+            </div>
+
+            <div className="course-editor-structure__lessons-header">
+              <h4>Aulas ({lessons.length})</h4>
+              <Button type="button" variant="neutral" size="sm" onClick={handleAddLesson}>
+                <Plus size={15} aria-hidden="true" /> Adicionar aula
+              </Button>
+            </div>
+            {lessons.length === 0 ? (
+              <p className="course-editor-structure__empty" role="status">Nenhuma aula adicionada. Cursos sem aulas ficam como rascunho e não podem ser selecionados.</p>
+            ) : (
+              <ol className="course-editor-structure__lessons">
+                {lessons.map((lesson, index) => (
+                  <li className="course-editor-lesson" key={lesson.id}>
+                    <div className="course-editor-lesson__heading">
+                      <strong>Aula {index + 1}</strong>
+                      <div className="course-ingestion__row-actions">
+                        <button type="button" className="course-modal__close" aria-label={`Mover aula ${lesson.title} para cima`} onClick={() => handleLessonMove(index, -1)} disabled={index === 0}>↑</button>
+                        <button type="button" className="course-modal__close" aria-label={`Mover aula ${lesson.title} para baixo`} onClick={() => handleLessonMove(index, 1)} disabled={index === lessons.length - 1}>↓</button>
+                        <button type="button" className="course-modal__close" aria-label={`Remover aula ${lesson.title}`} onClick={() => handleRemoveLesson(index)}>
+                          <Trash2 size={14} aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                    <label className="field__label" htmlFor={`course-lesson-title-${index}`}>Título da aula</label>
+                    <input
+                      id={`course-lesson-title-${index}`}
+                      className="field__input"
+                      value={lesson.title}
+                      onChange={(event) => handleLessonChange(index, "title", event.target.value)}
+                    />
+                    <label className="field__label" htmlFor={`course-lesson-description-${index}`}>Resumo da aula</label>
+                    <textarea
+                      id={`course-lesson-description-${index}`}
+                      className="field__input course-modal__textarea"
+                      rows={2}
+                      value={lesson.description ?? ""}
+                      onChange={(event) => handleLessonChange(index, "description", event.target.value)}
+                    />
+                    <label className="field__label" htmlFor={`course-lesson-module-${index}`}>Módulo</label>
+                    <select
+                      id={`course-lesson-module-${index}`}
+                      className="field__input field__select"
+                      value={lesson.moduleId ?? modules[0]?.id ?? ""}
+                      onChange={(event) => handleLessonChange(index, "moduleId", event.target.value)}
+                      disabled={modules.length === 0}
+                    >
+                      {modules.map((module) => <option key={module.id} value={module.id}>{module.title}</option>)}
+                    </select>
+                    {lesson.source === "local-mp4" ? (
+                      <p className="field__hint">Vídeo local: <code>{lesson.localFile}</code></p>
+                    ) : (
+                      <>
+                        <label className="field__label" htmlFor={`course-lesson-video-${index}`}>Link ou ID do vídeo YouTube (opcional)</label>
+                        <input
+                          id={`course-lesson-video-${index}`}
+                          className="field__input"
+                          type="url"
+                          value={lesson.videoUrl}
+                          placeholder="https://youtu.be/… ou ID de 11 caracteres"
+                          onChange={(event) => handleLessonChange(index, "videoUrl", event.target.value)}
+                        />
+                        <span className="field__hint">
+                          {lesson.videoUrl.trim()
+                            ? (extractYouTubeVideoId(lesson.videoUrl) ? `ID: ${extractYouTubeVideoId(lesson.videoUrl)}` : "O link será validado ao salvar.")
+                            : "Sem vídeo: a conclusão poderá ser manual."}
+                        </span>
+                      </>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+
+          {formError && <p className="field__error" role="alert">{formError}</p>}
+
           <div className="course-modal__actions">
             <Button type="button" variant="neutral" onClick={onClose}>
               Cancelar
             </Button>
-            <Button type="submit" variant="primary">
-              Salvar Trilha
+            <Button type="submit" variant="primary" disabled={saving} aria-busy={saving}>
+              {saving ? "Salvando…" : initialCourse ? "Salvar alterações" : "Salvar trilha"}
             </Button>
           </div>
         </form>

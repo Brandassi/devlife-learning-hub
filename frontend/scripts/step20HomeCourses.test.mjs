@@ -56,7 +56,7 @@ test("the Home hero identifies the active course, module, next lesson, and real 
   assert.match(homePage, /aria-valuenow=\{progressPercent\}/);
 });
 
-test("course cards omit placeholder descriptions and keep one primary action", async () => {
+test("course cards omit placeholder descriptions, keep one navigation action, and expose CRUD only for custom courses", async () => {
   const coursesPage = await readFile(
     new URL("../src/pages/Courses/Courses.tsx", import.meta.url),
     "utf8",
@@ -76,7 +76,11 @@ test("course cards omit placeholder descriptions and keep one primary action", a
     coursesPage.indexOf("catalog.map((course)"),
     coursesPage.indexOf("</Card>"),
   );
-  assert.equal((cardMarkup.match(/<Button\b/g) ?? []).length, 1);
+  assert.equal((cardMarkup.match(/fullWidth/g) ?? []).length, 1);
+  assert.match(cardMarkup, /const isCustom = !isNativeCourseId\(course\.id\)/);
+  assert.match(cardMarkup, /isCustom && \(/);
+  assert.match(cardMarkup, /Editar/);
+  assert.match(cardMarkup, /Excluir/);
 });
 
 test("learning progress remains isolated by user and course and is restored when returning", () => {

@@ -28,6 +28,7 @@ import type {
   KnowledgeAreaDetail,
 } from "../types/KnowledgeArea";
 import { isLearned } from "../utils/status";
+import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import {
   getActiveCourseId,
   getCourseById,
@@ -63,6 +64,53 @@ function buildState(courseId: string): KnowledgeState {
   }
 
   const progress = getProgressSnapshot();
+  const course = getCourseById(courseId);
+  if (courseId !== DEFAULT_COURSE_ID && course) {
+    const modules = [...(course.modules ?? [])].sort((a, b) => a.order - b.order);
+    const lessons = [...(course.lessons ?? [])].sort((a, b) => a.order - b.order);
+    const moduleById = new Map(modules.map((module) => [module.id, module]));
+    const customConcepts = lessons.map<Concept>((lesson) => {
+      const module = lesson.moduleId ? moduleById.get(lesson.moduleId) : undefined;
+      return {
+        id: lesson.id,
+        title: lesson.title,
+        status: getConceptStatus(lesson.id, progress),
+        areaId: module?.id ?? modules[0]?.id ?? `${courseId}--module--default`,
+        description: lesson.description ?? "",
+        origin: lesson.source === "youtube-playlist" ? "Playlist do YouTube" : "Curso customizado",
+      };
+    });
+    const customAreas: KnowledgeArea[] = modules.map((module) => {
+      const moduleLessons = customConcepts.filter((concept) => concept.areaId === module.id);
+      const learned = moduleLessons.filter((concept) => isLearned(concept.status)).length;
+      return {
+        id: module.id,
+        title: module.title,
+        totalConcepts: moduleLessons.length,
+        learnedConcepts: learned,
+        progress: calculatePercentage(learned, moduleLessons.length),
+      };
+    });
+    const conceptById = new Map(customConcepts.map((concept) => [concept.id, concept]));
+    const areaById = new Map(customAreas.map((area) => [area.id, area]));
+    const currentConcept =
+      conceptById.get(progress.currentConceptId ?? "") ?? customConcepts[0];
+    if (!currentConcept) {
+      throw new Error(`O curso "${course.title}" ainda não possui aulas publicadas.`);
+    }
+
+    return {
+      courseId,
+      revision: getStateRevision(progress.revision),
+      concepts: customConcepts,
+      conceptById,
+      knowledgeAreas: customAreas,
+      areaById,
+      courses: [{ ...course, progress: calculatePercentage(progress.completedIds.size, lessons.length) }],
+      currentConcept,
+    };
+  }
+
   const concepts = generatedConcepts.map<Concept>((concept) => ({
     ...concept,
     status: getConceptStatus(concept.id, progress),

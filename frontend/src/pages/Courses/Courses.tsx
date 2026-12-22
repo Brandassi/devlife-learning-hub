@@ -7,9 +7,11 @@ import {
   Cpu,
   Database,
   Layers,
+  Pencil,
   Plus,
   Smartphone,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -21,9 +23,12 @@ import ProgressBar from "../../components/ui/ProgressBar";
 import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useProgressRevision } from "../../hooks/useProgressRevision";
 import { paths } from "../../routes";
+import { toast } from "sonner";
 import {
+  deleteCourse,
   getCourses,
   hasUsefulCourseDescription,
+  isNativeCourseId,
   setActiveCourse,
   subscribeActiveCourse,
   isLearningPathAvailable,
@@ -53,6 +58,7 @@ export default function Courses() {
   const activeCourse = useActiveCourse();
   const [catalog, setCatalog] = useState<Course[]>(() => getCourses());
   const [createOpen, setCreateOpen] = useState(false);
+  const [editingCourse, setEditingCourse] = useState<Course | null>(null);
 
   useEffect(() => {
     return subscribeActiveCourse(() => {
@@ -63,6 +69,30 @@ export default function Courses() {
   function handleSelectCourse(course: Course) {
     if (!isLearningPathAvailable(course) || !setActiveCourse(course.id)) return;
     navigate(paths.journey);
+  }
+
+  function closeEditor() {
+    setCreateOpen(false);
+    setEditingCourse(null);
+  }
+
+  function handleDeleteCourse(course: Course) {
+    if (isNativeCourseId(course.id)) {
+      toast.error("Cursos nativos não podem ser excluídos.");
+      return;
+    }
+    if (!window.confirm(`Excluir “${course.title}”? O histórico de aulas ficará guardado neste navegador, mas não aparecerá mais na jornada.`)) {
+      return;
+    }
+    try {
+      deleteCourse(course.id);
+      setCatalog(getCourses());
+      toast.success("Curso excluído", { description: course.title });
+    } catch (error) {
+      toast.error("Não foi possível excluir o curso", {
+        description: error instanceof Error ? error.message : "Tente novamente.",
+      });
+    }
   }
 
   return (
@@ -85,7 +115,7 @@ export default function Courses() {
             </p>
           </div>
 
-          <Button variant="primary" onClick={() => setCreateOpen(true)}>
+          <Button variant="primary" onClick={() => { setEditingCourse(null); setCreateOpen(true); }}>
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
             Novo Curso
           </Button>
@@ -94,8 +124,13 @@ export default function Courses() {
 
       <CourseCreateModal
         open={createOpen}
-        onClose={() => setCreateOpen(false)}
+        initialCourse={editingCourse}
+        onClose={closeEditor}
         onCreated={() => setCatalog(getCourses())}
+        onSaved={() => {
+          setCatalog(getCourses());
+          toast.success("Curso atualizado", { description: editingCourse?.title });
+        }}
       />
 
       <section className="courses-grid" aria-label="Catálogo de trilhas corporativas">
@@ -103,6 +138,7 @@ export default function Courses() {
           const isActive = course.id === activeCourse.id;
           const progress = Math.round(course.progress ?? 0);
           const isAvailable = isLearningPathAvailable(course);
+          const isCustom = !isNativeCourseId(course.id);
 
           return (
             <Card
@@ -125,7 +161,7 @@ export default function Courses() {
                   )}
                   {!isAvailable ? (
                     <span className="course-card__status course-card__status--coming-soon">
-                      Em breve
+                      {course.status === "DRAFT" ? "Rascunho" : "Em breve"}
                     </span>
                   ) : isActive ? (
                     <span className="course-card__status course-card__status--enrolled">
@@ -148,7 +184,7 @@ export default function Courses() {
                 )}
               </div>
 
-              {isAvailable && (
+              {(isAvailable || isCustom) && (
                 <div className="course-card__metrics" aria-label="Carga didática">
                   <span>
                     <BookOpen size={15} strokeWidth={1.7} aria-hidden="true" />
@@ -182,7 +218,19 @@ export default function Courses() {
                     <ArrowRight size={16} strokeWidth={1.8} aria-hidden="true" />
                   </Button>
                 ) : (
-                  <span className="course-card__coming-soon" role="status">Conteúdo em preparação</span>
+                  <span className="course-card__coming-soon" role="status">
+                    {isCustom && course.status === "DRAFT" ? "Adicione aulas para publicar esta trilha" : "Conteúdo em preparação"}
+                  </span>
+                )}
+                {isCustom && (
+                  <div className="course-card__custom-actions" aria-label={`Ações para ${course.title}`}>
+                    <Button type="button" variant="neutral" size="sm" onClick={() => { setEditingCourse(course); setCreateOpen(true); }}>
+                      <Pencil size={14} aria-hidden="true" /> Editar
+                    </Button>
+                    <Button type="button" variant="danger" size="sm" onClick={() => handleDeleteCourse(course)}>
+                      <Trash2 size={14} aria-hidden="true" /> Excluir
+                    </Button>
+                  </div>
                 )}
               </div>
             </Card>

@@ -13,6 +13,7 @@ import { crossedMilestone, recordLearningEvent } from "../persistence/learningEv
 import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import { getPlatformSession, subscribeToPlatformSession } from "../platform/identity/session";
 import { getLocalDataOwner } from "../platform/ownership/localOwnership";
+import { getStoredCustomLessonIds, isCustomCourseProgressId } from "./customCourseStorage";
 import {
   hasCelebratedCourseCompletion,
   markCourseCompletionCelebrated,
@@ -80,8 +81,7 @@ export function shouldEmitLessonCompleted(previous: VideoProgress | undefined): 
 }
 
 // The generated concept order is the learning path.
-const pathIds: string[] = generatedConcepts.map((concept) => concept.id);
-const knownIds = new Set<string>(pathIds);
+const nativePathIds: string[] = generatedConcepts.map((concept) => concept.id);
 
 const revisionListeners = new Set<() => void>();
 const videoListeners = new Map<string, Set<() => void>>();
@@ -103,6 +103,22 @@ interface ProgressScope {
 }
 
 let activeScope: ProgressScope | null = null;
+
+function getPathIds(courseId = progressCourseId): string[] {
+  return courseId === DEFAULT_COURSE_ID
+    ? nativePathIds
+    : getStoredCustomLessonIds(courseId);
+}
+
+function isAcceptedProgressId(id: string, courseId = progressCourseId): boolean {
+  return courseId === DEFAULT_COURSE_ID
+    ? nativePathIds.includes(id)
+    : isCustomCourseProgressId(courseId, id);
+}
+
+function isCurrentLessonId(id: string, courseId = progressCourseId): boolean {
+  return getPathIds(courseId).includes(id);
+}
 
 function scopedStorageKey(base: string, userId: string, courseId: string): string {
   return `${base}:${encodeURIComponent(userId)}:${encodeURIComponent(courseId)}`;
@@ -130,12 +146,10 @@ function writeStoredForScope(scope: ProgressScope): void {
     version: STORAGE_VERSION,
     userId: scope.userId,
     courseId: scope.courseId,
+    // Keep retired custom-lesson records in this course's owner-scoped store.
+    // They are not included in the live progress snapshot, but remain recoverable.
     concepts: Object.fromEntries(
-      pathIds.flatMap((id) => {
-        const record = records?.get(id);
-
-        return record ? [[id, record]] : [];
-      }),
+      [...(records ?? new Map())].filter(([id]) => isAcceptedProgressId(id, scope.courseId)),
     ),
     lastConceptId,
     updatedAt: new Date().toISOString(),
@@ -158,10 +172,7 @@ function writeYouTubeResumeRecordsForScope(scope: ProgressScope): void {
     userId: scope.userId,
     courseId: scope.courseId,
     concepts: Object.fromEntries(
-      pathIds.flatMap((id) => {
-        const record = youtubeResumeRecords?.get(id);
-        return record ? [[id, record]] : [];
-      }),
+      [...(youtubeResumeRecords ?? new Map())].filter(([id]) => isAcceptedProgressId(id, scope.courseId)),
     ),
   };
 
@@ -310,7 +321,7 @@ function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
     const loaded = new Map<string, VideoProgress>();
 
     for (const [id, value] of Object.entries(stored.concepts)) {
-      const record = knownIds.has(id) ? sanitize(value) : null;
+      const record = isAcceptedProgressId(id, scope.courseId) ? sanitize(value) : null;
 
       if (record) {
         loaded.set(id, record);
@@ -319,7 +330,7 @@ function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
 
     lastConceptId =
       typeof stored.lastConceptId === "string" &&
-      knownIds.has(stored.lastConceptId)
+      isCurrentLessonId(stored.lastConceptId, scope.courseId)
         ? stored.lastConceptId
         : null;
 
@@ -364,7 +375,7 @@ function readYouTubeResumeRecords(scope: ProgressScope): Map<string, YouTubeResu
         const entry = value as Partial<YouTubeResumePosition>;
 
         if (
-          !knownIds.has(conceptId) ||
+          !isAcceptedProgressId(conceptId, scope.courseId) ||
           !isVideoId(entry.videoId) ||
           !isFiniteNumber(entry.position) ||
           !isFiniteNumber(entry.duration) ||
@@ -412,7 +423,7 @@ function readLegacyCompleted(scope: ProgressScope): string[] | null {
 
     return Array.isArray(stored.completedConceptIds)
       ? stored.completedConceptIds.filter(
-          (id): id is string => typeof id === "string" && knownIds.has(id),
+          (id): id is string => typeof id === "string" && isAcceptedProgressId(id, scope.courseId),
         )
       : null;
   } catch {
@@ -476,11 +487,12 @@ function notifyVideo(conceptId: string): void {
 }
 
 function checkAndCelebrateCourseCompletion(wasCompletedBefore: boolean): boolean {
+  const scope = ensureScope();
+  const pathIds = getPathIds(scope.courseId);
   if (wasCompletedBefore || pathIds.length === 0) {
     return false;
   }
 
-  const scope = ensureScope();
   const all = getRecords();
   const completedCount = pathIds.filter((id) =>
     isLearned(all.get(id)?.status ?? "NOT_STARTED"),
@@ -526,6 +538,15 @@ export function subscribeToVideoProgress(
 // Keeps its identity until the record changes, so it works as a store snapshot.
 export function getVideoProgress(conceptId: string): VideoProgress | null {
   return getRecords().get(conceptId) ?? null;
+}
+
+// Course edits can reorder, add or remove custom lessons without changing the
+// user/course storage scope. Invalidate the derived path state while retaining
+// the records for lessons that still exist (and the archived records).
+export function refreshProgressStructure(): void {
+  revision += 1;
+  snapshot = null;
+  revisionListeners.forEach((listener) => listener());
 }
 
 if (typeof window !== "undefined") {
@@ -580,7 +601,7 @@ export function recordVideoProgress(
   duration: number,
 ): void {
   if (
-    !knownIds.has(conceptId) ||
+    !isCurrentLessonId(conceptId) ||
     !isFiniteNumber(currentTime) ||
     !isFiniteNumber(duration) ||
     duration <= 0
@@ -590,6 +611,7 @@ export function recordVideoProgress(
 
   const all = getRecords();
   const previous = all.get(conceptId);
+  const pathIds = getPathIds();
   const wasAllCompleted =
     pathIds.length > 0 &&
     pathIds.every((id) => isLearned(all.get(id)?.status ?? "NOT_STARTED"));
@@ -668,21 +690,26 @@ export function recordVideoProgress(
 // progress. Called at checkpoints (pause, every few seconds of playing, leaving), never on every reading of the player.
 // A lesson that is already COMPLETED is left as it is.
 export function recordYouTubeCheckpoint(conceptId: string, checkpoint: Checkpoint): void {
-  if (!knownIds.has(conceptId)) {
+  if (!isCurrentLessonId(conceptId)) {
     return;
   }
 
   const all = getRecords();
   const previous = all.get(conceptId);
 
-  if (previous?.status === "COMPLETED") {
+  if (previous?.status === "COMPLETED" && previous.video?.id === checkpoint.videoId) {
     return;
   }
 
+  const pathIds = getPathIds();
   const wasAllCompleted =
     pathIds.length > 0 &&
     pathIds.every((id) => isLearned(all.get(id)?.status ?? "NOT_STARTED"));
-  const next = applyYouTubeCheckpoint(previous, checkpoint, new Date().toISOString());
+  const next = applyYouTubeCheckpoint(
+    previous?.video?.id === checkpoint.videoId ? previous : undefined,
+    checkpoint,
+    new Date().toISOString(),
+  );
 
   if (next === undefined || next === previous) {
     return;
@@ -730,7 +757,7 @@ export function recordYouTubePosition(
   duration: number,
 ): void {
   if (
-    !knownIds.has(conceptId) ||
+    !isCurrentLessonId(conceptId) ||
     !isVideoId(videoId) ||
     !isFiniteNumber(position) ||
     !isFiniteNumber(duration) ||
@@ -785,6 +812,7 @@ export function getProgressSnapshot(): ProgressSnapshot {
   }
 
   const all = getRecords();
+  const pathIds = getPathIds(scope.courseId);
   const statusById = new Map<string, ConceptStatus>(
     pathIds.map((id) => [id, all.get(id)?.status ?? "NOT_STARTED"]),
   );
@@ -823,7 +851,7 @@ export function getConceptStatus(
 
 // Inicia uma aula (status IN_PROGRESS) e dispara atualização de estado local e telemetria.
 export function startLesson(conceptId: string): void {
-  if (!knownIds.has(conceptId)) {
+  if (!isCurrentLessonId(conceptId)) {
     return;
   }
 
@@ -866,12 +894,13 @@ export function startLesson(conceptId: string): void {
 export type LessonCompletionResult = "unchanged" | "lesson-completed" | "course-completed";
 
 export function completeLesson(conceptId: string): LessonCompletionResult {
-  if (!knownIds.has(conceptId)) {
+  if (!isCurrentLessonId(conceptId)) {
     return "unchanged";
   }
 
   const all = getRecords();
   const previous = all.get(conceptId);
+  const pathIds = getPathIds();
 
   if (!shouldEmitLessonCompleted(previous)) {
     return "unchanged";

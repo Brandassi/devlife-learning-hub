@@ -2,6 +2,7 @@ import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
 import { findCourseLessonVideo } from "./courseService";
 import { getYouTubeVideoId, youtubeEmbedEnabled, youtubeTrackingEnabled } from "./youtubeVideos";
+import { extractYouTubeVideoId } from "./youtubePlaylistService";
 
 // Keys are concept IDs with a matching <conceptId>.mp4 in public/videos.
 const manifest: Record<string, { file: string }> = videoManifest;
@@ -45,6 +46,10 @@ interface LessonVideoSources {
 // The choice, alone: what the author attached wins; then YouTube when the embed is on; then the file.
 export function pickLessonVideo({ custom, youtubeId, fileUrl, embed }: LessonVideoSources): LessonVideo | null {
   if (custom) {
+    const customYouTubeId = extractYouTubeVideoId(custom);
+    if (customYouTubeId) {
+      return { kind: "youtube", videoId: customYouTubeId };
+    }
     return { kind: "file", url: custom };
   }
 

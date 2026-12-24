@@ -7,7 +7,7 @@ import { getConceptPracticeStats } from "./practiceService";
 import { concepts as generatedConcepts } from "./generatedData";
 import { getVideoProgress } from "./progressService";
 import { getConceptReview } from "./reviewService";
-import { getVideoUrl } from "./videoService";
+import { hasLessonVideo } from "./videoService";
 
 // Mastery is derived from the existing persisted progress, practice, and
 // review stores, so it remains consistent without a second copy of state.
@@ -26,7 +26,7 @@ export function getConceptMastery(conceptId: string): ConceptMastery {
   const review = getConceptReview(conceptId);
   const videoProgress = getVideoProgress(conceptId);
   const videoCompleted = videoProgress?.status === "COMPLETED";
-  const hasVideo = getVideoUrl(conceptId) !== null;
+  const hasVideo = hasLessonVideo(conceptId);
   const practiceAccuracy =
     practice.totalExercises === 0
       ? null
@@ -77,7 +77,7 @@ export function getConceptMastery(conceptId: string): ConceptMastery {
 export function getMasteryGap(conceptId: string): MasteryGap {
   const mastery = getConceptMastery(conceptId);
   const practice = getConceptPracticeStats(conceptId);
-  const hasVideo = getVideoUrl(conceptId) !== null;
+  const hasVideo = hasLessonVideo(conceptId);
 
   return {
     conceptId,

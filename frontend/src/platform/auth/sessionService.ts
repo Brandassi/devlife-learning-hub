@@ -3,12 +3,16 @@ import { flushLearningEvents } from "../../persistence/learningEventDispatcher";
 import { setRequestAuth } from "../../persistence/requestAuth";
 import { permissionsFor } from "../identity/permissions";
 import { getCurrentDeviceId } from "../device/deviceStore";
-import { asSessionId, asUserId, LOCAL_USER_ID } from "../identity/identity";
+import { asSessionId, asUserId } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
 import { setSessionProvider } from "../identity/session";
 import { queueFlash } from "../notifications/notify";
+import { setAsideLocalData } from "../ownership/localOwnership";
 import { ApiError, api, deviceHeaders, setSessionRejectionHandler } from "./authClient";
 import type { AuthSession, AuthState, SessionBody } from "./authTypes";
+import { findLocalAccount } from "./localAccounts";
+import type { LocalAccount } from "./localAccounts";
+import { clearLocalSession, readLocalSession, writeLocalSession } from "./localSessionStore";
 import { clearToken, readToken, writeToken } from "./tokenStore";
 
 // The session of the person using this browser, as the server knows it.
@@ -18,7 +22,7 @@ import { clearToken, readToken, writeToken } from "./tokenStore";
 // is checked again by the server, and the server ends a session (a disabled user,
 // a changed role or password, an expired one) without asking the browser.
 //
-//   restoreSession  at start-up: a token from an earlier visit is still good?
+//   restoreSession  at start-up: a token from an earlier visit is still good? (local mode: a saved local session)
 //   adoptSession    after signing in or creating an account
 //   expireSession   the server turned the session down: say so and go to /login
 //   signOut         the person leaves
@@ -61,33 +65,54 @@ function toSession(body: SessionBody, remember: boolean): AuthSession {
 
 // Start-up ---------------------------------------------------------------------------
 
-export async function restoreSession(): Promise<AuthState> {
-  if (persistenceConfig.mode === "local") {
-    const now = new Date().toISOString();
+function localAuthSession(account: LocalAccount, remember: boolean): AuthSession {
+  return {
+    sessionId: `local:${account.user.username}`,
+    user: { ...account.user, lastLoginAt: new Date().toISOString() },
+    permissions: account.permissions,
+    expiresAt: null,
+    remember,
+  };
+}
 
-    set({
-      status: "authenticated",
-      session: {
-        sessionId: "local:brandassi",
-        user: {
-          id: LOCAL_USER_ID,
-          firstName: "Brandassi",
-          lastName: "",
-          username: "brandassi",
-          email: "",
-          phone: "",
-          role: "STUDENT",
-          status: "ACTIVE",
-          createdBy: null,
-          createdAt: now,
-          updatedAt: now,
-          lastLoginAt: now,
-        },
-        permissions: ["learning:use", "device:view-own", "device:rename-own", "audit:view-own"],
-        expiresAt: null,
-        remember: true,
-      },
-    });
+export async function restoreSession(): Promise<AuthState> {
+  if (persistenceConfig.mode === "firebase") {
+    // Imported on use: the Firebase SDK is not part of what a local or MySQL build runs.
+    const { restoreFirebaseSession } = await import("./firebaseAuthService");
+    const outcome = await restoreFirebaseSession();
+
+    switch (outcome.kind) {
+      case "authenticated":
+        set({ status: "authenticated", session: outcome.session });
+        break;
+      case "disabled":
+        setAsideLocalData();
+        queueFlash({ kind: "account-disabled" });
+        set({ status: "anonymous", expired: true });
+        break;
+      case "unreachable":
+        set({ status: "unreachable", message: outcome.message });
+        break;
+      default:
+        set({ status: "anonymous", expired: false });
+    }
+
+    return state;
+  }
+
+  if (persistenceConfig.mode === "local") {
+    // Nobody is let in by themselves: only a session saved when somebody signed in is restored.
+    const stored = readLocalSession();
+    const account = stored ? findLocalAccount(stored.username) : null;
+
+    if (stored === null || account === null) {
+      clearLocalSession();
+      set({ status: "anonymous", expired: false });
+
+      return state;
+    }
+
+    set({ status: "authenticated", session: localAuthSession(account, stored.remember) });
 
     return state;
   }
@@ -123,7 +148,7 @@ export async function restoreSession(): Promise<AuthState> {
 // stands. Only a server that answers and turns it down ends the session (api()
 // does that on a 401); an unreachable or failing server changes nothing.
 export async function revalidateSession(): Promise<void> {
-  if (persistenceConfig.mode === "local" || state.status !== "authenticated") {
+  if (persistenceConfig.mode === "local" || persistenceConfig.mode === "firebase" || state.status !== "authenticated") {
     return;
   }
 
@@ -134,6 +159,24 @@ export async function revalidateSession(): Promise<void> {
   } catch {
     // Not reachable yet (the poller will tell us), or rejected (expireSession already ran).
   }
+}
+
+// Firebase mode: the account Firebase Authentication accepted becomes the session.
+export function adoptFirebaseSession(session: AuthSession): AuthSession {
+  set({ status: "authenticated", session });
+
+  return session;
+}
+
+// Local mode: an account whose password was checked becomes the session.
+export function adoptLocalSession(account: LocalAccount, remember: boolean): AuthSession {
+  writeLocalSession(account.user.username, remember);
+
+  const session = localAuthSession(account, remember);
+
+  set({ status: "authenticated", session });
+
+  return session;
 }
 
 export function adoptSession(body: SessionBody & { token: string }, remember: boolean): AuthSession {
@@ -149,6 +192,8 @@ export function adoptSession(body: SessionBody & { token: string }, remember: bo
 // Leaving --------------------------------------------------------------------------------
 
 function goToLogin(): void {
+  // Whoever was signed in leaves nothing of their learning data in the browser's active keys for the next person.
+  setAsideLocalData();
   window.location.assign("/login");
 }
 
@@ -166,7 +211,25 @@ function expireSession(): void {
 }
 
 export async function signOut(): Promise<void> {
+  if (persistenceConfig.mode === "firebase") {
+    const { signOutOfFirebase } = await import("./firebaseAuthService");
+
+    // What the learner did and was not sent yet goes first (never longer than a moment).
+    await Promise.race([flushLearningEvents().catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 1_500))]);
+    await signOutOfFirebase().catch(() => undefined);
+    queueFlash({ kind: "signed-out" });
+    set({ status: "anonymous", expired: false });
+    goToLogin();
+
+    return;
+  }
+
   if (persistenceConfig.mode === "local") {
+    clearLocalSession();
+    queueFlash({ kind: "signed-out" });
+    set({ status: "anonymous", expired: false });
+    goToLogin();
+
     return;
   }
 
@@ -194,6 +257,21 @@ export function startSessionWatch(): void {
   }
 
   watching = true;
+
+  if (persistenceConfig.mode === "firebase") {
+    if (state.status === "authenticated") {
+      const { id, role } = state.session.user;
+
+      void import("./firebaseAuthService").then(({ watchFirebaseAccount }) =>
+        watchFirebaseAccount(id, role, () => {
+          queueFlash({ kind: "account-disabled" });
+          void signOut();
+        }),
+      );
+    }
+
+    return;
+  }
 
   const check = () => {
     if (state.status === "authenticated") {

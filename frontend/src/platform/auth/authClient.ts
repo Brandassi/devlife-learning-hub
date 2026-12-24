@@ -51,6 +51,11 @@ export interface ApiOptions {
 }
 
 export async function api<T>(path: string, options: ApiOptions = {}): Promise<T> {
+  // Firebase mode: the same calls, answered by Cloud Firestore (platform/auth/firebaseApi). Imported on use.
+  if (persistenceConfig.mode === "firebase") {
+    return (await import("./firebaseApi")).firebaseApi<T>(path, options);
+  }
+
   const { method = "GET", body, authenticated = true, timeoutMs = TIMEOUT_MS } = options;
   const headers: Record<string, string> = deviceHeaders();
   const stored = authenticated ? readToken() : null;
@@ -116,7 +121,9 @@ export function describeApiError(error: unknown): string {
 
   switch (error.code) {
     case "SERVER_UNREACHABLE":
-      return "O servidor da Devlife não respondeu. Verifique se a ponte Java está em execução.";
+      return persistenceConfig.mode === "firebase"
+        ? error.message
+        : "O servidor da Devlife não respondeu. Verifique se a ponte Java está em execução.";
     case "STORAGE_DISABLED":
       return "O servidor está em modo local. As contas exigem MySQL (storage.mode=hybrid ou mysql).";
     case "MISSING_SCHEMA":

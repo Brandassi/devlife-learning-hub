@@ -30,6 +30,11 @@ export function checkPhone(value: string): string | null {
   return PHONE.test(value.trim()) ? null : "Informe um telefone válido, com DDD.";
 }
 
+// A phone that may be left empty; when given it must be valid.
+export function checkOptionalPhone(value: string): string | null {
+  return value.trim() === "" ? null : checkPhone(value);
+}
+
 export function checkPassword(value: string): string | null {
   return value.length >= MIN_PASSWORD ? null : `A senha deve ter pelo menos ${MIN_PASSWORD} caracteres.`;
 }

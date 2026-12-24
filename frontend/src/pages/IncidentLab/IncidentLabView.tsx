@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
+import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import { Link } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
@@ -121,6 +122,10 @@ export default function IncidentLabView() {
     [selectedId],
   );
 
+  // The hypotheses come in a different order each time a ticket is opened or retried; the answer is the option id.
+  const [optionRound, setOptionRound] = useState(0);
+  const placedOptions = useShuffledOptions(activeScenario.options, `${activeScenario.id}:${optionRound}`);
+
   const storedForActive = resolutions[activeScenario.id];
   const [selectedOptionId, setSelectedOptionId] = useState<string>(
     () => storedForActive?.selectedOptionId ?? "",
@@ -209,6 +214,7 @@ export default function IncidentLabView() {
   }
 
   function handleRetry() {
+    setOptionRound((value) => value + 1);
     setValidatedOption(null);
     setSelectedOptionId("");
   }
@@ -695,7 +701,7 @@ export default function IncidentLabView() {
               role="radiogroup"
               aria-label="Hipóteses de diagnóstico de causa raiz"
             >
-              {activeScenario.options.map((option, index) => {
+              {placedOptions.map(({ value: option }, index) => {
                 const isSelected = selectedOptionId === option.id;
                 const optionLetter = String.fromCharCode(65 + index);
                 let stateClass = "";

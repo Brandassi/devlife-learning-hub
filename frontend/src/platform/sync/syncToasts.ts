@@ -17,12 +17,12 @@ export function startSyncToasts(): () => void {
     }
 
     if (event.outcome === "conflict") {
-      notify.syncFailure("Os dados do navegador e do MySQL mudaram dos dois lados. Resolva na página Recuperação.");
+      notify.syncFailure("Uma anotação mudou em dois lugares ao mesmo tempo. Escolha qual versão manter no aviso de conflitos.");
       return;
     }
 
     if (event.trigger === "manual" || event.trigger === "conflict" || event.trigger === "restore") {
-      const way = event.operation === "pull" ? "Recebido do MySQL" : event.operation === "push" ? "Enviado ao MySQL" : "Em dia com o MySQL";
+      const way = event.operation === "pull" ? "Recebido do Firebase" : event.operation === "push" ? "Enviado ao Firebase" : "Em dia com o Firebase";
 
       notify.syncSuccess(`${way}: ${records}.`);
     }

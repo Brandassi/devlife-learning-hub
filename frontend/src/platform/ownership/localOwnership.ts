@@ -21,12 +21,20 @@ import type { User } from "../identity/identity";
 const OWNER_KEY = "devlife.owner.v1";
 const STASH_PREFIX = "devlife.stash.";
 const LEGACY = "legacy";
+// The owner while nobody is signed in: the data was set aside at sign-out (see setAsideLocalData).
+const SET_ASIDE = "__set-aside__";
+// The id the browser's learner always had in the local mode (identity.LOCAL_USER_ID): the data nobody claimed is theirs.
+const LOCAL_LEARNER = "local";
 
 // What stays put whoever is signed in: the credential (its own lifecycle), this
 // browser's device registry (a browser fact), one-shot messages, the graph's
 // layout cache (about the generated content, not the learner) and the look of the app.
 const SHARED_PREFIXES = [
   "devlife.auth.token",
+  // Who is signed in, in the local mode: the same kind of credential.
+  "devlife.auth.local-session",
+  // The last profile Firebase Authentication gave this browser (to start offline); it follows the account, not the data.
+  "devlife.auth.firebase-profile",
   "devlife.devices.",
   "devlife.flash.",
   "devlife.graph.",
@@ -126,8 +134,8 @@ export function bindLocalDataToUser(
 
     const current = personalKeys(storage);
 
-    // Data with no recorded owner is the bootstrap administrator's: they keep it where it is.
-    if (owner === null && isBootstrapAdministrator(user)) {
+    // Data with no recorded owner is the bootstrap administrator's (or, in the local mode, the local learner's): they keep it where it is.
+    if (owner === null && (isBootstrapAdministrator(user) || user.id === LOCAL_LEARNER)) {
       storage.setItem(OWNER_KEY, user.id);
 
       return { result: current.length > 0 ? "claimed" : "fresh", previousOwner: null };
@@ -145,7 +153,7 @@ export function bindLocalDataToUser(
     let own = stashedKeys(storage, user.id);
     let source: string = user.id;
 
-    if (own.length === 0 && isBootstrapAdministrator(user)) {
+    if (own.length === 0 && (isBootstrapAdministrator(user) || user.id === LOCAL_LEARNER)) {
       own = stashedKeys(storage, LEGACY);
       source = LEGACY;
     }
@@ -287,9 +295,55 @@ export function describeOwnership(storage: Storage = window.localStorage, signed
     return owner === signedInAs ? `bound to ${signedInAs}` : `NOT bound (owner ${owner ?? "none"}, signed in as ${signedInAs})`;
   }
 
+  if (owner === SET_ASIDE) {
+    return "set aside at sign-out (nobody's learning data is in the browser's active keys)";
+  }
+
   if (owner !== null) {
     return `bound to ${owner} (nobody signed in)`;
   }
 
   return hasData ? "unbound: legacy data without owner (belongs to the bootstrap administrator; bound at sign-in)" : "unbound: no learning data yet (binds at sign-in)";
+}
+
+// Leaving the session (sign-out, an expired or disabled account): the learning data of whoever was here leaves the
+// browser's active keys at once, so nothing of it can be on screen, or be written to, when the next person signs in on
+// this browser. It is moved aside under its owner (never deleted: what was not synced yet is not lost) and comes back
+// when that same person signs in again. What lives only in this tab's sessionStorage (a guided session, the roadmap's
+// open sections) is dropped. The credential, the device registry, flash messages and the look of the app stay.
+export function setAsideLocalData(
+  storage: Storage = window.localStorage,
+  session: Storage | null = typeof window === "undefined" ? null : window.sessionStorage,
+): void {
+  try {
+    const owner = storage.getItem(OWNER_KEY);
+    const current = personalKeys(storage);
+    const from = owner === null || owner === SET_ASIDE ? LEGACY : owner;
+
+    if (current.length > 0) {
+      move(storage, current, (key) => `${STASH_PREFIX}${from}.${key}`);
+    }
+
+    storage.setItem(OWNER_KEY, SET_ASIDE);
+  } catch (error) {
+    console.error("[devlife] Could not set the learning data aside at sign-out:", error);
+  }
+
+  try {
+    if (session !== null) {
+      const keys: string[] = [];
+
+      for (let index = 0; index < session.length; index += 1) {
+        const key = session.key(index);
+
+        if (key !== null && isPersonal(key)) {
+          keys.push(key);
+        }
+      }
+
+      keys.forEach((key) => session.removeItem(key));
+    }
+  } catch {
+    // Without a working sessionStorage there is nothing of this tab to drop.
+  }
 }

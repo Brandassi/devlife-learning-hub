@@ -9,6 +9,8 @@ interface ExerciseBase {
   conceptId: string;
   prompt: string;
   explanation?: string;
+  // A nudge toward the right part of the lesson that does not give the answer away.
+  hint?: string;
   // Points earned when the exercise is answered correctly.
   points: number;
 }
@@ -17,6 +19,11 @@ interface MultipleChoiceExercise extends ExerciseBase {
   type: "multiple-choice";
   options: string[];
   correctIndex: number;
+  // A snippet the question is about, shown above the options.
+  code?: string;
+  // Why each option is right or wrong, in the order of `options` (shown after the answer). The options are shown in a
+  // random order; this and the answer always refer to the original index.
+  optionExplanations?: string[];
 }
 
 // The learner reads the code and types what it prints.

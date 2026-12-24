@@ -1,12 +1,10 @@
-import { Check, Minus, ShieldCheck, UserCheck, Users } from "lucide-react";
+import { Check, GraduationCap, Minus, ShieldCheck, Target, UserCheck } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import PlatformHeader from "../../components/platform/PlatformHeader";
-import { permissionLabels, roleLabels } from "../../components/platform/permissionLabels";
+import { roleLabels } from "../../components/platform/permissionLabels";
 import Card from "../../components/ui/Card";
-import { useServerQuery } from "../../hooks/useServerQuery";
-import { describeApiError } from "../../platform/auth/authClient";
-import { getRoleMatrix } from "../../platform/auth/platformService";
 import type { UserRole } from "../../platform/identity/identity";
+import { MATRIX_ROLES, accessMatrix } from "../../platform/identity/roleMatrix";
 
 interface RoleProfileCard {
   role: UserRole;
@@ -19,54 +17,63 @@ interface RoleProfileCard {
 
 const ROLE_PROFILES: readonly RoleProfileCard[] = [
   {
-    role: "ADMIN",
-    title: roleLabels.ADMIN,
-    badge: "Governança total",
-    summary:
-      "Responsável pela administração global da Devlife, com acesso completo à gestão de equipes, políticas de acesso, sincronização e saúde da plataforma.",
-    icon: ShieldCheck,
+    role: "STUDENT",
+    title: roleLabels.STUDENT,
+    badge: "Aprendizagem",
+    summary: "Pessoa em capacitação, com acesso às trilhas, à prática e ao acompanhamento da própria evolução. Toda conta nova começa neste papel.",
+    icon: GraduationCap,
     capabilities: [
-      "Cadastrar e gerenciar colaboradores, moderadores e administradores",
-      "Acompanhar indicadores globais, dispositivos e propriedade de dados",
-      "Operar rotinas de sincronização, auditoria, backup e recuperação",
-      "Acessar integralmente a jornada de aprendizagem e conteúdos",
+      "Assistir às aulas, percorrer a jornada e registrar notas de estudo",
+      "Praticar com fichas de treino, Playbook, incidentes e auditoria de APIs",
+      "Consultar o glossário e acompanhar as próprias métricas",
+      "Trocar a própria senha em Minha conta → Segurança",
     ],
   },
   {
     role: "MODERATOR",
     title: roleLabels.MODERATOR,
-    badge: "Gestão de equipe",
+    badge: "Moderação de conteúdo",
     summary:
-      "Liderança ou ponto focal de capacitação, focado no cadastro e acompanhamento de colaboradores sem exposição às configurações técnicas de infraestrutura.",
+      "Papel reservado à moderação de conteúdo, dúvidas e comunidade. Hoje tem o mesmo acesso do Colaborador, sem ferramentas administrativas. Não administra contas nem altera papéis.",
     icon: UserCheck,
     capabilities: [
-      "Cadastrar novos colaboradores e manter dados cadastrais atualizados",
-      "Ativar ou desativar o acesso de colaboradores da operação",
-      "Consultar o painel resumido de usuários da plataforma",
-      "Percorrer toda a trilha de aulas, jornada e análises pessoais",
+      "Tudo o que o Colaborador acessa: aulas, jornada, prática e glossário",
+      "Trocar a própria senha em Minha conta → Segurança",
+      "Sem acesso a Usuários, Papéis ou Plataforma",
     ],
   },
   {
-    role: "STUDENT",
-    title: roleLabels.STUDENT,
-    badge: "Aprendizagem corporativa",
-    summary:
-      "Membro da equipe dedicado à capacitação contínua, com acesso direto às trilhas de conhecimento, aulas práticas e acompanhamento da própria evolução.",
-    icon: Users,
+    role: "MANAGER",
+    title: roleLabels.MANAGER,
+    badge: "Acompanhamento da equipe",
+    summary: "Liderança que acompanha o desenvolvimento da equipe. Trabalha na Visão de Gestão e não administra contas.",
+    icon: Target,
     capabilities: [
-      "Assistir às aulas, realizar exercícios práticos e registrar anotações",
-      "Visualizar o mapa da jornada e o progresso por módulo",
-      "Acompanhar métricas individuais de estudo e conclusões",
-      "Sincronizar automaticamente o próprio progresso entre dispositivos",
+      "Ver métricas da equipe e o progresso dos colaboradores",
+      "Registrar direcionamentos e acompanhar o 1:1, com relatório executivo para impressão",
+      "Consultar o glossário e trocar a própria senha em Minha conta → Segurança",
+      "Sem acesso às aulas, a Usuários, Papéis ou Plataforma",
+    ],
+  },
+  {
+    role: "ADMIN",
+    title: roleLabels.ADMIN,
+    badge: "Governança total",
+    summary: "Responsável pela administração da Devlife: contas, papéis e visão global da plataforma. Tem acesso a todas as áreas.",
+    icon: ShieldCheck,
+    capabilities: [
+      "Editar, desativar e reativar contas e ajustar papel e trilha (as pessoas se cadastram sozinhas)",
+      "Promover outras pessoas a administrador, gestor ou moderador",
+      "Acompanhar o painel da plataforma, as análises globais e a Visão de Gestão",
+      "Não desativa a própria conta nem muda o próprio papel: outro administrador faz isso",
     ],
   },
 ];
 
-// What each role may do, as the server decides it. Read-only: there is one role
-// per user and the roles are fixed, so there is nothing to edit here; the
-// page exists so nobody has to guess what an administrator, moderator or collaborator can do.
+// What each role may open, read from the same rule the route guard applies. Read-only: there is one role per user and
+// the roles are fixed, so there is nothing to edit here; the page exists so nobody has to guess what each role can do.
 export default function Roles() {
-  const { data, error } = useServerQuery(getRoleMatrix);
+  const rows = accessMatrix();
 
   return (
     <div className="platform-page">
@@ -74,12 +81,6 @@ export default function Roles() {
         title="Papéis"
         subtitle="Perfis de acesso e responsabilidades na Devlife. Cada pessoa possui um único papel alinhado à sua atuação."
       />
-
-      {error !== undefined && (
-        <p className="auth-form__error" role="alert">
-          {describeApiError(error)}
-        </p>
-      )}
 
       <div className="roles-cards" aria-label="Perfis de acesso">
         {ROLE_PROFILES.map((profile) => {
@@ -114,49 +115,41 @@ export default function Roles() {
         })}
       </div>
 
-      {data && (
-        <div className="users-scroll">
-          <table className="roles-table">
-            <thead>
-              <tr>
-                <th scope="col">Permissão</th>
-                <th scope="col">{roleLabels.ADMIN}</th>
-                <th scope="col">{roleLabels.MODERATOR}</th>
-                <th scope="col">{roleLabels.STUDENT}</th>
+      <div className="users-scroll">
+        <table className="roles-table" aria-label="Matriz de acesso por papel">
+          <thead>
+            <tr>
+              <th scope="col">Área</th>
+              {MATRIX_ROLES.map((role) => (
+                <th key={role} scope="col">
+                  {roleLabels[role]}
+                </th>
+              ))}
+            </tr>
+          </thead>
+
+          <tbody>
+            {rows.map(({ area, allowed }) => (
+              <tr key={area.id}>
+                <th scope="row">
+                  <span className="roles-table__title">{area.title}</span>
+                  <span className="roles-table__detail">{area.detail}</span>
+                </th>
+
+                {MATRIX_ROLES.map((role) => (
+                  <td key={role} data-allowed={allowed[role] ? "true" : "false"}>
+                    {allowed[role] ? (
+                      <Check size={16} strokeWidth={2} aria-label="Permitido" />
+                    ) : (
+                      <Minus size={16} strokeWidth={1.6} aria-label="Não permitido" />
+                    )}
+                  </td>
+                ))}
               </tr>
-            </thead>
-
-            <tbody>
-              {data.permissions.map((permission) => {
-                const label = permissionLabels[permission];
-
-                return (
-                  <tr key={permission}>
-                    <th scope="row">
-                      <span className="roles-table__title">{label?.title ?? permission}</span>
-                      <span className="roles-table__detail">{label?.detail}</span>
-                    </th>
-
-                    {(["ADMIN", "MODERATOR", "STUDENT"] as const).map((role) => {
-                      const allowed = data.roles[role]?.includes(permission) ?? false;
-
-                      return (
-                        <td key={role} data-allowed={allowed ? "true" : "false"}>
-                          {allowed ? (
-                            <Check size={16} strokeWidth={2} aria-label="Permitido" />
-                          ) : (
-                            <Minus size={16} strokeWidth={1.6} aria-label="Não permitido" />
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

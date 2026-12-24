@@ -180,3 +180,76 @@ test("the learning event queue is the learner's: it goes aside with its owner an
   assert.equal(own.bindLocalDataToUser(ANA, s).result, "switched");
   assert.equal(s.getItem("devlife.events.v1"), '{"version":1,"events":[{"id":"ana-event-1"}]}', "and come back to her, to be sent as hers");
 });
+
+test("sign-out sets the signed-in person's learning data aside: nothing of it is left in the active keys", () => {
+  const s = new MemoryStorage(); shared(s);
+  const session = new MemoryStorage();
+
+  own.bindLocalDataToUser(ANA, s);
+  learner(s, "ana");
+  s.setItem("devlife.notes.diary", "diário da ana");
+  session.setItem("devlife.guided-session.v1", "{}");
+  session.setItem("devlife.journey.expanded", "[]");
+  session.setItem("devlife.flash.v1", "[\"x\"]");
+  session.setItem("devlife.auth.token.v1", "tok");
+
+  own.setAsideLocalData(s, session);
+
+  const active = [...s.map.keys()].filter((key) => key.startsWith("notes:") || (key.startsWith("devlife.") && !key.startsWith("devlife.stash.") && !key.startsWith("devlife.devices.") && !key.startsWith("devlife.auth.") && !key.startsWith("devlife.owner.") && !key.startsWith("devlife.storage.")));
+
+  assert.deepEqual(active, [], "no progress, notes or diary remain in the active keys");
+  assert.equal(s.getItem("devlife.stash.ana-2.devlife.progress.v2"), '{"tag":"ana"}', "moved aside, not deleted");
+  assert.equal(s.getItem("devlife.stash.ana-2.notes:java-vars"), "nota ana");
+  assert.equal(s.getItem("devlife.auth.token.v1"), "tok", "the shared credential and the device registry stay");
+  assert.equal(session.getItem("devlife.guided-session.v1"), null, "the tab's own session data is dropped");
+  assert.equal(session.getItem("devlife.journey.expanded"), null);
+  assert.equal(session.getItem("devlife.flash.v1"), "[\"x\"]", "messages waiting for the login page stay");
+  assert.equal(session.getItem("devlife.auth.token.v1"), "tok");
+});
+
+test("after a sign-out the next person starts clean and the first person gets their data back", () => {
+  const s = new MemoryStorage(); shared(s);
+
+  own.bindLocalDataToUser(ANA, s);
+  learner(s, "ana");
+  own.setAsideLocalData(s, null);
+
+  const BRUNO = { id: "bruno-3", role: "STUDENT", createdBy: null };
+  const outcome = own.bindLocalDataToUser(BRUNO, s);
+
+  assert.equal(outcome.result, "fresh");
+  assert.equal(s.getItem("devlife.progress.v2"), null, "Bruno does not see Ana's progress");
+  assert.equal(s.getItem("notes:java-vars"), null, "nor her notes");
+  assert.equal(s.getItem("devlife.owner.v1"), "bruno-3");
+
+  s.setItem("devlife.progress.v2", '{"tag":"bruno"}');
+  own.setAsideLocalData(s, null);
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "switched");
+  assert.equal(s.getItem("devlife.progress.v2"), '{"tag":"ana"}', "Ana finds her own progress where she left it");
+  assert.equal(s.getItem("notes:java-vars"), "nota ana");
+  assert.equal(s.getItem("devlife.stash.bruno-3.devlife.progress.v2"), '{"tag":"bruno"}');
+});
+
+test("the same person signing out and in again gets their data back, administrator and local learner included", () => {
+  for (const person of [ADMIN, ANA, { id: "local", role: "STUDENT", createdBy: null }]) {
+    const s = new MemoryStorage();
+
+    own.bindLocalDataToUser(person, s);
+    learner(s, person.id);
+    own.setAsideLocalData(s, null);
+    assert.equal(s.getItem("devlife.progress.v2"), null, `${person.id} is out of the active keys`);
+
+    own.bindLocalDataToUser(person, s);
+    assert.equal(s.getItem("devlife.progress.v2"), `{"tag":"${person.id}"}`, `${person.id} gets it back`);
+    assert.equal(s.getItem("notes:java-vars"), `nota ${person.id}`);
+  }
+});
+
+test("setting aside twice, or with nothing to set aside, is harmless", () => {
+  const s = new MemoryStorage();
+
+  own.setAsideLocalData(s, null);
+  own.setAsideLocalData(s, null);
+  assert.equal(own.bindLocalDataToUser(ANA, s).result, "fresh");
+  assert.match(own.describeOwnership(new MemoryStorage(), null), /unbound/);
+});

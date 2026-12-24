@@ -153,7 +153,7 @@ const SYNC_TIMEOUT_MS = 20_000;
 const json = { "Content-Type": "application/json" };
 const url = (path: string) => `${persistenceConfig.apiUrl}/api/sync/${path}`;
 
-export const syncClient = {
+const httpSyncClient = {
   async heartbeat(body: { watermark: number; queueDepth: number; state: string; appVersion: string; lastError?: string | null }): Promise<HeartbeatResponse> {
     return (await request(url("heartbeat"), { method: "POST", headers: json, body: JSON.stringify(body), timeoutMs: 6_000 })) as HeartbeatResponse;
   },
@@ -194,4 +194,21 @@ export const syncClient = {
   },
 };
 
-export type SyncClient = typeof syncClient;
+export type SyncClient = typeof httpSyncClient;
+
+// The Java bridge, or (firebase mode) Cloud Firestore: the same records, versions and conflict rules either way.
+// Loaded on first use: the Firebase SDK is not part of what a local or MySQL build runs.
+const loadFirestoreClient = async () => (await import("./firestore/firestoreSyncClient")).firestoreSyncClient;
+
+const lazyFirestoreClient: SyncClient = {
+  heartbeat: async (body) => (await loadFirestoreClient()).heartbeat(body),
+  snapshot: async () => (await loadFirestoreClient()).snapshot(),
+  changes: async (since, epoch) => (await loadFirestoreClient()).changes(since, epoch),
+  conflicts: async (state) => (await loadFirestoreClient()).conflicts(state),
+  resolve: async (id, body) => (await loadFirestoreClient()).resolve(id, body),
+  diagnostics: async () => (await loadFirestoreClient()).diagnostics(),
+  history: async (device, limit) => (await loadFirestoreClient()).history(device, limit),
+  push: async (body) => (await loadFirestoreClient()).push(body),
+};
+
+export const syncClient: SyncClient = persistenceConfig.mode === "firebase" ? lazyFirestoreClient : httpSyncClient;

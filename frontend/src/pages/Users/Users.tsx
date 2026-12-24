@@ -1,23 +1,19 @@
-import { Search, UserPlus } from "lucide-react";
+import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import PlatformHeader from "../../components/platform/PlatformHeader";
 import UserForm from "../../components/platform/UserForm";
 import UsersTable from "../../components/platform/UsersTable";
-import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import { useAuth } from "../../hooks/useAuth";
 import { useNow } from "../../hooks/useNow";
-import { activateUser, deleteUser, disableUser, listUsers, reportUserFailure } from "../../platform/auth/userService";
+import { deactivateUser, listUsers, reactivateUser, reportUserFailure } from "../../platform/auth/userService";
 import type { UserFilters } from "../../platform/auth/userService";
-import { fullName } from "../../platform/identity/identity";
 import type { User } from "../../platform/identity/identity";
 import { getCourses } from "../../services/courseService";
 
-type Panel = { mode: "create" } | { mode: "edit"; user: User } | null;
-
-// The accounts of the platform: find, create (students and administrators),
-// update, disable and activate. No deletion. What a user may do here is checked
-// by the server on every call; the form only offers what the server would allow.
+// The accounts of the platform: find, edit, deactivate and reactivate. People create their own account (always as a
+// student, on the sign-in page) and nobody deletes one. What a user may do here is checked by the server on every
+// call; the screen only offers what the server would allow.
 export default function Users() {
   const { session } = useAuth();
   const nowMs = useNow();
@@ -32,7 +28,7 @@ export default function Users() {
   const [users, setUsers] = useState<User[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<User | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
 
   // The search waits for a pause in typing.
@@ -84,19 +80,17 @@ export default function Users() {
       <PlatformHeader
         title="Usuários"
         subtitle="Quem tem acesso à Devlife. Contas não são excluídas: uma pessoa é desativada e pode ser reativada."
-        actions={
-          <Button variant="primary" onClick={() => setPanel({ mode: "create" })}>
-            <UserPlus size={16} strokeWidth={1.8} aria-hidden="true" />
-            Novo usuário
-          </Button>
-        }
       />
+
+      <p className="auth-note" role="note" data-testid="users-signup-note">
+        Novos colaboradores se cadastram sozinhos em <strong>Criar conta</strong>, na tela de entrada. Depois do cadastro, ajuste o papel e a trilha aqui.
+      </p>
 
       {panel && (
         <Card>
           <UserForm
-            key={panel.mode === "edit" ? panel.user.id : "new"}
-            editing={panel.mode === "edit" ? panel.user : null}
+            key={panel.id}
+            editing={panel}
             onCancel={() => setPanel(null)}
             onDone={() => {
               setPanel(null);
@@ -171,10 +165,9 @@ export default function Users() {
           currentUserId={session.userId}
           nowMs={nowMs}
           busyId={busyId}
-          onEdit={(user) => setPanel({ mode: "edit", user })}
-          onDisable={(user) => void change(user, disableUser)}
-          onActivate={(user) => void change(user, activateUser)}
-          onDelete={(user) => void change(user, (id) => deleteUser(id, fullName(user)))}
+          onEdit={setPanel}
+          onDisable={(user) => void change(user, deactivateUser)}
+          onActivate={(user) => void change(user, reactivateUser)}
         />
       )}
     </div>

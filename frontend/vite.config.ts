@@ -59,7 +59,10 @@ function bridgePort(): number {
 }
 
 // https://vite.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // The Firebase build ships no public/ folder: it holds only the lesson videos (links to files on the developer's
+  // machine, gigabytes of them), which are served from VITE_VIDEOS_BASE_URL and never from Hosting.
+  publicDir: mode === 'firebase' ? false : 'public',
   plugins: [react(), canonicalOriginGuard(), themePreviewPlugin(fileURLToPath(new URL('./src/index.css', import.meta.url)))],
   server: {
     port: CANONICAL_PORT,
@@ -71,4 +74,4 @@ export default defineConfig({
       '^/api(?:/|$)': `http://127.0.0.1:${bridgePort()}`,
     },
   },
-})
+}))

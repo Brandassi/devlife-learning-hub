@@ -22,7 +22,7 @@ import { getConceptContent } from "../../services/contentService";
 import { getConceptDetail } from "../../services/knowledgeService";
 import { completeLesson } from "../../services/progressService";
 import { getResourceByConceptId } from "../../services/resourceService";
-import { getVideoUrl } from "../../services/videoService";
+import { hasLessonVideo } from "../../services/videoService";
 import { conceptStatusMeta } from "../../utils/status";
 
 export default function Concept() {
@@ -108,7 +108,7 @@ export default function Concept() {
               <StudyWorkspace
                 conceptId={concept.id}
                 status={concept.status}
-                hasVideo={getVideoUrl(concept.id) !== null}
+                hasVideo={hasLessonVideo(concept.id)}
               />
 
               <PracticeSection

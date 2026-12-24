@@ -1,12 +1,13 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
 import NotFound from "./components/ui/NotFound";
 import RouteGuard from "./components/auth/RouteGuard";
 import { useAuth } from "./hooks/useAuth";
-import { startingPointFor } from "./platform/experience/experienceMode";
+import { destinationAfterSignIn } from "./platform/experience/experienceMode";
 import { paths, routePatterns } from "./routes";
 
+import AccountSecurity from "./pages/Account/AccountSecurity";
 import Home from "./pages/Home/Home";
 import Courses from "./pages/Courses/Courses";
 import Journey from "./pages/Journey/Journey";
@@ -16,14 +17,11 @@ import ConceptIndex from "./pages/Concept/ConceptIndex";
 import KnowledgeArea from "./pages/KnowledgeArea/KnowledgeArea";
 import Analytics from "./pages/Analytics/Analytics";
 import Timeline from "./pages/Timeline/Timeline";
-import Backup from "./pages/Backup/Backup";
 import Session from "./pages/Session/Session";
-import Sync from "./pages/Sync/Sync";
 import Platform from "./pages/Platform/Platform";
 import PlatformAnalytics from "./pages/PlatformAnalytics/PlatformAnalytics";
 import Users from "./pages/Users/Users";
 import Roles from "./pages/Roles/Roles";
-import Devices from "./pages/Devices/Devices";
 import ManagerView from "./pages/Manager/ManagerView";
 import PlaybookView from "./pages/Playbook/PlaybookView";
 import IncidentLabView from "./pages/IncidentLab/IncidentLabView";
@@ -33,7 +31,8 @@ import StudyNotesView from "./pages/StudyNotes/StudyNotesView";
 import DrillCardsView from "./pages/DrillCards/DrillCardsView";
 
 export default function App() {
-  const { mode } = useAuth();
+  const { session } = useAuth();
+  const location = useLocation();
 
   return (
     <MainLayout>
@@ -42,14 +41,16 @@ export default function App() {
         {/* Somebody already signed in has no use for the login page. */}
         <Route
           path={routePatterns.login}
-          element={<Navigate to={mode ? startingPointFor(mode) : paths.home} replace />}
+          element={<Navigate to={destinationAfterSignIn(session, new URLSearchParams(location.search).get("next"))} replace />}
         />
 
-        {/* Where Backup used to be. */}
-        <Route
-          path={routePatterns.legacyBackup}
-          element={<Navigate to={paths.recovery} replace />}
-        />
+        {/* Pages that no longer exist (the data lives in Firebase): old bookmarks go to the Platform. */}
+        {[routePatterns.removedBackup, routePatterns.removedDevices, routePatterns.removedSync].map((path) => (
+          <Route key={path} path={path} element={<Navigate to={paths.platform} replace />} />
+        ))}
+
+        {/* Somebody signed in who opens the old recovery address changes the password in Minha conta. */}
+        <Route path={routePatterns.removedRecovery} element={<Navigate to={paths.accountSecurity} replace />} />
 
         <Route
           path={routePatterns.graph}
@@ -136,6 +137,11 @@ export default function App() {
           />
 
           <Route
+            path={routePatterns.accountSecurity}
+            element={<AccountSecurity />}
+          />
+
+          <Route
             path={routePatterns.manager}
             element={<ManagerView />}
           />
@@ -169,21 +175,6 @@ export default function App() {
           <Route
             path={routePatterns.roles}
             element={<Roles />}
-          />
-
-          <Route
-            path={routePatterns.devices}
-            element={<Devices />}
-          />
-
-          <Route
-            path={routePatterns.sync}
-            element={<Sync />}
-          />
-
-          <Route
-            path={routePatterns.recovery}
-            element={<Backup />}
           />
 
           <Route

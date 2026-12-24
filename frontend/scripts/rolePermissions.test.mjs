@@ -38,13 +38,14 @@ const navigation = await vite.ssrLoadModule("/src/platform/experience/navigation
 const experience = await vite.ssrLoadModule("/src/platform/experience/experienceMode.ts");
 const sessionService = await vite.ssrLoadModule("/src/platform/auth/sessionService.ts");
 const platformSession = await vite.ssrLoadModule("/src/platform/identity/session.ts");
+const roleMatrix = await vite.ssrLoadModule("/src/platform/identity/roleMatrix.ts");
 test.after(() => vite.close());
 
 // The server today grants every permission to every role; the browser must not take that at face value.
 const EVERYTHING = [...permissions.PERMISSIONS];
 const ADMIN_ONLY = [
-  "admin:manual-sync", "sync:view", "device:view-all", "audit:view-all", "platform:view", "analytics:view-all",
-  "recovery:use", "user:manage", "user:create-administrator",
+  "admin:manual-sync", "audit:view-all", "platform:view", "analytics:view-all",
+  "user:manage", "user:create-administrator",
 ];
 
 function sessionOf(role, granted = EVERYTHING) {
@@ -123,7 +124,7 @@ test("the platform session carries the real role of the user: a student stays a 
 test("a student cannot open any administrative route and keeps every learning one", () => {
   const student = sessionOf("STUDENT");
 
-  for (const path of ["/platform", "/platform/analytics", "/users", "/roles", "/devices", "/sync", "/recovery", "/manager", "/manager/x"]) {
+  for (const path of ["/platform", "/platform/analytics", "/users", "/roles", "/manager", "/manager/x"]) {
     assert.equal(permissions.canAccessRoute(student, path), false, path);
   }
 
@@ -170,7 +171,7 @@ test("the sidebar of the manager is the executive view and the administrator's h
 
   assert.deepEqual(admin.map((group) => group.id), ["learning", "platform"]);
 
-  for (const path of ["/platform", "/users", "/devices", "/sync", "/recovery", "/manager", "/playbook", "/glossary"]) {
+  for (const path of ["/platform", "/users", "/manager", "/playbook", "/glossary"]) {
     assert.ok(links.includes(path), path);
   }
 });
@@ -190,4 +191,59 @@ test("every role gets its own experience and starting point, and a student is no
   assert.equal(experience.destinationAfterSignIn(student, "/users"), "/");
   assert.equal(experience.destinationAfterSignIn(student, "/playbook"), "/playbook");
   assert.equal(experience.destinationAfterSignIn(sessionOf("ADMIN"), "/users"), "/users");
+});
+
+test("Minha conta → Segurança is open to every signed-in role, the manager included", () => {
+  for (const role of ["STUDENT", "MODERATOR", "MANAGER", "ADMIN"]) {
+    assert.equal(permissions.canAccessRoute(sessionOf(role), "/account/security"), true, role);
+  }
+});
+
+// The Roles page reads this table; it must say exactly what the route guard and the permissions do.
+const EXPECTED_ACCESS = {
+  learning: { STUDENT: true, MODERATOR: true, MANAGER: false, ADMIN: true },
+  practice: { STUDENT: true, MODERATOR: true, MANAGER: false, ADMIN: true },
+  glossary: { STUDENT: true, MODERATOR: true, MANAGER: true, ADMIN: true },
+  account: { STUDENT: true, MODERATOR: true, MANAGER: true, ADMIN: true },
+  leadership: { STUDENT: false, MODERATOR: false, MANAGER: true, ADMIN: true },
+  platform: { STUDENT: false, MODERATOR: false, MANAGER: false, ADMIN: true },
+  users: { STUDENT: false, MODERATOR: false, MANAGER: false, ADMIN: true },
+  roles: { STUDENT: false, MODERATOR: false, MANAGER: false, ADMIN: true },
+};
+
+test("the Roles matrix lists the four roles and the access of each, exactly as the route guard decides", () => {
+  assert.deepEqual([...roleMatrix.MATRIX_ROLES], ["STUDENT", "MODERATOR", "MANAGER", "ADMIN"]);
+
+  const rows = roleMatrix.accessMatrix();
+
+  assert.deepEqual(rows.map((row) => row.area.id), Object.keys(EXPECTED_ACCESS));
+
+  for (const { area, allowed } of rows) {
+    assert.deepEqual(allowed, EXPECTED_ACCESS[area.id], area.id);
+  }
+});
+
+test("the moderator administers nothing: no accounts, no roles, no platform, and the same permissions as a student", () => {
+  const moderator = sessionOf("MODERATOR");
+
+  assert.deepEqual([...moderator.permissions].sort(), [...sessionOf("STUDENT").permissions].sort());
+  assert.equal(permissions.can(moderator, "user:manage"), false);
+  assert.equal(permissions.can(moderator, "user:create-administrator"), false);
+  assert.equal(permissions.can(moderator, "leadership:view"), false);
+
+  for (const path of ["/users", "/roles", "/platform", "/platform/analytics", "/manager"]) {
+    assert.equal(permissions.canAccessRoute(moderator, path), false, path);
+  }
+});
+
+test("only the administrator manages accounts; the manager sees the team (leadership) and nothing administrative", () => {
+  for (const role of ["STUDENT", "MODERATOR", "MANAGER", "ADMIN"]) {
+    const session = sessionOf(role);
+
+    assert.equal(permissions.can(session, "user:manage"), role === "ADMIN", `${role} user:manage`);
+    assert.equal(permissions.can(session, "leadership:view"), role === "MANAGER" || role === "ADMIN", `${role} leadership:view`);
+    assert.equal(permissions.canAccessRoute(session, "/users"), permissions.can(session, "user:manage"), `${role} /users`);
+    assert.equal(permissions.canAccessRoute(session, "/manager"), permissions.can(session, "leadership:view"), `${role} /manager`);
+    assert.equal(permissions.canAccessRoute(session, "/account/security"), true, `${role} /account/security`);
+  }
 });

@@ -2944,6 +2944,108 @@ button {
   font-size: 13px;
 }
 
+/* Study aids of the multiple-choice exercises: the hint, the letter of each option and the why of each answer. */
+.manager-glossary-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 14px;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+
+.manager-glossary-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.manager-glossary-link a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.exercise__hint {
+  margin: 0 0 12px;
+}
+
+.exercise__hint-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exercise__hint-toggle:focus-visible,
+.exercise__why summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.exercise__hint-text {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: var(--surface-field);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.exercise__option-letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.exercise__why {
+  margin-top: 10px;
+}
+
+.exercise__why summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.exercise__why ul {
+  display: grid;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding-left: 18px;
+}
+
+.exercise__why li span {
+  color: var(--text-secondary);
+}
+
+.lesson-challenge__feedback-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
 .exercise__feedback {
   margin-top: 14px;
   padding: 12px 14px;
@@ -5676,6 +5778,29 @@ a.learning-path__card:hover {
   color: var(--text-primary);
 }
 
+.account-security__form {
+  max-width: 440px;
+}
+
+.account-security__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+}
+
+.account-security__success {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 /* Forbidden */
 .forbidden {
   display: flex;
@@ -5832,6 +5957,45 @@ a.learning-path__card:hover {
   line-height: 1.45;
 }
 
+.auth-alert {
+  --tone: var(--danger);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.auth-alert > svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--tone);
+}
+
+.auth-alert[data-kind="blocked"] {
+  --tone: var(--warning);
+}
+
+.auth-alert[data-kind="offline"] {
+  --tone: var(--text-tertiary);
+}
+
+.auth-alert__title {
+  display: block;
+  color: var(--tone);
+  font-weight: 600;
+}
+
+.auth-alert__message {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+}
+
 .auth-note {
   margin: 0;
   padding: 12px 14px;
@@ -5841,6 +6005,12 @@ a.learning-path__card:hover {
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.5;
+}
+
+.auth-note--success {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--text-primary);
 }
 
 .auth-banner {
@@ -5904,6 +6074,57 @@ a.learning-path__card:hover {
   width: 16px;
   height: 16px;
   accent-color: var(--accent);
+}
+
+.auth-form__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+/* A text link for the secondary moves of the login card (no box, no border). */
+.auth-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.auth-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.auth-back {
+  margin-bottom: 16px;
+}
+
+.auth-card__footer {
+  margin: 20px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--text-tertiary);
+  font-size: 15px;
+  text-align: center;
+}
+
+.auth-card__footer .auth-link {
+  font-size: 15px;
 }
 
 .field {
@@ -5985,6 +6206,46 @@ a.learning-path__card:hover {
 
 .field__toggle:hover {
   color: var(--text-primary);
+}
+
+/* Phones and tablets, in the account forms: 16px keeps iOS from zooming the page on focus, the controls reach a
+   comfortable touch size, and what the page scrolls to is not left under the on-screen keyboard. */
+@media (pointer: coarse) {
+  .auth .field__input,
+  .account-security .field__input {
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .auth .field__toggle,
+  .account-security .field__toggle {
+    width: 44px;
+    height: 44px;
+    right: 1px;
+  }
+
+  .auth .field__control:has(.field__toggle) .field__input,
+  .account-security .field__control:has(.field__toggle) .field__input {
+    padding-right: 50px;
+  }
+
+  .auth-link,
+  .auth-check {
+    min-height: 44px;
+  }
+}
+
+.auth .field__input,
+.auth .auth-alert,
+.auth .auth-form__error,
+.account-security .field__input,
+.account-security .auth-alert,
+.account-security .auth-form__error {
+  scroll-margin-block: 96px 45vh;
+}
+
+.auth-card__body {
+  padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
 }
 
 .field__hint,
@@ -6558,6 +6819,38 @@ a.learning-path__card:hover {
   background: #0A0A0C;
 }
 
+/* The official YouTube player (IFrame API) replaces the placeholder with its own iframe. */
+.learning-video__youtube {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0A0A0C;
+}
+
+.learning-video__youtube iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.learning-video__fallback {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.learning-video__fallback:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .learning-video__embed-bar {
   display: flex;
   flex-wrap: wrap;
@@ -6831,6 +7124,12 @@ a.learning-path__card:hover {
   color: #0038D1;
   background: rgba(0, 56, 209, 0.08);
   border-color: rgba(0, 56, 209, 0.25);
+}
+
+.chip[data-role="MANAGER"] {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border-color: color-mix(in srgb, var(--success) 30%, transparent);
 }
 
 .users-status {

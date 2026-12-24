@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
+import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import { submitAnswer } from "../../services/practiceService";
 import type { Exercise, ExerciseGrade } from "../../types/Exercise";
 import CodeCompletionField from "../practice/CodeCompletionField";
@@ -26,6 +27,8 @@ export default function ReviewQuestion({
   const [answer, setAnswer] = useState(() => getInitialAnswer(exercise));
   const [grade, setGrade] = useState<ExerciseGrade | null>(null);
   const answered = grade !== null;
+  // A different order each time the question appears; the answer stays the original index.
+  const placed = useShuffledOptions(exercise.type === "multiple-choice" ? exercise.options : [], exercise.id);
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -52,7 +55,7 @@ export default function ReviewQuestion({
           {exercise.prompt}
         </p>
 
-        {exercise.type === "code-reading" && (
+        {(exercise.type === "code-reading" || (exercise.type === "multiple-choice" && exercise.code)) && (
           <pre className="exercise__code">
             <code>{exercise.code}</code>
           </pre>
@@ -64,9 +67,9 @@ export default function ReviewQuestion({
             aria-labelledby={`exercise-${exercise.id}-prompt`}
             disabled={answered}
           >
-            {exercise.options.map((option, optionIndex) => (
+            {placed.map(({ value: option, index: optionIndex }, position) => (
               <label
-                key={option}
+                key={optionIndex}
                 className={`exercise__option${answer === String(optionIndex) ? " exercise__option--selected" : ""}`}
               >
                 <input
@@ -76,6 +79,9 @@ export default function ReviewQuestion({
                   checked={answer === String(optionIndex)}
                   onChange={() => setAnswer(String(optionIndex))}
                 />
+                <span className="exercise__option-letter" aria-hidden="true">
+                  {String.fromCharCode(65 + position)}
+                </span>
                 <span>{option}</span>
               </label>
             ))}

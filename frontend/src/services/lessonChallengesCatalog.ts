@@ -1,3 +1,6 @@
+import extraChallenges from "../data/lessonChallengesExtra.json";
+import authoredExplanations from "../data/lessonChallengeExplanations.json";
+
 export interface LessonPrReviewChallenge {
   conceptId: string;
   prTitle: string;
@@ -6,6 +9,8 @@ export interface LessonPrReviewChallenge {
   options: string[];
   correctIndex: number;
   explanation: string;
+  // Why each parecer is right or wrong, in the order of `options` (shown after the answer).
+  optionExplanations?: string[];
 }
 
 const DEFAULT_PR_QUESTION =
@@ -528,8 +533,17 @@ conta.saldo = conta.saldo.subtract(new BigDecimal("5000.00"));`,
   },
 ];
 
+// Every lesson has its own challenge: the first ones written in this file, the others in src/data/lessonChallengesExtra.json
+// (a question is optional there and falls back to the default one). The explanations of each option of the first ones are
+// kept in src/data/lessonChallengeExplanations.json.
+const explanationsByConceptId: Record<string, string[]> = authoredExplanations;
+const extras: LessonPrReviewChallenge[] = (extraChallenges as Array<Omit<LessonPrReviewChallenge, "question"> & { question?: string }>).map((item) => ({
+  ...item,
+  question: item.question ?? DEFAULT_PR_QUESTION,
+}));
+
 const authoredByConceptId = new Map<string, LessonPrReviewChallenge>(
-  AUTHORED_PR_CHALLENGES.map((item) => [item.conceptId, item]),
+  [...AUTHORED_PR_CHALLENGES, ...extras].map((item) => [item.conceptId, { ...item, optionExplanations: item.optionExplanations ?? explanationsByConceptId[item.conceptId] }]),
 );
 
 function deterministicNumber(seed: string, min: number, max: number): number {

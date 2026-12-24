@@ -214,3 +214,16 @@ test("administrative endpoints answer HTTP 403 FORBIDDEN to a student or a moder
     rmSync(workdir, { recursive: true, force: true });
   }
 });
+
+// The data rules agree with the Roles page: only administrators change accounts and roles, administrators and managers
+// read the team's data, and the moderator is not mentioned as a privileged role anywhere.
+test("firestore.rules gives account management to administrators only and nothing privileged to the moderator", () => {
+  const rules = readFileSync(join(repoRoot, "frontend", "firestore.rules"), "utf8");
+  const body = (name) => new RegExp(`function ${name}\\(\\) \\{\\s*return ([^;]+);`).exec(rules)?.[1].trim();
+
+  assert.equal(body("isAdmin"), "roleIs('ADMIN')");
+  assert.equal(body("isLeader"), "roleIs('ADMIN') || roleIs('MANAGER')");
+  assert.ok(!rules.includes("roleIs('MODERATOR')"), "no rule grants anything to the moderator");
+  assert.ok(/allow update: if isAdmin\(\)\s*&& request\.auth\.uid != uid/.test(rules), "an administrator changes somebody else's account, never their own");
+  assert.ok(/allow delete: if false;/.test(rules), "accounts are never deleted");
+});

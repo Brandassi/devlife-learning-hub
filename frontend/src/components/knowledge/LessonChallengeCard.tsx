@@ -9,8 +9,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import type { FormEvent } from "react";
-import { notify } from "../../platform/notifications/notify";
-import { triggerLessonConfetti } from "../../services/celebrationService";
+import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import {
   getCodeChallengeForConcept,
   getConceptChallengeResult,
@@ -18,7 +17,6 @@ import {
   subscribeToChallengeResults,
 } from "../../services/exerciseService";
 import type { CodeChallengeOption } from "../../services/exerciseService";
-import { completeLesson, flushProgress } from "../../services/progressService";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 
@@ -69,6 +67,10 @@ export default function LessonChallengeCard({
     );
   });
 
+  // The pareceres come in a different order each time the challenge is opened or reanalysed (the stored answer is the option id).
+  const [round, setRound] = useState(0);
+  const placed = useShuffledOptions(challenge.options, `${challenge.id}:${round}`);
+
   const cleanCode = useMemo(
     () => challenge.codeSnippet.replace(/\r\n/g, "\n").trim(),
     [challenge.codeSnippet],
@@ -90,19 +92,14 @@ export default function LessonChallengeCard({
       return;
     }
 
+    // Getting the challenge right never finishes the lesson: the lesson is finished only by its own "Concluir aula" button.
     setValidatedOption(outcome.option);
-
-    if (outcome.option.isCorrect) {
-      completeLesson(conceptId);
-      flushProgress();
-      triggerLessonConfetti();
-      notify.lessonCompleted(conceptTitle);
-    }
   }
 
   function handleRetry() {
     setValidatedOption(null);
     setSelectedOptionId("");
+    setRound((value) => value + 1);
   }
 
   const isCorrect = validatedOption?.isCorrect === true;
@@ -182,7 +179,7 @@ export default function LessonChallengeCard({
           <p className="lesson-challenge__question">{challenge.question}</p>
 
           <div className="lesson-challenge__options" role="radiogroup" aria-label="Pareceres técnicos do Code Review">
-            {challenge.options.map((option, index) => {
+            {placed.map(({ value: option }, index) => {
               const isSelected = selectedOptionId === option.id;
               const optionLetter = String.fromCharCode(65 + index);
               const cleanText = option.text.replace(/^Parecer Técnico\s*#\d+\s*:?\s*/i, "").trim();
@@ -250,6 +247,11 @@ export default function LessonChallengeCard({
                 )}
               </div>
               <p className="lesson-challenge__feedback-text">{validatedOption.explanation}</p>
+              {isCorrect && (
+                <p className="lesson-challenge__feedback-note">
+                  Desafio resolvido. Para finalizar a aula, use o botão <strong>Concluir aula</strong>.
+                </p>
+              )}
             </div>
           )}
 

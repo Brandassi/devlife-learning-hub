@@ -1,0 +1,134 @@
+{
+  "introducao": [
+    "Errado: o javac não gera instruções assembly específicas de processador. Ele gera bytecode neutro, então a trava de arquitetura não faz sentido.",
+    "Correto: o .class é neutro de plataforma e a JVM de cada servidor o traduz (interpretação e JIT) para o hardware local. A verificação de os.arch só atrapalha a portabilidade.",
+    "Isso não tem relação com o problema: o main de uma aplicação Java retorna void, e o código de saída é definido com System.exit, se necessário.",
+    "Trocar System.getProperty por variáveis estáticas compiladas em C++ nem é possível em Java e não resolve o erro de design, que é a trava de arquitetura."
+  ],
+  "variaveis-e-sintaxe": [
+    "Correto: o double dentro do if cria uma nova variável local, que deixa de existir ao fim do bloco. O atributo continua com 15.0, e o método sempre retorna esse valor.",
+    "A variável declarada no bloco não sobrescreve o atributo; ela cria outra variável, que apenas esconde o atributo dentro do if.",
+    "Java usa boolean em condições, sim, e o problema do código não está nisso. Inteiros 0 e 1 não são aceitos como condição.",
+    "Marcar o método como abstract o deixaria sem corpo e não resolve nada. O erro está na declaração dentro do if; bastaria atribuir, sem declarar de novo o tipo."
+  ],
+  "tipos-primitivos": [
+    "Errado: 1 / 10 é divisão entre int e resulta em 0, então a taxa de desconto vira 0.0 e nenhum desconto é aplicado.",
+    "Correto: a divisão inteira zera a taxa (corrija com 1 / 10.0 ou 0.10), e o double não representa valores monetários com exatidão; use BigDecimal.",
+    "Um int é um primitivo e nunca é null, então não há NullPointerException nesse caso. Esse problema não existe no código.",
+    "O float tem menos precisão que o double, e não o dobro. Trocar o tipo pioraria o cálculo financeiro."
+  ],
+  "constantes-e-modificador-final": [
+    "Errado: escrever o nome em maiúsculas é só convenção e não protege nada. Sem o final, o campo continua podendo ser alterado.",
+    "Correto: sem final, qualquer classe pode alterar o campo estático. Declarar como static final impede a reatribuição, e um tipo imutável como BigDecimal evita erros de precisão.",
+    "Remover o static não coloca a constante no pool de strings e ainda a transforma em um atributo por objeto. O problema continua sendo a falta de final.",
+    "transient serve para excluir campos da serialização e não protege contra alterações. Trocar public por ele não resolve nada."
+  ],
+  "wrapper-classes-envolucros-de-tipos-primitivos": [
+    "Errado: com objetos Integer, == compara referências, e não valores. Só funciona por coincidência para valores pequenos, no cache.",
+    "Correto: fora do intervalo de -128 a 127, dois Integer iguais são objetos diferentes e == dá false. Use equals ou Objects.equals (que também trata null).",
+    "Converter para String e usar == continua comparando referências de objetos, o que é ainda pior do que o problema original.",
+    "O tamanho do heap não tem relação com o operador ==. Aumentá-lo não muda o fato de que ele compara referências."
+  ],
+  "operadores-matematicos": [
+    "Declarar a variável como long não basta: a multiplicação de literais int é feita em 32 bits antes da atribuição, e o overflow já aconteceu.",
+    "Correto: 45 * 24 * 60 * 60 * 1000 é calculado em int e estoura o limite de cerca de 2,14 bilhões. Usar 45L promove a conta toda para long.",
+    "O operador ^ em Java é o OU exclusivo bit a bit, e não exponenciação. Trocá-lo mudaria o resultado de forma errada.",
+    "Reduzir agoraMillis para short perderia dados (um timestamp não cabe em short) e não corrige o overflow da multiplicação."
+  ],
+  "autoboxing": [
+    "Errado: o unboxing nunca transforma null em 0. Ele chama intValue() na referência, e chamar método em null lança NullPointerException.",
+    "Correto: get() devolve null para clientes novos e o unboxing quebra a requisição. getOrDefault(clienteId, 0) devolve 0 quando a chave não existe.",
+    "Errado: Map<String, Integer> é perfeitamente válido. Coleções só aceitam tipos de referência, e é por isso que se usa Integer em vez de int.",
+    "Errado: não há ClassCastException em somar int com literal. O problema real está no unboxing de um valor que pode ser null."
+  ],
+  "orientacao-a-objetos-oo": [
+    "Errado: atributos públicos não melhoram o encapsulamento, eles o eliminam. Qualquer classe altera o saldo sem validação.",
+    "Correto: com atributos private e métodos como debitar() e creditar(), as regras de saldo ficam na própria entidade.",
+    "Errado: synchronized na classe não é permitido nessa posição e trata de concorrência, e não de proteger o estado.",
+    "Errado: transformar campos em variáveis estáticas faria todas as contas compartilharem os mesmos dados, o que é bem pior."
+  ],
+  "metodos-get-e-set-encapsulamento": [
+    "Errado: final impede apenas reatribuir a referência da lista, e não alterar o conteúdo dela. Qualquer chamador ainda pode usar clear().",
+    "Correto: o getter devolve a própria lista interna e permite clear(). Retornar uma visão imutável ou uma cópia protege o histórico.",
+    "Errado: remover final não impede ninguém de adicionar elementos e ainda permite trocar a referência da lista.",
+    "Errado: retornar ArrayList expõe um tipo concreto e continua entregando a lista interna, que o chamador pode alterar."
+  ],
+  "polimorfismo-sobrescrita-de-metodos": [
+    "A classe cumpre o contrato do equals, mas não o do hashCode. Em HashMap e HashSet, a busca depende do hashCode, então esse código falha.",
+    "Correto: objetos iguais por equals() devem ter o mesmo hashCode(). Sem sobrescrever hashCode(), duas chaves com o mesmo SKU caem em buckets diferentes.",
+    "Mudar o parâmetro para ChaveProduto criaria uma sobrecarga, e não uma sobrescrita; o @Override passaria a dar erro de compilação. O parâmetro deve ser Object.",
+    "equals(Object) é herdado de Object, então @Override é correto e compila. A anotação é inclusive recomendada nesse caso."
+  ],
+  "exception-try-catch-e-finally": [
+    "Incorreto: se readLine() lançar IOException, ou se o arquivo estiver vazio e o throw ocorrer, a linha reader.close() é pulada e o arquivo continua aberto.",
+    "Correto: try-with-resources fecha o BufferedReader automaticamente em qualquer saída do bloco, inclusive com exceção, como em `try (BufferedReader reader = Files.newBufferedReader(arquivo)) { ... }`.",
+    "System.exit(1) derrubaria a JVM inteira do job e não é uma forma de liberar o arquivo; o recurso deve ser fechado pelo próprio código.",
+    "throws IOException só declara que o método repassa a exceção; removê-la não fecha nada (e o código nem compilaria sem tratar a IOException)."
+  ],
+  "exception-multi-catch-stacktrace-e-throws": [
+    "Incorreto: um catch vazio não é resiliência, é omissão da falha; além de esconder o erro do usuário, nada é registrado nos logs.",
+    "Correto: engolir a Exception esconde falhas de rede, timeout e serialização, sem stacktrace nem rastro, e torna os incidentes quase impossíveis de diagnosticar.",
+    "Throwable é mais amplo que Exception, inclui até Error (como OutOfMemoryError), e o bloco vazio continua escondendo a falha.",
+    "e.getMessage() só lê o texto da exceção; sem registrar em log nem propagar uma exceção de domínio, a falha continua invisível."
+  ],
+  "exception-hierarquia-das-classes": [
+    "Incorreto: OutOfMemoryError é um Error; tentar reprocessar o lote em memória sem memória tende a falhar de novo e piorar o colapso.",
+    "Correto: Error indica estado irrecuperável da JVM; trate apenas subtipos específicos de Exception para retentativas de negócio.",
+    "Error é não verificado: o compilador não exige throws nem try/catch para ele.",
+    "RuntimeException herda de Exception, não de Error; Throwable é a raiz que reúne os dois ramos."
+  ],
+  "stringbuffer-e-stringbuilder": [
+    "Incorreto: String é imutável, e não mutável; por isso o + em um laço copia o conteúdo acumulado a cada iteração, com custo quadrático.",
+    "Correto: StringBuilder mantém um único buffer mutável e evita milhares de Strings intermediárias, aliviando o Garbage Collector.",
+    "Character[] não é solução: usa ainda mais memória e não resolve o custo de reconstruir o texto a cada iteração.",
+    "System.gc() não corrige o padrão e pode piorar a latência; o problema é criar objetos desnecessários no laço."
+  ],
+  "collection-introducao": [
+    "Esse laço não é seguro para remoção. Os iteradores padrão são fail-fast: remover da lista dentro do for-each gera ConcurrentModificationException.",
+    "Correto: remover direto no for-each desincroniza o contador de modificações e lança ConcurrentModificationException. removeIf ou Iterator.remove() resolvem.",
+    "Trocar a implementação não resolve: a LinkedList também tem iterador fail-fast e lançaria a mesma exceção com esse laço.",
+    "O clear() remove todos os elementos da lista, e não apenas o item atual. Isso apagaria pedidos válidos e não corrigiria a iteração."
+  ],
+  "collection-set": [
+    "O HashSet não compara atributos por reflexão. Ele usa equals e hashCode da classe, e sem eles vale a identidade do objeto.",
+    "Correto: sem equals e hashCode, cada objeto é distinto para o HashSet, e clientes repetidos permanecem. Implementá-los (ou usar record) resolve.",
+    "O ArrayList aceita duplicatas, então não garante unicidade. Seria uma troca para pior, que ainda deixaria os repetidos.",
+    "Serializable serve para serialização de objetos e não tem relação com a comparação feita pelo HashSet."
+  ],
+  "collection-map": [
+    "O HashMap não recalcula nada sozinho quando um setter é chamado: o bucket da chave é definido no momento do put e não é reavaliado depois.",
+    "Correto: alterar um atributo usado em hashCode()/equals() depois do put muda o hash, mas a entrada continua no bucket antigo. O get() procura no bucket novo e não encontra a chave, deixando o registro órfão.",
+    "O put guarda a referência à chave, não uma cópia. Por isso a mutação posterior do objeto afeta a chave que está dentro do mapa.",
+    "O HashMap depende de hashCode() e equals() para localizar as chaves. Esse é justamente o motivo pelo qual chaves mutáveis são perigosas."
+  ],
+  "threads-start-sleep-e-ciclo-de-vida": [
+    "run() não inicia nada em paralelo: ele roda a tarefa na própria thread que o chamou. A criação da nova linha de execução só acontece com start().",
+    "Correto: worker.run() executa a tarefa de forma síncrona na thread chamadora, bloqueando a requisição. A correção é chamar worker.start().",
+    "Thread.sleep(0) apenas pausa a thread atual por um instante e não inicia worker. Só start() inicia a nova thread.",
+    "Uma Thread só pode ser iniciada uma vez, e o paralelismo vem de start(). Chamar run() duas vezes executaria a tarefa duas vezes na mesma thread."
+  ],
+  "threads-synchronized": [
+    "O ++ não é atômico: ele lê, soma e grava em passos separados. Duas threads podem ler o mesmo valor e perder um incremento.",
+    "Correto: totalRequisicoes++ envolve leitura, incremento e escrita sem proteção, o que causa condição de corrida. AtomicInteger.incrementAndGet() ou synchronized resolvem.",
+    "volatile garante visibilidade da variável entre threads, mas não torna o ++ atômico. A perda de incrementos continua.",
+    "Integer é um objeto imutável: o ++ cria um novo valor por autoboxing, e continua sendo uma sequência de passos sem atomicidade."
+  ],
+  "jdbc-select-driver-connection-statement-e-resultset": [
+    "Concatenar texto não é mais rápido nem seguro: abre espaço para SQL Injection, e PreparedStatement permite reaproveitar o plano de execução.",
+    "Correto: PreparedStatement com ? trata o valor como dado, não como SQL, e try-with-resources fecha os recursos.",
+    "trim só remove espaços nas pontas; um valor como ' OR '1'='1 continua alterando o SQL.",
+    "Fechar só a Connection no fim da aplicação deixa Statement e ResultSet abertos e esgota recursos; devem ser fechados após o uso."
+  ],
+  "jdbc-insert-batch-add-e-executebatch": [
+    "Criar um PreparedStatement a cada volta repete a preparação do SQL e uma ida ao banco por registro, o que é o oposto de eficiência.",
+    "Correto: preparar uma vez, usar addBatch() em cada item e enviar com executeBatch() em janelas reduz 10.000 round-trips a poucos envios.",
+    "executeQuery() serve para SELECT e lança exceção em INSERT; trocar o método não resolve o excesso de idas ao banco.",
+    "Abrir uma Connection por registro é ainda pior: conexões são caras e o problema de uma viagem por linha continua."
+  ],
+  "jdbc-transacao-commit-rollback": [
+    "O JDBC não faz rollback sozinho nesse cenário: a transação continua aberta até alguém chamar rollback() ou fechar a conexão.",
+    "Correto: o catch com rollback() desfaz o débito, e o finally restaura o autocommit antes de a conexão voltar ao pool.",
+    "Reativar o autocommit antes das queries faz cada comando ser confirmado sozinho e elimina a atomicidade da transferência.",
+    "Sem commit() as alterações nunca são confirmadas pelo código: remover a chamada não torna a transação segura."
+  ]
+}

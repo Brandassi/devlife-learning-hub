@@ -67,7 +67,8 @@ The server separates users; the browser's storage is one place per origin and th
 - the browser records whose learning data its keys hold (`devlife.owner.v1`);
 - when someone else signs in, the previous owner's keys are **moved** (copied first, then removed) to `devlife.stash.<user>.<key>`, and the new user's own are moved back; nothing is deleted;
 - data that predates this (no owner) belongs to the bootstrap administrator, as in the migration: he keeps it in place, anybody else starts clean and it waits for him in the `legacy` stash;
-- another tab signing somebody else in reloads this tab (`storage` event).
+- another tab signing somebody else in reloads this tab (`storage` event);
+- **at sign-out** (and when a session expires or the account is disabled) `setAsideLocalData()` moves the signed-in person's keys to their stash right away and marks the browser "set aside" (`devlife.owner.v1 = __set-aside__`), so while nobody is signed in the active keys hold no learning data. The tab's own `sessionStorage` (guided session, roadmap) is dropped. The same person finds their data again at their next sign-in.
 
 Shared on purpose: the auth token, the device registry, flash messages and the graph layout cache.
 

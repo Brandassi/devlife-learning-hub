@@ -3,24 +3,22 @@ import StatTile from "../../components/platform/StatTile";
 import Card from "../../components/ui/Card";
 import { useServerQuery } from "../../hooks/useServerQuery";
 import { describeApiError } from "../../platform/auth/authClient";
-import { getPlatformAnalytics, getPlatformSummary, getServerDevices } from "../../platform/auth/platformService";
+import { getPlatformAnalytics, getPlatformSummary } from "../../platform/auth/platformService";
 
 const TABLE_LABELS: Record<string, string> = {
   progress: "Progresso das aulas",
-  timeline_events: "Linha do tempo",
-  exercise_attempts: "Exercícios",
-  review_schedule: "Revisões agendadas",
-  review_history: "Histórico de revisões",
-  mastery: "Maestria",
+  timeline: "Linha do tempo",
+  practice: "Exercícios",
+  reviews: "Revisões",
   notes: "Anotações",
+  events: "Eventos de aprendizado",
 };
 
-// What the whole platform has produced, read from MySQL: the global timeline,
-// the volume of learning data and the figures of the platform itself.
+// What the whole platform has produced, counted from Cloud Firestore: the global timeline, the volume of learning
+// data and the figures of the platform itself.
 export default function PlatformAnalytics() {
   const { data, error } = useServerQuery(getPlatformAnalytics);
   const { data: summary } = useServerQuery(getPlatformSummary);
-  const { data: devices } = useServerQuery(getServerDevices);
 
   // The days of the last two weeks that have events, with how many lessons were
   // started and completed on each.
@@ -57,8 +55,7 @@ export default function PlatformAnalytics() {
 
       <dl className="sync-tiles" aria-label="Métricas da plataforma">
         <StatTile label="Usuários" value={summary?.users.total ?? "—"} hint={summary ? `${summary.users.disabled} desativados` : undefined} />
-        <StatTile label="Sessões abertas" value={summary?.activeSessions ?? "—"} />
-        <StatTile label="Dispositivos ativos" value={summary?.activeDevices ?? "—"} hint={devices ? `${devices.length} sessões recentes` : undefined} />
+        <StatTile label="Colaboradores" value={summary?.users.students ?? "—"} />
         <StatTile label="Aulas concluídas" value={data?.completedConcepts ?? "—"} />
       </dl>
 
@@ -89,7 +86,7 @@ export default function PlatformAnalytics() {
         </Card>
 
         <Card>
-          <h3 className="card-title">Dados de aprendizado no MySQL</h3>
+          <h3 className="card-title">Dados de aprendizado no Firebase</h3>
 
           {data && (
             <table className="roles-table pa-rows">

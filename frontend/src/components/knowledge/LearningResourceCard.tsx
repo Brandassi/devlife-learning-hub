@@ -12,11 +12,12 @@ import {
 } from "../../services/progressService";
 import { useLearningFocus } from "../../hooks/useLearningFocus";
 import { useVideoProgress } from "../../hooks/useVideoProgress";
-import { getVideoUrl, isYouTubeEmbedUrl } from "../../services/videoService";
+import { getLessonVideo, getVideoUrl, isYouTubeEmbedUrl } from "../../services/videoService";
 import type { CourseResource } from "../../types/Resource";
 import Button from "../ui/Button";
 import Card from "../ui/Card";
 import { StudySummary, TopicsCovered } from "./ConceptStudyBlocks";
+import YouTubeLesson from "./YouTubeLesson";
 
 interface LearningResourceCardProps {
   conceptId: string;
@@ -155,6 +156,9 @@ export default function LearningResourceCard({
   title,
   showDetails = true,
 }: LearningResourceCardProps) {
+  const lesson = getLessonVideo(conceptId);
+  const videoTitle = resource ? `${resource.videoTitle} · Aula ${resource.lessonNumber}` : title;
+
   return (
     <Card>
       <div className="learning-resource__header">
@@ -170,14 +174,11 @@ export default function LearningResourceCard({
         {resource?.duration && <span className="chip">{resource.duration}</span>}
       </div>
 
-      <LocalVideo
-        conceptId={conceptId}
-        title={
-          resource
-            ? `${resource.videoTitle} · Aula ${resource.lessonNumber}`
-            : title
-        }
-      />
+      {lesson?.kind === "youtube" ? (
+        <YouTubeLesson key={conceptId} conceptId={conceptId} title={videoTitle} videoId={lesson.videoId} />
+      ) : (
+        <LocalVideo conceptId={conceptId} title={videoTitle} />
+      )}
 
       {showDetails && resource && (
         <>

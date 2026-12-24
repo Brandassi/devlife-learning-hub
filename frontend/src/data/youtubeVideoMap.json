@@ -1,0 +1,582 @@
+{
+  "introducao": {
+    "aula": "001",
+    "titulo": "Introdução",
+    "videoId": "NZDzuve7kho"
+  },
+  "hardware-e-software": {
+    "aula": "002",
+    "titulo": "Hardware e Software",
+    "videoId": "Wh-riS0Ysik"
+  },
+  "instalacao-e-configuracao": {
+    "aula": "003",
+    "titulo": "Instalação e Configuração",
+    "videoId": "fpHnOaHI5yo"
+  },
+  "hello-world": {
+    "aula": "004",
+    "titulo": "Hello World",
+    "videoId": "VZN92ksvQM0"
+  },
+  "fundamentos-java": {
+    "aula": "005",
+    "titulo": "Fundamentos Java",
+    "videoId": "fIXESGCiJb0"
+  },
+  "variaveis-e-sintaxe": {
+    "aula": "006",
+    "titulo": "Variáveis e Sintaxe",
+    "videoId": "jLbnH968gtk"
+  },
+  "tipos-primitivos": {
+    "aula": "007",
+    "titulo": "Tipos Primitivos",
+    "videoId": "1v0heZtQnlI"
+  },
+  "introducao-ao-garbage-collector": {
+    "aula": "008",
+    "titulo": "Introdução ao Garbage Collector",
+    "videoId": "oBA4f4tti00"
+  },
+  "constantes-e-modificador-final": {
+    "aula": "009",
+    "titulo": "Constantes e Modificador final",
+    "videoId": "IwLR8kDLXT0"
+  },
+  "wrapper-classes-envolucros-de-tipos-primitivos": {
+    "aula": "010",
+    "titulo": "Wrapper Classes Envólucros de Tipos Primitivos",
+    "videoId": "Pf9psuQ0S7I"
+  },
+  "entrada-de-dados-com-scanner": {
+    "aula": "011",
+    "titulo": "Entrada de Dados com Scanner",
+    "videoId": "l7Ss2Cs6gmk"
+  },
+  "entrada-grafica-de-dados-com-joptionpane": {
+    "aula": "012",
+    "titulo": "Entrada Gráfica de Dados com JOptionPane",
+    "videoId": "Bm-w-UkQ074"
+  },
+  "operadores": {
+    "aula": "013",
+    "titulo": "Operadores",
+    "videoId": "1chFYRNRl7I"
+  },
+  "operadores-matematicos": {
+    "aula": "014",
+    "titulo": "Operadores Matemáticos",
+    "videoId": "TtvzUnMDfvc"
+  },
+  "operadores-de-comparacao": {
+    "aula": "015",
+    "titulo": "Operadores de Comparação",
+    "videoId": "FpXO3XicccE"
+  },
+  "operadores-logicos": {
+    "aula": "016",
+    "titulo": "Operadores Lógicos",
+    "videoId": "CgtskFPE-RA"
+  },
+  "operadores-de-atribuicao": {
+    "aula": "017",
+    "titulo": "Operadores de Atribuição",
+    "videoId": "EiWgZeVGrl0"
+  },
+  "operadores-especiais": {
+    "aula": "018",
+    "titulo": "Operadores Especiais",
+    "videoId": "nha35o5f21k"
+  },
+  "desafio-do-calculo-do-imc": {
+    "aula": "019",
+    "titulo": "Desafio do Cálculo do IMC",
+    "videoId": "QTsiI74tyAA"
+  },
+  "array": {
+    "aula": "020",
+    "titulo": "Array",
+    "videoId": "XRMQR0H8NJU"
+  },
+  "array-multidimensional": {
+    "aula": "021",
+    "titulo": "Array Multidimensional",
+    "videoId": "5pDhFwAamRw"
+  },
+  "arraylist": {
+    "aula": "022",
+    "titulo": "ArrayList",
+    "videoId": "BIABO7YFMX0"
+  },
+  "if-else": {
+    "aula": "023",
+    "titulo": "if else",
+    "videoId": "E4JZ8leWhkA"
+  },
+  "switch": {
+    "aula": "024",
+    "titulo": "switch",
+    "videoId": "NnsGEY2cnQ8"
+  },
+  "desafio-dos-dados": {
+    "aula": "025",
+    "titulo": "Desafio dos Dados",
+    "videoId": "0HqzZwe7no0"
+  },
+  "for": {
+    "aula": "026",
+    "titulo": "for",
+    "videoId": "fGXNBqP3RnM"
+  },
+  "foreach": {
+    "aula": "027",
+    "titulo": "foreach",
+    "videoId": "jMV0yzy83-I"
+  },
+  "while-do-while": {
+    "aula": "028",
+    "titulo": "while, do while",
+    "videoId": "XfIXOm-5BXg"
+  },
+  "fibonacci": {
+    "aula": "029",
+    "titulo": "Fibonacci",
+    "videoId": "HAqbeN24GSk"
+  },
+  "label-break-e-continue": {
+    "aula": "030",
+    "titulo": "Label, Break e Continue",
+    "videoId": "tQgsGyfTgwU"
+  },
+  "autoboxing": {
+    "aula": "031",
+    "titulo": "AutoBoxing",
+    "videoId": "xnR1FQsrRD0"
+  },
+  "ide-eclipse-instalacao": {
+    "aula": "032",
+    "titulo": "IDE Eclipse - Instalação",
+    "videoId": "ck7G-pU6CA0"
+  },
+  "ide-eclipse-atalhos": {
+    "aula": "033",
+    "titulo": "IDE Eclipse, Atalhos",
+    "videoId": "FfNoDkGHJPU"
+  },
+  "orientacao-a-objetos-oo": {
+    "aula": "034",
+    "titulo": "Orientação a Objetos OO",
+    "videoId": "wEviLDZMN3U"
+  },
+  "pacotes-package": {
+    "aula": "035",
+    "titulo": "Pacotes package",
+    "videoId": "sBqPbuHArv0"
+  },
+  "metodos-com-parametros": {
+    "aula": "036",
+    "titulo": "Métodos com Parâmetros",
+    "videoId": "B9dUNclaUsg"
+  },
+  "metodos-com-retorno": {
+    "aula": "037",
+    "titulo": "Métodos com Retorno",
+    "videoId": "KTmUqAZi04c"
+  },
+  "desafio-raiz-quadra-com-equacao-pell": {
+    "aula": "038",
+    "titulo": "Desafio Raiz Quadra com Equação Pell",
+    "videoId": "5BuT460Ney8"
+  },
+  "modificadores-de-acesso": {
+    "aula": "039",
+    "titulo": "Modificadores de Acesso",
+    "videoId": "f2uezIN4-KM"
+  },
+  "metodos-get-e-set-encapsulamento": {
+    "aula": "040",
+    "titulo": "Métodos get e set Encapsulamento",
+    "videoId": "pgLes_DA5_c"
+  },
+  "variaveis-e-metodos-estaticos": {
+    "aula": "041",
+    "titulo": "Variáveis e Métodos Estáticos",
+    "videoId": "Gu7srrrVDxI"
+  },
+  "varargs-argumentos-variaveis": {
+    "aula": "042",
+    "titulo": "VarArgs Argumentos Variáveis",
+    "videoId": "gIKQ-ocxyLM"
+  },
+  "metodos-sobrecarregados": {
+    "aula": "043",
+    "titulo": "Métodos Sobrecarregados",
+    "videoId": "XYNwMRZGvBg"
+  },
+  "construtores": {
+    "aula": "044",
+    "titulo": "Construtores",
+    "videoId": "fhlrIrz_b2s"
+  },
+  "relacionamento-tem-um-composicao": {
+    "aula": "045",
+    "titulo": "Relacionamento tem um, Composição",
+    "videoId": "nbrK-UUwM34"
+  },
+  "enumeracao-enum-constantes-java": {
+    "aula": "046",
+    "titulo": "Enumeração enum Constantes Java",
+    "videoId": "YVW9h6jEUb4"
+  },
+  "heranca-extends": {
+    "aula": "047",
+    "titulo": "Herança extends",
+    "videoId": "F1DaEM056H0"
+  },
+  "heranca-e-construtor-super": {
+    "aula": "048",
+    "titulo": "Heranca e Construtor super",
+    "videoId": "NBsX_mDwX7c"
+  },
+  "polimorfismo-sobrescrita-de-metodos": {
+    "aula": "049",
+    "titulo": "Polimorfismo, Sobrescrita de Métodos",
+    "videoId": "PKTHY61u2oE"
+  },
+  "polimorfismo-classes-abstract": {
+    "aula": "050",
+    "titulo": "Polimorfismo, Classes abstract",
+    "videoId": "egpR68ILGjs"
+  },
+  "polimorfismo-classes-final": {
+    "aula": "051",
+    "titulo": "Polimorfismo, Classes final",
+    "videoId": "ZYwHE6j2US4"
+  },
+  "polimorfismo-interfaces": {
+    "aula": "052",
+    "titulo": "Polimorfismo, Interfaces",
+    "videoId": "MVphKZUTtaE"
+  },
+  "exception-try-catch-e-finally": {
+    "aula": "053",
+    "titulo": "Exception, try, catch e finally",
+    "videoId": "p8I3hlVx-xk"
+  },
+  "exception-multi-catch-stacktrace-e-throws": {
+    "aula": "054",
+    "titulo": "Exception, multi catch, stacktrace e throws",
+    "videoId": "arLtOZDQ1vo"
+  },
+  "exception-hierarquia-das-classes": {
+    "aula": "055",
+    "titulo": "Exception, Hierarquia das Classes",
+    "videoId": "2pOIq4mFyvY"
+  },
+  "assertion": {
+    "aula": "056",
+    "titulo": "Assertion",
+    "videoId": "_dajlfjHt_0"
+  },
+  "debug-no-eclipse": {
+    "aula": "057",
+    "titulo": "Debug no Eclipse",
+    "videoId": "w7isNIFyCiQ"
+  },
+  "string-principais-operacoes": {
+    "aula": "058",
+    "titulo": "String, Principais Operações",
+    "videoId": "E9G3XIrBlGw"
+  },
+  "string-split-tokens-e-delimitadores": {
+    "aula": "059",
+    "titulo": "String, split, Tokens e Delimitadores",
+    "videoId": "MHmPwLbSFUg"
+  },
+  "stringbuffer-e-stringbuilder": {
+    "aula": "060",
+    "titulo": "Stringbuffer e Stringbuilder",
+    "videoId": "fzmP7UjvLTY"
+  },
+  "regular-expression-regex-expressao-regular": {
+    "aula": "061",
+    "titulo": "Regular Expression regex Expressão Regular",
+    "videoId": "YPRbQG0GBME"
+  },
+  "i-o-path-leitura-e-escrita": {
+    "aula": "062",
+    "titulo": "I O, Path, Leitura e Escrita",
+    "videoId": "paC7KirCssM"
+  },
+  "i-o-hierarquia-buffer-try-closable-interface": {
+    "aula": "063",
+    "titulo": "I O, Hierarquia, Buffer, try, Closable Interface",
+    "videoId": "jp41HeuraGs"
+  },
+  "desafio-i-o-armazenar-contas-em-arquivo-sequencial": {
+    "aula": "064",
+    "titulo": "Desafio I O Armazenar Contas em Arquivo Sequencial",
+    "videoId": "4cRBP90rwNM"
+  },
+  "i-o-check-delete-create-copy-e-move": {
+    "aula": "065",
+    "titulo": "I O, Check, Delete, Create, Copy e Move",
+    "videoId": "OawvoSfO_fw"
+  },
+  "i-o-directory-e-filesystem": {
+    "aula": "066",
+    "titulo": "I O, Directory e Filesystem",
+    "videoId": "C65DVcSdwDc"
+  },
+  "serializacao-transient": {
+    "aula": "067",
+    "titulo": "Serialização, transient",
+    "videoId": "fZ_uoL-eCbg"
+  },
+  "serializacao-de-contas": {
+    "aula": "068",
+    "titulo": "Serialização de Contas",
+    "videoId": "ocuv6us0XKo"
+  },
+  "date-calendar-get-set-clear-add-e-roll": {
+    "aula": "069",
+    "titulo": "Date, Calendar, get, set, clear, add e roll",
+    "videoId": "5r3xI6jVxZo"
+  },
+  "date-formatacao-dateformat-format-e-parse": {
+    "aula": "070",
+    "titulo": "Date, Formatação, DateFormat, format e parse",
+    "videoId": "lOKJteBXxXU"
+  },
+  "date-internacionalizacao-locale": {
+    "aula": "071",
+    "titulo": "Date, Internacionalização, Locale",
+    "videoId": "1iN7kJY7ud0"
+  },
+  "numberformat-parse-internacionalizacao": {
+    "aula": "072",
+    "titulo": "NumberFormat, parse, Internacionalização",
+    "videoId": "42oh-kn6wTY"
+  },
+  "math": {
+    "aula": "073",
+    "titulo": "Math",
+    "videoId": "fzlg4zv_xgI"
+  },
+  "gui-introducao-jframe": {
+    "aula": "074",
+    "titulo": "GUI, Introdução JFrame",
+    "videoId": "3kDG3nCiUTc"
+  },
+  "gui-borderlayout-e-flowlayout": {
+    "aula": "075",
+    "titulo": "GUI, BorderLayout e FlowLayout",
+    "videoId": "w7-l62qilFU"
+  },
+  "gui-gridlayout-e-composicao": {
+    "aula": "076",
+    "titulo": "GUI, GridLayout e Composição",
+    "videoId": "cJzC4fQKE_E"
+  },
+  "gui-eventos-e-listeners": {
+    "aula": "077",
+    "titulo": "GUI, Eventos e Listeners",
+    "videoId": "VaYsYIkZbMc"
+  },
+  "gui-jlabel-e-imageicon": {
+    "aula": "078",
+    "titulo": "GUI, Jlabel e ImageIcon",
+    "videoId": "uydMUmvS5Ec"
+  },
+  "gui-jtextfield-jpasswordfield-e-innerclass": {
+    "aula": "079",
+    "titulo": "GUI, JTextField, JPasswordField e InnerClass",
+    "videoId": "KlBXAjcqHhU"
+  },
+  "desafio-calculadora": {
+    "aula": "080",
+    "titulo": "Desafio Calculadora",
+    "videoId": "n6rmBP6W7RA"
+  },
+  "gui-jcheckbox-e-itemlistener": {
+    "aula": "081",
+    "titulo": "GUI, JCheckBox e ItemListener",
+    "videoId": "oligdMafyL8"
+  },
+  "gui-jcombobox-e-album-de-fotos": {
+    "aula": "082",
+    "titulo": "GUI, JComboBox e Álbum de Fotos",
+    "videoId": "-mYat1918us"
+  },
+  "gui-jtextarea-e-jfilechooser": {
+    "aula": "083",
+    "titulo": "GUI, JTextArea e JFilechooser",
+    "videoId": "vYriXDJpUJ8"
+  },
+  "gui-plugin-windowbuilder-pro-gui-designer": {
+    "aula": "084",
+    "titulo": "GUI, Plugin WindowBuilder Pro GUI Designer",
+    "videoId": "wbVrN7foRow"
+  },
+  "gui-conversor-de-fahrenheit-para-celsius": {
+    "aula": "085",
+    "titulo": "GUI, Conversor de Fahrenheit para Celsius",
+    "videoId": "-6XRjFr3Wh0"
+  },
+  "collection-introducao": {
+    "aula": "086",
+    "titulo": "Collection Introdução",
+    "videoId": "U68S9rdJpPs"
+  },
+  "collection-list": {
+    "aula": "087",
+    "titulo": "Collection List",
+    "videoId": "6Ugp4Flj76M"
+  },
+  "collection-utilitario-collections": {
+    "aula": "088",
+    "titulo": "Collection Utilitário Collections",
+    "videoId": "phOclcf_iII"
+  },
+  "collection-set": {
+    "aula": "089",
+    "titulo": "Collection Set",
+    "videoId": "ZHU5vNSUUEc"
+  },
+  "collection-queue": {
+    "aula": "090",
+    "titulo": "Collection Queue",
+    "videoId": "rLOGuUqAp7Q"
+  },
+  "collection-map": {
+    "aula": "091",
+    "titulo": "Collection Map",
+    "videoId": "vjMQpH_FnNg"
+  },
+  "genericos": {
+    "aula": "092",
+    "titulo": "Genéricos",
+    "videoId": "bE7HZk1wznU"
+  },
+  "threads-start-sleep-e-ciclo-de-vida": {
+    "aula": "093",
+    "titulo": "Threads, start, sleep e Ciclo de Vida",
+    "videoId": "qHrhnMmGcAw"
+  },
+  "threads-runnable": {
+    "aula": "094",
+    "titulo": "Threads, runnable",
+    "videoId": "945g7NSHUi4"
+  },
+  "threads-synchronized": {
+    "aula": "095",
+    "titulo": "Threads, synchronized",
+    "videoId": "ArpL9gV92sg"
+  },
+  "threads-wait-e-notifyall": {
+    "aula": "096",
+    "titulo": "Threads, wait e notifyAll",
+    "videoId": "Fll5kygG9oM"
+  },
+  "garbage-collector": {
+    "aula": "097",
+    "titulo": "Garbage Collector",
+    "videoId": "J1N-rwz64VE"
+  },
+  "classes-aninhadas-e-anonimas": {
+    "aula": "098",
+    "titulo": "Classes Aninhadas e Anônimas",
+    "videoId": "Ky1iz-td7gs"
+  },
+  "recursividade": {
+    "aula": "099",
+    "titulo": "Recursividade",
+    "videoId": "7AFuBD5KyF4"
+  },
+  "organizacao-do-projeto-src-bin": {
+    "aula": "100",
+    "titulo": "Organização do Projeto, src, bin",
+    "videoId": "5cC_ZmaTlwY"
+  },
+  "documentacao-javadoc-e-marcas": {
+    "aula": "101",
+    "titulo": "Documentação, javadoc e marcas",
+    "videoId": "gimYulkELhM"
+  },
+  "annotations": {
+    "aula": "102",
+    "titulo": "Annotations",
+    "videoId": "fpT2jlhmj7A"
+  },
+  "reflection": {
+    "aula": "103",
+    "titulo": "Reflection",
+    "videoId": "R-EAiluxmd8"
+  },
+  "socket-e-socketserver": {
+    "aula": "104",
+    "titulo": "Socket e SocketServer",
+    "videoId": "ETfgVXk4mI8"
+  },
+  "socket-chat-i": {
+    "aula": "105",
+    "titulo": "Socket, Chat I",
+    "videoId": "xyM3RUf4b1g"
+  },
+  "socket-chat-ii": {
+    "aula": "106",
+    "titulo": "Socket Chat II",
+    "videoId": "K49l5nY6wps"
+  },
+  "jar-classpath-e-versao": {
+    "aula": "107",
+    "titulo": "jar, classpath e versão",
+    "videoId": "BPO7AdeWizY"
+  },
+  "system-runtime-properties-e-console": {
+    "aula": "108",
+    "titulo": "System, Runtime, Properties e Console",
+    "videoId": "y3opGAc9wWw"
+  },
+  "jdbc-banco-sgbd-tabela-sql-instalacao-do-oracle": {
+    "aula": "109",
+    "titulo": "JDBC Banco, SGBD, Tabela, SQL, Instalação do oracle",
+    "videoId": "bZuESo2XedY"
+  },
+  "jdbc-select-driver-connection-statement-e-resultset": {
+    "aula": "110",
+    "titulo": "JDBC Select, Driver, Connection, Statement e Resultset",
+    "videoId": "fY0aQDzNbdc"
+  },
+  "jdbc-insert-batch-add-e-executebatch": {
+    "aula": "111",
+    "titulo": "JDBC Insert, Batch, add e executeBatch",
+    "videoId": "n0daKRVs5OA"
+  },
+  "jdbc-crud-create-read-update-e-delete": {
+    "aula": "112",
+    "titulo": "JDBC CRUD, Create, Read, Update e Delete",
+    "videoId": "Il6UbL_OaLc"
+  },
+  "jdbc-transacao-commit-rollback": {
+    "aula": "113",
+    "titulo": "JDBC Transação, Commit, Rollback",
+    "videoId": "eZBCl0i0KfE"
+  },
+  "teste-unitario-com-junit": {
+    "aula": "114",
+    "titulo": "Teste Unitário com JUnit",
+    "videoId": "MF2_IbbG2gA"
+  },
+  "testsuite-com-junit": {
+    "aula": "115",
+    "titulo": "TestSuite com JUnit",
+    "videoId": "8Yy3Eajv638"
+  },
+  "conclusao": {
+    "aula": "116",
+    "titulo": "Conclusão",
+    "videoId": "j7V2JfNfZTs"
+  }
+}

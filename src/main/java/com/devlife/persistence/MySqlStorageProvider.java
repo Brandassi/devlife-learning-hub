@@ -16,7 +16,6 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -632,10 +631,7 @@ public final class MySqlStorageProvider implements StorageProvider {
     }
 
     private static List<Map.Entry<String, JsonNode>> entries(JsonNode object) {
-        List<Map.Entry<String, JsonNode>> list = new ArrayList<>();
-        Iterator<Map.Entry<String, JsonNode>> fields = object.fields();
-
-        fields.forEachRemaining(list::add);
+        List<Map.Entry<String, JsonNode>> list = new ArrayList<>(object.properties());
 
         return list;
     }

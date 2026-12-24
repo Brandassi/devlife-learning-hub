@@ -10,13 +10,6 @@ import { toast } from "sonner";
 const SHORT = 4_000;
 const LONG = 7_000;
 
-const roleLabels = {
-  ADMIN: "administrador",
-  MANAGER: "gestora / liderança",
-  MODERATOR: "moderador",
-  STUDENT: "colaborador",
-} as const;
-
 export const notify = {
 
   conflictResolved(title: string) {
@@ -65,17 +58,13 @@ export const notify = {
     });
   },
 
-  userCreated(name: string, role: keyof typeof roleLabels) {
-    toast.success("Usuário criado", { description: `${name} entrou como ${roleLabels[role]}.`, duration: SHORT });
-  },
-
   userUpdated(name: string) {
     toast.success("Usuário atualizado", { description: name, duration: SHORT });
   },
 
   userDisabled(name: string) {
     toast("Usuário desativado", {
-      description: `${name} não consegue mais entrar e suas sessões foram encerradas.`,
+      description: `${name} não consegue mais entrar e é desconectado(a) em instantes.`,
       duration: SHORT,
     });
   },
@@ -84,16 +73,25 @@ export const notify = {
     toast.success("Usuário reativado", { description: `${name} já pode entrar de novo.`, duration: SHORT });
   },
 
-  userDeleted(name: string) {
-    toast.success("Usuário excluído", {
-      description: `${name} foi removido permanentemente da plataforma.`,
+  passwordUpdated() {
+    toast.success("Senha atualizada", {
+      description: "Sua senha foi alterada com sucesso.",
       duration: SHORT,
     });
   },
 
-  passwordUpdated() {
-    toast.success("Senha atualizada", {
-      description: "Sua nova senha foi salva com segurança no banco de dados.",
+  passwordResetSent() {
+    toast.success("Verifique seu e-mail", {
+      id: "password-reset-sent",
+      description: "Se o e-mail estiver cadastrado, o link para criar uma nova senha já está a caminho.",
+      duration: LONG,
+    });
+  },
+
+  passwordResetDone() {
+    toast.success("Senha redefinida", {
+      id: "password-reset-done",
+      description: "Entre com a sua nova senha.",
       duration: SHORT,
     });
   },
@@ -123,10 +121,22 @@ export const notify = {
     toast.error("Não foi possível concluir", { description: message, duration: LONG });
   },
 
+  signedOut() {
+    toast.success("Você saiu da Devlife", { id: "signed-out", description: "Seus dados continuam guardados neste navegador, na sua conta.", duration: SHORT });
+  },
+
   sessionExpired() {
     toast.warning("Sua sessão terminou", {
       id: "session-expired",
       description: "Entre novamente para continuar. Seus dados no navegador estão preservados.",
+      duration: LONG,
+    });
+  },
+
+  accountDisabled() {
+    toast.error("Conta desativada", {
+      id: "account-disabled",
+      description: "Esta conta foi desativada. Entre em contato com a administração.",
       duration: LONG,
     });
   },
@@ -211,6 +221,8 @@ export type FlashMessage =
   | { kind: "login-success"; name: string }
   | { kind: "registration-success"; name: string }
   | { kind: "session-expired" }
+  | { kind: "account-disabled" }
+  | { kind: "signed-out" }
   | { kind: "device-registered"; name: string };
 
 const FLASH_KEY = "devlife.flash.v1";
@@ -255,6 +267,12 @@ export function showFlashes(): void {
         break;
       case "session-expired":
         notify.sessionExpired();
+        break;
+      case "account-disabled":
+        notify.accountDisabled();
+        break;
+      case "signed-out":
+        notify.signedOut();
         break;
       case "device-registered":
         notify.deviceRegistered(message.name);

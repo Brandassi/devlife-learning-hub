@@ -9,7 +9,6 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -140,7 +139,7 @@ public final class SyncRecords {
                     ObjectNode lesson = lessons.addObject();
 
                     lesson.put("conceptId", key);
-                    value.fields().forEachRemaining(field -> lesson.set(field.getKey(), field.getValue()));
+                    value.properties().forEach(field -> lesson.set(field.getKey(), field.getValue()));
                 });
             }
             case "reviews" -> {
@@ -197,9 +196,7 @@ public final class SyncRecords {
         List<Map.Entry<String, JsonNode>> list = new ArrayList<>();
 
         if (object != null && object.isObject()) {
-            Iterator<Map.Entry<String, JsonNode>> iterator = object.fields();
-
-            iterator.forEachRemaining(list::add);
+            list.addAll(object.properties());
         }
 
         list.sort(Map.Entry.comparingByKey(Comparator.naturalOrder()));

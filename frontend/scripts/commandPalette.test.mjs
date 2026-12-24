@@ -29,7 +29,7 @@ const session = (role) => ({
   role,
   authentication: "session",
   permissions: new Set([
-    "learning:use", "leadership:view", "platform:view", "sync:view", "device:view-all", "recovery:use",
+    "learning:use", "leadership:view", "platform:view",
     "user:manage", "analytics:view-all",
   ]),
 });

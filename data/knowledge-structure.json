@@ -347,9 +347,10 @@
     "relatedConcepts": []
   },
   {
-    "concept": "Desafio Raiz Quadra com Equação Pell",
+    "id": "desafio-raiz-quadra-com-equacao-pell",
+    "concept": "Desafio Raiz Quadrada com Equação Pell",
     "area": "oop",
-    "description": "Conceitos e práticas sobre desafio raiz quadra com equação pell no desenvolvimento Java.",
+    "description": "Conceitos e práticas sobre desafio raiz quadrada com equação pell no desenvolvimento Java.",
     "dependsOn": [
       "Fundamentos Java",
       "Métodos com Retorno"
@@ -362,7 +363,7 @@
     "description": "Conceitos e práticas sobre modificadores de acesso no desenvolvimento Java.",
     "dependsOn": [
       "Fundamentos Java",
-      "Desafio Raiz Quadra com Equação Pell"
+      "Desafio Raiz Quadrada com Equação Pell"
     ],
     "relatedConcepts": []
   },

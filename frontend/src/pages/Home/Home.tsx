@@ -475,7 +475,7 @@ export default function Home() {
             <h2 id="home-areas-title">Áreas de conhecimento</h2>
           </div>
           <span className="home-section__meta">
-            {knowledgeAreas.length} módulos
+            {knowledgeAreas.length} {knowledgeAreas.length === 1 ? "módulo" : "módulos"}
           </span>
         </div>
         <div className="home-knowledge-grid">

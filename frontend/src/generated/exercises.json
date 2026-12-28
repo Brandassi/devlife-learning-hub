@@ -3834,6 +3834,7 @@
     "type": "code-reading",
     "prompt": "Ao executar o comando java -version no terminal, o sistema exibe 'command not found'. Qual variável de ambiente precisa ser atualizada no PATH para resolver este problema?",
     "code": "// O terminal não localiza o binário do java:\n// echo $PATH\n// Qual subpasta do diretório de instalação do JDK deve constar no PATH do sistema?",
+    "placeholder": "Nome da subpasta",
     "acceptedAnswers": [
       "bin",
       "/bin"
@@ -4761,6 +4762,8 @@
     "type": "code-reading",
     "prompt": "Qual parâmetro ou flag de linha de comando deve ser repassado ao inicializar a JVM para habilitar a execução das instruções de assert contidas no código?",
     "code": "# Para rodar habilitando asserções no terminal:\n# java ??? MinhaClasse",
+    "caseSensitive": true,
+    "placeholder": "Flag da JVM",
     "acceptedAnswers": [
       "-ea",
       "-enableassertions"

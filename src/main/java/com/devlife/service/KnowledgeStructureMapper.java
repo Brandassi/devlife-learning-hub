@@ -55,19 +55,45 @@ public class KnowledgeStructureMapper {
         return normalized;
     }
 
+    public static String conceptId(KnowledgeConcept item) {
+        if (item == null) {
+            return "";
+        }
+        if (item.getId() != null && !item.getId().isBlank()) {
+            return slug(item.getId());
+        }
+        return slug(item.getConcept());
+    }
+
+    private Map<String, String> buildReferenceIndex(List<KnowledgeConcept> source) {
+        Map<String, String> refs = new LinkedHashMap<>();
+        for (KnowledgeConcept item : source) {
+            String canonicalId = conceptId(item);
+            if (!canonicalId.isEmpty()) {
+                refs.putIfAbsent(canonicalId, canonicalId);
+                String byTitle = slug(item.getConcept());
+                if (!byTitle.isEmpty()) {
+                    refs.putIfAbsent(byTitle, canonicalId);
+                }
+            }
+        }
+        return refs;
+    }
+
     public List<ConceptDto> toConcepts(List<KnowledgeConcept> source, LearningProgress progress) {
         List<ConceptDto> concepts = new ArrayList<>();
+        Map<String, String> referenceIndex = buildReferenceIndex(source);
 
         for (KnowledgeConcept item : uniqueConcepts(source).values()) {
             Set<String> prerequisiteIds = new LinkedHashSet<>();
             Set<String> relatedIds = new LinkedHashSet<>();
-            String id = slug(item.getConcept());
+            String id = conceptId(item);
 
             for (String name : item.getDependsOn()) {
-                addReference(prerequisiteIds, id, name);
+                addReference(prerequisiteIds, id, name, referenceIndex);
             }
             for (String name : item.getRelatedConcepts()) {
-                addReference(relatedIds, id, name);
+                addReference(relatedIds, id, name, referenceIndex);
             }
 
             Map<String, Object> values = new LinkedHashMap<>();
@@ -92,7 +118,7 @@ public class KnowledgeStructureMapper {
         for (KnowledgeConcept item : uniqueConcepts(source).values()) {
             idsByArea
                     .computeIfAbsent(item.getArea(), key -> new ArrayList<>())
-                    .add(slug(item.getConcept()));
+                    .add(conceptId(item));
         }
 
         List<KnowledgeAreaDto> areas = new ArrayList<>();
@@ -129,6 +155,7 @@ public class KnowledgeStructureMapper {
 
     public GraphDto toGraph(List<KnowledgeConcept> source) {
         Map<String, KnowledgeConcept> concepts = uniqueConcepts(source);
+        Map<String, String> referenceIndex = buildReferenceIndex(source);
 
         List<Map<String, Object>> nodes = new ArrayList<>();
         for (Map.Entry<String, KnowledgeConcept> entry : concepts.entrySet()) {
@@ -147,7 +174,7 @@ public class KnowledgeStructureMapper {
         for (Map.Entry<String, KnowledgeConcept> entry : concepts.entrySet()) {
             String target = entry.getKey();
             for (String name : entry.getValue().getDependsOn()) {
-                String origin = slug(name);
+                String origin = referenceIndex.getOrDefault(slug(name), slug(name));
                 if (isValidEdge(concepts, origin, target)
                         && edgeKeys.add(origin + "->" + target)) {
                     edges.add(edge(origin, target, PREREQUISITE));
@@ -160,7 +187,7 @@ public class KnowledgeStructureMapper {
         for (Map.Entry<String, KnowledgeConcept> entry : concepts.entrySet()) {
             String origin = entry.getKey();
             for (String name : entry.getValue().getRelatedConcepts()) {
-                String target = slug(name);
+                String target = referenceIndex.getOrDefault(slug(name), slug(name));
                 if (isValidEdge(concepts, origin, target)
                         && !edgeKeys.contains(target + "->" + origin)
                         && edgeKeys.add(origin + "->" + target)) {
@@ -186,7 +213,7 @@ public class KnowledgeStructureMapper {
         Map<String, KnowledgeConcept> concepts = new LinkedHashMap<>();
 
         for (KnowledgeConcept item : source) {
-            concepts.putIfAbsent(slug(item.getConcept()), item);
+            concepts.putIfAbsent(conceptId(item), item);
         }
 
         return concepts;
@@ -200,8 +227,13 @@ public class KnowledgeStructureMapper {
         return Math.round(part * 10000.0 / total) / 100.0;
     }
 
-    private void addReference(Set<String> ids, String ownId, String name) {
-        String id = slug(name);
+    private void addReference(
+            Set<String> ids,
+            String ownId,
+            String name,
+            Map<String, String> referenceIndex) {
+        String rawSlug = slug(name);
+        String id = referenceIndex.getOrDefault(rawSlug, rawSlug);
         if (!id.isEmpty() && !id.equals(ownId)) {
             ids.add(id);
         }

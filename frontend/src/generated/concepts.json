@@ -333,8 +333,8 @@
   "relatedIds" : [ ]
 }, {
   "id" : "desafio-raiz-quadra-com-equacao-pell",
-  "title" : "Desafio Raiz Quadra com Equação Pell",
-  "description" : "Conceitos e práticas sobre desafio raiz quadra com equação pell no desenvolvimento Java.",
+  "title" : "Desafio Raiz Quadrada com Equação Pell",
+  "description" : "Conceitos e práticas sobre desafio raiz quadrada com equação pell no desenvolvimento Java.",
   "status" : "estudado",
   "areaId" : "oop",
   "origin" : "Curso Java SE Completo - XTI",

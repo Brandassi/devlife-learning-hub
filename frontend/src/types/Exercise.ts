@@ -26,12 +26,14 @@ interface MultipleChoiceExercise extends ExerciseBase {
   optionExplanations?: string[];
 }
 
-// The learner reads the code and types what it prints.
+// The learner reads the code and types what it prints (or the requested token/flag).
 interface CodeReadingExercise extends ExerciseBase {
   type: "code-reading";
   language: string;
   code: string;
   acceptedAnswers: string[];
+  caseSensitive?: boolean;
+  placeholder?: string;
 }
 
 export interface CodeChallengeRequirement {

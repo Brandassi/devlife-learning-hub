@@ -19,7 +19,7 @@ public class KnowledgeProgressResolver {
             List<String> completedConceptIds) {
         Map<String, KnowledgeConcept> ordered = new LinkedHashMap<>();
         for (KnowledgeConcept concept : concepts) {
-            ordered.putIfAbsent(KnowledgeStructureMapper.slug(concept.getConcept()), concept);
+            ordered.putIfAbsent(KnowledgeStructureMapper.conceptId(concept), concept);
         }
 
         if (completedConceptIds == null) {

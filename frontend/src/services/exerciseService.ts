@@ -136,6 +136,8 @@ function toExercise(raw: unknown): Exercise | null {
         language: isString(raw.language) ? raw.language : "java",
         code: raw.code,
         acceptedAnswers: raw.acceptedAnswers,
+        ...(typeof raw.caseSensitive === "boolean" ? { caseSensitive: raw.caseSensitive } : {}),
+        ...(isString(raw.placeholder) ? { placeholder: raw.placeholder.trim() } : {}),
       };
     }
 
@@ -271,7 +273,11 @@ function getGradingFields(exercise: Exercise): unknown[] {
       return [exercise.id, exercise.correctIndex, exercise.options];
 
     case "code-reading":
-      return [exercise.id, [...exercise.acceptedAnswers].sort()];
+      return [
+        exercise.id,
+        [...exercise.acceptedAnswers].sort(),
+        ...(exercise.caseSensitive ? [true] : []),
+      ];
 
     case "code-completion":
       return [
@@ -307,18 +313,191 @@ export function getExercisesByConceptId(conceptId: string): readonly Exercise[] 
   return exercisesByConceptId.get(conceptId) ?? NO_EXERCISES;
 }
 
+function normalizeWhitespace(text: string): string {
+  return text.trim().replace(/\s+/g, " ");
+}
+
 function normalizeOutput(text: string): string {
-  return text.trim().replace(/\s+/g, " ").toLowerCase();
+  return normalizeWhitespace(text).toLowerCase();
+}
+
+export function getCodeReadingPlaceholder(
+  exercise: Extract<Exercise, { type: "code-reading" }>,
+): string {
+  if (exercise.placeholder) {
+    return exercise.placeholder;
+  }
+  if (/imprime|sa[ií]da|exibe no console|exibido/i.test(exercise.prompt)) {
+    return "O que ele imprime?";
+  }
+  return "Digite sua resposta";
+}
+
+const INT32_MIN = -2147483648;
+const INT32_MAX = 2147483647;
+
+function toInt32Checked(value: number): number | null {
+  if (!Number.isFinite(value) || !Number.isInteger(value)) {
+    return null;
+  }
+  if (value < INT32_MIN || value > INT32_MAX) {
+    return null;
+  }
+  return value === 0 ? 0 : value;
+}
+
+// Evaluates simple constant Java 32-bit int expressions (e.g. "2", "1 + 1", "(2)")
+// without dynamic code execution, rejecting floats, identifiers, and invalid tokens.
+export function evaluateSimpleJavaIntExpression(rawInput: string): number | null {
+  const input = rawInput.trim();
+  if (!input || input.length > 64) {
+    return null;
+  }
+
+  let cursor = 0;
+
+  const skipSpaces = () => {
+    while (cursor < input.length && /\s/.test(input[cursor])) {
+      cursor += 1;
+    }
+  };
+
+  function parseExpression(): number | null {
+    let left = parseTerm();
+    if (left === null) return null;
+
+    while (true) {
+      skipSpaces();
+      const op = input[cursor];
+      if (op !== "+" && op !== "-") {
+        break;
+      }
+      // Reject ++ or --
+      if (input[cursor + 1] === op) {
+        return null;
+      }
+      cursor += 1;
+      const right = parseTerm();
+      if (right === null) return null;
+      const next = toInt32Checked(op === "+" ? left + right : left - right);
+      if (next === null) return null;
+      left = next;
+    }
+
+    return left;
+  }
+
+  function parseTerm(): number | null {
+    let left = parseFactor();
+    if (left === null) return null;
+
+    while (true) {
+      skipSpaces();
+      const op = input[cursor];
+      if (op !== "*" && op !== "/" && op !== "%") {
+        break;
+      }
+      cursor += 1;
+      const right = parseFactor();
+      if (right === null) return null;
+      if ((op === "/" || op === "%") && right === 0) {
+        return null;
+      }
+      const computed =
+        op === "*"
+          ? left * right
+          : op === "/"
+            ? Math.trunc(left / right)
+            : left % right;
+      const next = toInt32Checked(computed);
+      if (next === null) return null;
+      left = next;
+    }
+
+    return left;
+  }
+
+  function parseFactor(): number | null {
+    skipSpaces();
+    if (cursor >= input.length) return null;
+
+    const ch = input[cursor];
+    if (ch === "+" || ch === "-") {
+      if (input[cursor + 1] === ch) return null;
+      cursor += 1;
+      const operand = parseFactor();
+      if (operand === null) return null;
+      return toInt32Checked(ch === "-" ? -operand : operand);
+    }
+
+    if (ch === "(") {
+      cursor += 1;
+      const inner = parseExpression();
+      if (inner === null) return null;
+      skipSpaces();
+      if (input[cursor] !== ")") return null;
+      cursor += 1;
+      return inner;
+    }
+
+    const rest = input.slice(cursor);
+    const literalMatch = rest.match(/^(?:0[xX][0-9a-fA-F]+|0[bB][01]+|\d+)/);
+    if (!literalMatch) {
+      return null;
+    }
+    const token = literalMatch[0];
+    cursor += token.length;
+    // Reject decimal points, type suffixes (L, f, d), or trailing identifier chars
+    if (cursor < input.length && /[.\w]/.test(input[cursor])) {
+      return null;
+    }
+
+    const parsed =
+      token.startsWith("0x") || token.startsWith("0X")
+        ? Number.parseInt(token.slice(2), 16)
+        : token.startsWith("0b") || token.startsWith("0B")
+          ? Number.parseInt(token.slice(2), 2)
+          : Number.parseInt(token, 10);
+
+    return toInt32Checked(parsed);
+  }
+
+  const value = parseExpression();
+  skipSpaces();
+  if (value === null || cursor !== input.length) {
+    return null;
+  }
+  return value;
 }
 
 function normalizeCompletionAnswer(answer: string, exercise: Extract<Exercise, { type: "code-completion" }>): string {
-  const normalized = answer.trim().replace(/\s+/g, " ");
+  const normalized = normalizeWhitespace(answer);
 
   if (/\bextens[aã]o\b/i.test(exercise.prompt) && /^[A-Za-z0-9]+$/.test(exercise.expectedCompletion)) {
     return normalized.replace(/^\./, "").toLowerCase();
   }
 
   return normalized;
+}
+
+function matchesCompletionOption(
+  accepted: string,
+  answer: string,
+  exercise: Extract<Exercise, { type: "code-completion" }>,
+): boolean {
+  if (normalizeCompletionAnswer(accepted, exercise) === normalizeCompletionAnswer(answer, exercise)) {
+    return true;
+  }
+
+  if (exercise.language === "java" && /^[+-]?\d+$/.test(accepted.trim())) {
+    const expectedInt = toInt32Checked(Number.parseInt(accepted.trim(), 10));
+    const actualInt = evaluateSimpleJavaIntExpression(answer);
+    if (expectedInt !== null && actualInt !== null && actualInt === expectedInt) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 // Comments must not be able to satisfy a requirement.
@@ -339,11 +518,15 @@ export function gradeExercise(
       };
 
     case "code-reading": {
-      const given = normalizeOutput(answer);
+      const isCaseSensitive =
+        exercise.caseSensitive === true ||
+        exercise.acceptedAnswers.every((accepted) => /^-[A-Za-z]/.test(accepted.trim()));
+      const given = isCaseSensitive ? normalizeWhitespace(answer) : normalizeOutput(answer);
 
       return {
         correct: exercise.acceptedAnswers.some(
-          (accepted) => normalizeOutput(accepted) === given,
+          (accepted) =>
+            (isCaseSensitive ? normalizeWhitespace(accepted) : normalizeOutput(accepted)) === given,
         ),
         unmet: [],
       };
@@ -351,10 +534,8 @@ export function gradeExercise(
 
     case "code-completion":
       return {
-        correct: exercise.acceptedAnswers.some(
-          (accepted) =>
-            normalizeCompletionAnswer(accepted, exercise) ===
-            normalizeCompletionAnswer(answer, exercise),
+        correct: exercise.acceptedAnswers.some((accepted) =>
+          matchesCompletionOption(accepted, answer, exercise),
         ),
         unmet: [],
       };

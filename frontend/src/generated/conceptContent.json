@@ -770,7 +770,7 @@
     ]
   },
   "desafio-raiz-quadra-com-equacao-pell": {
-    "summary": "Desafio prático que calcula a parte inteira da raiz quadrada de um número positivo subtraindo ímpares sucessivos (1, 3, 5, 7...) até zerar. Aplica variáveis, laços, condições e métodos com retorno em um algoritmo matemático.",
+    "summary": "Desafio prático que calcula a parte inteira da raiz quadrada de um número positivo subtraindo ímpares sucessivos (1, 3, 5, 7...), parando quando o resto for menor que o próximo ímpar e contando apenas as subtrações sem resultado negativo. Aplica variáveis, laços, condições e métodos com retorno em um algoritmo matemático.",
     "topics": [
       "Soma de ímpares consecutivos",
       "Raiz quadrada inteira",
@@ -786,7 +786,7 @@
     ],
     "takeaways": [
       "Teste o algoritmo com quadrados perfeitos e com números intermediários antes de concluí-lo",
-      "Garanta que o laço tenha condição de parada clara para não gerar repetição infinita",
+      "Pare o laço quando o resto for menor que o próximo ímpar (enquanto resto >= impar), contando apenas subtrações sem resultado negativo",
       "Isole o cálculo em um método com retorno, separado da leitura e da impressão"
     ]
   },

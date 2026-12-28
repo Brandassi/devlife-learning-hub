@@ -26,6 +26,7 @@ import {
   restoreBackup,
   subscribeToBackupRestore,
 } from "../../persistence/backupService";
+import { formatBackupSummary } from "../../persistence/backupValidation";
 import type { ParsedBackup } from "../../persistence/backupValidation";
 import type { BackupSummary } from "../../persistence/schema";
 import { useSyncStatus } from "../../hooks/useSyncStatus";
@@ -36,7 +37,7 @@ import { subscribeToReview } from "../../services/reviewService";
 import { roleLabels } from "../platform/permissionLabels";
 
 function summaryText(summary: BackupSummary): string {
-  return `${summary.conceptsCompleted} aulas concluídas, ${summary.reviewRecords} revisões, ${summary.exerciseRecords} exercícios, ${summary.notes} anotações`;
+  return formatBackupSummary(summary);
 }
 
 function initials(first: string, last: string): string {

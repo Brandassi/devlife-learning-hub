@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { exerciseTypeLabels } from "../../i18n/ptBR";
 import { useShuffledOptions } from "../../hooks/useShuffledOptions";
 import { useExerciseResult } from "../../hooks/usePractice";
-import { gradeExercise } from "../../services/exerciseService";
+import { getCodeReadingPlaceholder, gradeExercise } from "../../services/exerciseService";
 import { submitAnswer } from "../../services/practiceService";
 import type { Exercise } from "../../types/Exercise";
 import AccessibleCodeBlock from "../code/AccessibleCodeBlock";
@@ -132,7 +132,7 @@ export default function ExerciseCard({ exercise, index }: ExerciseCardProps) {
             type="text"
             className="exercise__input"
             aria-label="Sua resposta"
-            placeholder="O que ele imprime?"
+            placeholder={getCodeReadingPlaceholder(exercise)}
             autoComplete="off"
             spellCheck={false}
             value={answer}

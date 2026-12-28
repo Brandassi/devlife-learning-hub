@@ -43,6 +43,21 @@ export interface ParsedBackup {
   missingOptional: string[];
 }
 
+export function formatBackupSummary(summary: BackupSummary): string {
+  const lessonsLabel =
+    summary.conceptsCompleted === 1
+      ? "1 aula concluída"
+      : `${summary.conceptsCompleted} aulas concluídas`;
+  const reviewsLabel =
+    summary.reviewRecords === 1 ? "1 revisão" : `${summary.reviewRecords} revisões`;
+  const exercisesLabel =
+    summary.exerciseRecords === 1 ? "1 exercício" : `${summary.exerciseRecords} exercícios`;
+  const notesLabel =
+    summary.notes === 1 ? "1 anotação" : `${summary.notes} anotações`;
+
+  return `${lessonsLabel}, ${reviewsLabel}, ${exercisesLabel}, ${notesLabel}`;
+}
+
 export function summarizeBackup(backup: BackupFile): BackupSummary {
   const reviewIds = new Set([
     ...Object.entries(backup.reviews.schedule)

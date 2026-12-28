@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { useShuffledOptions } from "../../hooks/useShuffledOptions";
+import { getCodeReadingPlaceholder } from "../../services/exerciseService";
 import { submitAnswer } from "../../services/practiceService";
 import type { Exercise, ExerciseGrade } from "../../types/Exercise";
 import AccessibleCodeBlock from "../code/AccessibleCodeBlock";
@@ -96,7 +97,7 @@ export default function ReviewQuestion({
             type="text"
             className="exercise__input"
             aria-label="Sua resposta"
-            placeholder="O que ele imprime?"
+            placeholder={getCodeReadingPlaceholder(exercise)}
             autoComplete="off"
             spellCheck={false}
             value={answer}

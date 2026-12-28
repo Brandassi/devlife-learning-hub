@@ -56,7 +56,7 @@ test("an incident becomes a War Room title with the ticket, plus the log, the qu
   assert.ok(draft.context.includes(incident.rawLogSnippet.trim().split("\n")[0]));
   assert.ok(draft.context.includes(`Pergunta do chamado: ${incident.question}`));
   assert.ok(draft.context.includes("Hipótese investigada: O timeout do parceiro é maior que o do Gateway"));
-  assert.equal(draft.originUrl, "/incidents");
+  assert.equal(draft.originUrl, `/incidents?incidente=${encodeURIComponent(incident.id)}`);
 
   const without = bridge.buildIncidentDraft(incident);
   assert.ok(!without.context.includes("Hipótese investigada"));
@@ -85,7 +85,7 @@ test("a flashcard becomes a Java title with the snippet and a prompt for the dou
   assert.equal(draft.title, `Java: ${card.question}`);
   assert.ok(draft.context.startsWith(`Código:\n${card.codeSnippet.trim()}`));
   assert.ok(draft.context.endsWith("Minha dúvida sobre a sintaxe: "), "the cursor lands after the colon");
-  assert.equal(draft.originUrl, "/drill-cards");
+  assert.equal(draft.originUrl, `/drill-cards?card=${encodeURIComponent(card.id)}`);
 });
 
 test("very long titles are clipped, and empty sources do not break the builders", () => {

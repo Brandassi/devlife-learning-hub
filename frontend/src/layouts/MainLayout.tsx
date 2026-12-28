@@ -7,6 +7,7 @@ import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
 import { useAuth } from "../hooks/useAuth";
 import usePageTitle from "../hooks/usePageTitle";
+import { resetScrollPositionOnRouteChange } from "../hooks/useScrollToHash";
 import { persistenceConfig } from "../persistence/config";
 import { paths } from "../routes";
 import {colors} from "../theme";
@@ -31,8 +32,11 @@ export default function MainLayout({
       }
       return;
     }
-    document.getElementById("main-content")?.focus();
-  }, [location.pathname, signedIn]);
+    if (!location.hash) {
+      document.getElementById("main-content")?.focus();
+      resetScrollPositionOnRouteChange(location.hash);
+    }
+  }, [location.hash, location.pathname, signedIn]);
 
   if (!signedIn) {
     return (

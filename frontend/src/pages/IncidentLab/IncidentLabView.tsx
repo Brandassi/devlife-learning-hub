@@ -30,6 +30,7 @@ import Card from "../../components/ui/Card";
 import ProgressBar from "../../components/ui/ProgressBar";
 import { paths } from "../../routes";
 import { triggerLessonConfetti } from "../../services/celebrationService";
+import { GATEWAY_PLAYBOOK_CHAPTER } from "../../services/architecturePlaybookService";
 import { buildIncidentDraft } from "../../services/studyNotesBridge";
 import {
   getIncidentResolutions,
@@ -73,6 +74,25 @@ const SEVERITY_META: Record<IncidentScenario["severity"], { badgeClass: string }
 
 const DIFFICULTY_FILTERS: readonly IncidentDifficultyFilter[] = ["TODAY", "ALL", "BÁSICO", "AVANÇADO"];
 
+function resolvePlaybookChapterHref(moduleId: string): string {
+  if (!moduleId || moduleId === GATEWAY_PLAYBOOK_CHAPTER.id) {
+    return `${paths.playbook}#${GATEWAY_PLAYBOOK_CHAPTER.id}`;
+  }
+  const encoded = encodeURIComponent(moduleId);
+  return `${paths.playbook}?modulo=${encoded}#playbook-chapter-${encoded}`;
+}
+
+function findScenarioByParam(rawParam: string | null): IncidentScenario | undefined {
+  if (!rawParam) return undefined;
+  const normalized = rawParam.trim().toLowerCase();
+  if (!normalized) return undefined;
+  return INCIDENT_SCENARIOS.find(
+    (scenario) =>
+      scenario.id.toLowerCase() === normalized ||
+      scenario.ticketNumber.toLowerCase() === normalized,
+  );
+}
+
 export default function IncidentLabView() {
   const [searchParams, setSearchParams] = useSearchParams();
   const updateSearchParams = useCallback((updates: Record<string, string | null>) => {
@@ -99,10 +119,12 @@ export default function IncidentLabView() {
   );
   const moduleFilter = rawModule && availableModules.includes(rawModule) ? rawModule : "ALL";
   const rawScenarioId = searchParams.get("incidente");
-  const selectedId = rawScenarioId && INCIDENT_SCENARIOS.some((scenario) => scenario.id === rawScenarioId)
-    ? rawScenarioId
-    : dailyScenario.id;
-  const isScenarioSelected = rawScenarioId !== null && selectedId === rawScenarioId;
+  const matchedScenarioFromParam = useMemo(
+    () => findScenarioByParam(rawScenarioId),
+    [rawScenarioId],
+  );
+  const selectedId = matchedScenarioFromParam?.id ?? dailyScenario.id;
+  const isScenarioSelected = matchedScenarioFromParam !== undefined;
   const [dailyError, setDailyError] = useState("");
   useEffect(() => {
     function refreshHistory() {
@@ -541,7 +563,10 @@ export default function IncidentLabView() {
                     : ""}
                 </Link>
               )}
-              <Link className="btn btn--neutral btn--sm" to={paths.playbook}>
+              <Link
+                className="btn btn--neutral btn--sm"
+                to={resolvePlaybookChapterHref(activeScenario.relatedPlaybookModule)}
+              >
                 <BookOpenCheck size={15} aria-hidden="true" />
                 Consultar Regra no Playbook
               </Link>
@@ -838,7 +863,10 @@ export default function IncidentLabView() {
                   </div>
 
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-                    <Link to={paths.playbook} className="btn btn--neutral btn--sm">
+                    <Link
+                      to={resolvePlaybookChapterHref(activeScenario.relatedPlaybookModule)}
+                      className="btn btn--neutral btn--sm"
+                    >
                       <BookOpenCheck size={14} aria-hidden="true" />
                       Ver capítulo no Playbook
                     </Link>

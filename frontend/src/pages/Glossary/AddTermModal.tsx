@@ -27,8 +27,15 @@ export default function AddTermModal({ categories, onClose, onCreated, termToEdi
   const [technicalContext, setTechnicalContext] = useState(termToEdit?.technicalContext ?? "");
   const [codeSnippet, setCodeSnippet] = useState(termToEdit?.codeSnippet ?? "");
   const [errors, setErrors] = useState<Errors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const inFlightRef = useRef(false);
 
-  useDialogFocus(dialogRef, onClose, true, firstInputRef);
+  const handleClose = () => {
+    if (inFlightRef.current) return;
+    onClose();
+  };
+
+  useDialogFocus(dialogRef, handleClose, true, firstInputRef);
 
   const category = categoryChoice === NEW_CATEGORY ? newCategory : categoryChoice;
   const duplicate = term.trim() !== "" && isTermDuplicate(term, termToEdit?.id);
@@ -48,6 +55,10 @@ export default function AddTermModal({ categories, onClose, onCreated, termToEdi
 
   const onSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (inFlightRef.current) {
+      return;
+    }
+
     const found = validate();
     setErrors(found);
 
@@ -57,10 +68,14 @@ export default function AddTermModal({ categories, onClose, onCreated, termToEdi
       return;
     }
 
+    inFlightRef.current = true;
+    setSubmitting(true);
     try {
       const input = { term, category, simpleDefinition, everydayAnalogy, technicalContext, codeSnippet };
       onCreated(termToEdit ? updateCustomTerm(termToEdit.id, input) : addCustomTerm(input));
     } catch (error) {
+      inFlightRef.current = false;
+      setSubmitting(false);
       setErrors({ form: error instanceof Error ? error.message : "Não foi possível salvar o conceito." });
     }
   };
@@ -72,7 +87,7 @@ export default function AddTermModal({ categories, onClose, onCreated, termToEdi
     <div
       className="glossary-modal__backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) handleClose();
       }}
     >
       <div
@@ -85,7 +100,7 @@ export default function AddTermModal({ categories, onClose, onCreated, termToEdi
       >
         <header className="glossary-modal__header">
           <h2 id="glossary-modal-title">{termToEdit ? "Editar conceito autoral" : "Novo conceito autoral"}</h2>
-          <button type="button" className="glossary-modal__close" onClick={onClose} aria-label="Fechar">
+          <button type="button" className="glossary-modal__close" onClick={handleClose} aria-label="Fechar" disabled={submitting}>
             <X size={18} aria-hidden="true" />
           </button>
         </header>
@@ -201,10 +216,10 @@ export default function AddTermModal({ categories, onClose, onCreated, termToEdi
           {errors.form ? <p className="glossary-form__error" role="alert">{errors.form}</p> : null}
 
           <div className="glossary-form__actions">
-            <button type="button" className="glossary-filter" onClick={onClose}>Cancelar</button>
-            <button type="submit" className="glossary-form__submit">
+            <button type="button" className="glossary-filter" onClick={handleClose} disabled={submitting}>Cancelar</button>
+            <button type="submit" className="glossary-form__submit" disabled={submitting} aria-busy={submitting}>
               <Plus size={16} aria-hidden="true" />
-              {termToEdit ? "Salvar alterações" : "Salvar conceito"}
+              {submitting ? "Salvando…" : termToEdit ? "Salvar alterações" : "Salvar conceito"}
             </button>
           </div>
         </form>

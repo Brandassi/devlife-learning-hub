@@ -9,6 +9,13 @@ import { normalizeText } from "../utils/text";
 import { getConceptContent } from "./contentService";
 import { getConceptResources } from "./conceptResourcesService";
 import { getNotesRevision, listNotes } from "./conceptNotesService";
+import { DEFAULT_COURSE_ID } from "./courseIdentity";
+import {
+  getActiveCourseId,
+  getActiveCourseRevision,
+  getCourseById,
+  isLearningPathAvailable,
+} from "./courseService";
 import { getExercisesByConceptId } from "./exerciseService";
 import { concepts, knowledgeAreas } from "./generatedData";
 
@@ -122,10 +129,13 @@ const conceptTitleNormById = new Map(
 );
 
 // Called once the concepts of every document are known.
-function withConceptTitles(documents: IndexDocument[]): IndexDocument[] {
+function withConceptTitles(
+  documents: IndexDocument[],
+  titleLookup: ReadonlyMap<string, string> = conceptTitleNormById,
+): IndexDocument[] {
   for (const document of documents) {
     document.conceptTitles = document.conceptIds.flatMap((id) => {
-      const title = conceptTitleNormById.get(id);
+      const title = titleLookup.get(id) ?? conceptTitleNormById.get(id);
 
       return title === undefined ? [] : [title];
     });
@@ -368,8 +378,83 @@ function splitNote(notes: string): { title: string | null; body: string } {
   return { title: null, body: lines.join("\n") };
 }
 
-function buildNoteDocuments(): IndexDocument[] {
-  const conceptIds = new Set(concepts.map((concept) => concept.id));
+function buildCustomCourseDocuments(courseId: string): {
+  documents: IndexDocument[];
+  lessonTitleNormById: Map<string, string>;
+} {
+  const lessonTitleNormById = new Map<string, string>();
+  if (courseId === DEFAULT_COURSE_ID) {
+    return { documents: [], lessonTitleNormById };
+  }
+
+  const course = getCourseById(courseId);
+  if (!isLearningPathAvailable(course)) {
+    return { documents: [], lessonTitleNormById };
+  }
+
+  const modules = [...(course.modules ?? [])].sort((a, b) => a.order - b.order);
+  const lessons = [...(course.lessons ?? [])].sort((a, b) => a.order - b.order);
+  const moduleTitleById = new Map(modules.map((module) => [module.id, module.title]));
+
+  for (const lesson of lessons) {
+    lessonTitleNormById.set(lesson.id, normalizeText(lesson.title));
+  }
+
+  const lessonDocuments = lessons.map((lesson) => {
+    const moduleTitle =
+      (lesson.moduleId ? moduleTitleById.get(lesson.moduleId) : undefined) ??
+      lesson.moduleTitle ??
+      modules[0]?.title ??
+      course.title;
+    const descriptionText = lesson.description?.trim() || course.description || course.title;
+
+    return toDocument({
+      key: `concept:${lesson.id}`,
+      type: "concept",
+      title: lesson.title,
+      conceptIds: [],
+      target: { kind: "concept", conceptId: lesson.id },
+      fields: [
+        field("Descrição", descriptionText, WEIGHT.description),
+        field("Área", moduleTitle, WEIGHT.description, true),
+        field("Trilha", course.title, WEIGHT.source, true),
+      ],
+    });
+  });
+
+  const areaDocuments = modules.map((module) => {
+    const moduleLessons = lessons.filter((lesson) => lesson.moduleId === module.id);
+    return toDocument({
+      key: `area:${module.id}`,
+      type: "area",
+      title: module.title,
+      conceptIds: [],
+      target: { kind: "area", areaId: module.id },
+      fields: [
+        field(
+          "Conceitos",
+          moduleLessons.map((lesson) => lesson.title).join(" "),
+          WEIGHT.description,
+          true,
+        ),
+        ...(module.description?.trim()
+          ? [field("Descrição", module.description.trim(), WEIGHT.description)]
+          : []),
+      ],
+    });
+  });
+
+  return {
+    documents: withConceptTitles([...lessonDocuments, ...areaDocuments], lessonTitleNormById),
+    lessonTitleNormById,
+  };
+}
+
+function buildNoteDocuments(extraTitleNormById: ReadonlyMap<string, string>): IndexDocument[] {
+  const conceptIds = new Set([
+    ...concepts.map((concept) => concept.id),
+    ...extraTitleNormById.keys(),
+  ]);
 
   return withConceptTitles(
     listNotes()
@@ -387,25 +472,43 @@ function buildNoteDocuments(): IndexDocument[] {
           fields: [field("Nota", body, WEIGHT.note)],
         });
       }),
+    extraTitleNormById,
   );
 }
 
 // Access ---------------------------------------------------------------------
 
 let staticDocuments: IndexDocument[] | null = null;
-let current: { revision: number; documents: IndexDocument[] } | null = null;
+let current: {
+  courseId: string;
+  courseRevision: number;
+  notesRevision: number;
+  documents: IndexDocument[];
+} | null = null;
 
-// Every document of the index. Built on the first call and kept; only the
-// notes are read again, when they changed.
-export function getSearchDocuments(): IndexDocument[] {
+// Every document of the index, including the active custom course's lessons,
+// modules and notes when a custom course is selected.
+export function getSearchDocuments(courseId = getActiveCourseId()): IndexDocument[] {
   staticDocuments ??= buildStaticDocuments();
 
-  const revision = getNotesRevision();
+  const notesRevision = getNotesRevision();
+  const courseRevision = getActiveCourseRevision();
 
-  if (current?.revision !== revision) {
+  if (
+    current?.courseId !== courseId ||
+    current?.courseRevision !== courseRevision ||
+    current?.notesRevision !== notesRevision
+  ) {
+    const custom = buildCustomCourseDocuments(courseId);
     current = {
-      revision,
-      documents: [...staticDocuments, ...buildNoteDocuments()],
+      courseId,
+      courseRevision,
+      notesRevision,
+      documents: [
+        ...custom.documents,
+        ...staticDocuments,
+        ...buildNoteDocuments(custom.lessonTitleNormById),
+      ],
     };
   }
 

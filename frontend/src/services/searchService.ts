@@ -12,7 +12,7 @@ import { normalizeText } from "../utils/text";
 import { getSearchDocuments } from "./searchIndex";
 import type { IndexDocument, IndexField } from "./searchIndex";
 import { getKnowledgeSnapshot, getRelatedConcepts } from "./knowledgeService";
-import { getActiveCourseId } from "./courseService";
+import { DEFAULT_COURSE_ID, getActiveCourseId } from "./courseService";
 
 // Queries the unified index (searchIndex): scores every document, groups the
 // matches by category and adds what depends on the learner's progress. The
@@ -122,19 +122,26 @@ interface Context {
 
 function createContext(courseId: string): Context {
   const snapshot = getKnowledgeSnapshot(courseId);
-  const { concepts, knowledgeAreas } = snapshot;
+  const fallback =
+    courseId === DEFAULT_COURSE_ID ? null : getKnowledgeSnapshot(DEFAULT_COURSE_ID);
+  const allConcepts = fallback
+    ? [...fallback.concepts, ...snapshot.concepts]
+    : snapshot.concepts;
+  const allAreas = fallback
+    ? [...fallback.knowledgeAreas, ...snapshot.knowledgeAreas]
+    : snapshot.knowledgeAreas;
 
   return {
     courseId: snapshot.courseId,
     concepts: new Map(
-      concepts.map((concept) => [
+      allConcepts.map((concept) => [
         concept.id,
         { id: concept.id, title: concept.title, status: concept.status },
       ]),
     ),
-    areaTitles: new Map(knowledgeAreas.map((area) => [area.id, area.title])),
-    conceptAreas: new Map(concepts.map((concept) => [concept.id, concept.areaId])),
-    areas: new Map(knowledgeAreas.map((area) => [area.id, area])),
+    areaTitles: new Map(allAreas.map((area) => [area.id, area.title])),
+    conceptAreas: new Map(allConcepts.map((concept) => [concept.id, concept.areaId])),
+    areas: new Map(allAreas.map((area) => [area.id, area])),
   };
 }
 
@@ -214,7 +221,7 @@ export async function searchKnowledge(query: string): Promise<SearchResponse> {
   }
 
   const terms = phrase.split(" ").map(stem);
-  const matches = getSearchDocuments().flatMap((document) => {
+  const matches = getSearchDocuments(courseId).flatMap((document) => {
     const score = scoreDocument(document, phrase, terms);
 
     return score > 0 ? [{ document, score }] : [];

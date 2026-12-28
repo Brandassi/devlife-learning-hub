@@ -10,9 +10,14 @@ export default function CommandBarProvider({
   children: ReactNode;
 }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [selectionVersion, setSelectionVersion] = useState(0);
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
-  const value = useMemo(() => ({ isOpen, open, close }), [isOpen, open, close]);
+  const notifySelection = useCallback(() => setSelectionVersion((version) => version + 1), []);
+  const value = useMemo(
+    () => ({ isOpen, open, close, selectionVersion, notifySelection }),
+    [isOpen, open, close, selectionVersion, notifySelection],
+  );
 
   return (
     <CommandBarContext.Provider value={value}>

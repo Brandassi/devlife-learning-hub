@@ -26,6 +26,7 @@ import {
   buildGlossaryItems,
   buildKnowledgeItems,
   buildNavigationItems,
+  derivePaletteSearchState,
   filterPaletteItems,
   flattenSections,
   highlightQuery,
@@ -63,7 +64,13 @@ function HighlightedExcerpt({ parts }: { parts: ExcerptPart[] }) {
   );
 }
 
-function PaletteDialog({ onClose }: { onClose: () => void }) {
+function PaletteDialog({
+  onClose,
+  onSelect,
+}: {
+  onClose: () => void;
+  onSelect: () => void;
+}) {
   const navigate = useNavigate();
   const { session, mode } = useAuth();
   const corporateTheme = useThemePreview();
@@ -92,18 +99,32 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   );
 
   // Lessons and areas from the knowledge search; the manager has no access to those pages.
-  const typed = useDebouncedValue(query.trim());
-  const { data: knowledge } = useAsyncData(searchKnowledge, learner ? typed : "");
+  const trimmedQuery = query.trim();
+  const typed = useDebouncedValue(trimmedQuery);
+  const { data: knowledge, loading: knowledgeLoading } = useAsyncData(
+    searchKnowledge,
+    learner ? typed : "",
+  );
+  const isQueryPending =
+    trimmedQuery !== "" &&
+    (trimmedQuery !== typed || (learner && knowledgeLoading));
   const contentItems = useMemo<PaletteItem[]>(
     () => buildKnowledgeItems(knowledge?.groups ?? []),
     [knowledge],
   );
 
   const sections = useMemo(
-    () => filterPaletteItems(baseItems, query, typed ? contentItems : []),
-    [baseItems, query, typed, contentItems],
+    () => filterPaletteItems(baseItems, query, !isQueryPending && typed ? contentItems : []),
+    [baseItems, query, isQueryPending, typed, contentItems],
   );
   const flat = useMemo(() => flattenSections(sections), [sections]);
+  const searchState = derivePaletteSearchState({
+    query,
+    debouncedQuery: typed,
+    learner,
+    knowledgeLoading,
+    resultCount: flat.length,
+  });
   const selected = Math.min(activeIndex, Math.max(flat.length - 1, 0));
   const optionId = (index: number) => `${baseId}-option-${index}`;
 
@@ -114,8 +135,9 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   }, [baseId, selected, sections]);
 
   const run = (item: PaletteItem | undefined) => {
-    if (!item) return;
+    if (!item || searchState.isSearching) return;
 
+    onSelect();
     onClose();
 
     if (item.target.kind === "route") {
@@ -132,9 +154,11 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
+      if (searchState.isSearching) return;
       setActiveIndex(moveSelection(selected, event.key === "ArrowDown" ? 1 : -1, flat.length));
     } else if (event.key === "Enter") {
       event.preventDefault();
+      if (!searchState.canExecuteSelection) return;
       run(flat[selected]);
     } else if (event.key === "Tab") {
       // The input is the only stop: focus stays inside the dialog.
@@ -166,7 +190,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
             aria-expanded="true"
             aria-autocomplete="list"
             aria-controls={RESULTS_ID}
-            aria-activedescendant={flat.length > 0 ? optionId(selected) : undefined}
+            aria-activedescendant={!searchState.isSearching && flat.length > 0 ? optionId(selected) : undefined}
             aria-label="Buscar comandos, páginas e conceitos"
             autoComplete="off"
             spellCheck={false}
@@ -177,8 +201,19 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
           />
         </div>
 
-        <div id={RESULTS_ID} role="listbox" aria-label="Resultados" className="command-palette-results">
-          {sections.map((section) => {
+        <div
+          id={RESULTS_ID}
+          role="listbox"
+          aria-label="Resultados"
+          aria-busy={searchState.isSearching || undefined}
+          className="command-palette-results"
+        >
+          {searchState.isSearching && (
+            <p className="command-palette-loading command-palette-empty" role="status">
+              Buscando resultados para “{searchState.trimmedQuery}”…
+            </p>
+          )}
+          {!searchState.isSearching && sections.map((section) => {
             const headingId = `${baseId}-group-${section.group}`;
             const Icon = GROUP_ICONS[section.group];
 
@@ -225,7 +260,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
               </div>
             );
           })}
-          {flat.length === 0 ? (
+          {searchState.showEmptyState ? (
             <p className="command-palette-empty" role="status">
               Não encontrei resultados para “{query.trim()}”. Tente buscar por outro termo.
             </p>
@@ -233,7 +268,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="visually-hidden" role="status" aria-live="polite">
-          {flat.length === 0 ? "Nenhum resultado" : `${flat.length} ${flat.length === 1 ? "resultado" : "resultados"}`}
+          {searchState.liveStatusText}
         </p>
 
         <footer className="command-palette-footer" aria-hidden="true">
@@ -248,7 +283,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
 
 // The global command palette: Ctrl/Cmd + K opens it on any page of the signed-in app.
 export default function CommandPalette() {
-  const { isOpen, open, close } = useCommandBar();
+  const { isOpen, open, close, notifySelection } = useCommandBar();
   const { signedIn } = useAuth();
 
   useEffect(() => {
@@ -268,5 +303,5 @@ export default function CommandPalette() {
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [signedIn, isOpen, open, close]);
 
-  return signedIn && isOpen ? <PaletteDialog onClose={close} /> : null;
+  return signedIn && isOpen ? <PaletteDialog onClose={close} onSelect={notifySelection} /> : null;
 }

@@ -103,6 +103,55 @@ export function saveDrillCardsProgress(progress: DrillCardsProgress): boolean {
   }
 }
 
+export interface ResolvedDrillDeckState {
+  category: DrillCardCategory | "all";
+  pendingOnly: boolean;
+  deck: DrillCard[];
+  index: number;
+}
+
+export function resolveInitialDrillDeckState(
+  requestedCardId: string | null | undefined,
+  savedProgress: DrillCardsProgress | null = getDrillCardsProgress(),
+  masteredIds: ReadonlySet<string> = getMasteredCardIds(),
+): ResolvedDrillDeckState {
+  const normalizedCardId = requestedCardId?.trim() ?? "";
+  const targetCard = normalizedCardId
+    ? catalog.find((card) => card.id === normalizedCardId)
+    : undefined;
+
+  if (targetCard) {
+    const category: DrillCardCategory | "all" =
+      savedProgress?.category === "all" || savedProgress?.category === targetCard.category
+        ? savedProgress.category
+        : "all";
+    const pendingOnly = Boolean(savedProgress?.pendingOnly && !masteredIds.has(targetCard.id));
+    const deck = getCardsByCategory(category).filter(
+      (item) => !pendingOnly || !masteredIds.has(item.id),
+    );
+    const targetIndex = deck.findIndex((item) => item.id === targetCard.id);
+    return {
+      category,
+      pendingOnly,
+      deck,
+      index: targetIndex >= 0 ? targetIndex : 0,
+    };
+  }
+
+  const category = savedProgress?.category ?? "all";
+  const pendingOnly = savedProgress?.pendingOnly ?? false;
+  const deck = getCardsByCategory(category).filter(
+    (item) => !pendingOnly || !masteredIds.has(item.id),
+  );
+  const restoredIndex = deck.findIndex((item) => item.id === savedProgress?.cardId);
+  return {
+    category,
+    pendingOnly,
+    deck,
+    index: restoredIndex >= 0 ? restoredIndex : 0,
+  };
+}
+
 export function saveCardMastery(cardId: string, mastered: boolean): boolean {
   if (!catalog.some((card) => card.id === cardId)) return false;
   const ids = getMasteredCardIds();

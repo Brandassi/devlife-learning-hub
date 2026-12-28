@@ -1,6 +1,6 @@
 import { CheckCircle2 } from "lucide-react";
-import { lazy, Suspense, useCallback } from "react";
-import { Link, useParams } from "react-router-dom";
+import { lazy, Suspense, useCallback, useEffect } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
 import MascotSpotlight from "../../components/mascot/MascotSpotlight";
 import { SourceBlock } from "../../components/knowledge/ConceptStudyBlocks";
 import ConceptResources from "../../components/knowledge/ConceptResources";
@@ -29,12 +29,19 @@ const LessonChallengeCard = lazy(() => import("../../components/knowledge/Lesson
 
 export default function Concept() {
   const { id = "" } = useParams();
+  const { hash } = useLocation();
   const activeCourse = useActiveCourse();
   const loadConcept = useCallback(
     (conceptId: string) => getConceptDetail(conceptId, activeCourse.id),
     [activeCourse.id],
   );
   const state = useAsyncData(loadConcept, id);
+
+  useEffect(() => {
+    if (!hash) return;
+    void import("../../components/knowledge/LessonChallengeCard");
+    void import("../../components/practice/PracticeSection");
+  }, [hash]);
 
   useScrollToHash(!state.loading && state.data != null);
   return (

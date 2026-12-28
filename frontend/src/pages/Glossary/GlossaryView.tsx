@@ -12,6 +12,8 @@ import type { GlossaryTerm } from "../../types/glossary";
 import AddTermModal from "./AddTermModal";
 
 const GLOSSARY_PAGE_SIZE = 6;
+const MODAL_CLOSE_CLICK_SHIELD_MS = 400;
+const QUERY_SYNC_DEBOUNCE_MS = 150;
 
 function normalize(value: string): string {
   return value
@@ -38,7 +40,9 @@ function matches(item: GlossaryTerm, query: string, category: string | null): bo
 
 export default function GlossaryView() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get("q") ?? "";
+  const urlQuery = searchParams.get("q") ?? "";
+  const [queryInput, setQueryInput] = useState(urlQuery);
+  const query = queryInput;
   const selectedCategory = searchParams.get("categoria");
   const selectedTermId = searchParams.get("termo");
   const [allTerms, setAllTerms] = useState<GlossaryTerm[]>(() => getAllTerms());
@@ -47,6 +51,18 @@ export default function GlossaryView() {
   const [termToDelete, setTermToDelete] = useState<GlossaryTerm | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const openerRef = useRef<HTMLButtonElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const isComposingRef = useRef(false);
+  const querySyncTimerRef = useRef<number | undefined>(undefined);
+  const modalCloseShieldUntilRef = useRef(0);
+
+  useEffect(() => {
+    if (document.activeElement !== searchInputRef.current && urlQuery !== queryInput) {
+      setQueryInput(urlQuery);
+    }
+  }, [queryInput, urlQuery]);
+
+  useEffect(() => () => window.clearTimeout(querySyncTimerRef.current), []);
 
   const categories = useMemo(() => [...new Set(allTerms.map((item) => item.category))], [allTerms]);
   const terms = useMemo(
@@ -73,13 +89,35 @@ export default function GlossaryView() {
     setSearchParams(next, { replace });
   }
 
+  function syncQueryToUrl(value: string) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set("q", value);
+        else next.delete("q");
+        next.delete("termo");
+        next.delete("limite");
+        return next;
+      },
+      { replace: true },
+    );
+  }
+
+  function scheduleQueryUrlSync(value: string) {
+    window.clearTimeout(querySyncTimerRef.current);
+    querySyncTimerRef.current = window.setTimeout(() => {
+      querySyncTimerRef.current = undefined;
+      if (!isComposingRef.current) {
+        syncQueryToUrl(value);
+      }
+    }, QUERY_SYNC_DEBOUNCE_MS);
+  }
+
   function changeQuery(value: string) {
-    updateSearchParams((next) => {
-      if (value) next.set("q", value);
-      else next.delete("q");
-      next.delete("termo");
-      next.delete("limite");
-    });
+    setQueryInput(value);
+    if (!isComposingRef.current) {
+      scheduleQueryUrlSync(value);
+    }
   }
 
   function changeCategory(category: string | null) {
@@ -114,9 +152,17 @@ export default function GlossaryView() {
   }, [selectedTermId]);
 
   const closeModal = () => {
+    modalCloseShieldUntilRef.current = Date.now() + MODAL_CLOSE_CLICK_SHIELD_MS;
     setModalOpen(false);
     setTermToEdit(undefined);
     window.setTimeout(() => openerRef.current?.focus(), 0);
+  };
+
+  const guardPostModalInteraction = (event: { preventDefault: () => void; stopPropagation: () => void }) => {
+    if (!modalOpen && Date.now() < modalCloseShieldUntilRef.current) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
   };
 
   const handleSaved = (created: GlossaryTerm) => {
@@ -144,7 +190,11 @@ export default function GlossaryView() {
   };
 
   return (
-    <div className="glossary-page">
+    <div
+      className="glossary-page"
+      onClickCapture={guardPostModalInteraction}
+      onMouseDownCapture={guardPostModalInteraction}
+    >
       <Breadcrumb items={[{ label: "Início", to: paths.home }, { label: "Glossário do Aprendiz", to: paths.glossary }]} />
       <header className="glossary-hero">
         <div className="glossary-hero__icon" aria-hidden="true"><BookMarked size={25} /></div>
@@ -161,8 +211,16 @@ export default function GlossaryView() {
             <Search size={19} aria-hidden="true" />
             <span className="visually-hidden">Buscar por termo, explicação ou palavra-chave</span>
             <input
+              ref={searchInputRef}
               type="search"
               value={query}
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={(event) => {
+                isComposingRef.current = false;
+                scheduleQueryUrlSync(event.currentTarget.value);
+              }}
               onChange={(event) => changeQuery(event.target.value)}
               placeholder="Buscar um termo ou palavra-chave…"
             />
@@ -285,12 +343,16 @@ export default function GlossaryView() {
           <button
             type="button"
             className="glossary-filter"
-            onClick={() => updateSearchParams((next) => {
-              next.delete("q");
-              next.delete("categoria");
-              next.delete("termo");
-              next.delete("limite");
-            })}
+            onClick={() => {
+              window.clearTimeout(querySyncTimerRef.current);
+              setQueryInput("");
+              updateSearchParams((next) => {
+                next.delete("q");
+                next.delete("categoria");
+                next.delete("termo");
+                next.delete("limite");
+              });
+            }}
           >
             Limpar filtros
           </button>

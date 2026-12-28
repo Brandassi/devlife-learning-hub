@@ -1,5 +1,6 @@
 import { Check, Layers, Lightbulb, Play, RotateCcw, Shuffle } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useSearchParams } from "react-router-dom";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
 import JavaPlaygroundConsole from "../../components/code/JavaPlaygroundConsole";
 import MeetingBridgeButton from "../../components/mentorship/MeetingBridgeButton";
@@ -10,6 +11,7 @@ import {
   getCardsByCategory,
   getDrillCardsProgress,
   getMasteredCardIds,
+  resolveInitialDrillDeckState,
   saveCardMastery,
   saveDrillCardsProgress,
   shuffleCards,
@@ -70,23 +72,51 @@ function highlightJava(code: string): ReactNode[] {
 }
 
 export default function DrillCardsView() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedCardId = searchParams.get("card");
   const allIds = useMemo(() => new Set(getAllCards().map((item) => item.id)), []);
-  const [initialProgress] = useState(() => getDrillCardsProgress());
-  const [category, setCategory] = useState<CategoryFilter>(initialProgress?.category ?? "all");
-  const [pendingOnly, setPendingOnly] = useState(initialProgress?.pendingOnly ?? false);
   const [mastered, setMastered] = useState<Set<string>>(() => getMasteredCardIds());
-  const initialDeck = getCardsByCategory(initialProgress?.category ?? "all").filter(
-    (item) => !initialProgress?.pendingOnly || !mastered.has(item.id),
+  const [initialState] = useState(() =>
+    resolveInitialDrillDeckState(requestedCardId, getDrillCardsProgress(), mastered),
   );
-  const [deck, setDeck] = useState(() => initialDeck);
-  const [index, setIndex] = useState(() => {
-    const restoredIndex = initialDeck.findIndex((item) => item.id === initialProgress?.cardId);
-    return restoredIndex >= 0 ? restoredIndex : 0;
-  });
+  const [category, setCategory] = useState<CategoryFilter>(initialState.category);
+  const [pendingOnly, setPendingOnly] = useState(initialState.pendingOnly);
+  const [deck, setDeck] = useState(() => initialState.deck);
+  const [index, setIndex] = useState(() => initialState.index);
+  const [appliedCardParam, setAppliedCardParam] = useState<string | null>(requestedCardId);
   const [flipped, setFlipped] = useState(false);
   const [consoleCardId, setConsoleCardId] = useState<string | null>(null);
   const [masteryAction, setMasteryAction] = useState<{ cardId: string; previous: boolean } | null>(null);
   const [masteryAnnouncement, setMasteryAnnouncement] = useState("");
+
+  if (requestedCardId !== appliedCardParam) {
+    setAppliedCardParam(requestedCardId);
+    if (requestedCardId) {
+      const nextState = resolveInitialDrillDeckState(
+        requestedCardId,
+        { cardId: deck[index]?.id ?? "", category, pendingOnly },
+        mastered,
+      );
+      setCategory(nextState.category);
+      setPendingOnly(nextState.pendingOnly);
+      setDeck(nextState.deck);
+      setIndex(nextState.index);
+      setFlipped(false);
+      setConsoleCardId(null);
+    }
+  }
+
+  const clearCardQueryParam = useCallback(() => {
+    if (!searchParams.has("card")) return;
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("card");
+        return next;
+      },
+      { replace: true },
+    );
+  }, [searchParams, setSearchParams]);
 
   const card = deck[index];
   const cardId = card?.id;
@@ -97,12 +127,14 @@ export default function DrillCardsView() {
 
   const goTo = useCallback((next: number) => {
     if (next < 0 || next >= deck.length) return;
+    clearCardQueryParam();
     setIndex(next);
     setFlipped(false);
     setConsoleCardId(null);
-  }, [deck.length]);
+  }, [clearCardQueryParam, deck.length]);
 
   const selectCategory = (next: CategoryFilter) => {
+    clearCardQueryParam();
     setCategory(next);
     setDeck(getCardsByCategory(next).filter((item) => !pendingOnly || !mastered.has(item.id)));
     setIndex(0);
@@ -111,6 +143,7 @@ export default function DrillCardsView() {
   };
 
   const shuffleDeck = () => {
+    clearCardQueryParam();
     setDeck((current) => shuffleCards(current));
     setIndex(0);
     setFlipped(false);
@@ -149,6 +182,7 @@ export default function DrillCardsView() {
   };
 
   const togglePendingOnly = () => {
+    clearCardQueryParam();
     const nextPendingOnly = !pendingOnly;
     const nextDeck = getCardsByCategory(category).filter((item) => !nextPendingOnly || !mastered.has(item.id));
     setPendingOnly(nextPendingOnly);

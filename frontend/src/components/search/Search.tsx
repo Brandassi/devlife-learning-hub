@@ -165,7 +165,8 @@ export default function Search({
   const [expanded, setExpanded] = useState<
     Partial<Record<SearchResultType, boolean>>
   >({});
-  const term = useDebouncedValue(query.trim());
+  const trimmedQuery = query.trim();
+  const term = useDebouncedValue(trimmedQuery);
   const { data: response, loading } = useAsyncData(searchKnowledge, term);
   const { data: insights } = useAsyncData(getKnowledgeInsights);
   const activeRef = useRef<HTMLLIElement | null>(null);
@@ -174,7 +175,8 @@ export default function Search({
   const suggestions = (insights?.mostConnected ?? [])
     .filter((concept) => concept.connections > 0)
     .slice(0, SUGGESTIONS_LIMIT);
-  const hasResults = Boolean(term) && !loading && response !== undefined;
+  const isPending = trimmedQuery !== "" && (trimmedQuery !== term || loading);
+  const hasResults = Boolean(trimmedQuery) && !isPending && response !== undefined;
 
   // What is on screen, so the arrow keys move through exactly that.
   const shown: SearchGroup[] = hasResults
@@ -199,7 +201,7 @@ export default function Search({
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
 
-    if (!activeResult) {
+    if (isPending || !activeResult) {
       return;
     }
 
@@ -276,6 +278,12 @@ export default function Search({
           <span className="eyebrow">Experimente explorar</span>
           {suggestionList}
         </div>
+      )}
+
+      {isPending && (
+        <p className="search__summary" role="status" aria-live="polite">
+          Buscando resultados…
+        </p>
       )}
 
       {hasResults && response.total === 0 && (

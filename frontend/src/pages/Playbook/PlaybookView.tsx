@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import GlossaryHighlighter from "../../components/glossary/GlossaryHighlighter";
 import AccessibleCodeBlock from "../../components/code/AccessibleCodeBlock";
@@ -139,8 +139,19 @@ function PlaybookReadingGuide({
 export default function PlaybookView() {
   const { hash, pathname } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const query = searchParams.get("q") ?? "";
+  const urlQuery = searchParams.get("q") ?? "";
+  const [queryInput, setQueryInput] = useState(urlQuery);
+  const query = queryInput;
   const selectedModuleId = searchParams.get("modulo");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const isComposingRef = useRef(false);
+  const shouldScrollSelectedModuleRef = useRef(Boolean(selectedModuleId));
+
+  useEffect(() => {
+    if (document.activeElement !== searchInputRef.current && urlQuery !== queryInput) {
+      setQueryInput(urlQuery);
+    }
+  }, [queryInput, urlQuery]);
   useEffect(() => {
     if (!hash) return;
 
@@ -196,9 +207,16 @@ export default function PlaybookView() {
   const visibleChapters = filteredChapters.slice(0, visibleCount);
 
   useEffect(() => {
-    if (selectedModuleId) {
-      document.getElementById(`playbook-chapter-${selectedModuleId}`)?.scrollIntoView({ block: "start" });
+    if (!selectedModuleId || !shouldScrollSelectedModuleRef.current) {
+      return;
     }
+    if (document.activeElement === searchInputRef.current) {
+      return;
+    }
+    shouldScrollSelectedModuleRef.current = false;
+    window.requestAnimationFrame(() => {
+      document.getElementById(`playbook-chapter-${selectedModuleId}`)?.scrollIntoView({ block: "start" });
+    });
   }, [selectedModuleId]);
 
   function updateSearchParams(update: (params: URLSearchParams) => void, replace = true) {
@@ -206,18 +224,19 @@ export default function PlaybookView() {
     update(next);
     setSearchParams(next, { replace });
   }
-  function changeQuery(value: string) {
-    const normalizedQuery = normalizeSearch(value);
-    const firstMatch = normalizedQuery
-      ? chapters.find((chapter) => matchesPlaybookChapterQuery(chapter, value))
-      : undefined;
+  function syncQueryParam(value: string) {
     updateSearchParams((next) => {
       if (value) next.set("q", value);
       else next.delete("q");
-      if (firstMatch) next.set("modulo", firstMatch.moduleId);
-      else next.delete("modulo");
       next.delete("limite");
     });
+  }
+  function changeQuery(value: string) {
+    shouldScrollSelectedModuleRef.current = false;
+    setQueryInput(value);
+    if (!isComposingRef.current) {
+      syncQueryParam(value);
+    }
   }
   function sectionHref(id: string, moduleId?: string): string {
     const next = new URLSearchParams(searchParams);
@@ -225,7 +244,8 @@ export default function PlaybookView() {
     const search = next.toString();
     return `${pathname}${search ? `?${search}` : ""}#${id}`;
   }
-  function toggleChapter(moduleId: string) {
+  function toggleChapter(moduleId: string, scrollIntoView = false) {
+    shouldScrollSelectedModuleRef.current = scrollIntoView && searchParams.get("modulo") !== moduleId;
     updateSearchParams((next) => {
       if (next.get("modulo") === moduleId) next.delete("modulo");
       else next.set("modulo", moduleId);
@@ -349,14 +369,34 @@ export default function PlaybookView() {
       <section className="playbook-index" aria-label="Busca e índice do Playbook">
         <label className="playbook-index__search">
           <span className="visually-hidden">Buscar módulo do Playbook</span>
-          <input type="search" value={query} onChange={(event) => changeQuery(event.target.value)} placeholder="Buscar módulo..." />
+          <input
+            ref={searchInputRef}
+            type="search"
+            value={query}
+            onCompositionStart={() => {
+              isComposingRef.current = true;
+            }}
+            onCompositionEnd={(event) => {
+              isComposingRef.current = false;
+              syncQueryParam(event.currentTarget.value);
+            }}
+            onChange={(event) => changeQuery(event.target.value)}
+            placeholder="Buscar módulo..."
+          />
         </label>
         <nav className="playbook-index__links" aria-label="Índice de capítulos">
-          <button type="button" onClick={() => document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id)?.scrollIntoView({ block: "start" })}>
+          <button
+            type="button"
+            onClick={() => {
+              const details = document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id);
+              if (details instanceof HTMLDetailsElement) details.open = true;
+              details?.scrollIntoView({ block: "start" });
+            }}
+          >
             Referência · Governança de APIs
           </button>
           {visibleChapters.map((chapter) => (
-            <button key={chapter.moduleId} type="button" onClick={() => toggleChapter(chapter.moduleId)}>
+            <button key={chapter.moduleId} type="button" onClick={() => toggleChapter(chapter.moduleId, true)}>
               {chapter.badgeLabel}: {chapter.title}
             </button>
           ))}

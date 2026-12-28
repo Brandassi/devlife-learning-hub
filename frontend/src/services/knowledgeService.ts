@@ -31,6 +31,7 @@ import { isLearned } from "../utils/status";
 import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import {
   getActiveCourseId,
+  getActiveCourseRevision,
   getCourseById,
   isLearningPathAvailable,
 } from "./courseService";
@@ -48,6 +49,7 @@ const RECENT_CONCEPTS_LIMIT = 5;
 interface KnowledgeState {
   courseId: string;
   revision: number;
+  courseRevision: number;
   concepts: Concept[];
   conceptById: Map<string, Concept>;
   knowledgeAreas: KnowledgeArea[];
@@ -102,6 +104,7 @@ function buildState(courseId: string): KnowledgeState {
     return {
       courseId,
       revision: getStateRevision(progress.revision),
+      courseRevision: getActiveCourseRevision(),
       concepts: customConcepts,
       conceptById,
       knowledgeAreas: customAreas,
@@ -153,6 +156,7 @@ function buildState(courseId: string): KnowledgeState {
   return {
     courseId,
     revision: getStateRevision(progress.revision),
+    courseRevision: getActiveCourseRevision(),
     concepts,
     conceptById,
     knowledgeAreas,
@@ -170,7 +174,8 @@ function getStateRevision(progressRevision: number): number {
 function getState(courseId = getActiveCourseId()): KnowledgeState {
   if (
     cachedState?.courseId !== courseId ||
-    cachedState?.revision !== getStateRevision(getProgressSnapshot().revision)
+    cachedState?.revision !== getStateRevision(getProgressSnapshot().revision) ||
+    cachedState?.courseRevision !== getActiveCourseRevision()
   ) {
     cachedState = buildState(courseId);
   }

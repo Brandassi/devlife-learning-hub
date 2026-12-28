@@ -203,11 +203,12 @@ export default function Home() {
     totalLessons === 0
       ? 0
       : Math.round((completedLessons / totalLessons) * 1000) / 10;
-  const notesTarget = activeLesson
-    ? paths.concept(activeLesson.id, "notes")
+  const shortcutLesson = activeLesson ?? path[0] ?? null;
+  const notesTarget = shortcutLesson
+    ? paths.concept(shortcutLesson.id, "notes")
     : paths.knowledge;
-  const practiceTarget = activeLesson
-    ? `${paths.concept(activeLesson.id)}#pratica`
+  const practiceTarget = shortcutLesson
+    ? paths.concept(shortcutLesson.id, "practice")
     : paths.knowledge;
 
   return (

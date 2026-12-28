@@ -228,6 +228,43 @@ export function flattenSections(sections: readonly PaletteSection[]): PaletteIte
   return sections.flatMap((section) => section.items);
 }
 
+export interface PaletteSearchState {
+  trimmedQuery: string;
+  isSearching: boolean;
+  showEmptyState: boolean;
+  canExecuteSelection: boolean;
+  liveStatusText: string;
+}
+
+export function derivePaletteSearchState(params: {
+  query: string;
+  debouncedQuery: string;
+  learner: boolean;
+  knowledgeLoading: boolean;
+  resultCount: number;
+}): PaletteSearchState {
+  const trimmedQuery = params.query.trim();
+  const debouncePending = trimmedQuery !== params.debouncedQuery.trim();
+  const isSearching =
+    trimmedQuery !== "" &&
+    (debouncePending || (params.learner && params.knowledgeLoading));
+  const showEmptyState = !isSearching && trimmedQuery !== "" && params.resultCount === 0;
+  const canExecuteSelection = !isSearching && params.resultCount > 0;
+  const liveStatusText = isSearching
+    ? "Buscando resultados…"
+    : params.resultCount === 0
+      ? "Nenhum resultado"
+      : `${params.resultCount} ${params.resultCount === 1 ? "resultado" : "resultados"}`;
+
+  return {
+    trimmedQuery,
+    isSearching,
+    showEmptyState,
+    canExecuteSelection,
+    liveStatusText,
+  };
+}
+
 // Arrow keys stop at the first and the last item: the selection never leaves the list.
 export function moveSelection(current: number, delta: number, length: number): number {
   if (length <= 0) return 0;

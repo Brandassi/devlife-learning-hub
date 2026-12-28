@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
 import { getPlatformSession } from "../../platform/identity/session";
 import { paths } from "../../routes";
+import { resolveQuestionOriginUrl } from "../../services/studyNotesBridge";
 import {
   STUDY_NOTES_STORAGE_KEY,
   addQuestion,
@@ -353,11 +354,13 @@ export default function StudyNotesView() {
             <p className="study-notes-empty">Nenhuma dúvida pendente. Registre o que travar durante o estudo.</p>
           ) : (
             <ul className="study-notes-list">
-              {pending.map((question) => (
+              {pending.map((question) => {
+                const originHref = resolveQuestionOriginUrl(question);
+                return (
                 <li className="question-card" key={question.id}>
                   <h3>{question.title}</h3>
                   {question.context && <p className="question-card__context">{question.context}</p>}
-                  {question.originUrl && <Link className="question-card__origin" to={question.originUrl}>Ver origem →</Link>}
+                  {originHref && <Link className="question-card__origin" to={originHref}>Ver origem →</Link>}
                   <div className="question-card__actions">
                     <button type="button" onClick={() => void toggle(question.id)}><Check size={15} aria-hidden="true" /> Marcar como Esclarecido</button>
                     <button type="button" className="question-card__danger" onClick={() => requestDeleteQuestion(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
@@ -370,7 +373,8 @@ export default function StudyNotesView() {
                     </div>
                   )}
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
 
@@ -380,11 +384,13 @@ export default function StudyNotesView() {
               <p className="study-notes-empty">Nada esclarecido ainda.</p>
             ) : (
               <ul className="study-notes-list">
-                {resolved.map((question) => (
+                {resolved.map((question) => {
+                  const originHref = resolveQuestionOriginUrl(question);
+                  return (
                   <li className="question-card question-card--resolved" key={question.id}>
                     <h3>{question.title}</h3>
                     {question.context && <p className="question-card__context">{question.context}</p>}
-                    {question.originUrl && <Link className="question-card__origin" to={question.originUrl}>Ver origem →</Link>}
+                    {originHref && <Link className="question-card__origin" to={originHref}>Ver origem →</Link>}
                     <div className="question-card__actions">
                       <button type="button" onClick={() => void toggle(question.id)}><RotateCcw size={15} aria-hidden="true" /> Reabrir</button>
                       <button type="button" className="question-card__danger" onClick={() => requestDeleteQuestion(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
@@ -397,7 +403,8 @@ export default function StudyNotesView() {
                       </div>
                     )}
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             )}
           </details>

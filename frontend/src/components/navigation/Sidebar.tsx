@@ -21,8 +21,31 @@ type Item = Pick<NavigationItem, "label" | "to"> & { icon: LucideIcon };
 export default function Sidebar() {
   const { session, signedIn, mode } = useAuth();
   const location = useLocation();
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
-  const { open: openPalette } = useCommandBar();
+  const { open: openPalette, selectionVersion } = useCommandBar();
+  const routeKey = `${location.pathname}${location.search}${location.hash}`;
+  const [mobileMenu, setMobileMenu] = useState({
+    open: false,
+    selectionVersion,
+    routeKey,
+  });
+  const isMobileOpen =
+    mobileMenu.open &&
+    mobileMenu.selectionVersion === selectionVersion &&
+    mobileMenu.routeKey === routeKey;
+  const setIsMobileOpen = (next: boolean | ((previous: boolean) => boolean)) => {
+    setMobileMenu((previous) => {
+      const currentOpen =
+        previous.open &&
+        previous.selectionVersion === selectionVersion &&
+        previous.routeKey === routeKey;
+      const resolved = typeof next === "function" ? next(currentOpen) : next;
+      return {
+        open: resolved,
+        selectionVersion,
+        routeKey,
+      };
+    });
+  };
   const collapsed = useSidebarCollapsed();
 
   useProgressRevision();
@@ -70,7 +93,7 @@ export default function Sidebar() {
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setIsMobileOpen(false);
+        setMobileMenu((previous) => ({ ...previous, open: false }));
       }
     }
 

@@ -1,6 +1,7 @@
 import type { DrillCard } from "../types/drillCards";
 import type { CommonTrap } from "./architecturePlaybookService";
-import type { IncidentScenario } from "./incidentLabService";
+import { getAllCards } from "./drillCardsService";
+import { getIncidentScenarios, type IncidentScenario } from "./incidentLabService";
 import { addQuestionFromSource, type MeetingQuestion } from "./studyNotesService";
 
 // What the "Levar para 1:1" buttons put in front of the learner: a title and a context that make sense to the
@@ -25,11 +26,16 @@ const joinBlocks = (blocks: ReadonlyArray<string | null | undefined>): string =>
   blocks.filter((block): block is string => Boolean(block && block.trim())).join("\n\n");
 
 export function buildIncidentDraft(
-  scenario: Pick<IncidentScenario, "ticketNumber" | "title" | "rawLogSnippet" | "question">,
+  scenario: Pick<IncidentScenario, "ticketNumber" | "title" | "rawLogSnippet" | "question"> & { id?: string },
   hypothesis?: string,
-  originUrl = "/incidents",
+  originUrl?: string,
 ): MeetingDraft {
   const log = scenario.rawLogSnippet.trim().split("\n").slice(0, MAX_LOG_LINES).join("\n");
+  const resolvedOriginUrl =
+    originUrl ??
+    (scenario.id?.trim()
+      ? `/incidents?incidente=${encodeURIComponent(scenario.id.trim())}`
+      : "/incidents");
 
   return {
     title: clip(`War Room: Chamado #${scenario.ticketNumber} - ${scenario.title}`, MAX_TITLE),
@@ -38,7 +44,7 @@ export function buildIncidentDraft(
       scenario.question.trim() ? `Pergunta do chamado: ${scenario.question.trim()}` : null,
       hypothesis?.trim() ? `Hipótese investigada: ${hypothesis.trim()}` : null,
     ]),
-    originUrl,
+    originUrl: resolvedOriginUrl,
   };
 }
 
@@ -53,15 +59,69 @@ export function buildTrapDraft(trap: Pick<CommonTrap, "trapTitle" | "analogy" | 
   };
 }
 
-export function buildFlashcardDraft(card: Pick<DrillCard, "question" | "codeSnippet">, originUrl = "/drill-cards"): MeetingDraft {
+export function buildFlashcardDraft(
+  card: Pick<DrillCard, "question" | "codeSnippet"> & { id?: string },
+  originUrl?: string,
+): MeetingDraft {
+  const resolvedOriginUrl =
+    originUrl ??
+    (card.id?.trim()
+      ? `/drill-cards?card=${encodeURIComponent(card.id.trim())}`
+      : "/drill-cards");
+
   return {
     title: clip(`Java: ${card.question}`, MAX_TITLE),
     context: joinBlocks([
       card.codeSnippet.trim() ? `Código:\n${card.codeSnippet.trim()}` : null,
       "Minha dúvida sobre a sintaxe: ",
     ]),
-    originUrl,
+    originUrl: resolvedOriginUrl,
   };
+}
+
+export function resolveQuestionOriginUrl(
+  question: Pick<MeetingQuestion, "title" | "originUrl">,
+): string | undefined {
+  const raw = question.originUrl?.trim();
+  if (!raw) return undefined;
+  if (raw.includes("?") || raw.includes("#")) {
+    return raw;
+  }
+
+  if (raw === "/incidents") {
+    const ticketMatch = question.title.match(/#(INC-[A-Za-z0-9-]+)/i);
+    if (ticketMatch) {
+      const normalizedTicket = ticketMatch[1].toLowerCase();
+      const matched = getIncidentScenarios().find(
+        (scenario) =>
+          scenario.ticketNumber.toLowerCase() === normalizedTicket ||
+          scenario.id.toLowerCase() === normalizedTicket,
+      );
+      return `/incidents?incidente=${encodeURIComponent(matched?.id ?? ticketMatch[1])}`;
+    }
+  }
+
+  if (raw === "/drill-cards") {
+    const prefix = "Java:";
+    const extractedQuestion = question.title.startsWith(prefix)
+      ? question.title.slice(prefix.length).trim()
+      : question.title.trim();
+    const cleanedQuestion = extractedQuestion.replace(/…$/, "").trim().toLowerCase();
+    if (cleanedQuestion) {
+      const matchedCard = getAllCards().find((card) => {
+        const normalizedCardQuestion = card.question.trim().toLowerCase();
+        return (
+          normalizedCardQuestion === cleanedQuestion ||
+          normalizedCardQuestion.startsWith(cleanedQuestion)
+        );
+      });
+      if (matchedCard) {
+        return `/drill-cards?card=${encodeURIComponent(matchedCard.id)}`;
+      }
+    }
+  }
+
+  return raw;
 }
 
 export interface MeetingSaveResult {

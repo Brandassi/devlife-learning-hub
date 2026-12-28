@@ -52,6 +52,10 @@ function failure(error: unknown): ApiError {
     return new ApiError("NOT_FOUND", "Registro não encontrado.", 404);
   }
 
+  if (code === "resource-exhausted") {
+    return new ApiError("QUOTA_EXCEEDED", "A cota diária gratuita do Firebase foi atingida temporariamente. Seus dados locais continuam seguros; tente novamente mais tarde.", 429);
+  }
+
   return new ApiError("INTERNAL", error instanceof Error ? error.message : "Erro inesperado no Firebase.", 500);
 }
 

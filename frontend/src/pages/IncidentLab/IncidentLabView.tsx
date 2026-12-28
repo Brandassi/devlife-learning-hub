@@ -34,6 +34,7 @@ import { GATEWAY_PLAYBOOK_CHAPTER } from "../../services/architecturePlaybookSer
 import { buildIncidentDraft } from "../../services/studyNotesBridge";
 import {
   getIncidentResolutions,
+  syncIncidentResolutions,
   getDailyIncidentHistory,
   getDailyIncidentScenario,
   getDailyIncidentStreak,
@@ -127,6 +128,7 @@ export default function IncidentLabView() {
   const isScenarioSelected = matchedScenarioFromParam !== undefined;
   const [dailyError, setDailyError] = useState("");
   useEffect(() => {
+    void syncIncidentResolutions();
     function refreshHistory() {
       try {
         setDailyHistory(getDailyIncidentHistory());

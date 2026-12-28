@@ -230,14 +230,48 @@ const chains: Record<GovernanceChannel, Promise<void>> = {
   activities: Promise.resolve(),
 };
 
+// Channels whose last send did not finish. Boot only syncs these, so an idle session costs no Firestore transaction.
+export const GOVERNANCE_DIRTY_KEY = "devlife.governance_dirty.v1";
+const CHANNEL_NAMES: readonly GovernanceChannel[] = ["incidents", "audits", "activities"];
+
+function readDirty(): GovernanceChannel[] {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(GOVERNANCE_DIRTY_KEY) ?? "[]");
+    return Array.isArray(parsed) ? CHANNEL_NAMES.filter((channel) => parsed.includes(channel)) : [];
+  } catch {
+    return [];
+  }
+}
+
+function setDirty(channel: GovernanceChannel, dirty: boolean): void {
+  const channels = new Set(readDirty());
+
+  if (dirty) channels.add(channel);
+  else channels.delete(channel);
+
+  window.localStorage.setItem(GOVERNANCE_DIRTY_KEY, JSON.stringify([...channels]));
+}
+
+export function hasGovernancePendingWork(channel: GovernanceChannel): boolean {
+  return readDirty().includes(channel) || getPendingRemovals(channel).length > 0;
+}
+
 export function scheduleGovernanceSync(channel: GovernanceChannel, run: () => Promise<void>): Promise<void> {
   if (!isGovernanceSyncEnabled()) {
     return Promise.resolve();
   }
 
-  chains[channel] = chains[channel].then(run).catch((error: unknown) => {
-    // Never loud: the action was saved on this device and the next sync sends it.
-    console.warn(`[devlife] Sincronização de governança (${channel}) adiada:`, error);
+  chains[channel] = chains[channel].then(async () => {
+    // Marked before the send: if the page closes mid-way, the next boot still knows this channel has work.
+    setDirty(channel, true);
+
+    try {
+      await run();
+      setDirty(channel, false);
+    } catch (error: unknown) {
+      // Never loud: the action was saved on this device and the next sync sends it.
+      console.warn(`[devlife] Sincronização de governança (${channel}) adiada:`, error);
+    }
   });
 
   return chains[channel];

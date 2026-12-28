@@ -71,6 +71,10 @@ const MESSAGES: Record<StorageErrorCode, StorageMessage> = {
     title: "O navegador está sem espaço",
     hint: "Libere espaço do site nas configurações do navegador e tente novamente. Nada foi alterado.",
   },
+  REMOTE_QUOTA_EXCEEDED: {
+    title: "Limite diário de sincronização na nuvem atingido",
+    hint: "Seus dados continuam salvos neste navegador e sincronizam automaticamente quando a cota renovar.",
+  },
   CORRUPT_BACKUP: {
     title: "Backup corrompido",
     hint: "O arquivo não é um JSON válido. Use um arquivo gerado pelo botão Exportar backup.",

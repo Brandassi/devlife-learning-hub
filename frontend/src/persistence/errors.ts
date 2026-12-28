@@ -21,6 +21,8 @@ export type StorageErrorCode =
   // The browser's own storage.
   | "LOCAL_STORAGE_UNAVAILABLE"
   | "QUOTA_EXCEEDED"
+  // The Firestore daily quota (Spark plan): the browser's copy is safe and the sync waits for the quota to renew.
+  | "REMOTE_QUOTA_EXCEEDED"
   // A backup file.
   | "CORRUPT_BACKUP"
   | "UNSUPPORTED_VERSION"
@@ -84,6 +86,7 @@ export function isUnavailable(code: StorageErrorCode): boolean {
     code === "MISSING_SCHEMA" ||
     code === "STORAGE_DISABLED" ||
     code === "UNAUTHENTICATED" ||
-    code === "SESSION_EXPIRED"
+    code === "SESSION_EXPIRED" ||
+    code === "REMOTE_QUOTA_EXCEEDED"
   );
 }

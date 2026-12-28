@@ -24,9 +24,10 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(uid));
     }
 
-    // Signed in, with a profile, and not disabled.
+    // Signed in, with a profile, and not disabled. One read of the profile: a missing profile makes the read fail, and
+    // every rule that depends on this check is denied either way.
     function active() {
-      return signedIn() && hasProfile(request.auth.uid) && profileOf(request.auth.uid).status == 'ACTIVE';
+      return signedIn() && profileOf(request.auth.uid).status == 'ACTIVE';
     }
 
     function roleIs(role) {

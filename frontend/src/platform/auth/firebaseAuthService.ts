@@ -124,6 +124,8 @@ export function firebaseError(error: unknown): ApiError {
       return new ApiError("AUTH_DISABLED", "O login por e-mail e senha não está ativado neste projeto do Firebase.", 503);
     case "permission-denied":
       return new ApiError("FORBIDDEN", "O Firestore recusou o cadastro deste perfil.", 403);
+    case "resource-exhausted":
+      return new ApiError("QUOTA_EXCEEDED", "A cota diária gratuita do Firebase foi atingida temporariamente. Seus dados locais continuam seguros; tente novamente mais tarde.", 429);
     default:
       return new ApiError("INTERNAL", error instanceof Error ? error.message : "Não foi possível falar com o Firebase.", 500);
   }

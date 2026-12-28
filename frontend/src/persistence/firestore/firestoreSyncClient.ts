@@ -118,7 +118,7 @@ export function toSyncError(error: unknown): StorageError {
   }
 
   if (code === "resource-exhausted") {
-    return new StorageError("QUOTA_EXCEEDED", "A cota diária do Firestore (plano gratuito) acabou; a sincronização volta amanhã", detail);
+    return new StorageError("REMOTE_QUOTA_EXCEEDED", "A cota diária de sincronização na nuvem acabou", detail);
   }
 
   if (code === "invalid-argument" || code === "out-of-range") {

@@ -124,9 +124,10 @@ const DEFAULT_HEARTBEAT_MS = persistenceConfig.mode === "firebase" ? 60_000 : 15
 const HEARTBEAT_MS = Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) > 0 ? Number(import.meta.env.VITE_SYNC_HEARTBEAT_MS) : DEFAULT_HEARTBEAT_MS;
 const HIDDEN_HEARTBEAT_MS = 60_000;
 const APP_VERSION = "sprint-24";
-const CHECK_INTERVAL_MS = 4_000;
+const CHECK_INTERVAL_MS = persistenceConfig.mode === "firebase" ? 30_000 : 4_000;
 const MAX_BACKOFF_MS = 60_000;
 const MAX_AUTOMATIC_RETRIES = 8;
+const QUOTA_PAUSE_MS = 20 * 60_000;
 const BOOT_TIMEOUT_MS = 6_000;
 
 const mode = persistenceConfig.mode;
@@ -151,6 +152,13 @@ let heartbeatTimer: number | null = null;
 let lastHeartbeatAt = 0;
 
 function scheduleRetry(): void {
+  // The daily quota is not a blip: retrying at once only spends more of it.
+  if (status.error?.code === "REMOTE_QUOTA_EXCEEDED") {
+    nextAttemptAt = Date.now() + QUOTA_PAUSE_MS;
+
+    return;
+  }
+
   failures += 1;
   nextAttemptAt =
     failures >= MAX_AUTOMATIC_RETRIES
@@ -715,6 +723,10 @@ export async function startPersistence(): Promise<void> {
   if (engine !== null) {
     heartbeatTimer ??= window.setInterval(() => void heartbeat(), HEARTBEAT_MS);
     window.addEventListener("online", () => {
+      if (status.error?.code === "REMOTE_QUOTA_EXCEEDED") {
+        return;
+      }
+
       failures = 0;
       nextAttemptAt = 0;
       void runV3("auto");

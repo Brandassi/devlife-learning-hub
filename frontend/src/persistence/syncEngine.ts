@@ -253,10 +253,6 @@ export function createEngine(deps: EngineDeps) {
     const onServer = new Set<string>();
 
     for (const record of snapshot.records) {
-      if (record.section === "mastery") {
-        continue;
-      }
-
       const id = recordId(record.section, record.key);
       const sig = signatureOf(record.value);
       const here = current.get(id);
@@ -264,6 +260,15 @@ export function createEngine(deps: EngineDeps) {
       const known = meta.records[id];
 
       onServer.add(id);
+
+      if (record.section === "mastery") {
+        // Mastery is never written by this merge (its source is the stores, not localStorage): it only gets a baseline,
+        // so a second device does not send back what the server already has.
+        if (here === undefined || hereSig === sig || isSeed(here)) {
+          baselineOnly.set(id, [record.version, sig]);
+        }
+        continue;
+      }
 
       if (hereSig === sig) {
         baselineOnly.set(id, [record.version, sig]);

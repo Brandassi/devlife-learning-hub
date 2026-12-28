@@ -1,7 +1,8 @@
 import { fetchAuditedContractsFor, loadAuditedContracts, summarizeAudits, syncAuditedContracts } from "./apiGovernanceService";
 import { fetchEngineeringActivitiesFor, readEngineeringActivities, summarizeEngineeringActivities, syncEngineeringActivities } from "./engineeringActivityService";
 import type { EngineeringActivity } from "./engineeringActivityService";
-import { isGovernanceSyncEnabled } from "./governanceSync";
+import { hasGovernancePendingWork, isGovernanceSyncEnabled } from "./governanceSync";
+import type { GovernanceChannel } from "./governanceSync";
 import {
   fetchIncidentStateFor,
   getDailyIncidentHistory,
@@ -134,6 +135,14 @@ export async function loadGovernanceMetrics(userId: string, isOwn: boolean): Pro
 }
 
 // When the person's data is brought up to date: what this device holds goes up, what the server holds comes down.
+// Only channels with unsent work are touched at boot; opening each page syncs its own channel on demand.
 export async function startGovernanceSync(): Promise<void> {
-  await Promise.all([syncIncidentResolutions(), syncAuditedContracts(), syncEngineeringActivities()]);
+  const syncs: Record<GovernanceChannel, () => Promise<void>> = {
+    incidents: syncIncidentResolutions,
+    audits: syncAuditedContracts,
+    activities: syncEngineeringActivities,
+  };
+  const pending = (Object.keys(syncs) as GovernanceChannel[]).filter(hasGovernancePendingWork);
+
+  await Promise.all(pending.map((channel) => syncs[channel]()));
 }

@@ -141,9 +141,15 @@ does). The browser's `localStorage` stays the immediate cache, as in every mode.
 * Firestore **transactions need the network**: that is why pushes wait while offline instead of queuing inside the SDK.
   The SDK keeps only its memory cache, so no account's data is left on disk by Firebase after sign-out.
 * **Quota** (Spark, daily; confirm the current numbers on Firebase's pricing page): 50 000 document reads, 20 000
-  writes, 1 GiB stored. A push writes ~3 documents per changed record; the heartbeat is every 60 s (one read, and one
-  write at most every 5 minutes or when the state changes). When the quota is exhausted Firestore answers
-  `resource-exhausted`: the app reports "a cota diária acabou" and keeps working locally until it resets.
+  writes, 1 GiB stored. A push writes ~3 documents per changed record. In Firebase mode the sync check runs every 30 s
+  (flushes still happen at once on hide, page close and on completion actions). Platform loads on
+  open and refreshes only on the "Atualizar" button. Governance transactions run at boot only for channels with unsent
+  changes or pending removals; Incidentes and Auditoria sync when opened. The `active()` rule check reads the profile
+  once. When the quota is exhausted Firestore answers `resource-exhausted`: the sync reports `REMOTE_QUOTA_EXCEEDED`
+  (the cloud limit, not the browser's storage), pauses retries and heartbeat for 20 minutes, and the data stays in this
+  browser until the quota renews. The API answers `429 QUOTA_EXCEEDED`, never 500.
+* Known limit: Platform still reads every user's progress to build its summary, because status lives inside the
+  `valueJson` field and cannot be counted server-side without a denormalized field.
 
 ## 6. What still depends on the Java/MySQL stack
 

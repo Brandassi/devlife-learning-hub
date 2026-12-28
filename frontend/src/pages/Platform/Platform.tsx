@@ -8,8 +8,6 @@ import { describeApiError } from "../../platform/auth/authClient";
 import { getPlatformSummary } from "../../platform/auth/platformService";
 import { paths } from "../../routes";
 
-const REFRESH_MS = 30_000;
-
 const AREA_DETAILS: Record<string, string> = {
   [paths.manager]: "Acompanhamento executivo, competências, foco e evidências de estudo para 1:1.",
   [paths.users]: "Gerenciar usuários: papéis, desativar e reativar.",
@@ -18,12 +16,16 @@ const AREA_DETAILS: Record<string, string> = {
 
 export default function Platform() {
   const { session } = useAuth();
-  const { data: summary, error } = useServerQuery(getPlatformSummary, REFRESH_MS);
+  const { data: summary, error, refresh } = useServerQuery(getPlatformSummary);
   const platform = navigationFor("ADMIN", session).find((group) => group.id === "platform");
 
   return (
     <div className="platform-page">
       <PlatformHeader root title="Plataforma" subtitle="O centro de controle da Devlife: usuários, papéis e análises." />
+
+      <button type="button" className="btn btn--sm" onClick={refresh}>
+        Atualizar
+      </button>
 
       {error !== undefined && (
         <p className="auth-form__error" role="alert">

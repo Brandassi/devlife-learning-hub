@@ -8,7 +8,7 @@ import {
   API_GOVERNANCE_CONTRACTS, buildContractAuditReport, evaluateGovernanceAudit, GOVERNANCE_AUDITS_STORAGE_KEY,
   GOVERNANCE_RULES, OPENAPI_AUDIT_HISTORY_KEY, auditOpenApiSource, lintGovernanceContract,
   loadAuditedContracts, loadOpenApiAuditHistory, recordOpenApiAuditHistory, recordSuccessfulAudit,
-  subscribeToAuditedContracts,
+  subscribeToAuditedContracts, syncAuditedContracts,
 } from "../../services/apiGovernanceService";
 import type {
   GovernanceAnswers, GovernanceDecision, OpenApiAuditResult, StoredContractAudit, StoredOpenApiAudit,
@@ -121,6 +121,7 @@ export default function OpenApiAuditLab() {
   }
 
   useEffect(() => {
+    void syncAuditedContracts();
     const refresh = () => setAudits(loadAuditedContracts());
     const refreshCustomHistory = () => setCustomHistory(loadOpenApiAuditHistory());
     const unsubscribe = subscribeToAuditedContracts(refresh);

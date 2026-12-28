@@ -40,7 +40,7 @@ function PageLoading() {
 }
 
 export default function App() {
-  const { mode } = useAuth();
+  const { mode, signedIn } = useAuth();
 
   return (
     <MainLayout>
@@ -50,7 +50,7 @@ export default function App() {
         {/* Somebody already signed in has no use for the login page. */}
         <Route
           path={routePatterns.login}
-          element={<Navigate to={mode ? startingPointFor(mode) : paths.home} replace />}
+          element={signedIn ? <Navigate to={mode ? startingPointFor(mode) : paths.home} replace /> : null}
         />
 
         {/* Old bookmarks redirect to the Platform, where this information now lives in Firebase. */}

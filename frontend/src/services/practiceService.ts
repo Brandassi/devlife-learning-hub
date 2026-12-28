@@ -185,12 +185,18 @@ export function subscribeToPractice(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+export function reloadPracticeFromStorage(): void {
+  needsRewrite = false;
+  results = readStored();
+  statsCache.clear();
+  publish();
+}
+
 if (typeof window !== "undefined") {
   // Keeps several open tabs in sync.
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY || event.key === null) {
-      results = null;
-      publish();
+      reloadPracticeFromStorage();
     }
   });
 }

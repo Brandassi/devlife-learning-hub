@@ -6,6 +6,139 @@ import { extractYouTubeVideoId } from "./youtubePlaylistService";
 
 // Keys are concept IDs with a matching <conceptId>.mp4 in public/videos.
 const manifest: Record<string, { file: string }> = videoManifest;
+const verifiedVideoCache = new Map<string, Promise<boolean>>();
+
+export function clearVerifiedVideoCache(): void {
+  verifiedVideoCache.clear();
+}
+
+export interface VideoProbeHeaders {
+  get(name: string): string | null;
+}
+
+export interface VideoProbeResponseLike {
+  ok: boolean;
+  status: number;
+  headers: VideoProbeHeaders;
+}
+
+function hasMp4FtypBox(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 8 &&
+    bytes[4] === 0x66 && // f
+    bytes[5] === 0x74 && // t
+    bytes[6] === 0x79 && // y
+    bytes[7] === 0x70 // p
+  );
+}
+
+function looksLikeMarkup(bytes: Uint8Array): boolean {
+  let offset = 0;
+  while (offset < bytes.length && (bytes[offset] === 0x20 || bytes[offset] === 0x09 || bytes[offset] === 0x0a || bytes[offset] === 0x0d)) {
+    offset += 1;
+  }
+  return offset < bytes.length && bytes[offset] === 0x3c; // '<' (e.g. <!DOCTYPE html> / <html>)
+}
+
+// Rejects SPA rewrites (which answer 200 or 206 with text/html) and missing assets.
+export function isPlayableVideoProbeResponse(
+  response: VideoProbeResponseLike,
+  sampleBytes?: Uint8Array | null,
+): boolean {
+  if (!response.ok || (response.status !== 200 && response.status !== 206)) {
+    return false;
+  }
+
+  const contentType = (response.headers.get("content-type") ?? "").toLowerCase().trim();
+  if (
+    !contentType ||
+    contentType.includes("text/html") ||
+    contentType.includes("application/xhtml") ||
+    contentType.includes("text/plain") ||
+    contentType.includes("application/json") ||
+    contentType.includes("text/xml") ||
+    contentType.includes("application/xml")
+  ) {
+    return false;
+  }
+
+  const isBinaryVideoType =
+    contentType.startsWith("video/") ||
+    contentType.includes("mp4") ||
+    contentType.includes("application/octet-stream");
+  if (!isBinaryVideoType) {
+    return false;
+  }
+
+  if (sampleBytes !== undefined && sampleBytes !== null) {
+    if (sampleBytes.length === 0 || looksLikeMarkup(sampleBytes)) {
+      return false;
+    }
+    if (sampleBytes.length >= 8 && !hasMp4FtypBox(sampleBytes)) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+export async function probeLocalVideoAvailability(
+  url: string,
+  fetchImpl: typeof fetch | undefined = typeof fetch === "function" ? fetch : undefined,
+): Promise<boolean> {
+  const normalizedUrl = url.trim();
+  if (!normalizedUrl || !fetchImpl) {
+    return false;
+  }
+
+  const useDefaultFetch = typeof fetch === "function" && fetchImpl === fetch;
+  const cached = useDefaultFetch ? verifiedVideoCache.get(normalizedUrl) : undefined;
+  if (cached) {
+    return cached;
+  }
+
+  const checkPromise = (async () => {
+    try {
+      const head = await fetchImpl(normalizedUrl, { method: "HEAD", cache: "no-store" });
+      if (head.status !== 405 && head.status !== 501) {
+        return isPlayableVideoProbeResponse(head);
+      }
+
+      const ranged = await fetchImpl(normalizedUrl, {
+        method: "GET",
+        cache: "no-store",
+        headers: { Range: "bytes=0-15" },
+      });
+      const buffer = new Uint8Array(await ranged.arrayBuffer());
+      return isPlayableVideoProbeResponse(ranged, buffer);
+    } catch {
+      return false;
+    }
+  })();
+
+  if (useDefaultFetch) {
+    verifiedVideoCache.set(normalizedUrl, checkPromise);
+  }
+  return checkPromise;
+}
+
+export async function filterAvailableLocalVideos<T extends { url: string }>(
+  candidates: readonly T[],
+  fetchImpl?: typeof fetch,
+): Promise<T[]> {
+  if (candidates.length === 0) {
+    return [];
+  }
+
+  const checks = await Promise.all(
+    candidates.map(async (candidate) => ({
+      candidate,
+      available: await probeLocalVideoAvailability(candidate.url, fetchImpl),
+    })),
+  );
+
+  return checks.filter((item) => item.available).map((item) => item.candidate);
+}
 
 // Video filenames are derived directly from the concept ID; custom courses may
 // also bind a concept or lesson to a YouTube embed URL or a paired local .mp4.

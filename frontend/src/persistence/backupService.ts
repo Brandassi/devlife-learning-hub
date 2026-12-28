@@ -1,7 +1,10 @@
 import { concepts } from "../services/generatedData";
+import { reloadNotesFromStorage } from "../services/conceptNotesService";
 import { getAllExercises } from "../services/exerciseService";
 import { getConceptMastery } from "../services/masteryService";
-import { getVideoProgress } from "../services/progressService";
+import { reloadPracticeFromStorage } from "../services/practiceService";
+import { getVideoProgress, reloadProgressFromStorage } from "../services/progressService";
+import { reloadReviewsFromStorage } from "../services/reviewService";
 import { parseBackup, summarizeBackup } from "./backupValidation";
 import type { ParsedBackup } from "./backupValidation";
 import { StorageError, toStorageError } from "./errors";
@@ -23,6 +26,21 @@ import { flushStores, pushAfterRestore, registerMasterySource, withConceptIds } 
 // a backup holds only what the learner produced.
 
 const RESULT_KEY = "devlife.restore.result";
+const restoreListeners = new Set<(summary: BackupSummary) => void>();
+
+export function subscribeToBackupRestore(listener: (summary: BackupSummary) => void): () => void {
+  restoreListeners.add(listener);
+  return () => {
+    restoreListeners.delete(listener);
+  };
+}
+
+export function synchronizeRestoredStoresInMemory(): void {
+  reloadProgressFromStorage();
+  reloadPracticeFromStorage();
+  reloadReviewsFromStorage();
+  reloadNotesFromStorage();
+}
 
 function getBackupCatalog(): Catalog {
   return {
@@ -163,13 +181,14 @@ export interface RestoreResult {
 
 // Replaces the learner's data with the backup's. The browser's data is written
 // all at once or not at all; if that fails nothing has changed. A section the
-// file does not have is not touched (notes). The
-// page then reloads, because the stores hold the old data in memory and would
-// write it back over the restored one.
+// file does not have is not touched (notes). All in-memory stores are refreshed
+// immediately so summaries and derived counters match before and after reload.
 export async function restoreBackup(
   parsed: ParsedBackup,
-  { saveCopy }: { saveCopy: boolean },
-): Promise<never> {
+  { saveCopy, reload = true }: { saveCopy: boolean; reload?: boolean },
+): Promise<RestoreResult> {
+  let result: RestoreResult;
+
   try {
     const validated = parseBackup(JSON.stringify(parsed.backup), getBackupCatalog());
     const copy = saveCopy ? await downloadBackup("-before-restore") : null;
@@ -181,10 +200,19 @@ export async function restoreBackup(
       : validated.backup;
 
     await localProvider.saveSnapshot(backup);
+    synchronizeRestoredStoresInMemory();
+
+    const effectiveSummary = summarizeBackup(backup);
+    restoreListeners.forEach((listener) => listener(effectiveSummary));
 
     const remoteError = await pushAfterRestore(backup);
-    const result: RestoreResult = {
-      summary: parsed.summary,
+    synchronizeRestoredStoresInMemory();
+
+    const verifiedSummary = await getCurrentSummary();
+    restoreListeners.forEach((listener) => listener(verifiedSummary));
+
+    result = {
+      summary: verifiedSummary,
       remoteError: remoteError ? { code: remoteError.code, message: remoteError.message } : null,
       copyFileName: copy?.fileName ?? null,
     };
@@ -198,9 +226,13 @@ export async function restoreBackup(
     throw toStorageError(error);
   }
 
+  if (!reload) {
+    return result;
+  }
+
   window.location.reload();
 
-  return new Promise<never>(() => undefined);
+  return new Promise<RestoreResult>(() => undefined);
 }
 
 // The outcome of the restore that just reloaded the page. It is read and then

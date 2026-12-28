@@ -2,6 +2,7 @@ import { BookOpen, Check, RotateCcw, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import Breadcrumb from "../../components/ui/Breadcrumb";
+import { getPlatformSession } from "../../platform/identity/session";
 import { paths } from "../../routes";
 import {
   STUDY_NOTES_STORAGE_KEY,
@@ -18,6 +19,7 @@ import {
 } from "../../services/studyNotesService";
 
 const AUTOSAVE_DELAY_MS = 1000;
+const DESTRUCTIVE_CONFIRM_COOLDOWN_MS = 450;
 
 const formatTime = (iso: string): string =>
   new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
@@ -31,12 +33,19 @@ export default function StudyNotesView() {
   const [saveState, setSaveState] = useState<"loading" | "saving" | "saved" | "error" | "conflict">("loading");
   const [remoteContent, setRemoteContent] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleteQuestionArmed, setDeleteQuestionArmed] = useState(false);
+  const [confirmClearNote, setConfirmClearNote] = useState(false);
+  const [clearNoteArmed, setClearNoteArmed] = useState(false);
   const [announcement, setAnnouncement] = useState("");
   const dirty = useRef(false);
   const editVersion = useRef(0);
   const latest = useRef("");
   const remoteContentRef = useRef<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
+  const deleteCooldownTimer = useRef<number | undefined>(undefined);
+  const deleteArmedAt = useRef(0);
+  const clearNoteCooldownTimer = useRef<number | undefined>(undefined);
+  const clearNoteArmedAt = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -135,14 +144,21 @@ export default function StudyNotesView() {
   }, []);
 
   useEffect(() => {
-    const flushOnPageExit = () => void flush();
+    const flushOnPageExit = () => {
+      if (getPlatformSession().authentication === "none") return;
+      void flush();
+    };
     window.addEventListener("pagehide", flushOnPageExit);
     window.addEventListener("beforeunload", flushOnPageExit);
 
     return () => {
+      window.clearTimeout(deleteCooldownTimer.current);
+      window.clearTimeout(clearNoteCooldownTimer.current);
       window.removeEventListener("pagehide", flushOnPageExit);
       window.removeEventListener("beforeunload", flushOnPageExit);
-      void flush();
+      if (getPlatformSession().authentication !== "none") {
+        void flush();
+      }
     };
   }, [flush]);
 
@@ -196,14 +212,80 @@ export default function StudyNotesView() {
     }
   };
 
+  const cancelDeleteQuestion = () => {
+    window.clearTimeout(deleteCooldownTimer.current);
+    deleteCooldownTimer.current = undefined;
+    deleteArmedAt.current = 0;
+    setDeleteQuestionArmed(false);
+    setPendingDeleteId(null);
+  };
+
+  const requestDeleteQuestion = (id: string) => {
+    window.clearTimeout(deleteCooldownTimer.current);
+    setDeleteQuestionArmed(false);
+    deleteArmedAt.current = Date.now() + DESTRUCTIVE_CONFIRM_COOLDOWN_MS;
+    setPendingDeleteId(id);
+    deleteCooldownTimer.current = window.setTimeout(() => {
+      deleteCooldownTimer.current = undefined;
+      setDeleteQuestionArmed(true);
+    }, DESTRUCTIVE_CONFIRM_COOLDOWN_MS);
+  };
+
   const remove = async (id: string) => {
+    if (pendingDeleteId !== id || !deleteQuestionArmed || Date.now() < deleteArmedAt.current) {
+      return;
+    }
     try {
       await deleteQuestion(id);
       setQuestions(await getQuestions());
-      setPendingDeleteId(null);
+      cancelDeleteQuestion();
       setAnnouncement("Dúvida excluída do Diário.");
     } catch {
       setAnnouncement("Não foi possível excluir a dúvida neste navegador.");
+    }
+  };
+
+  const cancelClearQuickNote = () => {
+    window.clearTimeout(clearNoteCooldownTimer.current);
+    clearNoteCooldownTimer.current = undefined;
+    clearNoteArmedAt.current = 0;
+    setClearNoteArmed(false);
+    setConfirmClearNote(false);
+  };
+
+  const requestClearQuickNote = () => {
+    window.clearTimeout(clearNoteCooldownTimer.current);
+    setClearNoteArmed(false);
+    clearNoteArmedAt.current = Date.now() + DESTRUCTIVE_CONFIRM_COOLDOWN_MS;
+    setConfirmClearNote(true);
+    clearNoteCooldownTimer.current = window.setTimeout(() => {
+      clearNoteCooldownTimer.current = undefined;
+      setClearNoteArmed(true);
+    }, DESTRUCTIVE_CONFIRM_COOLDOWN_MS);
+  };
+
+  const confirmClearQuickNote = async () => {
+    if (!confirmClearNote || !clearNoteArmed || Date.now() < clearNoteArmedAt.current) {
+      return;
+    }
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    try {
+      const saved = await saveNote("");
+      await clearDraftNote();
+      editVersion.current += 1;
+      dirty.current = false;
+      remoteContentRef.current = null;
+      latest.current = "";
+      setContent("");
+      setRemoteContent(null);
+      setSavedAt(saved.lastUpdated);
+      setSaveState("saved");
+      cancelClearQuickNote();
+      setAnnouncement("Anotações rápidas limpas neste navegador.");
+    } catch {
+      setSaveState("error");
+      cancelClearQuickNote();
     }
   };
 
@@ -278,13 +360,13 @@ export default function StudyNotesView() {
                   {question.originUrl && <Link className="question-card__origin" to={question.originUrl}>Ver origem →</Link>}
                   <div className="question-card__actions">
                     <button type="button" onClick={() => void toggle(question.id)}><Check size={15} aria-hidden="true" /> Marcar como Esclarecido</button>
-                    <button type="button" className="question-card__danger" onClick={() => setPendingDeleteId(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
+                    <button type="button" className="question-card__danger" onClick={() => requestDeleteQuestion(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
                   </div>
                   {pendingDeleteId === question.id && (
-                    <div className="study-notes-confirm" role="group" aria-label={`Confirmar exclusão de ${question.title}`}>
+                    <div className="study-notes-confirm study-notes-confirm--spaced" role="group" aria-label={`Confirmar exclusão de ${question.title}`}>
                       <p>Excluir esta dúvida do Diário?</p>
-                      <button type="button" onClick={() => void remove(question.id)}>Confirmar exclusão</button>
-                      <button type="button" onClick={() => setPendingDeleteId(null)}>Cancelar</button>
+                      <button type="button" onClick={cancelDeleteQuestion}>Cancelar</button>
+                      <button type="button" className="study-notes-confirm__danger" disabled={!deleteQuestionArmed} onClick={() => void remove(question.id)}>Confirmar exclusão</button>
                     </div>
                   )}
                 </li>
@@ -305,13 +387,13 @@ export default function StudyNotesView() {
                     {question.originUrl && <Link className="question-card__origin" to={question.originUrl}>Ver origem →</Link>}
                     <div className="question-card__actions">
                       <button type="button" onClick={() => void toggle(question.id)}><RotateCcw size={15} aria-hidden="true" /> Reabrir</button>
-                      <button type="button" className="question-card__danger" onClick={() => setPendingDeleteId(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
+                      <button type="button" className="question-card__danger" onClick={() => requestDeleteQuestion(question.id)} aria-label={`Excluir dúvida: ${question.title}`}><Trash2 size={15} aria-hidden="true" /> Excluir</button>
                     </div>
                     {pendingDeleteId === question.id && (
-                      <div className="study-notes-confirm" role="group" aria-label={`Confirmar exclusão de ${question.title}`}>
+                      <div className="study-notes-confirm study-notes-confirm--spaced" role="group" aria-label={`Confirmar exclusão de ${question.title}`}>
                         <p>Excluir esta dúvida do Diário?</p>
-                        <button type="button" onClick={() => void remove(question.id)}>Confirmar exclusão</button>
-                        <button type="button" onClick={() => setPendingDeleteId(null)}>Cancelar</button>
+                        <button type="button" onClick={cancelDeleteQuestion}>Cancelar</button>
+                        <button type="button" className="study-notes-confirm__danger" disabled={!deleteQuestionArmed} onClick={() => void remove(question.id)}>Confirmar exclusão</button>
                       </div>
                     )}
                   </li>
@@ -332,6 +414,38 @@ export default function StudyNotesView() {
             aria-label="Anotações rápidas e comandos"
             spellCheck={false}
           />
+          {content !== "" && (
+            !confirmClearNote ? (
+              <div className="study-notes-quick-actions">
+                <button
+                  type="button"
+                  className="question-card__danger study-notes-clear-trigger"
+                  onClick={requestClearQuickNote}
+                >
+                  <Trash2 size={15} aria-hidden="true" /> Limpar notas
+                </button>
+              </div>
+            ) : (
+              <div
+                className="study-notes-confirm study-notes-confirm--spaced"
+                role="group"
+                aria-label="Confirmar limpeza das anotações rápidas"
+              >
+                <p>Apagar as anotações rápidas deste navegador?</p>
+                <button type="button" onClick={cancelClearQuickNote}>
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="study-notes-confirm__danger"
+                  disabled={!clearNoteArmed}
+                  onClick={() => void confirmClearQuickNote()}
+                >
+                  Confirmar limpeza
+                </button>
+              </div>
+            )
+          )}
           <p className="study-notes-saved" role="status" aria-live="polite">
             {saveState === "loading" && "Carregando anotações…"}
             {saveState === "saving" && "Salvando neste navegador…"}

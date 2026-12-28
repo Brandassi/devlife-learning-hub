@@ -26,6 +26,137 @@ interface ErrorBody {
 
 const TIMEOUT_MS = 8_000;
 
+export const AUTH_BROADCAST_CHANNEL = "devlife.auth.channel.v1";
+export const AUTH_LOGOUT_SIGNAL_KEY = "devlife.auth.logout.v1";
+
+export type CrossTabLogoutReason = "signed-out" | "session-expired";
+
+export interface CrossTabLogoutSignal {
+  type: "LOGOUT";
+  reason: CrossTabLogoutReason;
+  at: number;
+  originId: string;
+}
+
+const tabOriginId =
+  typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `tab-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+
+function parseLogoutSignal(value: unknown): CrossTabLogoutSignal | null {
+  if (typeof value !== "object" || value === null) {
+    return null;
+  }
+  const candidate = value as Partial<CrossTabLogoutSignal>;
+  if (candidate.type !== "LOGOUT" || typeof candidate.originId !== "string") {
+    return null;
+  }
+  const reason: CrossTabLogoutReason =
+    candidate.reason === "session-expired" ? "session-expired" : "signed-out";
+  return {
+    type: "LOGOUT",
+    reason,
+    at: typeof candidate.at === "number" ? candidate.at : Date.now(),
+    originId: candidate.originId,
+  };
+}
+
+export function notifyCrossTabLogout(reason: CrossTabLogoutReason = "signed-out"): void {
+  const signal: CrossTabLogoutSignal = {
+    type: "LOGOUT",
+    reason,
+    at: Date.now(),
+    originId: tabOriginId,
+  };
+
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      const channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+      channel.postMessage(signal);
+      channel.close();
+    } catch {
+      // BroadcastChannel unavailable or blocked: storage event fallback still runs.
+    }
+  }
+
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(AUTH_LOGOUT_SIGNAL_KEY, JSON.stringify(signal));
+    } catch {
+      // Storage blocked: BroadcastChannel already notified same-origin tabs when supported.
+    }
+  }
+}
+
+export function subscribeToCrossTabLogout(
+  onLogout: (reason: CrossTabLogoutReason) => void,
+): () => void {
+  let channel: BroadcastChannel | null = null;
+
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      channel = new BroadcastChannel(AUTH_BROADCAST_CHANNEL);
+      (channel as unknown as { unref?: () => void }).unref?.();
+      channel.onmessage = (event: MessageEvent) => {
+        const signal = parseLogoutSignal(event.data);
+        if (signal && signal.originId !== tabOriginId) {
+          onLogout(signal.reason);
+        }
+      };
+    } catch {
+      channel = null;
+    }
+  }
+
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === AUTH_LOGOUT_SIGNAL_KEY && event.newValue !== null) {
+      try {
+        const signal = parseLogoutSignal(JSON.parse(event.newValue));
+        if (signal && signal.originId !== tabOriginId) {
+          onLogout(signal.reason);
+        }
+      } catch {
+        onLogout("signed-out");
+      }
+      return;
+    }
+
+    if (
+      (event.key === "devlife.auth.token.v1" ||
+        event.key === "devlife.auth.local-session.v1" ||
+        event.key === "devlife.auth.firebase-profile.v1") &&
+      event.newValue === null
+    ) {
+      try {
+        if (window.localStorage.getItem(event.key) !== null) {
+          return;
+        }
+      } catch {
+        // Proceed with conservative sign-out when storage cannot be inspected.
+      }
+      onLogout("signed-out");
+    }
+  };
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+
+  return () => {
+    if (channel !== null) {
+      try {
+        channel.onmessage = null;
+        channel.close();
+      } catch {
+        // Ignore channel close errors.
+      }
+    }
+    if (typeof window !== "undefined") {
+      window.removeEventListener("storage", onStorage);
+    }
+  };
+}
+
 // Called when the server says the session in use is no good any more.
 let onRejected: (() => void) | null = null;
 

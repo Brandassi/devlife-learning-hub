@@ -8,7 +8,7 @@ import { getPlatformSession, subscribeToPlatformSession } from "../platform/iden
 
 // Who is using the app, read from the platform session: the one place that knows.
 export function usePlatformSession(): PlatformSession {
-  return useSyncExternalStore(subscribeToPlatformSession, getPlatformSession);
+  return useSyncExternalStore(subscribeToPlatformSession, getPlatformSession, getPlatformSession);
 }
 
 export interface Auth {

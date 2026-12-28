@@ -3,12 +3,17 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import {
+  buildLinkedLocalLessons,
   createCourse,
   extractYouTubePlaylistId,
   getLocalVideoAssets,
+  resolveCourseEditorSubmission,
   slugifyCourseTitle,
   updateCourse,
+  type LocalVideoAsset,
+  type LocalVideoPairingRow,
 } from "../../services/courseService";
+import { filterAvailableLocalVideos } from "../../services/videoService";
 import {
   extractYouTubeVideoId,
   importYouTubePlaylist,
@@ -22,7 +27,6 @@ import type {
   CourseVideoLesson,
   VideoIngestionSource,
 } from "../../types/Course";
-import { videoAssetUrl } from "../../utils/videoAssetUrl";
 import Button from "../ui/Button";
 
 const CATEGORIES: readonly CourseCategory[] = [
@@ -65,7 +69,9 @@ export default function CourseCreateModal({
   onSaved,
 }: CourseCreateModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const localAssets = useMemo(() => getLocalVideoAssets(), []);
+  const candidateLocalAssets = useMemo(() => getLocalVideoAssets(), []);
+  const [availableLocalAssets, setAvailableLocalAssets] = useState<LocalVideoAsset[]>([]);
+  const [checkingLocalAssets, setCheckingLocalAssets] = useState(false);
   const [draftId, setDraftId] = useState(() => initialCourse?.id ?? makeStableId());
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<CourseCategory>("Backend");
@@ -86,24 +92,18 @@ export default function CourseCreateModal({
   const [modules, setModules] = useState<CourseModuleItem[]>([]);
   const [lessons, setLessons] = useState<CourseVideoLesson[]>([]);
   const [showPendingPlaylistNotice, setShowPendingPlaylistNotice] = useState(false);
+  const [showPendingLocalNotice, setShowPendingLocalNotice] = useState(false);
   const modulesRef = useRef(modules);
   const lessonsRef = useRef(lessons);
   const pendingPlaylistNoticeRef = useRef<HTMLDivElement>(null);
+  const pendingLocalNoticeRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     modulesRef.current = modules;
     lessonsRef.current = lessons;
   }, [modules, lessons]);
 
-  const [localPairings, setLocalPairings] = useState<
-    { id: string; title: string; file: string }[]
-  >(() =>
-    localAssets.slice(0, 4).map((asset, idx) => ({
-      id: `local-${idx + 1}`,
-      title: asset.defaultTitle,
-      file: asset.file,
-    })),
-  );
+  const [localPairings, setLocalPairings] = useState<LocalVideoPairingRow[]>([]);
 
   const [errors, setErrors] = useState<{ title?: string; description?: string; slug?: string }>({});
 
@@ -131,6 +131,7 @@ export default function CourseCreateModal({
     setFormError(null);
     setSaving(false);
     setShowPendingPlaylistNotice(false);
+    setShowPendingLocalNotice(false);
     setErrors({});
     setModules(course?.modules ?? []);
     setLessons(
@@ -139,22 +140,34 @@ export default function CourseCreateModal({
         videoId: lesson.videoId ?? extractYouTubeVideoId(lesson.videoUrl) ?? undefined,
       })),
     );
-    setLocalPairings(
-      course?.lessons?.some((lesson) => lesson.source === "local-mp4")
-        ? course.lessons
-            .filter((lesson) => lesson.source === "local-mp4")
-            .map((lesson) => ({
-              id: lesson.id,
-              title: lesson.title,
-              file: lesson.localFile ?? "",
-            }))
-        : localAssets.slice(0, 4).map((asset, index) => ({
-            id: `local-${index + 1}`,
-            title: asset.defaultTitle,
-            file: asset.file,
-          })),
-    );
-  }, [initialCourse, localAssets, open]);
+    setLocalPairings([]);
+    setAvailableLocalAssets([]);
+    setCheckingLocalAssets(false);
+  }, [initialCourse, open]);
+
+  useEffect(() => {
+    if (!open || videoSource !== "local-mp4" || candidateLocalAssets.length === 0) {
+      return undefined;
+    }
+
+    let active = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setCheckingLocalAssets(true);
+    void filterAvailableLocalVideos(candidateLocalAssets)
+      .then((verified) => {
+        if (!active) return;
+        setAvailableLocalAssets(verified);
+        const validFiles = new Set(verified.map((asset) => asset.file));
+        setLocalPairings((current) => current.filter((row) => validFiles.has(row.file)));
+      })
+      .finally(() => {
+        if (active) setCheckingLocalAssets(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [candidateLocalAssets, open, videoSource]);
 
   if (!open) {
     return null;
@@ -394,21 +407,27 @@ export default function CourseCreateModal({
   }
 
   function handleAddLocalRow() {
+    if (availableLocalAssets.length === 0) {
+      return;
+    }
     const nextIndex = localPairings.length;
-    const asset = localAssets[nextIndex % Math.max(1, localAssets.length)];
+    const asset = availableLocalAssets[nextIndex % availableLocalAssets.length];
     setLocalPairings((current) => [
       ...current,
       {
         id: `local-${Date.now()}-${nextIndex}`,
-        title: asset?.defaultTitle ?? `Aula ${nextIndex + 1}`,
-        file: asset?.file ?? "",
+        title: asset.defaultTitle,
+        file: asset.file,
       },
     ]);
   }
 
   function handleAutoPairLocalVideos() {
+    if (availableLocalAssets.length === 0) {
+      return;
+    }
     setLocalPairings(
-      localAssets.slice(0, 8).map((asset, idx) => ({
+      availableLocalAssets.slice(0, 8).map((asset, idx) => ({
         id: `local-auto-${idx + 1}`,
         title: asset.defaultTitle,
         file: asset.file,
@@ -423,7 +442,7 @@ export default function CourseCreateModal({
           return row;
         }
         if (field === "file") {
-          const matched = localAssets.find((asset) => asset.file === value);
+          const matched = availableLocalAssets.find((asset) => asset.file === value);
           return {
             ...row,
             file: value,
@@ -436,7 +455,42 @@ export default function CourseCreateModal({
   }
 
   function handleRemoveLocalRow(index: number) {
-    setLocalPairings((current) => current.filter((_, idx) => idx !== index));
+    setLocalPairings((current) => {
+      const next = current.filter((_, idx) => idx !== index);
+      if (next.length === 0) {
+        setShowPendingLocalNotice(false);
+      }
+      return next;
+    });
+  }
+
+  function applyLocalPairings(replace: boolean) {
+    if (
+      replace &&
+      lessonsRef.current.length > 0 &&
+      !window.confirm("Substituir as aulas atuais? Aulas removidas sairão da jornada, mas o histórico local será preservado.")
+    ) {
+      return;
+    }
+    const availableFiles = new Set(availableLocalAssets.map((asset) => asset.file));
+    const linked = buildLinkedLocalLessons({
+      draftId,
+      currentModules: modulesRef.current,
+      currentLessons: lessonsRef.current,
+      pairings: localPairings,
+      availableFiles,
+      replace,
+    });
+    setModules(linked.modules);
+    setLessons(linked.lessons);
+    setLocalPairings([]);
+    setShowPendingLocalNotice(false);
+    setFormError(null);
+  }
+
+  function discardLocalPairings() {
+    setLocalPairings([]);
+    setShowPendingLocalNotice(false);
   }
 
   function handleSourceTabKeyDown(event: ReactKeyboardEvent<HTMLButtonElement>) {
@@ -479,91 +533,29 @@ export default function CourseCreateModal({
       });
       return;
     }
+    if (localPairings.length > 0) {
+      setShowPendingLocalNotice(true);
+      window.requestAnimationFrame(() => {
+        pendingLocalNoticeRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+        pendingLocalNoticeRef.current?.focus({ preventScroll: true });
+      });
+      return;
+    }
     if (playlistUrl.trim() && !extractYouTubePlaylistId(playlistUrl)) {
       setPlaylistError("O endereço não contém um ID de playlist válido.");
       return;
     }
 
-    let resolvedLessons: CourseVideoLesson[];
-    if (videoSource === "local-mp4") {
-      const current = new Map((initialCourse?.lessons ?? []).map((lesson) => [lesson.id, lesson]));
-      const moduleId = modules[0]?.id;
-      resolvedLessons = localPairings
-        .filter((row) => row.file && row.title.trim())
-        .map((row, index) => {
-          const previous = current.get(row.id);
-          return {
-            id: previous?.id ?? `${draftId}--lesson--local-${index + 1}`,
-            order: index + 1,
-            title: row.title.trim(),
-            moduleId,
-            moduleTitle: modules[0]?.title,
-            source: "local-mp4" as const,
-            localFile: row.file,
-            videoUrl: videoAssetUrl(row.file),
-          };
-        });
-    } else {
-      const usedIds = new Set(lessons.map((lesson) => lesson.id));
-      resolvedLessons = [];
-      for (let index = 0; index < lessons.length; index += 1) {
-        const lesson = lessons[index];
-        const rawVideoUrl = lesson.videoUrl.trim();
-            const videoId = (rawVideoUrl ? extractYouTubeVideoId(rawVideoUrl) : undefined) ?? undefined;
-        if (rawVideoUrl && !videoId) {
-          setFormError(`O link da aula ${index + 1} não é um vídeo válido do YouTube.`);
-          return;
-        }
-        if (!lesson.title.trim()) {
-          setFormError(`Informe o título da aula ${index + 1}.`);
-          return;
-        }
-        const oldLesson = initialCourse?.lessons?.find((item) => item.id === lesson.id);
-        const oldVideoId = oldLesson?.videoId ?? extractYouTubeVideoId(oldLesson?.videoUrl ?? "");
-        const id =
-          oldVideoId && videoId && oldVideoId !== videoId
-            ? makeLessonId(draftId, videoId, usedIds)
-            : lesson.id;
-        resolvedLessons.push({
-          ...lesson,
-          id,
-          order: index + 1,
-          title: lesson.title.trim(),
-          videoId,
-          source: "youtube-playlist",
-          ...(videoId
-            ? {
-                videoUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0`,
-              }
-            : { videoUrl: "" }),
-        });
-      }
+    const resolved = resolveCourseEditorSubmission({
+      draftId,
+      initialCourse,
+      modules,
+      lessons,
+    });
+    if (!resolved.ok) {
+      setFormError(resolved.error);
+      return;
     }
-
-    let resolvedModules = modules;
-    if (resolvedLessons.length > 0 && resolvedModules.length === 0) {
-      resolvedModules = [{
-        id: `${draftId}--module--1`,
-        title: "Módulo 1",
-        order: 1,
-        lessonIds: [],
-      }];
-    }
-    resolvedLessons = resolvedLessons.map((lesson) => ({
-      ...lesson,
-      ...(lesson.moduleId && resolvedModules.some((module) => module.id === lesson.moduleId)
-        ? {}
-        : resolvedModules[0]
-          ? { moduleId: resolvedModules[0].id, moduleTitle: resolvedModules[0].title }
-          : {}),
-    }));
-    resolvedModules = resolvedModules.map((module, index) => ({
-      ...module,
-      title: module.title.trim() || `Módulo ${index + 1}`,
-      description: module.description?.trim() ?? "",
-      order: index + 1,
-      lessonIds: resolvedLessons.filter((lesson) => lesson.moduleId === module.id).map((lesson) => lesson.id),
-    }));
 
     setSaving(true);
     setFormError(null);
@@ -575,12 +567,12 @@ export default function CourseCreateModal({
         level,
         description: trimmedDescription,
         slug: effectiveSlug,
-        videoSource,
+        videoSource: resolved.videoSource,
         youtubePlaylistUrl: playlistUrl.trim() || undefined,
         youtubePlaylistId: playlistInfo?.playlistId ?? extractYouTubePlaylistId(playlistUrl) ?? undefined,
         authorName: playlistInfo?.authorName,
-        modules: resolvedModules,
-        lessons: resolvedLessons,
+        modules: resolved.modules,
+        lessons: resolved.lessons,
       };
       const saved = initialCourse
         ? updateCourse(initialCourse.id, input)
@@ -982,75 +974,148 @@ export default function CourseCreateModal({
             ) : (
               <div id="course-source-local-panel" className="course-ingestion__panel" role="tabpanel" aria-labelledby="course-source-local-tab" tabIndex={0}>
                 <div className="course-ingestion__local-toolbar">
-                  <span className="field__hint">
-                    {localAssets.length} arquivos <code>.mp4</code> encontrados em <code>public/videos/</code>
+                  <span className="field__hint" role="status" aria-live="polite">
+                    {checkingLocalAssets ? (
+                      <>Verificando arquivos <code>.mp4</code> reais em <code>public/videos/</code>…</>
+                    ) : (
+                      <>
+                        {availableLocalAssets.length} arquivos <code>.mp4</code> encontrados em <code>public/videos/</code>
+                      </>
+                    )}
                   </span>
                   <div className="course-ingestion__local-actions">
-                    <Button type="button" variant="neutral" size="sm" onClick={handleAutoPairLocalVideos}>
+                    <Button
+                      type="button"
+                      variant="neutral"
+                      size="sm"
+                      disabled={checkingLocalAssets || availableLocalAssets.length === 0}
+                      onClick={handleAutoPairLocalVideos}
+                    >
                       <Sparkles size={14} strokeWidth={1.8} aria-hidden="true" />
                       Auto-parear (.mp4)
                     </Button>
-                    <Button type="button" variant="neutral" size="sm" onClick={handleAddLocalRow}>
+                    <Button
+                      type="button"
+                      variant="neutral"
+                      size="sm"
+                      disabled={checkingLocalAssets || availableLocalAssets.length === 0}
+                      onClick={handleAddLocalRow}
+                    >
                       <Plus size={14} strokeWidth={1.8} aria-hidden="true" />
                       Adicionar Aula
                     </Button>
                   </div>
                 </div>
 
-                <div className="course-ingestion__table-wrap">
-                  <table className="course-ingestion__table" aria-label="Pareamento de vídeos locais">
-                    <thead>
-                      <tr>
-                        <th scope="col">#</th>
-                        <th scope="col">Aula da Trilha</th>
-                        <th scope="col">Arquivo .mp4 (public/videos/)</th>
-                        <th scope="col">
-                          <span className="visually-hidden">Remover</span>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {localPairings.map((row, idx) => (
-                        <tr key={row.id}>
-                          <td>{String(idx + 1).padStart(2, "0")}</td>
-                          <td>
-                            <input
-                              type="text"
-                              className="field__input course-ingestion__inline-input"
-                              value={row.title}
-                              aria-label={`Nome da aula ${idx + 1}`}
-                              onChange={(event) => handleLocalPairingChange(idx, "title", event.target.value)}
-                            />
-                          </td>
-                          <td>
-                            <select
-                              className="field__input field__select course-ingestion__inline-select"
-                              value={row.file}
-                              aria-label={`Arquivo MP4 da aula ${idx + 1}`}
-                              onChange={(event) => handleLocalPairingChange(idx, "file", event.target.value)}
-                            >
-                              {localAssets.map((asset) => (
-                                <option key={asset.file} value={asset.file}>
-                                  {asset.file} ({asset.defaultTitle})
-                                </option>
-                              ))}
-                            </select>
-                          </td>
-                          <td>
-                            <button
-                              type="button"
-                              className="course-modal__close"
-                              aria-label={`Remover aula ${idx + 1}`}
-                              onClick={() => handleRemoveLocalRow(idx)}
-                            >
-                              <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {!checkingLocalAssets && availableLocalAssets.length === 0 ? (
+                  <p className="field__hint" role="status">
+                    Nenhum vídeo local <code>.mp4</code> disponível neste ambiente. Para cursos publicados no Firebase Hosting, utilize a aba de Playlist/Links do YouTube.
+                  </p>
+                ) : localPairings.length === 0 ? (
+                  <p className="field__hint" role="status">
+                    Nenhuma aula local pré-selecionada. Use <strong>Auto-parear (.mp4)</strong> ou <strong>Adicionar Aula</strong> e clique em <strong>Vincular à estrutura</strong> para incluir aulas no curso.
+                  </p>
+                ) : (
+                  <>
+                    <div className="course-ingestion__table-wrap">
+                      <table className="course-ingestion__table" aria-label="Pareamento de vídeos locais">
+                        <thead>
+                          <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Aula da Trilha</th>
+                            <th scope="col">Arquivo .mp4 (public/videos/)</th>
+                            <th scope="col">
+                              <span className="visually-hidden">Remover</span>
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {localPairings.map((row, idx) => (
+                            <tr key={row.id}>
+                              <td>{String(idx + 1).padStart(2, "0")}</td>
+                              <td>
+                                <input
+                                  type="text"
+                                  className="field__input course-ingestion__inline-input"
+                                  value={row.title}
+                                  aria-label={`Nome da aula ${idx + 1}`}
+                                  onChange={(event) => handleLocalPairingChange(idx, "title", event.target.value)}
+                                />
+                              </td>
+                              <td>
+                                <select
+                                  className="field__input field__select course-ingestion__inline-select"
+                                  value={row.file}
+                                  aria-label={`Arquivo MP4 da aula ${idx + 1}`}
+                                  onChange={(event) => handleLocalPairingChange(idx, "file", event.target.value)}
+                                >
+                                  {availableLocalAssets.map((asset) => (
+                                    <option key={asset.file} value={asset.file}>
+                                      {asset.file} ({asset.defaultTitle})
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="course-modal__close"
+                                  aria-label={`Remover aula ${idx + 1}`}
+                                  onClick={() => handleRemoveLocalRow(idx)}
+                                >
+                                  <Trash2 size={14} strokeWidth={1.8} aria-hidden="true" />
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div className="course-ingestion__local-toolbar">
+                      <span className="field__hint">Revise os vídeos selecionados e vincule-os explicitamente à estrutura do curso.</span>
+                      {!showPendingLocalNotice ? (
+                        <div className="course-ingestion__local-actions">
+                          <Button type="button" variant="neutral" size="sm" onClick={() => applyLocalPairings(false)}>
+                            Vincular à estrutura
+                          </Button>
+                          {initialCourse && lessons.length > 0 && (
+                            <Button type="button" variant="danger" size="sm" onClick={() => applyLocalPairings(true)}>
+                              Substituir aulas…
+                            </Button>
+                          )}
+                          <Button type="button" variant="neutral" size="sm" onClick={discardLocalPairings}>
+                            Descartar seleção
+                          </Button>
+                        </div>
+                      ) : (
+                        <div
+                          ref={pendingLocalNoticeRef}
+                          className="course-ingestion__pending-notice"
+                          tabIndex={-1}
+                          aria-labelledby="course-local-pending-title"
+                        >
+                          <p id="course-local-pending-title" role="alert">
+                            Há vídeos locais selecionados ainda não vinculados à estrutura. Escolha como continuar antes de salvar.
+                          </p>
+                          <div className="course-ingestion__local-actions">
+                            <Button type="button" variant="neutral" size="sm" onClick={() => applyLocalPairings(false)}>
+                              Vincular à estrutura
+                            </Button>
+                            {initialCourse && lessons.length > 0 && (
+                              <Button type="button" variant="danger" size="sm" onClick={() => applyLocalPairings(true)}>
+                                Substituir aulas…
+                              </Button>
+                            )}
+                            <Button type="button" variant="neutral" size="sm" onClick={discardLocalPairings}>
+                              Descartar seleção
+                            </Button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </section>

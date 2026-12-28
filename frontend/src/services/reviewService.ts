@@ -68,6 +68,7 @@ let records: Map<string, ReviewRecord> | null = null;
 let revision = 0;
 let dueSignature = "";
 let writeTimer: ReturnType<typeof setTimeout> | null = null;
+let reloadingFromStorage = false;
 
 function emptyRecord(): ReviewRecord {
   return {
@@ -229,6 +230,8 @@ function buildSignals(conceptId: string, nowMs: number): ReviewSignals {
   // The latest of any interaction counts: watching, practicing or reviewing.
   const interactionMs = [
     toMs(record?.lastInteractionAt ?? null),
+    toMs(video?.completedAt ?? null),
+    toMs(video?.startedAt ?? null),
     toMs(practice.lastPracticedAt),
     reviewedMs,
   ].reduce<number | null>(
@@ -287,8 +290,11 @@ function seedBaseline(): void {
   let changed = false;
 
   for (const { id } of generatedConcepts) {
+    const progress = getVideoProgress(id);
     if (
-      getVideoProgress(id)?.status === "COMPLETED" &&
+      progress?.status === "COMPLETED" &&
+      progress.startedAt === undefined &&
+      progress.completedAt === undefined &&
       getRecords().get(id)?.lastInteractionAt == null
     ) {
       getOrCreateRecord(id).lastInteractionAt = nowIso;
@@ -302,8 +308,30 @@ function seedBaseline(): void {
 }
 
 function touchInteraction(conceptId: string): void {
+  if (reloadingFromStorage) {
+    return;
+  }
+  const progress = getVideoProgress(conceptId);
+  if (!progress || progress.status === "NOT_STARTED") {
+    return;
+  }
   getOrCreateRecord(conceptId).lastInteractionAt = new Date().toISOString();
   scheduleWrite();
+}
+
+export function reloadReviewsFromStorage(): void {
+  if (writeTimer !== null) {
+    clearTimeout(writeTimer);
+    writeTimer = null;
+  }
+  reloadingFromStorage = true;
+  try {
+    records = readStored();
+    seedBaseline();
+  } finally {
+    reloadingFromStorage = false;
+  }
+  publish();
 }
 
 function startTracking(): void {
@@ -324,8 +352,7 @@ function startTracking(): void {
 
   window.addEventListener("storage", (event) => {
     if (event.key === STORAGE_KEY || event.key === null) {
-      records = null;
-      publish();
+      reloadReviewsFromStorage();
     }
   });
   window.addEventListener("pagehide", () => {

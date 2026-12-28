@@ -31,10 +31,18 @@ import type {
 
 const LOCAL_KEYS = {
   progress: "devlife.progress.v2",
+  legacyProgress: "devlife.progress.v1",
+  youtubeResume: "devlife.youtubeResume.v1",
+  owner: "devlife.owner.v1",
+  celebratedV1: "devlife.course_celebrated.v1",
+  celebratedV2Prefix: "devlife.course_celebrated.v2:",
   practice: "devlife.practice.v1",
   review: "devlife.review.v1",
   notesPrefix: "notes:",
 } as const;
+
+const DEFAULT_COURSE_ID = "java-se-completo";
+const DEFAULT_COURSE_SUFFIX = `:${encodeURIComponent(DEFAULT_COURSE_ID)}`;
 
 const PROGRESS_VERSION = 2;
 const PRACTICE_VERSION = 1;
@@ -156,9 +164,127 @@ function noteKeys(): string[] {
   return keys;
 }
 
+function draftNoteKeys(): string[] {
+  const store = storage();
+  const keys: string[] = [];
+
+  for (let index = 0; index < store.length; index += 1) {
+    const key = store.key(index);
+    if (key !== null && key.startsWith(`${LOCAL_KEYS.notesPrefix}draft:`)) {
+      keys.push(key);
+    }
+  }
+
+  return keys;
+}
+
+function scopedDefaultProgressKeys(): string[] {
+  const store = storage();
+  const prefix = `${LOCAL_KEYS.progress}:`;
+  const keys: string[] = [];
+
+  for (let index = 0; index < store.length; index += 1) {
+    const key = store.key(index);
+    if (key !== null && key.startsWith(prefix) && key.endsWith(DEFAULT_COURSE_SUFFIX)) {
+      keys.push(key);
+    }
+  }
+
+  return keys;
+}
+
+function activeOwnerScopedProgressKey(): string | null {
+  const owner = readRaw(LOCAL_KEYS.owner)?.trim();
+  if (!owner) {
+    return null;
+  }
+  return `${LOCAL_KEYS.progress}:${encodeURIComponent(owner)}${DEFAULT_COURSE_SUFFIX}`;
+}
+
+function readEffectiveProgressRaw(): string | null {
+  const ownerScopedKey = activeOwnerScopedProgressKey();
+  if (ownerScopedKey !== null) {
+    const scopedRaw = readRaw(ownerScopedKey);
+    if (scopedRaw !== null) {
+      return scopedRaw;
+    }
+  }
+
+  const unscopedRaw = readRaw(LOCAL_KEYS.progress);
+  if (unscopedRaw !== null) {
+    return unscopedRaw;
+  }
+
+  const existingScoped = scopedDefaultProgressKeys();
+  return existingScoped.length === 1 ? readRaw(existingScoped[0]) : null;
+}
+
+function readEffectiveProgressStored(): Raw | null {
+  const ownerScopedKey = activeOwnerScopedProgressKey();
+  if (ownerScopedKey !== null) {
+    const scoped = readStored(ownerScopedKey, PROGRESS_VERSION);
+    if (scoped !== null) {
+      return scoped;
+    }
+  }
+
+  const unscoped = readStored(LOCAL_KEYS.progress, PROGRESS_VERSION);
+  if (unscoped !== null) {
+    return unscoped;
+  }
+
+  const existingScoped = scopedDefaultProgressKeys();
+  return existingScoped.length === 1 ? readStored(existingScoped[0], PROGRESS_VERSION) : null;
+}
+
+function buildProgressWriteEntries(composed: string): Record<string, string | null> {
+  const entries: Record<string, string | null> = {
+    [LOCAL_KEYS.progress]: composed,
+    [LOCAL_KEYS.legacyProgress]: null,
+  };
+  const ownerScopedKey = activeOwnerScopedProgressKey();
+  const existingScoped = scopedDefaultProgressKeys();
+  if (ownerScopedKey !== null) {
+    for (const key of existingScoped) {
+      entries[key] = key === ownerScopedKey ? composed : null;
+    }
+    entries[ownerScopedKey] = composed;
+  } else if (existingScoped.length === 1) {
+    entries[existingScoped[0]] = composed;
+  } else {
+    for (const key of existingScoped) {
+      entries[key] = null;
+    }
+  }
+  return entries;
+}
+
+function derivedDefaultCourseKeysToClear(): string[] {
+  const store = storage();
+  const keys: string[] = [LOCAL_KEYS.youtubeResume, LOCAL_KEYS.celebratedV1];
+  const youtubePrefix = `${LOCAL_KEYS.youtubeResume}:`;
+
+  for (let index = 0; index < store.length; index += 1) {
+    const key = store.key(index);
+    if (key === null) continue;
+    if (key.startsWith(youtubePrefix) && key.endsWith(DEFAULT_COURSE_SUFFIX)) {
+      keys.push(key);
+    } else if (
+      key.startsWith(LOCAL_KEYS.celebratedV2Prefix) &&
+      decodeURIComponent(key.slice(LOCAL_KEYS.celebratedV2Prefix.length)).endsWith(
+        `\u0000${DEFAULT_COURSE_ID}`,
+      )
+    ) {
+      keys.push(key);
+    }
+  }
+
+  return keys;
+}
+
 // The dates the progress store keeps next to each lesson's record.
 function storedDates(): Map<string, LessonDates> {
-  const stored = readStored(LOCAL_KEYS.progress, PROGRESS_VERSION);
+  const stored = readEffectiveProgressStored();
   const dates = new Map<string, LessonDates>();
 
   if (stored && isRecord(stored.concepts)) {
@@ -239,29 +365,27 @@ export class LocalStorageProvider implements StorageProvider {
   readonly name = "local";
 
   async loadProgress(): Promise<ProgressSection | null> {
-    const stored = readStored(LOCAL_KEYS.progress, PROGRESS_VERSION);
+    const stored = readEffectiveProgressStored();
 
     return stored ? sanitizeProgress(stored).value : null;
   }
 
   // Keeps the dates already stored next to each lesson.
   async saveProgress(progress: ProgressSection): Promise<void> {
-    writeKeys({
-      [LOCAL_KEYS.progress]: composeProgress(progress, storedDates()),
-    });
+    writeKeys(buildProgressWriteEntries(composeProgress(progress, storedDates())));
   }
 
   async loadTimeline(): Promise<TimelineSection | null> {
     const dates = [...storedDates().values()];
 
-    return readRaw(LOCAL_KEYS.progress) === null
+    return readEffectiveProgressRaw() === null
       ? null
       : sanitizeTimeline({ lessons: dates }).value;
   }
 
   // Sets the dates of the lessons that have a progress record.
   async saveTimeline(timeline: TimelineSection): Promise<void> {
-    const stored = readStored(LOCAL_KEYS.progress, PROGRESS_VERSION);
+    const stored = readEffectiveProgressStored();
 
     if (!stored || !isRecord(stored.concepts)) {
       return;
@@ -270,7 +394,7 @@ export class LocalStorageProvider implements StorageProvider {
     const progress = sanitizeProgress(stored).value;
     const dates = new Map(timeline.lessons.map((lesson) => [lesson.conceptId, lesson]));
 
-    writeKeys({ [LOCAL_KEYS.progress]: composeProgress(progress, dates) });
+    writeKeys(buildProgressWriteEntries(composeProgress(progress, dates)));
   }
 
   async loadReviews(): Promise<ReviewsSection | null> {
@@ -376,16 +500,25 @@ export class LocalStorageProvider implements StorageProvider {
   // Every key is written, or none: a failure half way puts the rest back.
   // Notes missing from the snapshot are left as they are.
   async saveSnapshot(snapshot: SnapshotPayload): Promise<void> {
+    const composedProgress = composeProgress(
+      snapshot.progress,
+      new Map(snapshot.timeline.lessons.map((lesson) => [lesson.conceptId, lesson])),
+    );
     const entries: Record<string, string | null> = {
-      [LOCAL_KEYS.progress]: composeProgress(
-        snapshot.progress,
-        new Map(snapshot.timeline.lessons.map((lesson) => [lesson.conceptId, lesson])),
-      ),
+      ...buildProgressWriteEntries(composedProgress),
       [LOCAL_KEYS.review]: composeReviews(snapshot.reviews),
       [LOCAL_KEYS.practice]: composePractice(snapshot.practice),
     };
 
+    for (const key of derivedDefaultCourseKeysToClear()) {
+      entries[key] = null;
+    }
+
     for (const key of noteKeys()) {
+      entries[key] = null;
+    }
+
+    for (const key of draftNoteKeys()) {
       entries[key] = null;
     }
 

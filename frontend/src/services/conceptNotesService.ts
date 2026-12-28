@@ -23,6 +23,18 @@ export function getNotesRevision(): number {
   return revision;
 }
 
+export function reloadNotesFromStorage(): void {
+  revision += 1;
+  lastAnnounced.clear();
+  noteListeners.forEach(({ conceptId, listener }) => {
+    try {
+      listener(conceptId, loadNotes(conceptId));
+    } catch {
+      listener(conceptId, null);
+    }
+  });
+}
+
 if (typeof window !== "undefined") {
   // Notes edited in another tab.
   window.addEventListener("storage", (event) => {

@@ -44,11 +44,20 @@ export interface ParsedBackup {
 }
 
 export function summarizeBackup(backup: BackupFile): BackupSummary {
+  const reviewIds = new Set([
+    ...Object.entries(backup.reviews.schedule)
+      .filter(([, entry]) => entry.reviewCount > 0 || entry.lastReviewedAt !== null)
+      .map(([id]) => id),
+    ...Object.entries(backup.reviews.history)
+      .filter(([, entries]) => entries.length > 0)
+      .map(([id]) => id),
+  ]);
+
   return {
     conceptsCompleted: Object.values(backup.progress.concepts).filter(
       ({ status }) => status === "COMPLETED",
     ).length,
-    reviewRecords: Object.keys(backup.reviews.schedule).length,
+    reviewRecords: reviewIds.size,
     exerciseRecords: Object.keys(backup.practice.results).length,
     timelineEntries: backup.timeline.lessons.reduce(
       (total, lesson) =>

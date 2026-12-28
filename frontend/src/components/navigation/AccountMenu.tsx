@@ -14,11 +14,15 @@ import {
   peekRestoreResult,
   readBackupFile,
   restoreBackup,
+  subscribeToBackupRestore,
 } from "../../persistence/backupService";
 import type { ParsedBackup } from "../../persistence/backupValidation";
 import type { BackupSummary } from "../../persistence/schema";
 import { useSyncStatus } from "../../hooks/useSyncStatus";
 import { getActiveCourse, subscribeActiveCourse } from "../../services/courseService";
+import { subscribeToPractice } from "../../services/practiceService";
+import { subscribeToProgress } from "../../services/progressService";
+import { subscribeToReview } from "../../services/reviewService";
 import { roleLabels } from "../platform/permissionLabels";
 
 function summaryText(summary: BackupSummary): string {
@@ -59,14 +63,42 @@ export default function AccountMenu() {
   }, []);
 
   useEffect(() => {
+    return subscribeToBackupRestore((summary) => {
+      setCurrentSummary(summary);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!backupOpen) return undefined;
+    let active = true;
+    const refreshSummary = () => {
+      void getCurrentSummary()
+        .then((summary) => {
+          if (active) setCurrentSummary(summary);
+        })
+        .catch(() => undefined);
+    };
+    const stopProgress = subscribeToProgress(refreshSummary);
+    const stopReview = subscribeToReview(refreshSummary);
+    const stopPractice = subscribeToPractice(refreshSummary);
+    return () => {
+      active = false;
+      stopProgress();
+      stopReview();
+      stopPractice();
+    };
+  }, [backupOpen]);
+
+  useEffect(() => {
     const restored = peekRestoreResult();
     if (!restored) return undefined;
 
     const timer = window.setTimeout(() => {
+      setCurrentSummary(restored.summary);
       setBackupStatus(
         restored.remoteError
-          ? "Backup aplicado neste dispositivo. A sincronização remota ficou pendente e será tentada novamente quando a conexão estiver disponível."
-          : `Backup restaurado com sucesso${restored.copyFileName ? `; cópia anterior salva como ${restored.copyFileName}` : ""}.`,
+          ? `Backup aplicado neste dispositivo (${summaryText(restored.summary)}). A sincronização remota ficou pendente e será tentada novamente quando a conexão estiver disponível.`
+          : `Backup restaurado com sucesso (${summaryText(restored.summary)})${restored.copyFileName ? `; cópia anterior salva como ${restored.copyFileName}` : ""}.`,
       );
       clearRestoreResult();
     }, 0);

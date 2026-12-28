@@ -5,8 +5,10 @@ import BridgeToastHost from "../components/mentorship/BridgeToastHost";
 import CourseCompletedModal from "../components/courses/CourseCompletedModal";
 import Sidebar from "../components/navigation/Sidebar";
 import CommandBarProvider from "../components/search/CommandBarProvider";
+import { useAuth } from "../hooks/useAuth";
 import usePageTitle from "../hooks/usePageTitle";
 import { persistenceConfig } from "../persistence/config";
+import { paths } from "../routes";
 import {colors} from "../theme";
 
 const ConflictDrawer = lazy(() => import("../components/conflicts/ConflictDrawer"));
@@ -18,12 +20,31 @@ interface MainLayoutProps {
 export default function MainLayout({
   children,
 }: MainLayoutProps) {
+  const { signedIn } = useAuth();
   const location = useLocation();
   usePageTitle();
 
   useEffect(() => {
+    if (!signedIn) {
+      if (location.pathname !== paths.login) {
+        window.location.assign(paths.login);
+      }
+      return;
+    }
     document.getElementById("main-content")?.focus();
-  }, [location.pathname]);
+  }, [location.pathname, signedIn]);
+
+  if (!signedIn) {
+    return (
+      <div
+        className="main-layout main-layout--signed-out"
+        data-auth-state="signed-out"
+        style={{ background: colors.canvas, color: colors.textPrimary }}
+        role="status"
+        aria-live="polite"
+      />
+    );
+  }
 
   const navigationState: unknown = location.state;
   const redirectNotice =

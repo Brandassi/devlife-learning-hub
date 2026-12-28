@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getPlatformSession } from "../../platform/identity/session";
 import {
   clearNotes,
   clearDraftNotes,
@@ -19,6 +20,7 @@ interface ConceptNotesProps {
 type SaveState = "idle" | "saving" | "saved" | "error" | "conflict";
 
 const AUTOSAVE_DELAY_MS = 600;
+const CLEAR_CONFIRM_COOLDOWN_MS = 450;
 
 const saveLabels: Record<SaveState, string> = {
   idle: "Salvo neste navegador",
@@ -53,9 +55,12 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
   );
   const [remoteVersion, setRemoteVersion] = useState<string | null>(initialState.remoteVersion);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [clearArmed, setClearArmed] = useState(false);
   const [lastLocalSaveAt, setLastLocalSaveAt] = useState(0);
   const latest = useRef(notes);
   const timer = useRef<number | undefined>(undefined);
+  const clearCooldownTimer = useRef<number | undefined>(undefined);
+  const clearArmedAt = useRef(0);
   const dirty = useRef(initialState.remoteVersion !== null);
   const remoteVersionRef = useRef<string | null>(remoteVersion);
   const syncStatus = useSyncStatus();
@@ -66,6 +71,10 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
 
     if (!dirty.current) {
       return true;
+    }
+
+    if (!updateUi && getPlatformSession().authentication === "none") {
+      return false;
     }
 
     if (remoteVersionRef.current !== null) {
@@ -99,6 +108,7 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
     window.addEventListener("beforeunload", flush);
 
     return () => {
+      window.clearTimeout(clearCooldownTimer.current);
       window.removeEventListener("pagehide", flush);
       window.removeEventListener("beforeunload", flush);
       persistCurrentNote(false);
@@ -176,9 +186,27 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
     setSaveState("saved");
   };
 
+  const cancelClear = () => {
+    window.clearTimeout(clearCooldownTimer.current);
+    clearCooldownTimer.current = undefined;
+    clearArmedAt.current = 0;
+    setClearArmed(false);
+    setConfirmClear(false);
+  };
+
+  const requestClear = () => {
+    window.clearTimeout(clearCooldownTimer.current);
+    setClearArmed(false);
+    clearArmedAt.current = Date.now() + CLEAR_CONFIRM_COOLDOWN_MS;
+    setConfirmClear(true);
+    clearCooldownTimer.current = window.setTimeout(() => {
+      clearCooldownTimer.current = undefined;
+      setClearArmed(true);
+    }, CLEAR_CONFIRM_COOLDOWN_MS);
+  };
+
   const handleClear = () => {
-    if (!confirmClear) {
-      setConfirmClear(true);
+    if (!confirmClear || !clearArmed || Date.now() < clearArmedAt.current) {
       return;
     }
 
@@ -186,12 +214,12 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
     timer.current = undefined;
     if (!clearNotes(conceptId)) {
       setSaveState("error");
-      setConfirmClear(false);
+      cancelClear();
       return;
     }
     if (!clearDraftNotes(conceptId)) {
       setSaveState("error");
-      setConfirmClear(false);
+      cancelClear();
       return;
     }
 
@@ -202,7 +230,7 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
     setRemoteVersion(null);
     setSaveState("saved");
     setLastLocalSaveAt(Date.now());
-    setConfirmClear(false);
+    cancelClear();
   };
 
   const remoteSyncLabel = (() => {
@@ -263,23 +291,41 @@ export default function ConceptNotes({ conceptId }: ConceptNotesProps) {
       />
 
       {notes !== "" && (
-        <div className="notes__clear-actions">
-          <Button
-            type="button"
-            variant="danger"
-            size="sm"
-            subtle
-            className="notes__clear"
-            onClick={handleClear}
-          >
-            {confirmClear ? "Confirmar limpeza" : "Limpar notas"}
-          </Button>
-          {confirmClear && (
-            <Button type="button" variant="neutral" size="sm" onClick={() => setConfirmClear(false)}>
-              Cancelar
+        !confirmClear ? (
+          <div className="notes__clear-actions">
+            <Button
+              type="button"
+              variant="danger"
+              size="sm"
+              subtle
+              className="notes__clear"
+              onClick={requestClear}
+            >
+              Limpar notas
             </Button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="notes__confirm" role="group" aria-label="Confirmar limpeza das notas">
+            <p className="notes__confirm-text">
+              Tem certeza que deseja apagar esta nota pessoal?
+            </p>
+            <div className="notes__clear-actions notes__clear-actions--spaced">
+              <Button type="button" variant="neutral" size="sm" onClick={cancelClear}>
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                variant="danger"
+                size="sm"
+                className="notes__clear-confirm"
+                disabled={!clearArmed}
+                onClick={handleClear}
+              >
+                Confirmar limpeza
+              </Button>
+            </div>
+          </div>
+        )
       )}
     </div>
   );

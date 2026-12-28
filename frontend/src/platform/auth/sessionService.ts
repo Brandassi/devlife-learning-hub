@@ -7,7 +7,15 @@ import { asSessionId, asUserId } from "../identity/identity";
 import type { PlatformSession, SessionProvider } from "../identity/identity";
 import { setSessionProvider } from "../identity/session";
 import { queueFlash } from "../notifications/notify";
-import { ApiError, api, deviceHeaders, setSessionRejectionHandler } from "./authClient";
+import {
+  ApiError,
+  api,
+  deviceHeaders,
+  notifyCrossTabLogout,
+  setSessionRejectionHandler,
+  subscribeToCrossTabLogout,
+  type CrossTabLogoutReason,
+} from "./authClient";
 import type { AuthSession, AuthState, SessionBody } from "./authTypes";
 import { findLocalAccount } from "./localAccounts";
 import type { LocalAccount } from "./localAccounts";
@@ -193,6 +201,34 @@ function goToLogin(): void {
   window.location.assign("/login");
 }
 
+function clearCachedFirebaseProfileKey(): void {
+  try {
+    window.localStorage.removeItem("devlife.auth.firebase-profile.v1");
+  } catch {
+    // Storage blocked: nothing to clear.
+  }
+}
+
+export function handleRemoteLogout(reason: CrossTabLogoutReason = "signed-out"): void {
+  if (state.status !== "authenticated") {
+    return;
+  }
+
+  clearToken();
+  clearLocalSession();
+  clearCachedFirebaseProfileKey();
+
+  if (persistenceConfig.mode === "firebase") {
+    void import("./firebaseAuthService")
+      .then(({ signOutOfFirebase }) => signOutOfFirebase())
+      .catch(() => undefined);
+  }
+
+  queueFlash({ kind: reason });
+  set({ status: "anonymous", expired: reason === "session-expired" });
+  goToLogin();
+}
+
 // The server turned the session down. The page reloads at /login (a clean start,
 // with no data of this session in memory) and says why there.
 function expireSession(): void {
@@ -201,6 +237,7 @@ function expireSession(): void {
   }
 
   clearToken();
+  notifyCrossTabLogout("session-expired");
   queueFlash({ kind: "session-expired" });
   set({ status: "anonymous", expired: true });
   goToLogin();
@@ -213,6 +250,7 @@ export async function signOut(): Promise<void> {
     // What the learner did and was not sent yet goes first (never longer than a moment).
     await Promise.race([flushLearningEvents().catch(() => undefined), new Promise((resolve) => window.setTimeout(resolve, 1_500))]);
     await signOutOfFirebase().catch(() => undefined);
+    notifyCrossTabLogout("signed-out");
     queueFlash({ kind: "signed-out" });
     set({ status: "anonymous", expired: false });
     goToLogin();
@@ -222,6 +260,7 @@ export async function signOut(): Promise<void> {
 
   if (persistenceConfig.mode === "local") {
     clearLocalSession();
+    notifyCrossTabLogout("signed-out");
     queueFlash({ kind: "signed-out" });
     set({ status: "anonymous", expired: false });
     goToLogin();
@@ -239,6 +278,8 @@ export async function signOut(): Promise<void> {
   }
 
   clearToken();
+  notifyCrossTabLogout("signed-out");
+  queueFlash({ kind: "signed-out" });
   set({ status: "anonymous", expired: false });
   goToLogin();
 }
@@ -246,8 +287,21 @@ export async function signOut(): Promise<void> {
 // Asks the server now and then whether the session still stands, so a user who
 // was disabled is let out at once and not at their next click.
 let watching = false;
+let crossTabSubscribed = false;
+
+function ensureCrossTabWatch(): void {
+  if (crossTabSubscribed) {
+    return;
+  }
+  crossTabSubscribed = true;
+  subscribeToCrossTabLogout((reason) => {
+    handleRemoteLogout(reason);
+  });
+}
 
 export function startSessionWatch(): void {
+  ensureCrossTabWatch();
+
   if (persistenceConfig.mode === "local" || watching) {
     return;
   }
@@ -259,10 +313,17 @@ export function startSessionWatch(): void {
       const { id, role } = state.session.user;
 
       void import("./firebaseAuthService").then(({ watchFirebaseAccount }) =>
-        watchFirebaseAccount(id, role, () => {
-          queueFlash({ kind: "session-expired" });
-          void signOut();
-        }),
+        watchFirebaseAccount(
+          id,
+          role,
+          () => {
+            queueFlash({ kind: "session-expired" });
+            void signOut();
+          },
+          () => {
+            handleRemoteLogout("signed-out");
+          },
+        ),
       );
     }
 
@@ -331,6 +392,7 @@ const authenticatedProvider: SessionProvider = {
 
 // Wiring: importing this module is what makes the signed-in user the platform's
 // session, and lets the persistence layer prove who it is to the server.
+ensureCrossTabWatch();
 setSessionProvider(authenticatedProvider);
 setSessionRejectionHandler(expireSession);
 setRequestAuth({

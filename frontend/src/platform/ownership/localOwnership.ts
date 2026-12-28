@@ -34,6 +34,8 @@ const SHARED_PREFIXES = [
   "devlife.auth.local-session",
   // The last profile Firebase Authentication gave this browser (to start offline); it follows the account, not the data.
   "devlife.auth.firebase-profile",
+  // Cross-tab logout broadcast marker (browser-level auth coordination, never learner data).
+  "devlife.auth.logout",
   "devlife.devices.",
   "devlife.flash.",
   "devlife.graph.",

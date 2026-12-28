@@ -156,7 +156,14 @@ function writeStoredForScope(scope: ProgressScope): void {
   };
 
   try {
-    window.localStorage.setItem(scope.progressStorageKey, JSON.stringify(stored));
+    const serialized = JSON.stringify(stored);
+    window.localStorage.setItem(scope.progressStorageKey, serialized);
+    if (
+      scope.courseId === DEFAULT_COURSE_ID &&
+      (getLocalDataOwner() === scope.userId || getLocalDataOwner() === null)
+    ) {
+      window.localStorage.setItem(STORAGE_KEY, serialized);
+    }
   } catch {
     // Quota or privacy mode: progress still works for this session in memory.
   }
@@ -295,10 +302,11 @@ function sanitize(value: unknown): VideoProgress | null {
 
 function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
   try {
+    const owner = getLocalDataOwner();
     const raw =
       window.localStorage.getItem(scope.progressStorageKey) ??
       (scope.courseId === DEFAULT_COURSE_ID &&
-      getLocalDataOwner() === scope.userId
+      (owner === scope.userId || owner === null)
         ? window.localStorage.getItem(STORAGE_KEY)
         : null);
 
@@ -549,16 +557,57 @@ export function refreshProgressStructure(): void {
   revisionListeners.forEach((listener) => listener());
 }
 
+export function reloadProgressFromStorage(): void {
+  if (writeTimer !== null) {
+    clearTimeout(writeTimer);
+    writeTimer = null;
+  }
+
+  const scope = ensureScope();
+  if (typeof window !== "undefined") {
+    try {
+      const unscopedRaw = window.localStorage.getItem(STORAGE_KEY);
+      const defaultScopedKey = scopedStorageKey(STORAGE_KEY, scope.userId, DEFAULT_COURSE_ID);
+      if (unscopedRaw !== null) {
+        window.localStorage.setItem(defaultScopedKey, unscopedRaw);
+      }
+      window.localStorage.removeItem(scopedStorageKey(YOUTUBE_RESUME_STORAGE_KEY, scope.userId, DEFAULT_COURSE_ID));
+    } catch {
+      // Storage blocked: in-memory reload below still resets cached state.
+    }
+  }
+
+  records = null;
+  youtubeResumeRecords = null;
+  lastConceptId = null;
+  snapshot = null;
+  getRecords();
+  publish();
+  videoListeners.forEach((_, conceptId) => notifyVideo(conceptId));
+}
+
 if (typeof window !== "undefined") {
   // Keeps several open tabs in sync.
   window.addEventListener("storage", (event) => {
     const scope = ensureScope();
 
-    if (event.key === scope.youtubeStorageKey || event.key === null) {
+    if (
+      event.key === scope.youtubeStorageKey ||
+      (scope.courseId === DEFAULT_COURSE_ID && event.key === YOUTUBE_RESUME_STORAGE_KEY) ||
+      event.key === null
+    ) {
       youtubeResumeRecords = null;
     }
 
-    if (event.key === scope.progressStorageKey || event.key === null) {
+    if (
+      event.key === scope.progressStorageKey ||
+      (scope.courseId === DEFAULT_COURSE_ID && event.key === STORAGE_KEY) ||
+      event.key === null
+    ) {
+      if (writeTimer !== null) {
+        clearTimeout(writeTimer);
+        writeTimer = null;
+      }
       records = null;
       lastConceptId = null;
       publish();

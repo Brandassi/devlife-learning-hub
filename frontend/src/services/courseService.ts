@@ -1,6 +1,7 @@
 import { concepts, knowledgeAreas } from "./generatedData";
 import videoManifest from "../generated/videoManifest.json";
 import { videoAssetUrl } from "../utils/videoAssetUrl";
+import { filterAvailableLocalVideos } from "./videoService";
 import {
   calculatePercentage,
   getProgressSnapshot,
@@ -15,7 +16,13 @@ import {
   writeCustomCourses,
 } from "./customCourseStorage";
 import { extractYouTubePlaylistId, extractYouTubeVideoId } from "./youtubePlaylistService";
-import type { Course, CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
+import type {
+  Course,
+  CourseModuleItem,
+  CourseVideoLesson,
+  CreateCourseInput,
+  VideoIngestionSource,
+} from "../types/Course";
 
 export type { CourseModuleItem, CourseVideoLesson, CreateCourseInput } from "../types/Course";
 export { DEFAULT_COURSE_ID } from "./courseIdentity";
@@ -433,21 +440,239 @@ export interface LocalVideoAsset {
   url: string;
 }
 
+export interface LocalVideoPairingRow {
+  id: string;
+  title: string;
+  file: string;
+}
+
 export function getLocalVideoAssets(): LocalVideoAsset[] {
   const conceptTitles = new Map(concepts.map((concept) => [concept.id, concept.title]));
   const manifestRecord = videoManifest as Record<string, { file: string }>;
 
-  return Object.entries(manifestRecord).map(([conceptId, entry]) => ({
-    conceptId,
-    file: entry.file,
-    defaultTitle:
-      conceptTitles.get(conceptId) ??
-      conceptId
-        .split("-")
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "),
-    url: videoAssetUrl(entry.file),
+  return Object.entries(manifestRecord)
+    .filter(([, entry]) => typeof entry?.file === "string" && entry.file.endsWith(".mp4"))
+    .map(([conceptId, entry]) => ({
+      conceptId,
+      file: entry.file,
+      defaultTitle:
+        conceptTitles.get(conceptId) ??
+        conceptId
+          .split("-")
+          .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+          .join(" "),
+      url: videoAssetUrl(entry.file),
+    }));
+}
+
+export async function getVerifiedLocalVideoAssets(
+  fetchImpl?: typeof fetch,
+): Promise<LocalVideoAsset[]> {
+  const candidates = getLocalVideoAssets();
+  if (candidates.length === 0) {
+    return [];
+  }
+  return filterAvailableLocalVideos(candidates, fetchImpl);
+}
+
+function makeEditorLessonId(courseId: string, token: string, used: Set<string>): string {
+  const safeToken = slugifyCourseTitle(token) || "video";
+  const base = `${courseId}--lesson--${safeToken}`;
+  let candidate = base;
+  let suffix = 2;
+  while (used.has(candidate)) {
+    candidate = `${base}--${suffix++}`;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
+export function buildLinkedLocalLessons(params: {
+  draftId: string;
+  currentModules: readonly CourseModuleItem[];
+  currentLessons: readonly CourseVideoLesson[];
+  pairings: readonly LocalVideoPairingRow[];
+  availableFiles: ReadonlySet<string>;
+  replace: boolean;
+}): { modules: CourseModuleItem[]; lessons: CourseVideoLesson[] } {
+  const { draftId, currentModules, currentLessons, pairings, availableFiles, replace } = params;
+  const validPairings = pairings.filter(
+    (row) => Boolean(row.file) && availableFiles.has(row.file) && Boolean(row.title.trim()),
+  );
+  if (validPairings.length === 0) {
+    return {
+      modules: [...currentModules],
+      lessons: [...currentLessons],
+    };
+  }
+
+  const firstModule: CourseModuleItem = currentModules[0] ?? {
+    id: `${draftId}--module--1`,
+    title: "Módulo 1",
+    order: 1,
+    lessonIds: [],
+  };
+  const nextModules = currentModules.length > 0 ? [...currentModules] : [firstModule];
+  const existingByFile = new Map(
+    currentLessons
+      .filter((lesson) => lesson.source === "local-mp4" && lesson.localFile)
+      .map((lesson) => [lesson.localFile!, lesson] as const),
+  );
+  const usedIds = new Set(replace ? [] : currentLessons.map((lesson) => lesson.id));
+
+  const linked: CourseVideoLesson[] = validPairings
+    .filter((row) => replace || !existingByFile.has(row.file))
+    .map((row) => {
+      const matched = existingByFile.get(row.file);
+      const id =
+        matched && !usedIds.has(matched.id)
+          ? (usedIds.add(matched.id), matched.id)
+          : makeEditorLessonId(draftId, `local-${row.file.replace(/\.mp4$/i, "")}`, usedIds);
+      return {
+        id,
+        order: 0,
+        title: row.title.trim(),
+        moduleId: firstModule.id,
+        moduleTitle: firstModule.title,
+        source: "local-mp4" as const,
+        localFile: row.file,
+        videoUrl: videoAssetUrl(row.file),
+      };
+    });
+
+  const retained = replace ? [] : currentLessons;
+  const combined = [...retained, ...linked].map((lesson, order) => ({
+    ...lesson,
+    order: order + 1,
   }));
+
+  return {
+    modules: nextModules.map((module, order) => ({
+      ...module,
+      order: order + 1,
+      lessonIds: combined.filter((lesson) => lesson.moduleId === module.id).map((lesson) => lesson.id),
+    })),
+    lessons: combined,
+  };
+}
+
+export function resolveCourseEditorSubmission(params: {
+  draftId: string;
+  initialCourse?: Course | null;
+  modules: readonly CourseModuleItem[];
+  lessons: readonly CourseVideoLesson[];
+}):
+  | {
+      ok: true;
+      modules: CourseModuleItem[];
+      lessons: CourseVideoLesson[];
+      videoSource: VideoIngestionSource;
+    }
+  | { ok: false; error: string } {
+  const { draftId, initialCourse = null, modules, lessons } = params;
+  const usedIds = new Set(lessons.map((lesson) => lesson.id));
+  const resolvedLessons: CourseVideoLesson[] = [];
+
+  for (let index = 0; index < lessons.length; index += 1) {
+    const lesson = lessons[index];
+    if (!lesson.title.trim()) {
+      return { ok: false, error: `Informe o título da aula ${index + 1}.` };
+    }
+
+    if (lesson.source === "local-mp4") {
+      const localFile = lesson.localFile?.trim() ?? "";
+      if (!localFile && !lesson.videoUrl.trim()) {
+        return { ok: false, error: `Selecione um arquivo .mp4 válido para a aula ${index + 1}.` };
+      }
+      const oldLesson = initialCourse?.lessons?.find((item) => item.id === lesson.id);
+      const id =
+        oldLesson && oldLesson.localFile && localFile && oldLesson.localFile !== localFile
+          ? makeEditorLessonId(draftId, `local-${localFile.replace(/\.mp4$/i, "")}`, usedIds)
+          : lesson.id;
+      resolvedLessons.push({
+        ...lesson,
+        id,
+        order: index + 1,
+        title: lesson.title.trim(),
+        source: "local-mp4",
+        localFile: localFile || undefined,
+        videoUrl: lesson.videoUrl.trim() || videoAssetUrl(localFile),
+      });
+      continue;
+    }
+
+    const rawVideoUrl = lesson.videoUrl.trim();
+    const videoId = (rawVideoUrl ? extractYouTubeVideoId(rawVideoUrl) : undefined) ?? undefined;
+    if (rawVideoUrl && !videoId) {
+      return { ok: false, error: `O link da aula ${index + 1} não é um vídeo válido do YouTube.` };
+    }
+    const oldLesson = initialCourse?.lessons?.find((item) => item.id === lesson.id);
+    const oldVideoId = oldLesson?.videoId ?? extractYouTubeVideoId(oldLesson?.videoUrl ?? "");
+    const id =
+      oldVideoId && videoId && oldVideoId !== videoId
+        ? makeEditorLessonId(draftId, videoId, usedIds)
+        : lesson.id;
+    resolvedLessons.push({
+      ...lesson,
+      id,
+      order: index + 1,
+      title: lesson.title.trim(),
+      videoId,
+      source: "youtube-playlist",
+      ...(videoId
+        ? {
+            videoUrl: `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?playsinline=1&rel=0`,
+          }
+        : { videoUrl: "" }),
+    });
+  }
+
+  let resolvedModules = [...modules];
+  if (resolvedLessons.length > 0 && resolvedModules.length === 0) {
+    resolvedModules = [
+      {
+        id: `${draftId}--module--1`,
+        title: "Módulo 1",
+        order: 1,
+        lessonIds: [],
+      },
+    ];
+  }
+
+  const normalizedLessons = resolvedLessons.map((lesson) => ({
+    ...lesson,
+    ...(lesson.moduleId && resolvedModules.some((module) => module.id === lesson.moduleId)
+      ? {}
+      : resolvedModules[0]
+        ? { moduleId: resolvedModules[0].id, moduleTitle: resolvedModules[0].title }
+        : {}),
+  }));
+
+  resolvedModules = resolvedModules.map((module, index) => ({
+    ...module,
+    title: module.title.trim() || `Módulo ${index + 1}`,
+    description: module.description?.trim() ?? "",
+    order: index + 1,
+    lessonIds: normalizedLessons
+      .filter((lesson) => lesson.moduleId === module.id)
+      .map((lesson) => lesson.id),
+  }));
+
+  const hasLocal = normalizedLessons.some((lesson) => lesson.source === "local-mp4");
+  const hasYouTube = normalizedLessons.some((lesson) => lesson.source !== "local-mp4");
+  const effectiveVideoSource: VideoIngestionSource =
+    hasLocal && !hasYouTube
+      ? "local-mp4"
+      : normalizedLessons.length > 0
+        ? "youtube-playlist"
+        : (initialCourse?.videoSource ?? "youtube-playlist");
+
+  return {
+    ok: true,
+    modules: resolvedModules,
+    lessons: normalizedLessons,
+    videoSource: effectiveVideoSource,
+  };
 }
 
 export function generatePlaylistLessons(

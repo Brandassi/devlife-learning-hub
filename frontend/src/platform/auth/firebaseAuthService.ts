@@ -311,10 +311,23 @@ export async function restoreFirebaseSession(): Promise<RestoreOutcome> {
 
 // Somebody else signed in or out in another tab, or an administrator changed this account: the page starts again, so
 // nothing of the previous session (and no write it still had pending) can be attributed to whoever is there now.
-export function watchFirebaseAccount(uid: string, role: UserRole, onDisabled: () => void): () => void {
+export function watchFirebaseAccount(
+  uid: string,
+  role: UserRole,
+  onDisabled: () => void,
+  onSignedOut?: () => void,
+): () => void {
   const { auth, db } = getFirebase();
   const stopAuth = onAuthStateChanged(auth, (user) => {
-    if (user?.uid !== uid) {
+    if (user === null) {
+      if (onSignedOut) {
+        onSignedOut();
+      } else {
+        window.location.reload();
+      }
+      return;
+    }
+    if (user.uid !== uid) {
       window.location.reload();
     }
   });

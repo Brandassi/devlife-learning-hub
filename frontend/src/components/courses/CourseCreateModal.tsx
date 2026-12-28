@@ -633,6 +633,7 @@ export default function CourseCreateModal({
               id="course-title"
               className="field__input course-modal__title-input"
               type="text"
+              maxLength={100}
               placeholder="Ex.: Arquitetura de Microsserviços com Spring Boot"
               value={title}
               onChange={(event) => handleTitleChange(event.target.value)}

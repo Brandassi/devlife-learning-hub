@@ -1,4 +1,4 @@
-import { concepts as generatedConcepts, knowledgeAreas as generatedAreas } from "./generatedData";
+import { concepts as generatedConcepts } from "./generatedData";
 import { getProgressSnapshot } from "./progressService";
 
 export interface CommonTrap {
@@ -889,8 +889,7 @@ export function getPlaybookChaptersWithStatus(): {
       completedModuleIds.push(chapter.moduleId);
     }
 
-    const areaMeta = generatedAreas.find((a) => a.id === chapter.moduleId);
-    const unlocked = isModuleCompleted || completedLessons > 0 || (areaMeta?.learnedConcepts ?? 0) > 0;
+    const unlocked = totalLessons > 0 && (isModuleCompleted || completedLessons > 0);
 
     return {
       ...chapter,

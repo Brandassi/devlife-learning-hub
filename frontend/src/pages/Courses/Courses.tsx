@@ -127,9 +127,9 @@ export default function Courses() {
         initialCourse={editingCourse}
         onClose={closeEditor}
         onCreated={() => setCatalog(getCourses())}
-        onSaved={() => {
+        onSaved={(saved) => {
           setCatalog(getCourses());
-          toast.success("Curso atualizado", { description: editingCourse?.title });
+          toast.success("Curso atualizado", { description: saved.title });
         }}
       />
 

@@ -1,4 +1,14 @@
-import { Download, LogOut, Upload, X } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Clock3,
+  CloudOff,
+  Download,
+  LogOut,
+  RefreshCw,
+  Upload,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Button from "../ui/Button";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
@@ -185,6 +195,21 @@ export default function AccountMenu() {
     error: "A sincronização encontrou um erro",
   };
 
+  const syncDescription =
+    syncStatus.state === "error"
+      ? `${syncStatus.error?.title ?? syncLabel.error}. ${syncStatus.error?.hint ?? "A sincronização automática foi pausada após várias tentativas; será retomada ao voltar a ficar online."}`
+      : syncLabel[syncStatus.state];
+  const SyncIcon =
+    syncStatus.state === "synced"
+      ? CheckCircle2
+      : syncStatus.state === "offline"
+        ? CloudOff
+        : syncStatus.state === "error" || syncStatus.state === "conflict"
+          ? AlertTriangle
+          : syncStatus.state === "pending"
+            ? Clock3
+            : RefreshCw;
+
   return (
     <div className="account" data-mode={mode}>
       {syncStatus.mode !== "local" && (
@@ -192,13 +217,18 @@ export default function AccountMenu() {
           className={`account__sync-status account__sync-status--${syncStatus.state}`}
           role={syncStatus.state === "error" ? "alert" : "status"}
           aria-live={syncStatus.state === "error" ? "assertive" : "polite"}
+          aria-label={syncDescription}
+          title={syncDescription}
         >
-          {syncStatus.state === "error"
-            ? `${syncStatus.error?.title ?? syncLabel.error}. ${syncStatus.error?.hint ?? "A sincronização automática foi pausada após várias tentativas; será retomada ao voltar a ficar online."}`
-            : syncLabel[syncStatus.state]}
+          <SyncIcon size={14} strokeWidth={1.8} className="account__sync-icon" aria-hidden="true" />
+          <span className="account__sync-text">{syncDescription}</span>
         </p>
       )}
-      {!backupOpen && backupStatus && <p className="account__backup-status" role="status" aria-live="polite">{backupStatus}</p>}
+      {!backupOpen && backupStatus && (
+        <p className="account__backup-status" role="status" aria-live="polite" title={backupStatus}>
+          {backupStatus}
+        </p>
+      )}
       <div className="account__row">
         <span className="account__avatar" aria-hidden="true">
           {initials(user.firstName, user.lastName)}
@@ -217,9 +247,17 @@ export default function AccountMenu() {
           <LogOut size={16} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
-      <Button type="button" variant="neutral" size="sm" className="account__backup-button" onClick={() => void openBackupDialog()}>
+      <Button
+        type="button"
+        variant="neutral"
+        size="sm"
+        className="account__backup-button"
+        aria-label="Backup dos meus dados"
+        title="Backup dos meus dados"
+        onClick={() => void openBackupDialog()}
+      >
         <Download size={15} aria-hidden="true" />
-        Backup dos meus dados
+        <span className="account__backup-label">Backup dos meus dados</span>
       </Button>
 
       {backupOpen && (

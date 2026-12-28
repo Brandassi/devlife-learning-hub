@@ -20,12 +20,17 @@ interface ConflictInspectorProps {
   onDone: () => void;
 }
 
-function whereOf(id: string | null, names: ReadonlyMap<string, string>, current: string | null): string {
-  if (id === null) {
-    return "Outro dispositivo";
+function localSubtitle(id: string | null, names: ReadonlyMap<string, string>, current: string | null): string {
+  const customName = id ? names.get(id) : undefined;
+  if (customName && id === current) {
+    return `${customName} · versão salva neste navegador`;
   }
+  return "Versão salva neste navegador";
+}
 
-  return id === current ? "Este dispositivo" : (names.get(id) ?? "Outro dispositivo");
+function remoteSubtitle(id: string | null, names: ReadonlyMap<string, string>, current: string | null): string {
+  const customName = id && id !== current ? names.get(id) : undefined;
+  return customName ? `${customName} · versão recebida da sincronização` : "Versão recebida de outro dispositivo";
 }
 
 // Looks at one note that was edited on two devices, side by side, and settles it. Nothing here deletes a version:
@@ -50,7 +55,9 @@ export default function ConflictInspector({ conflict, title, deviceNames, curren
       if (outcome === "kept-edit") {
         notify.conflictKeptEdit(title);
       } else {
-        notify.conflictResolved(title);
+        const resolutionMode =
+          choice === "custom" ? "merged" : choice === view.chooseMine ? "mine" : "theirs";
+        notify.conflictResolved(title, resolutionMode);
       }
 
       onDone();
@@ -98,16 +105,16 @@ export default function ConflictInspector({ conflict, title, deviceNames, curren
       <div className="conflict-diff">
         <DiffPane
           side="mine"
-          title="Minha versão"
-          subtitle={whereOf(view.mineDeviceId, deviceNames, currentDeviceId)}
+          title="Este dispositivo (local)"
+          subtitle={localSubtitle(view.mineDeviceId, deviceNames, currentDeviceId)}
           segments={segments}
           deleted={view.mine === null}
         />
 
         <DiffPane
           side="theirs"
-          title="Versão do outro dispositivo"
-          subtitle={whereOf(view.theirsDeviceId, deviceNames, currentDeviceId)}
+          title="Outro dispositivo (remoto)"
+          subtitle={remoteSubtitle(view.theirsDeviceId, deviceNames, currentDeviceId)}
           segments={segments}
           deleted={view.theirs === null}
         />

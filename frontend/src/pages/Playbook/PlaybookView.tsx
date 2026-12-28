@@ -142,10 +142,10 @@ export default function PlaybookView() {
   const urlQuery = searchParams.get("q") ?? "";
   const [queryInput, setQueryInput] = useState(urlQuery);
   const query = queryInput;
-  const selectedModuleId = searchParams.get("modulo");
+  const rawSelectedModuleId = searchParams.get("modulo");
   const searchInputRef = useRef<HTMLInputElement>(null);
   const isComposingRef = useRef(false);
-  const shouldScrollSelectedModuleRef = useRef(Boolean(selectedModuleId));
+  const shouldScrollSelectedModuleRef = useRef(Boolean(rawSelectedModuleId));
 
   useEffect(() => {
     if (document.activeElement !== searchInputRef.current && urlQuery !== queryInput) {
@@ -171,7 +171,7 @@ export default function PlaybookView() {
         targetId === `playbook-guide-${item.moduleId}` ||
         targetId.startsWith(`playbook-trap-${item.moduleId}-`),
     );
-    if (chapter && selectedModuleId !== chapter.moduleId) {
+    if (chapter && rawSelectedModuleId !== chapter.moduleId) {
       const next = new URLSearchParams(searchParams);
       next.set("modulo", chapter.moduleId);
       setSearchParams(next, { replace: true });
@@ -180,7 +180,7 @@ export default function PlaybookView() {
       if (details instanceof HTMLDetailsElement) details.open = true;
       window.requestAnimationFrame(() => details?.scrollIntoView({ block: "start" }));
     }
-  }, [hash, pathname, searchParams, selectedModuleId, setSearchParams]);
+  }, [hash, pathname, rawSelectedModuleId, searchParams, setSearchParams]);
   const revision = useProgressRevision();
   const { chapters, unlockedCount, totalChapters } = useMemo(
     () => {
@@ -189,25 +189,29 @@ export default function PlaybookView() {
     },
     [revision],
   );
+  const selectedModuleId = useMemo(
+    () => chapters.find((chapter) => chapter.moduleId === rawSelectedModuleId && chapter.unlocked)?.moduleId ?? null,
+    [chapters, rawSelectedModuleId],
+  );
 
   const filteredChapters = useMemo(() => {
     const normalizedQuery = normalizeSearch(query);
     if (!normalizedQuery) return chapters;
     return chapters.filter((chapter) => matchesPlaybookChapterQuery(chapter, query));
   }, [chapters, query]);
-  const selectedIndex = filteredChapters.findIndex((chapter) => chapter.moduleId === selectedModuleId);
+  const targetVisibleIndex = filteredChapters.findIndex((chapter) => chapter.moduleId === rawSelectedModuleId);
   const requestedLimit = Number.parseInt(searchParams.get("limite") ?? "", 10);
   const visibleCount = Math.max(
     PLAYBOOK_PAGE_SIZE,
     Number.isSafeInteger(requestedLimit) && requestedLimit > 0
       ? requestedLimit
       : PLAYBOOK_PAGE_SIZE,
-    selectedIndex + 1,
+    targetVisibleIndex + 1,
   );
   const visibleChapters = filteredChapters.slice(0, visibleCount);
 
   useEffect(() => {
-    if (!selectedModuleId || !shouldScrollSelectedModuleRef.current) {
+    if (!rawSelectedModuleId || !shouldScrollSelectedModuleRef.current) {
       return;
     }
     if (document.activeElement === searchInputRef.current) {
@@ -215,9 +219,9 @@ export default function PlaybookView() {
     }
     shouldScrollSelectedModuleRef.current = false;
     window.requestAnimationFrame(() => {
-      document.getElementById(`playbook-chapter-${selectedModuleId}`)?.scrollIntoView({ block: "start" });
+      document.getElementById(`playbook-chapter-${rawSelectedModuleId}`)?.scrollIntoView({ block: "start" });
     });
-  }, [selectedModuleId]);
+  }, [rawSelectedModuleId]);
 
   function updateSearchParams(update: (params: URLSearchParams) => void, replace = true) {
     const next = new URLSearchParams(searchParams);
@@ -434,7 +438,7 @@ export default function PlaybookView() {
                       ) : (
                         <span className="playbook-chapter__status playbook-chapter__status--locked">
                           <Lock size={13} strokeWidth={2} aria-hidden="true" />
-                          Em Progresso ({chapter.completedLessons}/{chapter.totalLessons} aulas)
+                          Bloqueado ({chapter.completedLessons}/{chapter.totalLessons} aulas)
                         </span>
                       )}
                     </div>
@@ -448,28 +452,55 @@ export default function PlaybookView() {
                       label={`Capítulo ${chapter.title}`}
                       href={sectionHref(`playbook-chapter-${chapter.moduleId}`, chapter.moduleId)}
                     />
-                    <Button
-                      type="button"
-                      variant="neutral"
-                      size="sm"
-                      aria-expanded={isExpanded}
-                      aria-controls={`playbook-content-${chapter.moduleId}`}
-                      onClick={() => toggleChapter(chapter.moduleId)}
-                    >
-                      {isExpanded ? (
-                        <>
-                          <ChevronUp size={15} aria-hidden="true" />
-                          Recolher capítulo
-                        </>
-                      ) : (
-                        <>
-                          <ChevronDown size={15} aria-hidden="true" />
-                          Expandir capítulo
-                        </>
-                      )}
-                    </Button>
+                    {chapter.unlocked ? (
+                      <Button
+                        type="button"
+                        variant="neutral"
+                        size="sm"
+                        aria-expanded={isExpanded}
+                        aria-controls={`playbook-content-${chapter.moduleId}`}
+                        onClick={() => toggleChapter(chapter.moduleId)}
+                      >
+                        {isExpanded ? (
+                          <>
+                            <ChevronUp size={15} aria-hidden="true" />
+                            Recolher capítulo
+                          </>
+                        ) : (
+                          <>
+                            <ChevronDown size={15} aria-hidden="true" />
+                            Expandir capítulo
+                          </>
+                        )}
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="neutral"
+                        size="sm"
+                        disabled
+                        title="Conclua ao menos 1 aula deste módulo na trilha para liberar o capítulo"
+                      >
+                        <Lock size={14} aria-hidden="true" />
+                        Capítulo bloqueado
+                      </Button>
+                    )}
                   </div>
                 </div>
+
+                {!chapter.unlocked && (
+                  <div className="playbook-chapter__locked-notice" role="status">
+                    <p>
+                      Conclua ao menos 1 aula deste módulo na trilha para desbloquear as regras de ouro, armadilhas e templates deste capítulo.
+                    </p>
+                    <Link
+                      to={paths.knowledgeArea(chapter.moduleId)}
+                      className="playbook-chapter__area-link"
+                    >
+                      Estudar módulo {chapter.badgeLabel} →
+                    </Link>
+                  </div>
+                )}
 
                 {isExpanded && (
                   <div className="playbook-chapter__body" id={`playbook-content-${chapter.moduleId}`}>
@@ -636,18 +667,18 @@ export default function PlaybookView() {
                           label={`Snippet de produção ${chapter.productionSnippet.fileName}`}
                         >
                           <div className="lesson-challenge__code-body" role="region" aria-label={`Snippet de produção ${chapter.productionSnippet.fileName}`} tabIndex={0}>
-                            <div className="lesson-challenge__gutter" aria-hidden="true">
-                              {codeLines.map((_, idx) => (
+                            <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Trecho de código recomendado para produção">
+                              {codeLines.map((line, idx) => (
                                 <span
                                   key={`${chapter.moduleId}-ln-${idx + 1}`}
-                                  className="lesson-challenge__line-num"
+                                  className="lesson-challenge__code-line"
                                 >
-                                  {idx + 1}
+                                  <span className="lesson-challenge__line-num" aria-hidden="true">
+                                    {idx + 1}
+                                  </span>
+                                  <code className="lesson-challenge__line-code">{line || " "}</code>
                                 </span>
                               ))}
-                            </div>
-                            <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Trecho de código recomendado para produção">
-                              <code>{chapter.productionSnippet.code.trim()}</code>
                             </pre>
                           </div>
                         </AccessibleCodeBlock>

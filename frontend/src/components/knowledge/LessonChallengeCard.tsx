@@ -164,15 +164,15 @@ export default function LessonChallengeCard({
 
             <AccessibleCodeBlock codeText={cleanCode} label="Snippet de código Java para revisão">
               <div className="lesson-challenge__code-body" role="region" aria-label="Snippet de código Java para revisão" tabIndex={0}>
-                <div className="lesson-challenge__gutter" aria-hidden="true">
-                  {lines.map((_, i) => (
-                    <span key={`${conceptId}-ln-${i + 1}`} className="lesson-challenge__line-num">
-                      {i + 1}
+                <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Código da prática da aula">
+                  {lines.map((line, i) => (
+                    <span key={`${conceptId}-ln-${i + 1}`} className="lesson-challenge__code-line">
+                      <span className="lesson-challenge__line-num" aria-hidden="true">
+                        {i + 1}
+                      </span>
+                      <code className="lesson-challenge__line-code">{line || " "}</code>
                     </span>
                   ))}
-                </div>
-                <pre className="lesson-challenge__code-pre" tabIndex={0} aria-label="Código da prática da aula">
-                  <code>{cleanCode}</code>
                 </pre>
               </div>
             </AccessibleCodeBlock>

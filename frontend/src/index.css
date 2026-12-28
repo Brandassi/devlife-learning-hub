@@ -88,19 +88,36 @@ button {
 
 .skip-link {
   position: fixed;
-  top: -4rem;
+  top: -10rem;
   left: 1rem;
   z-index: 10000;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 2px solid var(--accent-soft);
+  border-radius: 0.625rem;
   background: #FFFFFF;
   color: #0A0A0C;
+  font-size: 0.875rem;
   font-weight: 700;
-  transition: top 180ms ease;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-150%);
+  transition: top 160ms ease, transform 160ms ease, opacity 160ms ease;
 }
 
 .skip-link:focus-visible {
   top: 1rem;
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
 }
 
 .page-title {
@@ -5886,11 +5903,25 @@ a.learning-path__card:hover {
   overflow: hidden;
 }
 
+.sidebar__brand-block,
+.sidebar__search {
+  flex: none;
+}
+
 .sidebar__top {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar__top > nav {
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+  padding-right: 4px;
+  scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.26) transparent;
 }
 
 .sidebar__bottom {
@@ -5899,6 +5930,35 @@ a.learning-path__card:hover {
   flex-direction: column;
   gap: 12px;
   padding-top: 12px;
+}
+
+@media (min-width: 821px) and (max-height: 860px) {
+  .sidebar {
+    padding-block: 14px;
+  }
+
+  .sidebar__top {
+    gap: 12px;
+  }
+
+  .sidebar__group + .sidebar__group {
+    margin-top: 10px;
+  }
+
+  .sidebar__link {
+    height: 33px;
+    font-size: 14px;
+  }
+
+  .sidebar__bottom {
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .account {
+    gap: 8px;
+    padding-top: 8px;
+  }
 }
 
 .sidebar__group + .sidebar__group {
@@ -5935,6 +5995,9 @@ a.learning-path__card:hover {
 
 .account__sync-status,
 .account__backup-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   padding: 7px 9px;
   border: 1px solid var(--line);
@@ -5943,6 +6006,10 @@ a.learning-path__card:hover {
   font-size: 11px;
   line-height: 1.4;
   overflow-wrap: anywhere;
+}
+
+.account__sync-icon {
+  flex: none;
 }
 
 .account__sync-status--error {
@@ -7453,6 +7520,7 @@ a.learning-path__card:hover {
   flex-direction: column;
   gap: 8px;
   flex: 1;
+  min-width: 0;
 }
 
 .course-card__title {
@@ -7463,6 +7531,8 @@ a.learning-path__card:hover {
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .course-card__description {
@@ -7470,6 +7540,8 @@ a.learning-path__card:hover {
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 1.55;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .course-card__metrics {
@@ -10379,7 +10451,7 @@ a.learning-path__card:hover {
 .analytics-section__eyebrow {
   display: block;
   margin-bottom: 4px;
-  color: #0038D1;
+  color: var(--accent-soft);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -11900,7 +11972,10 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   .sidebar--collapsed .theme-toggle__label,
   .sidebar--collapsed .conflict-indicator__label,
   .sidebar--collapsed .conflict-indicator__count,
-  .sidebar--collapsed .account__who {
+  .sidebar--collapsed .account__who,
+  .sidebar--collapsed .account__sync-text,
+  .sidebar--collapsed .account__backup-label,
+  .sidebar--collapsed .account__backup-status {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -11911,6 +11986,26 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
     border: 0;
     clip-path: inset(50%);
     pointer-events: none;
+  }
+
+  .sidebar--collapsed .sidebar__top > nav {
+    padding-right: 0;
+    scrollbar-gutter: auto;
+  }
+
+  .sidebar--collapsed .account__sync-status {
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+  }
+
+  .sidebar--collapsed .account__backup-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    gap: 0;
   }
 
   .sidebar--collapsed .sidebar__brand-block {
@@ -13954,17 +14049,27 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 
 /* Smart tooltips: glossary terms inside War Room and Playbook prose ------- */
 .glossary-term-trigger {
+  appearance: none;
+  -webkit-appearance: none;
   display: inline;
+  vertical-align: baseline;
   margin: 0;
   padding: 0 1px;
   border: 0;
-  border-bottom: 1.5px dotted var(--accent);
   border-radius: 2px;
   background: transparent;
   color: inherit;
   font: inherit;
+  line-height: inherit;
   letter-spacing: inherit;
   text-align: inherit;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.18em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
   cursor: pointer;
 }
 
@@ -14454,9 +14559,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .lesson-challenge__code-body {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: stretch;
+  display: block;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
@@ -14466,30 +14569,12 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   line-height: 1.65;
 }
 
-.lesson-challenge__gutter {
-  display: flex;
-  flex-direction: column;
-  padding: 12px 12px 12px 14px;
-  background: #131316;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
-  user-select: none;
-  text-align: right;
-  min-width: 44px;
-}
-
-.lesson-challenge__line-num {
-  display: block;
-  color: #8A8A93;
-  font-size: 12px;
-  line-height: 1.65;
-  font-variant-numeric: tabular-nums;
-}
-
 .lesson-challenge__code-pre {
-  min-width: 0;
-  max-width: 100%;
+  display: grid;
+  min-width: max-content;
+  width: 100%;
   margin: 0;
-  padding: 12px 16px;
+  padding: 12px 0;
   color: #F5F5F7;
   font-family: inherit;
   font-size: 13px;
@@ -14497,8 +14582,30 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   overflow-x: auto;
 }
 
-.lesson-challenge__code-pre code {
+.lesson-challenge__code-line {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: start;
+}
+
+.lesson-challenge__line-num {
   display: block;
+  padding: 0 12px 0 8px;
+  background: #131316;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  color: #8A8A93;
+  font-size: 12px;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  user-select: none;
+  align-self: stretch;
+}
+
+.lesson-challenge__line-code {
+  display: block;
+  min-width: 0;
+  padding: 0 16px;
   font-family: inherit;
   white-space: pre;
 }
@@ -15440,7 +15547,7 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   .api-guide-card:hover { transform: none; }
   .api-guide-detail { animation: none; }
 }
-.approval-badge { justify-self: start; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+.approval-badge { position: relative; z-index: 1; justify-self: start; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
 .approval-badge--pending { color: var(--warning-soft); background: rgba(255, 159, 10, 0.14); }
 .approval-badge--approved { color: var(--success); background: rgba(48, 209, 88, 0.14); }
 .approval-badge--changes_requested { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
@@ -15482,10 +15589,11 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 .openapi-lab__layout { display: grid; grid-template-columns: minmax(180px, 250px) minmax(0, 1fr); gap: 16px; align-items: start; }
 .openapi-lab__layout > * { min-width: 0; align-self: start; }
 .openapi-lab__catalog { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-quiet); }
-.openapi-lab__list { display: grid; gap: 8px; align-items: start; max-height: 65vh; overflow-y: auto; }
-.openapi-lab__contract { display: grid; align-self: start; gap: 6px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-field); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+.openapi-lab__list { display: grid; grid-auto-rows: max-content; gap: 10px; align-items: start; max-height: 65vh; padding: 4px; overflow-y: auto; }
+.openapi-lab__contract { position: relative; box-sizing: border-box; display: grid; align-self: start; gap: 6px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-field); color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
 .openapi-lab__contract > span:not(.approval-badge) { color: var(--text-secondary); font-size: 12px; }
-.openapi-lab__contract--active { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.openapi-lab__contract--active { z-index: 2; border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent); }
+.openapi-lab__contract:focus-visible { z-index: 3; }
 .openapi-lab__toolbar { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 12px; }
 .openapi-lab__lint { display: flex; flex-wrap: wrap; gap: 8px; }
 .openapi-lab__lint span { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-field); color: var(--text-primary); font-size: 13px; }
@@ -15513,6 +15621,30 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   .openapi-audit-history li time { grid-column: 1; grid-row: auto; text-align: left; }
 }
 .governance-editor { min-width: 0; overflow: hidden; border: 1px solid #343943; border-radius: 14px; background: #101218; }
+.governance-editor .accessible-code-block { gap: 0; }
+.governance-editor .accessible-code-block__toolbar {
+  padding: 10px 12px;
+  border-bottom: 1px solid #262c3a;
+  background: #161b26;
+}
+.governance-editor .accessible-code-block__toolbar .btn {
+  background: #242C3D;
+  border-color: #4B5B78;
+  color: #F8FAFC;
+}
+.governance-editor .accessible-code-block__toolbar .btn:hover {
+  background: #2E3950;
+  border-color: #64748B;
+  color: #FFFFFF;
+}
+.governance-editor .accessible-code-block__toolbar .btn[aria-pressed="true"] {
+  background: #0038D1;
+  border-color: #93C5FD;
+  color: #FFFFFF;
+}
+.governance-editor .accessible-code-block__status {
+  color: #E2E8F0;
+}
 .governance-editor__bar {
   display: flex; gap: 10px; align-items: center; padding: 12px 16px;
   background: #20242e; color: #e7edf7; font-size: 13px;
@@ -16562,12 +16694,35 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
 }
 
 .accessible-code-block[data-wrap="true"] pre {
+  min-width: 0;
   overflow-x: hidden;
 }
 
+.accessible-code-block[data-wrap="true"] .lesson-challenge__line-code,
 .accessible-code-block[data-wrap="true"] .openapi-yaml__line code {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.playbook-chapter__locked-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-quiet);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.playbook-chapter__locked-notice p {
+  margin: 0;
 }
 
 /* Touch controls meet WCAG 2.2's 44px target size without enlarging desktop controls. */
@@ -16578,6 +16733,12 @@ html:not([data-theme-preview="bahia-corporate"]) .journey-exec__module-pill:hove
   summary {
     min-width: 44px;
     min-height: 44px;
+  }
+
+  .glossary-term-trigger {
+    min-width: 0;
+    min-height: 0;
+    padding-block: 0;
   }
 
   .mobile-topbar {

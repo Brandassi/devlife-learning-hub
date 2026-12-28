@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { describeApiError } from "../../platform/auth/authClient";
-import { checkEmail } from "../../platform/auth/formRules";
+import { MAX_EMAIL_LENGTH, checkEmail } from "../../platform/auth/formRules";
 import { PASSWORD_RECOVERY_AVAILABLE, PASSWORD_RECOVERY_MESSAGE, passwordRecovery } from "../../platform/auth/passwordRecovery";
 import Button from "../ui/Button";
 import Field from "./Field";
@@ -19,18 +19,21 @@ export default function ForgotPasswordPanel({ onDone }: { onDone?: () => void })
 
     const problem = checkEmail(email);
 
-    setError(problem);
-
     if (problem) {
+      setSent(false);
+      setError(problem);
       return;
     }
 
+    setError(null);
+    setSent(false);
     setBusy(true);
 
     try {
-      await passwordRecovery.request(email);
+      await passwordRecovery.request(email.trim());
       setSent(true);
     } catch (failure) {
+      setSent(false);
       setError(describeApiError(failure));
     } finally {
       setBusy(false);
@@ -40,16 +43,22 @@ export default function ForgotPasswordPanel({ onDone }: { onDone?: () => void })
   return (
     <form className="auth-form" onSubmit={submit} noValidate>
       <p className="auth-note" role="status">
-        {sent ? "Se houver uma conta com esse e-mail, a mensagem já está a caminho. Confira também a caixa de spam." : PASSWORD_RECOVERY_MESSAGE}
+        {sent && !error
+          ? "Se houver uma conta com esse e-mail, a mensagem já está a caminho. Confira também a caixa de spam."
+          : PASSWORD_RECOVERY_MESSAGE}
       </p>
 
       <Field
         label="E-mail"
         type="email"
         autoComplete="email"
+        maxLength={MAX_EMAIL_LENGTH}
         placeholder="voce@exemplo.com"
         value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        onChange={(event) => {
+          setEmail(event.target.value);
+          if (error) setError(null);
+        }}
         error={error ?? undefined}
         disabled={!PASSWORD_RECOVERY_AVAILABLE}
       />

@@ -120,6 +120,12 @@ export default function DrillCardsView() {
 
   const card = deck[index];
   const cardId = card?.id;
+  const [activeCardId, setActiveCardId] = useState<string | undefined>(cardId);
+  if (cardId !== activeCardId) {
+    setActiveCardId(cardId);
+    if (flipped) setFlipped(false);
+    if (consoleCardId !== null) setConsoleCardId(null);
+  }
   const totalCards = allIds.size;
   const masteredCount = [...mastered].filter((id) => allIds.has(id)).length;
   const percent = totalCards ? Math.round((masteredCount / totalCards) * 100) : 0;
@@ -162,7 +168,11 @@ export default function DrillCardsView() {
     setMasteryAction({ cardId: card.id, previous });
     setMasteryAnnouncement(previous ? `${card.question} removida das dominadas.` : `${card.question} marcada como dominada.`);
     setDeck(getCardsByCategory(category).filter((item) => !pendingOnly || !nextMastered.has(item.id)));
-    if (pendingOnly && !previous) setIndex((current) => Math.min(current, Math.max(0, deck.length - 2)));
+    if (pendingOnly && !previous) {
+      setIndex((current) => Math.min(current, Math.max(0, deck.length - 2)));
+      setFlipped(false);
+      setConsoleCardId(null);
+    }
   };
 
   const undoMastery = () => {
@@ -321,7 +331,7 @@ export default function DrillCardsView() {
                   {isMastered ? <span className="drill-card-level drill-card-level--done">Dominada</span> : null}
                 </div>
                 <p className="drill-card-answer">{card.answerSummary}</p>
-                <AccessibleCodeBlock codeText={card.codeSnippet} label={`Código da ficha ${card.categoryLabel}`}>
+                <AccessibleCodeBlock key={card.id} codeText={card.codeSnippet} label={`Código da ficha ${card.categoryLabel}`}>
                   <pre className="drill-card-code" tabIndex={0} aria-label={`Código da ficha ${card.categoryLabel}`}>
                     <code>{highlightJava(card.codeSnippet)}</code>
                   </pre>

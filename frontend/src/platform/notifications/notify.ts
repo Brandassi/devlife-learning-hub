@@ -19,8 +19,14 @@ const roleLabels = {
 
 export const notify = {
 
-  conflictResolved(title: string) {
-    toast.success("Conflito resolvido", { description: `${title}: a versão combinada já está em todos os seus dispositivos.`, duration: SHORT });
+  conflictResolved(title: string, mode: "mine" | "theirs" | "merged" = "merged") {
+    const description =
+      mode === "mine"
+        ? `${title}: a versão deste dispositivo (local) foi mantida e sincronizada.`
+        : mode === "theirs"
+          ? `${title}: a versão do outro dispositivo (remoto) foi adotada neste navegador.`
+          : `${title}: a versão combinada já está em todos os seus dispositivos.`;
+    toast.success("Conflito resolvido", { description, duration: SHORT });
   },
 
   conflictKeptEdit(title: string) {

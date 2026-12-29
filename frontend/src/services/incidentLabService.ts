@@ -10,7 +10,7 @@ import {
   settleRemovals,
 } from "./governanceSync";
 
-export type IncidentLevel = "BÁSICO" | "INTERMEDIÁRIO" | "AVANÇADO";
+export type IncidentLevel = "BÁSICO" | "AVANÇADO";
 export type IncidentSeverity = "P1 - CRÍTICO" | "P2 - ALTO" | "P3 - MÉDIO";
 export type IncidentDifficultyFilter = "TODAY" | "ALL" | "BÁSICO" | "AVANÇADO";
 
@@ -151,7 +151,7 @@ function isIncidentHints(value: unknown): value is readonly [string, string, str
 export const INCIDENT_SCENARIOS: readonly IncidentScenario[] = incidentScenarios.map((item): IncidentScenario => {
   const severityMap = { CRITICAL: "P1 - CRÍTICO", HIGH: "P2 - ALTO", MEDIUM: "P3 - MÉDIO" } as const;
   if (!(item.severity in severityMap)) throw new Error(`Severidade inválida no incidente ${item.id}`);
-  if (item.level !== "BÁSICO" && item.level !== "INTERMEDIÁRIO" && item.level !== "AVANÇADO") throw new Error(`Nível inválido no incidente ${item.id}`);
+  if (item.level !== "BÁSICO" && item.level !== "AVANÇADO") throw new Error(`Nível inválido no incidente ${item.id}`);
   if (!isIncidentHints(item.hints)) throw new Error(`O incidente ${item.id} precisa conter exatamente três pistas não vazias`);
   const http = item.httpInspection;
   if (http.method !== "GET" && http.method !== "POST" && http.method !== "PUT" && http.method !== "DELETE") throw new Error(`Método HTTP inválido no incidente ${item.id}`);

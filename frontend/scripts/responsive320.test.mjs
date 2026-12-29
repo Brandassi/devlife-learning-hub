@@ -5,7 +5,13 @@ import test from "node:test";
 const root = new URL("..", import.meta.url);
 const css = await readFile(new URL("src/index.css", root), "utf8");
 const playbook = await readFile(new URL("src/pages/Playbook/PlaybookView.tsx", root), "utf8");
-const incidents = await readFile(new URL("src/pages/IncidentLab/IncidentLabView.tsx", root), "utf8");
+const incidents = (
+  await Promise.all([
+    readFile(new URL("src/pages/IncidentLab/IncidentLabView.tsx", root), "utf8"),
+    readFile(new URL("src/pages/IncidentLab/components/IncidentLogViewer.tsx", root), "utf8"),
+    readFile(new URL("src/pages/IncidentLab/components/IncidentPostMortem.tsx", root), "utf8"),
+  ])
+).join("\n");
 const users = await readFile(new URL("src/components/platform/UsersTable.tsx", root), "utf8");
 const roles = await readFile(new URL("src/pages/Roles/Roles.tsx", root), "utf8");
 const sessionStep = await readFile(new URL("src/components/session/CurrentStepCard.tsx", root), "utf8");

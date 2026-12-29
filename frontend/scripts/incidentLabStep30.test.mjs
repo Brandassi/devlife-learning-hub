@@ -43,7 +43,7 @@ test("the mobile list and detail are separate and back preserves URL search and 
   assert.match(view, /searchParams\.get\("modulo"\)/);
   assert.match(view, /searchParams\.get\("nivel"\)/);
   assert.match(view, /incident-master-detail--detail/);
-  assert.match(view, /← Voltar para a lista/);
+  assert.match(view, /← Voltar para (?:a lista|fila)/);
   assert.match(view, /updateIncidentFilters\(\{ incidente: null \}\)/);
   assert.match(css, /@media \(max-width: 820px\)[\s\S]*?incident-master-detail--list > \.incident-detail-card\s*\{\s*display:\s*none/);
   assert.match(css, /incident-master-detail--detail > \.incident-sidebar\s*\{\s*display:\s*none/);
@@ -75,7 +75,14 @@ test("incident filters support readable categories and every severity", () => {
 test("wrong and correct diagnoses produce failure and success; retry clears the attempt", async () => {
   storage.clear();
   incidents.refreshIncidentResolutions();
-  const view = await readFile(new URL("../src/pages/IncidentLab/IncidentLabView.tsx", import.meta.url), "utf8");
+  const view = (
+    await Promise.all([
+      readFile(new URL("../src/pages/IncidentLab/IncidentLabView.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../src/pages/IncidentLab/components/IncidentQueueSidebar.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../src/pages/IncidentLab/components/IncidentDiagnosisPanel.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../src/pages/IncidentLab/components/IncidentPostMortem.tsx", import.meta.url), "utf8"),
+    ])
+  ).join("\n");
   const scenario = incidents.getIncidentScenarios()[0];
   const wrong = scenario.options.find((option) => !option.isRootCause);
   const right = scenario.options.find((option) => option.isRootCause);

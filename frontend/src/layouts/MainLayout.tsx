@@ -1,5 +1,4 @@
-import { lazy, Suspense } from "react";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, type MouseEvent } from "react";
 import { useLocation } from "react-router-dom";
 import BridgeToastHost from "../components/mentorship/BridgeToastHost";
 import CourseCompletedModal from "../components/courses/CourseCompletedModal";
@@ -59,10 +58,22 @@ export default function MainLayout({
       ? navigationState.redirectNotice
       : null;
 
+  function handleSkipToMain(event: MouseEvent<HTMLAnchorElement>) {
+    event.preventDefault();
+    event.currentTarget.blur();
+    const main = document.getElementById("main-content");
+    if (main) {
+      main.focus({ preventScroll: false });
+      if (window.scrollY > 0) {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      }
+    }
+  }
+
   return (
     <CommandBarProvider>
     <div className="main-layout" style={{ background: colors.canvas, color: colors.textPrimary }}>
-      <a className="skip-link" href="#main-content">Pular para o conteúdo</a>
+      <a className="skip-link" href="#main-content" onClick={handleSkipToMain}>Pular para o conteúdo</a>
       <Sidebar />
 
       <main id="main-content" tabIndex={-1} className="main-layout__content">

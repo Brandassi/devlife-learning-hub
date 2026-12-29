@@ -22,7 +22,7 @@ export default function KnowledgeAreaCard({
   totalConcepts,
   compact = false,
 }: KnowledgeAreaCardProps) {
-  const { color: accentColor, label: level } = getProgressMeta(progress);
+  const { label: level } = getProgressMeta(progress);
   const state =
     progress >= 100 ? "completed" : progress > 0 ? "in-progress" : "not-started";
 
@@ -30,26 +30,27 @@ export default function KnowledgeAreaCard({
     <Link
       to={paths.knowledgeArea(id)}
       className={`card-link area-card${compact ? " area-card--compact" : ""}`}
+      data-state={state}
     >
       <Card
         className="area-card__surface"
         style={{
           height: "100%",
-          padding: compact ? "16px" : "20px",
-          borderRadius: "20px",
+          padding: compact ? "18px" : "20px",
+          borderRadius: "var(--radius-lg)",
         }}
       >
         <h3 className="area-card__title">
           <span
             className="status-dot"
-            style={{ background: accentColor }}
+            data-state={state}
             aria-hidden="true"
           />
-          {title}
+          <span>{title}</span>
         </h3>
 
         <div className="area-card__details">
-          <span className="area-card__status" data-state={state} style={{ color: accentColor }}>
+          <span className="area-card__status" data-state={state}>
             {level}
           </span>
           <span className="area-card__count">

@@ -55,16 +55,39 @@ html[data-theme-preview="bahia-corporate"] {
   --warning: #B45309;
   --warning-soft: #92400E;
   --danger: var(--brand-accent);
+
+  /* Design System v2 — Typography, radii, light elevation, focus & motion */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --tracking-display: -0.02em;
+  --tracking-tight: -0.01em;
+  --tracking-label: 0.02em;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-elevated: 0 18px 44px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --focus-ring-color: #0038D1;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus-ring-color) 28%, transparent);
+  --press-scale: 0.98;
+  --motion-fast: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-base: 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --touch-target-min: 44px;
 }
 
 html[data-theme-preview="bahia-corporate"] .skip-link {
-  border-color: #FFFFFF;
   background: var(--brand-primary);
   color: #FFFFFF;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
 }
 
 html[data-theme-preview="bahia-corporate"] .skip-link:focus-visible {
+  border-color: #FFFFFF;
+  box-shadow: var(--focus-ring), var(--shadow-elevated);
   outline-color: #0F172A;
 }
 
@@ -272,6 +295,41 @@ html[data-theme-preview="bahia-corporate"] .home-toolkit__icon {
 
 html[data-theme-preview="bahia-corporate"] .home-toolkit__card > svg:last-child {
   color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-course-switch,
+html[data-theme-preview="bahia-corporate"] .home-completed-row > a {
+  background: var(--bg-surface);
+  border-color: var(--border-strong);
+  color: var(--accent-text);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-course-switch:hover,
+html[data-theme-preview="bahia-corporate"] .home-completed-row > a:hover,
+html[data-theme-preview="bahia-corporate"] .home-text-link:hover {
+  background: #EEF3FF;
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-skeleton__hero,
+html[data-theme-preview="bahia-corporate"] .home-skeleton__card,
+html[data-theme-preview="bahia-corporate"] .home-skeleton__area,
+html[data-theme-preview="bahia-corporate"] .home-skeleton__panel {
+  background-color: var(--bg-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .home-skeleton__bar,
+html[data-theme-preview="bahia-corporate"] .home-skeleton__card,
+html[data-theme-preview="bahia-corporate"] .home-skeleton__area,
+html[data-theme-preview="bahia-corporate"] .home-skeleton__panel {
+  background-image: linear-gradient(
+    90deg,
+    #EEF2F8 0%,
+    #E2E8F0 50%,
+    #EEF2F8 100%
+  );
 }
 
 /* Analytics dashboard surfaces and status accents stay within the corporate palette. */
@@ -1549,9 +1607,57 @@ html[data-theme-preview="bahia-corporate"] .drill-cards-chip:hover {
   border-color: var(--brand-primary);
 }
 
-html[data-theme-preview="bahia-corporate"] .drill-cards-chip--active {
+html[data-theme-preview="bahia-corporate"] .drill-cards-toolbar,
+html[data-theme-preview="bahia-corporate"] .drill-grid-card {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-grid-card {
+  border-top-color: var(--drill-tone);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-grid-card:hover {
+  border-color: var(--drill-tone);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-search {
+  border-color: var(--border-strong);
+  background: var(--bg-field);
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-search:focus-within {
+  border-color: var(--brand-primary);
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-search__clear {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-tertiary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-search__clear:hover {
+  background: rgba(0, 56, 209, 0.1);
+  color: var(--brand-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-chip__count {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-tertiary);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-chip--active,
+html[data-theme-preview="bahia-corporate"] .drill-view-toggle__btn--active {
   border-color: var(--brand-primary);
   background: #eaf0fd;
+  color: var(--accent-text);
+}
+
+html[data-theme-preview="bahia-corporate"] .drill-cards-chip--active .drill-cards-chip__count {
+  background: rgba(0, 56, 209, 0.12);
   color: var(--accent-text);
 }
 
@@ -1565,11 +1671,16 @@ html[data-theme-preview="bahia-corporate"] .drill-card-flipper:focus-visible {
   outline-color: var(--brand-primary);
 }
 
-html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="syntax"] { --drill-tone: #0033b8; }
-html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="control-flow"] { --drill-tone: #5b3fc4; }
-html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="exceptions"] { --drill-tone: #b3261e; }
-html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="collections"] { --drill-tone: #146c43; }
-html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="oop-core"] { --drill-tone: #8a5a00; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="syntax"],
+html[data-theme-preview="bahia-corporate"] .drill-grid-card[data-category="syntax"] { --drill-tone: #0033b8; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="control-flow"],
+html[data-theme-preview="bahia-corporate"] .drill-grid-card[data-category="control-flow"] { --drill-tone: #5b3fc4; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="exceptions"],
+html[data-theme-preview="bahia-corporate"] .drill-grid-card[data-category="exceptions"] { --drill-tone: #b3261e; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="collections"],
+html[data-theme-preview="bahia-corporate"] .drill-grid-card[data-category="collections"] { --drill-tone: #146c43; }
+html[data-theme-preview="bahia-corporate"] .drill-card-flipper[data-category="oop-core"],
+html[data-theme-preview="bahia-corporate"] .drill-grid-card[data-category="oop-core"] { --drill-tone: #8a5a00; }
 
 html[data-theme-preview="bahia-corporate"] .drill-card-face {
   border-color: var(--border-subtle);
@@ -1839,6 +1950,97 @@ html[data-theme-preview="bahia-corporate"] .question-card__origin {
   color: var(--accent-text);
 }
 
+html[data-theme-preview="bahia-corporate"] .incident-command-bar {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__eyebrow,
+html[data-theme-preview="bahia-corporate"] .incident-diagnosis-panel__eyebrow {
+  color: var(--accent-text);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__progress {
+  border-color: var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__progress-pct {
+  color: var(--accent-text);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__daily {
+  border-color: rgba(180, 83, 9, 0.28);
+  background: #fffbeb;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__streak {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__daily-state--done {
+  background: #e9f7ef;
+  color: #146c43;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-command-bar__daily-state--pending {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-filter--sidebar {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-sidebar__search,
+html[data-theme-preview="bahia-corporate"] .incident-sidebar__input,
+html[data-theme-preview="bahia-corporate"] .incident-help-trigger {
+  border-color: var(--border-strong);
+  background: var(--bg-field);
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-sidebar__search-clear {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--text-tertiary);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-severity-popover {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-elevated);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-ticket-tag,
+html[data-theme-preview="bahia-corporate"] .incident-telemetry__module {
+  border-color: var(--border-subtle);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-status-pill--active {
+  border-color: rgba(180, 83, 9, 0.3);
+  background: #fef3c7;
+  color: #92400e;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-status-pill--wrong {
+  border-color: rgba(229, 30, 43, 0.3);
+  background: #fef2f2;
+  color: #b42318;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-status-pill--resolved {
+  border-color: rgba(21, 128, 61, 0.3);
+  background: #e9f7ef;
+  color: #146c43;
+}
+
 html[data-theme-preview="bahia-corporate"] .incident-filter__button {
   border-color: var(--border-subtle);
   background: var(--bg-surface);
@@ -1946,6 +2148,40 @@ html[data-theme-preview="bahia-corporate"] .incident-payload__method {
   border-color: #86EFAC;
   background: #DCFCE7;
   color: #14532D;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__status--5xx {
+  background: #fef2f2;
+  color: #b42318;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__status--4xx {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__status--2xx {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__tabs {
+  border-top-color: var(--border-subtle);
+  border-bottom-color: var(--border-subtle);
+  background: #f1f5f9;
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__tab {
+  color: var(--text-secondary);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__tab:hover {
+  color: var(--text-primary);
+}
+
+html[data-theme-preview="bahia-corporate"] .incident-payload__tab--active {
+  border-bottom-color: var(--brand-primary);
+  color: var(--accent-text);
 }
 
 html[data-theme-preview="bahia-corporate"] .incident-payload__block h4,

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useActiveCourse } from "../../hooks/useActiveCourse";
 import { useAsyncData } from "../../hooks/useAsyncData";
 import { paths } from "../../routes";
 import { getConcepts, getKnowledgeAreas } from "../../services/knowledgeService";
@@ -7,6 +8,7 @@ import type { KnowledgeArea } from "../../types/KnowledgeArea";
 import { getMetroLineColor } from "./metroTheme";
 
 interface MetroMapPreviewProps {
+  courseId?: string;
   activeConceptId?: string;
   areaId?: string;
   title?: string;
@@ -64,16 +66,71 @@ function getStops(
 }
 
 export default function MetroMapPreview({
+  courseId,
   activeConceptId,
   areaId,
   title = "Trecho da sua linha atual",
   openLabel = "Ver jornada completa →",
 }: MetroMapPreviewProps) {
-  const { data: concepts } = useAsyncData(getConcepts);
-  const { data: areas } = useAsyncData(getKnowledgeAreas);
+  const activeCourse = useActiveCourse();
+  const resolvedCourseId = courseId ?? activeCourse.id;
+  const {
+    data: concepts,
+    loading: conceptsLoading,
+    error: conceptsError,
+    reload: reloadConcepts,
+  } = useAsyncData(getConcepts, resolvedCourseId);
+  const {
+    data: areas,
+    loading: areasLoading,
+    error: areasError,
+    reload: reloadAreas,
+  } = useAsyncData(getKnowledgeAreas, resolvedCourseId);
+  const journeyLink = paths.journey;
 
-  if (!concepts || !areas) {
-    return null;
+  if (conceptsError || areasError) {
+    return (
+      <section className="metro-preview" aria-label={title}>
+        <header className="metro-preview__header">
+          <div>
+            <span className="metro-preview__eyebrow">JORNADA DE APRENDIZAGEM</span>
+            <h3>{title}</h3>
+          </div>
+        </header>
+        <p className="metro-preview__empty" role="alert">
+          Não foi possível carregar o mapa desta trilha.{" "}
+          <button
+            type="button"
+            className="btn btn--neutral btn--sm"
+            onClick={() => {
+              reloadConcepts();
+              reloadAreas();
+            }}
+          >
+            Tentar novamente
+          </button>
+        </p>
+      </section>
+    );
+  }
+
+  if (conceptsLoading || areasLoading || !concepts || !areas) {
+    return (
+      <section className="metro-preview" aria-label={title} aria-busy="true">
+        <header className="metro-preview__header">
+          <div>
+            <span className="metro-preview__eyebrow">JORNADA DE APRENDIZAGEM</span>
+            <h3>{title}</h3>
+          </div>
+          <Link className="metro-preview__open" to={journeyLink}>
+            {openLabel}
+          </Link>
+        </header>
+        <p className="metro-preview__empty" role="status" aria-live="polite">
+          Carregando estações da trilha…
+        </p>
+      </section>
+    );
   }
 
   const { stops, area, currentId } = getStops(
@@ -88,7 +145,6 @@ export default function MetroMapPreview({
     x: 64 + index * 118,
   }));
   const mapWidth = Math.max(positions.length * 118 + 10, 300);
-  const journeyLink = paths.journey;
 
   return (
     <section className="metro-preview" aria-label={title}>

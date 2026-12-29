@@ -61,7 +61,9 @@ test("code examples use the shared copy and wrap controls", async () => {
     "pages/ApiGovernance/OpenApiAuditLab.tsx",
     "pages/DrillCards/DrillCardsView.tsx",
     "pages/Glossary/GlossaryView.tsx",
-    "pages/IncidentLab/IncidentLabView.tsx",
+    "pages/IncidentLab/components/IncidentHttpInspector.tsx",
+    "pages/IncidentLab/components/IncidentLogViewer.tsx",
+    "pages/IncidentLab/components/IncidentPostMortem.tsx",
     "pages/Playbook/PlaybookView.tsx",
   ];
 

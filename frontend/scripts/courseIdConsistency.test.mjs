@@ -137,3 +137,47 @@ test("knowledge, lesson routes, search, Coach, and metrics share the active cour
   assert.match(homePage, /useAsyncData\(getConcepts, activeCourse\.id\)/);
   assert.match(conceptPage, /getConceptDetail\(conceptId, activeCourse\.id\)/);
 });
+
+test("MetroMapPreview tracks the active courseId and Home handles loading/error/retry and feedback rejections safely", async () => {
+  const [homePage, metroMap, asyncHook] = await Promise.all([
+    readFile(new URL("../src/pages/Home/Home.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/components/graph/MetroMapPreview.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../src/hooks/useAsyncData.ts", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(asyncHook, /reload:\s*\(\)\s*=>\s*void/);
+  assert.match(metroMap, /const resolvedCourseId = courseId \?\? activeCourse\.id/);
+  assert.match(metroMap, /useAsyncData\(getConcepts,\s*resolvedCourseId\)/);
+  assert.match(metroMap, /useAsyncData\(getKnowledgeAreas,\s*resolvedCourseId\)/);
+  assert.match(homePage, /<MetroMapPreview[\s\S]*?courseId=\{activeCourse\.id\}/);
+  assert.doesNotMatch(homePage, /return null;/);
+  assert.match(homePage, /role="alert"/);
+  assert.match(homePage, /Tentar novamente/);
+  assert.match(homePage, /getManagerFeedback\(targetUserId\)[\s\S]*?\.catch\(/);
+
+  await assert.rejects(() => knowledge.getConcepts("react-typescript-core"), /not available/i);
+  await assert.rejects(() => knowledge.getKnowledgeAreas("non-existent-course"), /not available/i);
+
+  const custom = courses.createCourse({
+    title: "Arquitetura Spring Boot",
+    category: "Backend",
+    description: "Trilha customizada para validar o mapa de estações.",
+    modules: [{ id: "mod-spring-1", title: "Fundamentos Spring", order: 1, lessonIds: ["aula-spring-1"] }],
+    lessons: [{ id: "aula-spring-1", title: "Inversão de Controle", moduleId: "mod-spring-1", order: 1, videoId: "dQw4w9WgXcQ" }],
+  });
+
+  try {
+    courses.setActiveCourse(custom.id);
+    const [customConcepts, customAreas] = await Promise.all([
+      knowledge.getConcepts(custom.id),
+      knowledge.getKnowledgeAreas(custom.id),
+    ]);
+    assert.equal(customConcepts.length, 1);
+    assert.equal(customConcepts[0]?.title, "Inversão de Controle");
+    assert.equal(customAreas.length, 1);
+    assert.equal(customAreas[0]?.title, "Fundamentos Spring");
+  } finally {
+    courses.setActiveCourse(courses.DEFAULT_COURSE_ID);
+    courses.deleteCourse(custom.id);
+  }
+});

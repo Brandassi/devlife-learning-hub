@@ -99,24 +99,41 @@ function cssBlock(css, selector) {
   return css.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, "m"))?.[1] ?? "";
 }
 
-test("[Skip-Link] Pular para o conteúdo stays hidden offscreen until :focus-visible and meets WCAG AA in both themes", async () => {
+test("[Skip-Link] Pular para o conteúdo stays hidden via clip-path until :focus-visible, avoids ghost transitions, suppresses main outline, and meets WCAG AA", async () => {
   const [layout, indexCss, corporateCss] = await Promise.all([
     readFile(new URL("../src/layouts/MainLayout.tsx", import.meta.url), "utf8"),
     readFile(new URL("../src/index.css", import.meta.url), "utf8"),
     readFile(new URL("../src/theme/bahiaCorporate.css", import.meta.url), "utf8"),
   ]);
 
-  assert.match(layout, /<a className="skip-link" href="#main-content">Pular para o conteúdo<\/a>/);
+  assert.match(layout, /<a className="skip-link" href="#main-content" onClick=\{handleSkipToMain\}>Pular para o conteúdo<\/a>/);
+  assert.match(layout, /event\.preventDefault\(\)/);
+  assert.match(layout, /main\.focus\(\{ preventScroll: false \}\)/);
   const baseRule = cssBlock(indexCss, ".skip-link");
   const focusRule = cssBlock(indexCss, ".skip-link:focus-visible");
   const lightRule = cssBlock(corporateCss, 'html[data-theme-preview="bahia-corporate"] .skip-link');
 
-  assert.match(baseRule, /opacity:\s*0/);
+  assert.match(baseRule, /position:\s*fixed/);
+  assert.match(baseRule, /width:\s*1px/);
+  assert.match(baseRule, /height:\s*1px/);
+  assert.match(baseRule, /clip-path:\s*inset\(50%\)/);
   assert.match(baseRule, /pointer-events:\s*none/);
-  assert.match(baseRule, /transform:\s*translateY\(-150%\)/);
+  assert.match(baseRule, /transition:\s*none/);
+  assert.doesNotMatch(baseRule, /top:\s*-10rem|opacity\s+160ms/);
+
   assert.match(focusRule, /^\s*top:\s*1rem;/);
-  assert.match(focusRule, /opacity:\s*1/);
+  assert.match(focusRule, /left:\s*1rem/);
+  assert.match(focusRule, /z-index:\s*10000/);
+  assert.match(focusRule, /width:\s*auto/);
+  assert.match(focusRule, /height:\s*auto/);
+  assert.match(focusRule, /clip-path:\s*none/);
   assert.match(focusRule, /pointer-events:\s*auto/);
+  assert.match(focusRule, /border-radius:\s*var\(--radius-sm\)/);
+  assert.match(focusRule, /box-shadow:\s*var\(--focus-ring\)/);
+
+  assert.match(indexCss, /#main-content:focus[\s\S]*?\[tabindex="-1"\]:focus-visible\s*\{\s*outline:\s*none;/);
+  assert.match(indexCss, /@media \(prefers-reduced-motion: reduce\)[\s\S]*?\.skip-link,[\s\S]*?\.celebrate-pop,[\s\S]*?\.metro-preview__pulse,[\s\S]*?\.incident-hint-box__item/);
+
   assert.match(lightRule, /background:\s*var\(--brand-primary\)/);
   assert.match(lightRule, /color:\s*#FFFFFF/i);
 

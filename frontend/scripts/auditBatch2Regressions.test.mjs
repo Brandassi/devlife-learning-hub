@@ -197,10 +197,13 @@ test("[#8, #25] Home practice shortcut targets #pratica and scrollToHashTarget w
 });
 
 test("[#28] INC-CB-105 hotfix Playbook button links directly to its matching Playbook chapter", async () => {
-  const incidentViewSource = await readFile(
-    new URL("../src/pages/IncidentLab/IncidentLabView.tsx", import.meta.url),
-    "utf8",
-  );
+  const incidentViewSource = (
+    await Promise.all([
+      readFile(new URL("../src/pages/IncidentLab/IncidentLabView.tsx", import.meta.url), "utf8"),
+      readFile(new URL("../src/pages/IncidentLab/components/incidentLabUi.ts", import.meta.url), "utf8"),
+      readFile(new URL("../src/pages/IncidentLab/components/IncidentPostMortem.tsx", import.meta.url), "utf8"),
+    ])
+  ).join("\n");
   const inc105 = incidentService
     .getIncidentScenarios()
     .find((scenario) => scenario.ticketNumber === "INC-CB-105");
@@ -217,7 +220,7 @@ test("[#28] INC-CB-105 hotfix Playbook button links directly to its matching Pla
   );
   assert.match(
     incidentViewSource,
-    /to=\{resolvePlaybookChapterHref\(activeScenario\.relatedPlaybookModule\)\}[\s\S]*?Ver capítulo no Playbook/,
+    /to=\{resolvePlaybookChapterHref\((?:activeScenario|scenario)\.relatedPlaybookModule\)\}[\s\S]*?Ver capítulo no Playbook/,
   );
 });
 

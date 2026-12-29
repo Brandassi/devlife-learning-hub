@@ -135,7 +135,10 @@ test("the main layout exposes a keyboard-visible skip link to the focusable main
   const layout = await readFile(new URL("../src/layouts/MainLayout.tsx", import.meta.url), "utf8");
   const styles = await readFile(new URL("../src/index.css", import.meta.url), "utf8");
 
-  assert.match(layout, /<a className="skip-link" href="#main-content">Pular para o conteúdo<\/a>/);
+  assert.match(layout, /<a className="skip-link" href="#main-content" onClick=\{handleSkipToMain\}>Pular para o conteúdo<\/a>/);
+  assert.match(layout, /event\.preventDefault\(\)/);
+  assert.match(layout, /main\.focus\(\{ preventScroll: false \}\)/);
   assert.match(layout, /<main id="main-content" tabIndex=\{-1\}/);
+  assert.match(styles, /\.skip-link\s*\{[\s\S]*?clip-path:\s*inset\(50%\);/);
   assert.match(styles, /\.skip-link:focus-visible\s*\{\s*top:\s*1rem;/);
 });

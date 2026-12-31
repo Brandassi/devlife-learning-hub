@@ -153,25 +153,36 @@ test("note and Diary components guard deletion, late loads, unloads, conflicts a
   assert.match(diary, /remoteContentRef\.current !== null/);
 });
 
-test("Glossary cards style both themes, preserve collapsed state, and keep controls reachable", async () => {
+test("Glossary cards stay compact and details use an accessible floating panel in both themes", async () => {
   const view = await readFile(new URL("../src/pages/Glossary/GlossaryView.tsx", import.meta.url), "utf8");
+  const detail = await readFile(new URL("../src/pages/Glossary/GlossaryDetailCard.tsx", import.meta.url), "utf8");
   const baseCss = await readFile(new URL("../src/index.css", import.meta.url), "utf8");
   const themeCss = await readFile(new URL("../src/theme/bahiaCorporate.css", import.meta.url), "utf8");
 
   assert.match(view, /className="glossary-card"/);
-  assert.match(view, /className="glossary-card__details"[^>]+hidden=\{!expanded\}/);
-  assert.match(view, /aria-expanded=\{expanded\}/);
-  assert.match(view, /GLOSSARY_PAGE_SIZE/);
+  assert.match(view, /aria-haspopup="dialog"/);
+  assert.match(view, /terms\.map\(\(item, index\)/);
+  assert.doesNotMatch(view, /GLOSSARY_PAGE_SIZE|glossary-show-more|glossary-card__toggle|aria-expanded=\{expanded\}/);
+  assert.match(detail, /<AccessibleCodeBlock\b/);
+  assert.match(detail, /Copiar resumo/);
   assert.match(baseCss, /\.glossary-card\s*\{[^}]*background: var\(--bg-surface/);
-  assert.match(baseCss, /\.glossary-card__details\[hidden\]\s*\{\s*display: none;/);
-  assert.match(baseCss, /\.glossary-card__toggle:focus-visible|\.glossary-card__header button:focus-visible/);
+  assert.match(baseCss, /\.glossary-card\s*\{[^}]*height: 152px;/);
+  assert.match(baseCss, /\.glossary-card__trigger:focus-visible/);
   assert.match(baseCss, /\.glossary-filter\s*\{\s*min-height: 44px/);
   assert.match(baseCss, /\.glossary-card__delete-btn\s*\{[^}]*width: 44px;\s*height: 44px;/);
+  assert.match(baseCss, /\.glossary-drawer\s*\{[^}]*position: fixed;/);
+  assert.match(baseCss, /\.glossary-detail\s*\{[^}]*width: min\(480px[^}]*transition: transform 0\.3s ease-out;/);
+  assert.match(baseCss, /\.glossary-controls-container\s*\{[^}]*padding: 14px 16px/);
+  assert.match(baseCss, /\.glossary-search__clear:focus-visible/);
+  assert.match(baseCss, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(themeCss, /html\[data-theme-preview="bahia-corporate"\] \.glossary-card\s*\{[^}]*background: var\(--bg-surface\)/);
   assert.match(themeCss, /glossary-badge--custom[\s\S]*color: #146c43/);
+  assert.match(themeCss, /glossary-controls-container/);
+  assert.match(themeCss, /glossary-filter:hover:not\(\.glossary-filter--active\)/);
   assert.match(baseCss, /--accent-soft:\s*#6CB4FF/);
   assert.match(baseCss, /--surface-chip:\s*#1B1B20/);
-  assert.match(themeCss, /glossary-card__toggle\[aria-expanded="true"\]/);
+  assert.match(view, /categoryAccent\(item\.category\)/);
+  assert.doesNotMatch(themeCss, /glossary-card__category/);
   assert.ok(contrastRatio("#6cb4ff", "#1b1b20") >= 4.5, "dark category badge meets WCAG AA");
   assert.ok(contrastRatio("#146c43", "#e8f6ee") >= 4.5, "light custom-term badge meets WCAG AA");
   assert.ok(contrastRatio("#0033b8", "#eaf0fd") >= 4.5, "light category badge meets WCAG AA");

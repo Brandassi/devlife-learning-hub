@@ -7,6 +7,7 @@ import {
 } from "./generatedData";
 import {
   calculatePercentage,
+  getCompletedLessonIdsForCourse,
   getConceptStatus,
   getProgressSnapshot,
 } from "./progressService";
@@ -61,22 +62,36 @@ interface KnowledgeState {
 let cachedState: KnowledgeState | null = null;
 
 function buildState(courseId: string): KnowledgeState {
-  if (!isLearningPathAvailable(getCourseById(courseId))) {
+  const course = getCourseById(courseId);
+  if (!isLearningPathAvailable(course)) {
     throw new Error(`The learning path for course "${courseId}" is not available.`);
   }
 
   const progress = getProgressSnapshot();
-  const course = getCourseById(courseId);
-  if (courseId !== DEFAULT_COURSE_ID && course) {
+  const hasExplicitStructure = Array.isArray(course.lessons);
+  if (courseId !== DEFAULT_COURSE_ID || hasExplicitStructure) {
     const modules = [...(course.modules ?? [])].sort((a, b) => a.order - b.order);
     const lessons = [...(course.lessons ?? [])].sort((a, b) => a.order - b.order);
+    const completedForCourse =
+      progress.courseId === courseId
+        ? progress.completedIds
+        : getCompletedLessonIdsForCourse(
+            courseId,
+            lessons.map((item) => item.id),
+          );
     const moduleById = new Map(modules.map((module) => [module.id, module]));
     const customConcepts = lessons.map<Concept>((lesson) => {
       const module = lesson.moduleId ? moduleById.get(lesson.moduleId) : undefined;
+      const status =
+        progress.courseId === courseId
+          ? getConceptStatus(lesson.id, progress)
+          : completedForCourse.has(lesson.id)
+            ? "COMPLETED"
+            : "NOT_STARTED";
       return {
         id: lesson.id,
         title: lesson.title,
-        status: getConceptStatus(lesson.id, progress),
+        status,
         areaId: module?.id ?? modules[0]?.id ?? `${courseId}--module--default`,
         description: lesson.description ?? "",
         origin: lesson.source === "youtube-playlist" ? "Playlist do YouTube" : "Curso customizado",
@@ -95,8 +110,11 @@ function buildState(courseId: string): KnowledgeState {
     });
     const conceptById = new Map(customConcepts.map((concept) => [concept.id, concept]));
     const areaById = new Map(customAreas.map((area) => [area.id, area]));
+    const firstPending = customConcepts.find((concept) => !isLearned(concept.status));
     const currentConcept =
-      conceptById.get(progress.currentConceptId ?? "") ?? customConcepts[0];
+      (progress.courseId === courseId ? conceptById.get(progress.currentConceptId ?? "") : undefined) ??
+      firstPending ??
+      customConcepts[0];
     if (!currentConcept) {
       throw new Error(`O curso "${course.title}" ainda não possui aulas publicadas.`);
     }
@@ -109,14 +127,23 @@ function buildState(courseId: string): KnowledgeState {
       conceptById,
       knowledgeAreas: customAreas,
       areaById,
-      courses: [{ ...course, progress: calculatePercentage(progress.completedIds.size, lessons.length) }],
+      courses: [{ ...course, progress: calculatePercentage(completedForCourse.size, lessons.length) }],
       currentConcept,
     };
   }
 
+  const completedJavaIds =
+    progress.courseId === DEFAULT_COURSE_ID
+      ? progress.completedIds
+      : getCompletedLessonIdsForCourse(DEFAULT_COURSE_ID);
   const concepts = generatedConcepts.map<Concept>((concept) => ({
     ...concept,
-    status: getConceptStatus(concept.id, progress),
+    status:
+      progress.courseId === DEFAULT_COURSE_ID
+        ? getConceptStatus(concept.id, progress)
+        : completedJavaIds.has(concept.id)
+          ? "COMPLETED"
+          : "NOT_STARTED",
   }));
   const conceptById = new Map(concepts.map((c) => [c.id, c]));
 
@@ -134,13 +161,18 @@ function buildState(courseId: string): KnowledgeState {
   const areaById = new Map(knowledgeAreas.map((a) => [a.id, a]));
 
   const currentConcept =
-    conceptById.get(progress.currentConceptId ?? "") ??
+    (progress.courseId === DEFAULT_COURSE_ID
+      ? conceptById.get(progress.currentConceptId ?? "")
+      : concepts.find((c) => !isLearned(c.status))) ??
     concepts[concepts.length - 1];
-  const nextConcept = conceptById.get(progress.nextConceptId ?? "");
+  const nextConcept =
+    progress.courseId === DEFAULT_COURSE_ID
+      ? conceptById.get(progress.nextConceptId ?? "")
+      : undefined;
 
   // The generated course spans every concept of the path.
   const courseProgress = calculatePercentage(
-    progress.completedIds.size,
+    completedJavaIds.size,
     concepts.length,
   );
   const courses = generatedCourses.map<Course>((course) => ({

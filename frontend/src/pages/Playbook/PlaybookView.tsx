@@ -5,14 +5,15 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Copy,
   FileCode2,
   Flame,
   Lightbulb,
   Link2,
   Lock,
+  Search,
   ShieldCheck,
   Sparkles,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
@@ -33,8 +34,6 @@ import {
 } from "../../services/architecturePlaybookService";
 import { buildTrapDraft } from "../../services/studyNotesBridge";
 
-const PLAYBOOK_PAGE_SIZE = 4;
-
 function normalizeSearch(value: string): string {
   return value
     .normalize("NFD")
@@ -49,8 +48,15 @@ function slug(value: string): string {
     .replace(/^-|-$/g, "");
 }
 
+function compactModuleBadge(badgeLabel: string): string {
+  return badgeLabel.replace(/^Módulo\s+/i, "");
+}
+
 function SectionLinkActions({ label, href }: { label: string; href: string }) {
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
+  const timerRef = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(timerRef.current), []);
 
   async function copySectionLink() {
     try {
@@ -59,26 +65,30 @@ function SectionLinkActions({ label, href }: { label: string; href: string }) {
       }
 
       await navigator.clipboard.writeText(new URL(href, window.location.origin).href);
+      window.history.replaceState(window.history.state, "", href);
       setCopyState("copied");
     } catch (error) {
       console.error("[devlife] Não foi possível copiar o link da seção:", error);
       setCopyState("error");
     }
+    window.clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopyState("idle"), 2200);
   }
 
   return (
-    <div className="playbook-anchor-actions">
-      <Link to={href} className="playbook-anchor-link">
-        <Link2 size={14} aria-hidden="true" />
-        Link da seção
-        <span className="visually-hidden">: {label}</span>
-      </Link>
-      <button type="button" className="playbook-anchor-copy" onClick={() => void copySectionLink()}>
-        {copyState === "copied" ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-        Copiar link da seção
+    <div className="playbook-anchor-actions" data-active={copyState !== "idle" ? "true" : undefined}>
+      {copyState === "copied" && <span className="playbook-anchor-status" role="status">Link copiado!</span>}
+      {copyState === "error" && <span className="playbook-anchor-error" role="alert">Não foi possível copiar</span>}
+      <button
+        type="button"
+        className="playbook-anchor-copy"
+        aria-label={`Copiar link da seção: ${label}`}
+        title="Copiar link da seção"
+        onClick={() => void copySectionLink()}
+      >
+        {copyState === "copied" ? <Check size={15} aria-hidden="true" /> : <Link2 size={15} aria-hidden="true" />}
+        <span className="visually-hidden">Copiar link da seção: {label}</span>
       </button>
-      {copyState === "copied" && <span className="playbook-anchor-status" role="status">Link copiado.</span>}
-      {copyState === "error" && <span className="playbook-anchor-error" role="alert">Não foi possível copiar o link. Use “Link da seção”.</span>}
     </div>
   );
 }
@@ -104,6 +114,7 @@ function PlaybookReadingGuide({
     >
       <div className="playbook-section__heading-row">
         <h3 className="playbook-section__title" id={`playbook-guide-title-${chapter.moduleId}`}>
+          <Sparkles size={16} aria-hidden="true" />
           Leitura rápida
         </h3>
         <SectionLinkActions
@@ -116,7 +127,7 @@ function PlaybookReadingGuide({
           <h4>Objetivo</h4>
           <p>{chapter.subtitle}</p>
         </article>
-        <article className="playbook-reading-guide__item">
+        <article className="playbook-reading-guide__item playbook-reading-guide__item--code">
           <h4>Exemplo</h4>
           <p>{firstTrap?.trapTitle ?? chapter.productionSnippet.description}</p>
           <AccessibleCodeBlock codeText={example} label={`Exemplo do capítulo ${chapter.title}`}>
@@ -199,16 +210,7 @@ export default function PlaybookView() {
     if (!normalizedQuery) return chapters;
     return chapters.filter((chapter) => matchesPlaybookChapterQuery(chapter, query));
   }, [chapters, query]);
-  const targetVisibleIndex = filteredChapters.findIndex((chapter) => chapter.moduleId === rawSelectedModuleId);
-  const requestedLimit = Number.parseInt(searchParams.get("limite") ?? "", 10);
-  const visibleCount = Math.max(
-    PLAYBOOK_PAGE_SIZE,
-    Number.isSafeInteger(requestedLimit) && requestedLimit > 0
-      ? requestedLimit
-      : PLAYBOOK_PAGE_SIZE,
-    targetVisibleIndex + 1,
-  );
-  const visibleChapters = filteredChapters.slice(0, visibleCount);
+  const [gatewayOpen, setGatewayOpen] = useState(false);
 
   useEffect(() => {
     if (!rawSelectedModuleId || !shouldScrollSelectedModuleRef.current) {
@@ -248,17 +250,20 @@ export default function PlaybookView() {
     const search = next.toString();
     return `${pathname}${search ? `?${search}` : ""}#${id}`;
   }
+  function clearSearch() {
+    isComposingRef.current = false;
+    shouldScrollSelectedModuleRef.current = false;
+    setQueryInput("");
+    syncQueryParam("");
+    searchInputRef.current?.focus();
+  }
   function toggleChapter(moduleId: string, scrollIntoView = false) {
     shouldScrollSelectedModuleRef.current = scrollIntoView && searchParams.get("modulo") !== moduleId;
     updateSearchParams((next) => {
       if (next.get("modulo") === moduleId) next.delete("modulo");
       else next.set("modulo", moduleId);
+      next.delete("limite");
     }, false);
-  }
-  function showMoreChapters() {
-    updateSearchParams((next) => {
-      next.set("limite", String(Math.min(filteredChapters.length, visibleCount + PLAYBOOK_PAGE_SIZE)));
-    });
   }
 
   const overallPercent =
@@ -297,18 +302,31 @@ export default function PlaybookView() {
               label={`Capítulos desbloqueados: ${unlockedCount} de ${totalChapters}`}
             />
           </div>
-          <Card>
-            <details className="playbook-reference" id={GATEWAY_PLAYBOOK_CHAPTER.id}>
-              <summary className="playbook-chapter__header">
-                <span className="playbook-chapter__module-tag">Referência · Governança de APIs</span>
-                <h2 className="card-title playbook-chapter__title">{GATEWAY_PLAYBOOK_CHAPTER.title}</h2>
-                <span className="playbook-chapter__subtitle">Checklist didático para corrigir solicitações antes de reenviar à homologação.</span>
+          <Card className="playbook-reference-card">
+            <details
+              className="playbook-reference"
+              id={GATEWAY_PLAYBOOK_CHAPTER.id}
+              onToggle={(event) => setGatewayOpen(event.currentTarget.open)}
+            >
+              <summary className="playbook-reference__summary">
+                <div className="playbook-reference__summary-main">
+                  <div className="playbook-chapter__badges">
+                    <span className="playbook-chapter__module-tag">Referência Sempre Liberada</span>
+                    <span className="playbook-chapter__status playbook-chapter__status--unlocked">
+                      <ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />
+                      Governança de APIs
+                    </span>
+                  </div>
+                  <h2 className="card-title playbook-chapter__title">{GATEWAY_PLAYBOOK_CHAPTER.title}</h2>
+                  <span className="playbook-chapter__subtitle">
+                    Checklist didático para corrigir solicitações antes de reenviar à homologação.
+                  </span>
+                </div>
+                <span className="playbook-reference__chevron" aria-hidden="true">
+                  {gatewayOpen ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
+                </span>
               </summary>
               <div className="playbook-chapter__body">
-                <SectionLinkActions
-                  label="Referência · Governança de APIs"
-                  href={sectionHref(GATEWAY_PLAYBOOK_CHAPTER.id)}
-                />
                 <section
                   className="playbook-section"
                   id="playbook-section-gateway-governanca-regras"
@@ -316,6 +334,7 @@ export default function PlaybookView() {
                 >
                   <div className="playbook-section__heading-row">
                     <h3 className="playbook-section__title" id="playbook-gateway-rules-title">
+                      <ShieldCheck size={16} aria-hidden="true" />
                       Regras de configuração e segurança
                     </h3>
                     <SectionLinkActions
@@ -324,12 +343,28 @@ export default function PlaybookView() {
                     />
                   </div>
                   <ul className="playbook-rules">
-                    <li><GlossaryHighlighter text="Use nome em kebab-case com prefixo de domínio e documente propósito e squad responsável." /></li>
-                    <li><GlossaryHighlighter text="Configure upstream interno .svc.cluster.local, timeout de até 5000 ms (recomendado até 3000 ms) e no máximo dois retries." /></li>
-                    <li><GlossaryHighlighter text="Cadastre consumidores e cota positiva; valide autenticação segura e escopos mínimos no formato acao:recurso." /></li>
-                    <li><GlossaryHighlighter text="Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar." /></li>
+                    <li className="playbook-rules__item">
+                      <span className="playbook-rules__bullet" aria-hidden="true">✓</span>
+                      <span><GlossaryHighlighter text="Use nome em kebab-case com prefixo de domínio e documente propósito e squad responsável." /></span>
+                    </li>
+                    <li className="playbook-rules__item">
+                      <span className="playbook-rules__bullet" aria-hidden="true">✓</span>
+                      <span><GlossaryHighlighter text="Configure upstream interno .svc.cluster.local, timeout de até 5000 ms (recomendado até 3000 ms) e no máximo dois retries." /></span>
+                    </li>
+                    <li className="playbook-rules__item">
+                      <span className="playbook-rules__bullet" aria-hidden="true">✓</span>
+                      <span><GlossaryHighlighter text="Cadastre consumidores e cota positiva; valide autenticação segura e escopos mínimos no formato acao:recurso." /></span>
+                    </li>
+                    <li className="playbook-rules__item">
+                      <span className="playbook-rules__bullet" aria-hidden="true">✓</span>
+                      <span><GlossaryHighlighter text="Revise escopo e visibilidade, obtenha aprovação de segurança para exposição pública e teste o contrato antes de reenviar." /></span>
+                    </li>
                   </ul>
-                  <Link to={paths.apiGovernance} className="playbook-chapter__area-link">Abrir a Auditoria de APIs →</Link>
+                  <div className="playbook-chapter__footer">
+                    <Link to={paths.apiGovernance} className="playbook-chapter__area-link">
+                      Abrir a Auditoria de APIs →
+                    </Link>
+                  </div>
                 </section>
                 <section
                   className="playbook-section playbook-reading-guide-section"
@@ -338,6 +373,7 @@ export default function PlaybookView() {
                 >
                   <div className="playbook-section__heading-row">
                     <h3 className="playbook-section__title" id="playbook-gateway-guide-title">
+                      <Sparkles size={16} aria-hidden="true" />
                       Leitura rápida
                     </h3>
                     <SectionLinkActions
@@ -371,54 +407,102 @@ export default function PlaybookView() {
       </header>
 
       <section className="playbook-index" aria-label="Busca e índice do Playbook">
-        <label className="playbook-index__search">
-          <span className="visually-hidden">Buscar módulo do Playbook</span>
-          <input
-            ref={searchInputRef}
-            type="search"
-            value={query}
-            onCompositionStart={() => {
-              isComposingRef.current = true;
-            }}
-            onCompositionEnd={(event) => {
-              isComposingRef.current = false;
-              syncQueryParam(event.currentTarget.value);
-            }}
-            onChange={(event) => changeQuery(event.target.value)}
-            placeholder="Buscar módulo..."
-          />
-        </label>
+        <div className="playbook-index__toolbar">
+          <div className="playbook-index__search">
+            <Search size={17} aria-hidden="true" />
+            <label className="visually-hidden" htmlFor="playbook-search-input">
+              Buscar módulo do Playbook
+            </label>
+            <input
+              ref={searchInputRef}
+              id="playbook-search-input"
+              type="search"
+              value={query}
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={(event) => {
+                isComposingRef.current = false;
+                syncQueryParam(event.currentTarget.value);
+              }}
+              onChange={(event) => changeQuery(event.target.value)}
+              placeholder="Buscar módulo, regra de ouro ou trecho de código..."
+            />
+            {query ? (
+              <button
+                type="button"
+                className="playbook-index__clear"
+                aria-label="Limpar busca do Playbook"
+                title="Limpar busca"
+                onClick={clearSearch}
+              >
+                <X size={15} aria-hidden="true" />
+              </button>
+            ) : null}
+          </div>
+          <span className="playbook-index__count" aria-live="polite">
+            {filteredChapters.length} de {chapters.length} módulos
+          </span>
+        </div>
+
         <nav className="playbook-index__links" aria-label="Índice de capítulos">
           <button
             type="button"
+            className={`playbook-index__pill${gatewayOpen ? " playbook-index__pill--active" : ""}`}
+            aria-pressed={gatewayOpen}
             onClick={() => {
               const details = document.getElementById(GATEWAY_PLAYBOOK_CHAPTER.id);
-              if (details instanceof HTMLDetailsElement) details.open = true;
+              if (details instanceof HTMLDetailsElement) {
+                details.open = true;
+                setGatewayOpen(true);
+              }
               details?.scrollIntoView({ block: "start" });
             }}
           >
-            Referência · Governança de APIs
+            <ShieldCheck size={14} aria-hidden="true" />
+            <span>Governança de APIs</span>
           </button>
-          {visibleChapters.map((chapter) => (
-            <button key={chapter.moduleId} type="button" onClick={() => toggleChapter(chapter.moduleId, true)}>
-              {chapter.badgeLabel}: {chapter.title}
-            </button>
-          ))}
+          {filteredChapters.map((chapter) => {
+            const isActive = selectedModuleId === chapter.moduleId;
+            return (
+              <button
+                key={chapter.moduleId}
+                type="button"
+                className={`playbook-index__pill${isActive ? " playbook-index__pill--active" : ""}${
+                  !chapter.unlocked ? " playbook-index__pill--locked" : ""
+                }`}
+                aria-pressed={isActive}
+                title={`${chapter.badgeLabel}: ${chapter.title}`}
+                onClick={() => toggleChapter(chapter.moduleId, true)}
+              >
+                {chapter.unlocked ? (
+                  <CheckCircle2 size={14} aria-hidden="true" />
+                ) : (
+                  <Lock size={13} aria-hidden="true" />
+                )}
+                <span>{compactModuleBadge(chapter.badgeLabel)}</span>
+              </button>
+            );
+          })}
         </nav>
-        {filteredChapters.length === 0 && <p className="playbook-index__empty" role="status">Nenhum capítulo corresponde à busca.</p>}
-        {visibleChapters.length < filteredChapters.length && (
-          <Button type="button" variant="neutral" subtle onClick={showMoreChapters}>Mostrar mais capítulos</Button>
+        {filteredChapters.length === 0 && (
+          <div className="playbook-index__empty-row" role="status">
+            <p className="playbook-index__empty">Nenhum capítulo corresponde à busca.</p>
+            <button type="button" className="playbook-index__reset" onClick={clearSearch}>
+              Limpar filtro
+            </button>
+          </div>
         )}
       </section>
 
       <div className="playbook-chapters">
-        {visibleChapters.map((chapter) => {
+        {filteredChapters.map((chapter) => {
           const isExpanded = selectedModuleId === chapter.moduleId;
 
           const codeLines = chapter.productionSnippet.code.trim().split("\n");
 
           return (
-            <Card key={chapter.moduleId}>
+            <Card key={chapter.moduleId} className={isExpanded ? "playbook-chapter-card--expanded" : undefined}>
               <article
                 id={`playbook-chapter-${chapter.moduleId}`}
                 className={`playbook-chapter${
@@ -429,29 +513,32 @@ export default function PlaybookView() {
                   <div className="playbook-chapter__meta">
                     <div className="playbook-chapter__badges">
                       <span className="playbook-chapter__module-tag">{chapter.badgeLabel}</span>
-                      {chapter.unlocked ? (
-                        <span className="playbook-chapter__status playbook-chapter__status--unlocked">
+                      <span
+                        className={`playbook-chapter__status ${
+                          chapter.unlocked ? "playbook-chapter__status--unlocked" : "playbook-chapter__status--locked"
+                        }`}
+                      >
+                        {chapter.unlocked ? (
                           <CheckCircle2 size={13} strokeWidth={2} aria-hidden="true" />
-                          Desbloqueado ({chapter.completedLessons}/{chapter.totalLessons} aulas ·{" "}
-                          {chapter.progressPercent}%)
-                        </span>
-                      ) : (
-                        <span className="playbook-chapter__status playbook-chapter__status--locked">
+                        ) : (
                           <Lock size={13} strokeWidth={2} aria-hidden="true" />
-                          Bloqueado ({chapter.completedLessons}/{chapter.totalLessons} aulas)
-                        </span>
-                      )}
+                        )}
+                        {chapter.completedLessons}/{chapter.totalLessons} aulas • {chapter.progressPercent}%
+                      </span>
                     </div>
 
                     <h2 className="card-title playbook-chapter__title">{chapter.title}</h2>
                     <p className="playbook-chapter__subtitle"><GlossaryHighlighter text={chapter.subtitle} /></p>
+
+                    <div className="playbook-chapter__progress" aria-hidden="true">
+                      <span
+                        className="playbook-chapter__progress-fill"
+                        style={{ width: `${Math.max(0, Math.min(100, chapter.progressPercent))}%` }}
+                      />
+                    </div>
                   </div>
 
                   <div className="playbook-chapter__header-actions">
-                    <SectionLinkActions
-                      label={`Capítulo ${chapter.title}`}
-                      href={sectionHref(`playbook-chapter-${chapter.moduleId}`, chapter.moduleId)}
-                    />
                     {chapter.unlocked ? (
                       <Button
                         type="button"
@@ -464,26 +551,23 @@ export default function PlaybookView() {
                         {isExpanded ? (
                           <>
                             <ChevronUp size={15} aria-hidden="true" />
-                            Recolher capítulo
+                            Recolher
                           </>
                         ) : (
                           <>
                             <ChevronDown size={15} aria-hidden="true" />
-                            Expandir capítulo
+                            Explorar capítulo
                           </>
                         )}
                       </Button>
                     ) : (
-                      <Button
-                        type="button"
-                        variant="neutral"
-                        size="sm"
-                        disabled
+                      <span
+                        className="playbook-chapter__locked-pill"
                         title="Conclua ao menos 1 aula deste módulo na trilha para liberar o capítulo"
                       >
-                        <Lock size={14} aria-hidden="true" />
+                        <Lock size={13} aria-hidden="true" />
                         Capítulo bloqueado
-                      </Button>
+                      </span>
                     )}
                   </div>
                 </div>
@@ -536,13 +620,15 @@ export default function PlaybookView() {
                             className="playbook-trap-card"
                           >
                             <div className="playbook-trap-card__header">
-                              <span className="playbook-trap-card__badge">
-                                <AlertTriangle size={13} strokeWidth={2.2} aria-hidden="true" />
-                                 Armadilha de Iniciante
-                              </span>
-                              <span className="playbook-trap-card__severity">
-                                Risco em Produção
-                              </span>
+                              <div className="playbook-trap-card__badges">
+                                <span className="playbook-trap-card__badge">
+                                  <AlertTriangle size={13} strokeWidth={2.2} aria-hidden="true" />
+                                  Armadilha Comum
+                                </span>
+                                <span className="playbook-trap-card__severity">
+                                  Risco em Produção
+                                </span>
+                              </div>
                               <SectionLinkActions
                                 label={trap.trapTitle}
                                 href={sectionHref(
@@ -554,20 +640,23 @@ export default function PlaybookView() {
 
                             <h4 className="playbook-trap-card__title">{trap.trapTitle}</h4>
 
-                            {trap.analogy && (
-                              <p className="playbook-trap-card__analogy">
-                                <strong>Analogia do dia a dia:</strong> <GlossaryHighlighter text={trap.analogy} />
-                              </p>
-                            )}
+                            <div className="playbook-trap-card__context">
+                              {trap.analogy && (
+                                <p className="playbook-trap-card__analogy">
+                                  <strong>Analogia do dia a dia:</strong> <GlossaryHighlighter text={trap.analogy} />
+                                </p>
+                              )}
 
-                            <p className="playbook-trap-card__what-happens">
-                              <strong>Por que dá ruim em produção:</strong> <GlossaryHighlighter text={trap.whatHappens} />
-                            </p>
+                              <p className="playbook-trap-card__what-happens">
+                                <strong>Impacto em produção:</strong> <GlossaryHighlighter text={trap.whatHappens} />
+                              </p>
+                            </div>
 
                             <div className="playbook-diff-grid">
                               <div className="playbook-diff-pane playbook-diff-pane--bad">
                                 <div className="playbook-diff-pane__head">
-                                  <span>✗ O que o aprendiz faz</span>
+                                  <span>⚠️ Evitar</span>
+                                  <span className="playbook-diff-pane__sub">Padrão frágil</span>
                                 </div>
                                 <AccessibleCodeBlock codeText={trap.badExample} label="Exemplo de código incorreto">
                                   <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código incorreto">
@@ -578,7 +667,8 @@ export default function PlaybookView() {
 
                               <div className="playbook-diff-pane playbook-diff-pane--good">
                                 <div className="playbook-diff-pane__head">
-                                  <span>✓ Como o time sênior recomenda</span>
+                                  <span>🛡️ Recomendado</span>
+                                  <span className="playbook-diff-pane__sub">Padrão sênior</span>
                                 </div>
                                 <AccessibleCodeBlock codeText={trap.goodExample} label="Exemplo de código recomendado">
                                   <pre className="playbook-diff-pane__code" tabIndex={0} aria-label="Exemplo de código recomendado">
@@ -590,10 +680,16 @@ export default function PlaybookView() {
 
                             <div className="playbook-solution-box">
                               <div className="playbook-solution-box__head">
-                                <Lightbulb size={15} strokeWidth={2.1} aria-hidden="true" />
-                                <strong>Dica Prática de Ouro (Como o time sênior resolve)</strong>
+                                <Lightbulb size={16} strokeWidth={2.1} aria-hidden="true" />
+                                <strong>Dica Prática de Ouro</strong>
                               </div>
                               <p className="playbook-solution-box__text"><GlossaryHighlighter text={trap.howToAvoid} /></p>
+                            </div>
+
+                            <div className="playbook-trap-card__mentorship">
+                              <span className="playbook-trap-card__mentorship-hint">
+                                Quer discutir esse cenário na sua próxima mentoria?
+                              </span>
                               <MeetingBridgeButton label="Dúvida de 1:1" buildDraft={() => buildTrapDraft(trap)} />
                             </div>
                           </div>

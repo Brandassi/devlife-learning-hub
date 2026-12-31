@@ -69,10 +69,10 @@ test("chapters and nested sections have direct links that retain search context"
   assert.match(page, /new URLSearchParams\(searchParams\)/);
   assert.match(page, /if \(moduleId\) next\.set\("modulo", moduleId\)/);
   assert.match(page, /return `\$\{pathname\}\$\{search \? `\?\$\{search\}` : ""\}#\$\{id\}`/);
-  assert.match(page, /<Link to=\{href\} className="playbook-anchor-link">/);
+  assert.match(page, /className="playbook-anchor-copy"/);
   assert.match(page, /navigator\.clipboard\.writeText\(new URL\(href, window\.location\.origin\)\.href\)/);
   assert.match(page, /Copiar link da seção/);
-  assert.match(page, /role="status">Link copiado/);
+  assert.match(page, /role="status">Link copiado!/);
   assert.match(page, /playbook-trap-\$\{chapter\.moduleId\}-\$\{slug\(trap\.trapTitle\)\}/);
   assert.match(page, /playbook-section-\$\{chapter\.moduleId\}-snippet/);
   assert.match(page, /collapsedDetails\.open = true/);
@@ -105,5 +105,9 @@ test("playbook links and reading blocks wrap responsively with 44px touch target
   assert.match(styles, /\.playbook-reading-guide\s*\{[\s\S]*?repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(styles, /@media \(max-width: 520px\) \{[\s\S]*?\.playbook-reading-guide\s*\{[\s\S]*?minmax\(0,\s*1fr\)/);
   assert.match(styles, /\.playbook-reading-guide__item\s*\{[\s\S]*?var\(--surface-field\)/);
+  assert.match(styles, /\.playbook-reading-guide__item pre\s*\{[\s\S]*?white-space:\s*pre;/);
+  assert.match(styles, /\.playbook-reading-guide__item \.accessible-code-block\[data-wrap="true"\] pre\s*\{[\s\S]*?white-space:\s*pre-wrap;/);
+  assert.match(styles, /\.playbook-page \.accessible-code-block__toolbar \.btn\[aria-pressed="true"\]/);
+  assert.match(styles, /\.accessible-code-block\[data-wrap="true"\] \.lesson-challenge__code-pre\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\);/);
   assert.match(styles, /\.playbook-anchor-link:focus-visible/);
 });

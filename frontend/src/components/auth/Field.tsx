@@ -52,7 +52,7 @@ export default function Field({ label, error, hint, type = "text", ...input }: F
       )}
 
       {error && (
-        <p className="field__error" id={`${id}-error`}>
+        <p className="field__error" id={`${id}-error`} role="alert">
           {error}
         </p>
       )}

@@ -1,6 +1,15 @@
 import { persistenceConfig } from "../../persistence/config";
-import { adoptFirebaseSession, adoptLocalSession, adoptSession } from "./sessionService";
-import { authenticateLocal } from "./localAccounts";
+import {
+  adoptFirebaseSession,
+  adoptLocalSession,
+  adoptSession,
+  getAuthState,
+} from "./sessionService";
+import {
+  authenticateLocal,
+  changeLocalPassword,
+  registerLocalAccount,
+} from "./localAccounts";
 import { ApiError, api } from "./authClient";
 import type { AuthSession, SessionBody } from "./authTypes";
 import { queueFlash } from "../notifications/notify";
@@ -21,10 +30,15 @@ export interface RegistrationInput {
   firstName: string;
   lastName: string;
   username: string;
-  phone: string;
+  phone?: string;
   email: string;
   password: string;
   confirmPassword: string;
+}
+
+export interface RegistrationResult {
+  session: AuthSession;
+  recoveryCode?: string;
 }
 
 export interface BootstrapInput {
@@ -68,22 +82,80 @@ export async function signIn(input: SignInInput): Promise<AuthSession> {
   return session;
 }
 
-export async function registerAccount(input: RegistrationInput): Promise<AuthSession> {
+export async function registerAccountWithRecovery(
+  input: RegistrationInput,
+): Promise<RegistrationResult> {
+  const normalizedInput = {
+    ...input,
+    phone: (input.phone ?? "").trim(),
+  };
+
   if (persistenceConfig.mode === "firebase") {
     const { registerWithFirebase } = await import("./firebaseAuthService");
-    const session = adoptFirebaseSession(await registerWithFirebase(input));
+    const session = adoptFirebaseSession(await registerWithFirebase(normalizedInput));
 
     queueFlash({ kind: "registration-success", name: session.user.firstName });
 
-    return session;
+    return { session };
   }
 
-  const body = await api<Opened>("auth/register", { method: "POST", body: input, authenticated: false });
+  if (persistenceConfig.mode === "local") {
+    const created = await registerLocalAccount(normalizedInput);
+    const session = adoptLocalSession(created.account, true);
+
+    queueFlash({ kind: "registration-success", name: session.user.firstName });
+
+    return {
+      session,
+      recoveryCode: created.recoveryCode,
+    };
+  }
+
+  const body = await api<Opened>("auth/register", {
+    method: "POST",
+    body: normalizedInput,
+    authenticated: false,
+  });
   const session = adoptSession(body, false);
 
   queueFlash({ kind: "registration-success", name: session.user.firstName });
 
-  return session;
+  return { session };
+}
+
+export async function registerAccount(input: RegistrationInput): Promise<AuthSession> {
+  const result = await registerAccountWithRecovery(input);
+  return result.session;
+}
+
+export async function changePassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  if (persistenceConfig.mode === "firebase") {
+    const { changeAuthenticatedPassword } = await import("./firebaseAuthService");
+    await changeAuthenticatedPassword(currentPassword, newPassword);
+    return;
+  }
+
+  if (persistenceConfig.mode === "local") {
+    const authState = getAuthState();
+    if (authState.status !== "authenticated") {
+      throw new ApiError(
+        "SESSION_EXPIRED",
+        "Sua sessão expirou. Faça login novamente antes de alterar a senha.",
+        401,
+      );
+    }
+    await changeLocalPassword(authState.session.user.username, currentPassword, newPassword);
+    return;
+  }
+
+  throw new ApiError(
+    "AUTH_DISABLED",
+    "A alteração direta de senha não está disponível neste modo de armazenamento.",
+    503,
+  );
 }
 
 // Whether the platform still waits for its first administrator. A server that

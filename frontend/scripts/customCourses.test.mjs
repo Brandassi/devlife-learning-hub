@@ -191,12 +191,29 @@ test("custom course CRUD preserves stable lesson progress/order and plays the ex
   assert.equal(progress.getVideoProgress(lessonA.id)?.status, "COMPLETED");
 });
 
-test("native course ids cannot be edited or deleted; deleting a custom course falls back safely", () => {
-  assert.throws(
-    () => courses.updateCourse("java-se-completo", { title: "T", category: "Backend", description: "" }),
-    /nativos/,
-  );
-  assert.throws(() => courses.deleteCourse("java-se-completo"), /nativos/);
+test("native courses support overrides, soft-deletion with active-course fallback, and factory restore", () => {
+  const updatedJava = courses.updateCourse("java-se-completo", {
+    title: "Java SE Corporativo Custom",
+    category: "Backend",
+    description: "Trilha Java personalizada.",
+  });
+  assert.equal(updatedJava.title, "Java SE Corporativo Custom");
+  assert.equal(updatedJava.isCustomized, true);
+  assert.ok(storage.get(courses.COURSE_OVERRIDES_STORAGE_KEY));
+
+  // Deleting the active native Java course switches activeCourseId to custom-test-course-37 (the remaining available course)
+  courses.setActiveCourse("java-se-completo");
+  assert.equal(courses.getActiveCourseId(), "java-se-completo");
+  courses.deleteCourse("java-se-completo");
+  assert.equal(courses.getCourseById("java-se-completo"), undefined);
+  assert.equal(courses.hasDeletedNativeCourses(), true);
+  assert.equal(courses.getDeletedNativeCourses().length, 1);
+  assert.equal(courses.getActiveCourseId(), "custom-test-course-37");
+
+  const restoredJava = courses.restoreNativeCourse("java-se-completo");
+  assert.equal(restoredJava.title, "Java & Arquitetura Backend");
+  assert.equal(restoredJava.isCustomized, false);
+  assert.equal(courses.hasDeletedNativeCourses(), false);
 
   courses.deleteCourse("custom-test-course-37");
   assert.equal(courses.getCourseById("custom-test-course-37"), undefined);

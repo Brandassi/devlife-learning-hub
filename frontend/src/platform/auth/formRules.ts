@@ -15,7 +15,22 @@ const PHONE = /^[0-9+()\-.\s]{8,20}$/;
 export const MAX_EMAIL_LENGTH = 254;
 export const MAX_EMAIL_LOCAL_LENGTH = 64;
 const MAX_EMAIL_DOMAIN_LENGTH = 253;
-const MIN_PASSWORD = 8;
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 128;
+export const PASSPHRASE_MIN_LENGTH = 12;
+
+export interface PasswordStrengthReport {
+  score: 0 | 1 | 2 | 3 | 4;
+  label: "Muito fraca" | "Fraca" | "Boa" | "Forte";
+  valid: boolean;
+  checks: {
+    minLength: boolean;
+    maxLength: boolean;
+    notBlank: boolean;
+    letterAndNumberOrPassphrase: boolean;
+    mixedCaseOrSymbol: boolean;
+  };
+}
 
 export function isValidRfc5321Email(rawValue: string): boolean {
   const value = rawValue.trim();
@@ -83,12 +98,76 @@ export function checkEmail(value: string): string | null {
   return isValidRfc5321Email(trimmed) ? null : "Informe um e-mail válido.";
 }
 
-export function checkPhone(value: string): string | null {
-  return PHONE.test(value.trim()) ? null : "Informe um telefone válido, com DDD.";
+export function checkPhone(value: string, required = false): string | null {
+  const trimmed = value.trim();
+  if (!required && trimmed === "") {
+    return null;
+  }
+  return PHONE.test(trimmed) ? null : "Informe um telefone válido, com DDD.";
+}
+
+export function evaluatePasswordStrength(value: string): PasswordStrengthReport {
+  const trimmed = value.trim();
+  const minLength = value.length >= MIN_PASSWORD_LENGTH;
+  const maxLength = value.length <= MAX_PASSWORD_LENGTH;
+  const notBlank = trimmed.length >= MIN_PASSWORD_LENGTH;
+  const hasLetter = /\p{L}/u.test(value);
+  const hasNumber = /\d/.test(value);
+  const isPassphrase =
+    trimmed.length >= PASSPHRASE_MIN_LENGTH &&
+    /\s/.test(trimmed) &&
+    hasLetter &&
+    new Set(trimmed.replace(/\s+/g, "")).size >= 5;
+  const letterAndNumberOrPassphrase = (hasLetter && hasNumber) || isPassphrase;
+  const mixedCaseOrSymbol =
+    (/\p{Ll}/u.test(value) && /\p{Lu}/u.test(value)) || /[^\p{L}\d\s]/u.test(value);
+
+  const valid = minLength && maxLength && notBlank && letterAndNumberOrPassphrase;
+
+  let rawScore = 0;
+  if (minLength && notBlank) rawScore += 1;
+  if (letterAndNumberOrPassphrase) rawScore += 1;
+  if (mixedCaseOrSymbol) rawScore += 1;
+  if (trimmed.length >= PASSPHRASE_MIN_LENGTH) rawScore += 1;
+  if (!maxLength) rawScore = 0;
+
+  const score = Math.min(4, rawScore) as 0 | 1 | 2 | 3 | 4;
+  const label: PasswordStrengthReport["label"] =
+    score <= 1 ? "Muito fraca" : score === 2 ? "Fraca" : score === 3 ? "Boa" : "Forte";
+
+  return {
+    score,
+    label,
+    valid,
+    checks: {
+      minLength,
+      maxLength,
+      notBlank,
+      letterAndNumberOrPassphrase,
+      mixedCaseOrSymbol,
+    },
+  };
+}
+
+export function checkStrongPassword(value: string): string | null {
+  if (value.length < MIN_PASSWORD_LENGTH) {
+    return `A senha deve ter pelo menos ${MIN_PASSWORD_LENGTH} caracteres.`;
+  }
+  if (value.length > MAX_PASSWORD_LENGTH) {
+    return `A senha deve ter no máximo ${MAX_PASSWORD_LENGTH} caracteres.`;
+  }
+  if (value.trim().length < MIN_PASSWORD_LENGTH) {
+    return "A senha não pode ser composta apenas por espaços.";
+  }
+  const report = evaluatePasswordStrength(value);
+  if (!report.checks.letterAndNumberOrPassphrase) {
+    return "Use pelo menos 1 letra e 1 número, ou uma frase-senha com 12+ caracteres.";
+  }
+  return null;
 }
 
 export function checkPassword(value: string): string | null {
-  return value.length >= MIN_PASSWORD ? null : `A senha deve ter pelo menos ${MIN_PASSWORD} caracteres.`;
+  return checkStrongPassword(value);
 }
 
 export function checkConfirmation(password: string, confirmation: string): string | null {

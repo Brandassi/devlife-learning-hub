@@ -56,7 +56,7 @@ test("the Home hero identifies the active course, module, next lesson, and real 
   assert.match(homePage, /aria-valuenow=\{progressPercent\}/);
 });
 
-test("course cards omit placeholder descriptions, keep one navigation action, and expose CRUD only for custom courses", async () => {
+test("course cards omit placeholder descriptions, keep one navigation action, and expose Edit + Delete on all courses with factory restore", async () => {
   const coursesPage = await readFile(
     new URL("../src/pages/Courses/Courses.tsx", import.meta.url),
     "utf8",
@@ -72,15 +72,17 @@ test("course cards omit placeholder descriptions, keep one navigation action, an
   );
   assert.match(coursesPage, /hasUsefulCourseDescription\(course\.description\)/);
 
+  const cardStart = coursesPage.indexOf("filteredCatalog.map((course)");
   const cardMarkup = coursesPage.slice(
-    coursesPage.indexOf("catalog.map((course)"),
-    coursesPage.indexOf("</Card>"),
+    cardStart,
+    coursesPage.indexOf("</Card>", cardStart),
   );
   assert.equal((cardMarkup.match(/fullWidth/g) ?? []).length, 1);
-  assert.match(cardMarkup, /const isCustom = !isNativeCourseId\(course\.id\)/);
-  assert.match(cardMarkup, /isCustom && \(/);
+  assert.doesNotMatch(cardMarkup, /isCustom && \([\s\S]*?Excluir/, "Delete button must be available on all courses, not gated by isCustom");
   assert.match(cardMarkup, /Editar/);
-  assert.match(cardMarkup, /Excluir/);
+  assert.match(cardMarkup, /isNativeCustomized && \([\s\S]*?Restaurar original/);
+  assert.match(cardMarkup, /setConfirmState\(\{\s*kind:\s*"delete",\s*course\s*\}\)[\s\S]*?Excluir/);
+  assert.match(coursesPage, /hasNativeChanges && \([\s\S]*?className="courses-restore-defaults-btn"[\s\S]*?Restaurar cursos padrão/);
 });
 
 test("learning progress remains isolated by user and course and is restored when returning", () => {

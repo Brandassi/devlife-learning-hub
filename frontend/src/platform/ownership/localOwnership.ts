@@ -32,6 +32,11 @@ const SHARED_PREFIXES = [
   "devlife.auth.token",
   // Who is signed in, in the local mode: the same kind of credential.
   "devlife.auth.local-session",
+  // Browser-wide local account catalog, password overrides, lockout and recovery cooldown (never stashed per learner).
+  "devlife.auth.local-accounts",
+  "devlife.auth.local-overrides",
+  "devlife.auth.lockout",
+  "devlife.auth.recovery-cooldown",
   // The last profile Firebase Authentication gave this browser (to start offline); it follows the account, not the data.
   "devlife.auth.firebase-profile",
   // Cross-tab logout broadcast marker (browser-level auth coordination, never learner data).

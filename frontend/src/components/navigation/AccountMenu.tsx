@@ -4,15 +4,18 @@ import {
   Clock3,
   CloudOff,
   Download,
+  KeyRound,
   LogOut,
   RefreshCw,
   Upload,
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import ChangePasswordModal from "../auth/ChangePasswordModal";
 import Button from "../ui/Button";
 import { useDialogFocus } from "../../hooks/useDialogFocus";
 import { useAuth } from "../../hooks/useAuth";
+import { persistenceConfig } from "../../persistence/config";
 import { signOut } from "../../platform/auth/sessionService";
 import { fullName } from "../../platform/identity/identity";
 import { describeStorageError } from "../../persistence/storageMessages";
@@ -48,6 +51,7 @@ export default function AccountMenu() {
   const { session, mode } = useAuth();
   const [activeCourseTitle, setActiveCourseTitle] = useState(() => getActiveCourse().title);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
   const [backupStatus, setBackupStatus] = useState("");
@@ -248,6 +252,20 @@ export default function AccountMenu() {
           <LogOut size={16} strokeWidth={1.6} aria-hidden="true" />
         </button>
       </div>
+      {(persistenceConfig.mode === "firebase" || persistenceConfig.mode === "local") && (
+        <Button
+          type="button"
+          variant="neutral"
+          size="sm"
+          className="account__backup-button account__password-button"
+          aria-label="Alterar senha"
+          title="Alterar senha"
+          onClick={() => setChangePasswordOpen(true)}
+        >
+          <KeyRound size={15} aria-hidden="true" />
+          <span className="account__backup-label">Alterar senha</span>
+        </Button>
+      )}
       <Button
         type="button"
         variant="neutral"
@@ -260,6 +278,11 @@ export default function AccountMenu() {
         <Download size={15} aria-hidden="true" />
         <span className="account__backup-label">Backup dos meus dados</span>
       </Button>
+
+      <ChangePasswordModal
+        open={changePasswordOpen}
+        onClose={() => setChangePasswordOpen(false)}
+      />
 
       {backupOpen && (
         <div className="course-modal-overlay" role="presentation">

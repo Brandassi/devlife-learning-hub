@@ -1,13 +1,18 @@
 import {
   browserLocalPersistence,
   browserSessionPersistence,
+  confirmPasswordReset,
   createUserWithEmailAndPassword,
   deleteUser,
+  EmailAuthProvider,
   onAuthStateChanged,
+  reauthenticateWithCredential,
   sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
+  updatePassword,
+  verifyPasswordResetCode,
 } from "firebase/auth";
 import type { User as FirebaseUser } from "firebase/auth";
 import { doc, getDoc, onSnapshot, setDoc, updateDoc, writeBatch } from "firebase/firestore";
@@ -17,6 +22,7 @@ import type { User, UserRole } from "../identity/identity";
 import { getFirebase } from "../firebase/firebaseApp";
 import { ApiError } from "./authClient";
 import type { AuthSession } from "./authTypes";
+import { checkStrongPassword } from "./formRules";
 
 // Accounts on Firebase Authentication, profiles and roles on Cloud Firestore.
 //
@@ -36,7 +42,7 @@ export interface RegistrationFields {
   firstName: string;
   lastName: string;
   username: string;
-  phone: string;
+  phone?: string;
   email: string;
   password: string;
 }
@@ -119,7 +125,13 @@ export function firebaseError(error: unknown): ApiError {
     case "auth/email-already-in-use":
       return new ApiError("CONFLICT", "Já existe uma conta com este e-mail.", 409, "email");
     case "auth/weak-password":
-      return new ApiError("VALIDATION", "A senha é fraca. Use pelo menos 8 caracteres.", 400, "password");
+      return new ApiError("VALIDATION", "A senha é fraca. Use pelo menos 8 caracteres com letras e números.", 400, "password");
+    case "auth/expired-action-code":
+      return new ApiError("EXPIRED_ACTION_CODE", "Este link de redefinição expirou. Solicite um novo link.", 400);
+    case "auth/invalid-action-code":
+      return new ApiError("INVALID_ACTION_CODE", "Este link de redefinição é inválido ou já foi utilizado.", 400);
+    case "auth/requires-recent-login":
+      return new ApiError("SESSION_EXPIRED", "Por segurança, faça login novamente antes de alterar a senha.", 401);
     case "auth/operation-not-allowed":
       return new ApiError("AUTH_DISABLED", "O login por e-mail e senha não está ativado neste projeto do Firebase.", 503);
     case "permission-denied":
@@ -127,7 +139,7 @@ export function firebaseError(error: unknown): ApiError {
     case "resource-exhausted":
       return new ApiError("QUOTA_EXCEEDED", "A cota diária gratuita do Firebase foi atingida temporariamente. Seus dados locais continuam seguros; tente novamente mais tarde.", 429);
     default:
-      return new ApiError("INTERNAL", error instanceof Error ? error.message : "Não foi possível falar com o Firebase.", 500);
+      return new ApiError("INTERNAL", "Não foi possível concluir a operação no Firebase. Tente novamente.", 500);
   }
 }
 
@@ -192,12 +204,30 @@ export async function signInWithFirebase(identifier: string, password: string, r
   }
 }
 
+const PASSWORD_RESET_MIN_DURATION_MS = 650;
+
+async function enforceMinimumDuration(startedAt: number, minimumMs = PASSWORD_RESET_MIN_DURATION_MS): Promise<void> {
+  const remaining = minimumMs - (Date.now() - startedAt);
+  if (remaining <= 0) return;
+  const schedule = typeof window !== "undefined" && typeof window.setTimeout === "function"
+    ? window.setTimeout.bind(window)
+    : setTimeout;
+  await new Promise<void>((resolve) => {
+    schedule(() => resolve(), remaining);
+  });
+}
+
 export async function registerWithFirebase(input: RegistrationFields): Promise<AuthSession> {
+  const passwordProblem = checkStrongPassword(input.password);
+  if (passwordProblem) {
+    throw new ApiError("VALIDATION", passwordProblem, 400, "password");
+  }
+
   const { auth, db } = getFirebase();
   const username = input.username.trim().toLowerCase();
 
   try {
-    await setPersistence(auth, browserSessionPersistence).catch(() => undefined);
+    await setPersistence(auth, browserLocalPersistence).catch(() => undefined);
 
     const credential = await createUserWithEmailAndPassword(auth, input.email.trim(), input.password);
     const now = new Date().toISOString();
@@ -205,7 +235,7 @@ export async function registerWithFirebase(input: RegistrationFields): Promise<A
       firstName: input.firstName.trim(),
       lastName: input.lastName.trim(),
       username,
-      phone: input.phone.trim(),
+      phone: (input.phone ?? "").trim(),
       email: input.email.trim(),
       role: "STUDENT",
       status: "ACTIVE",
@@ -237,25 +267,149 @@ export async function registerWithFirebase(input: RegistrationFields): Promise<A
 
     cacheProfile(user);
 
-    return toSession(user, false, `firebase:${user.id}`);
+    return toSession(user, true, `firebase:${user.id}`);
   } catch (error) {
     throw error instanceof ApiError ? error : firebaseError(error);
   }
 }
 
 export async function requestPasswordReset(email: string): Promise<void> {
+  const startedAt = Date.now();
+  const trimmed = email.trim();
+  const { auth } = getFirebase();
+  const continueOrigin =
+    typeof window !== "undefined" && window.location?.origin ? window.location.origin : null;
+
   try {
-    await sendPasswordResetEmail(getFirebase().auth, email.trim());
+    if (continueOrigin) {
+      try {
+        await sendPasswordResetEmail(auth, trimmed, {
+          url: `${continueOrigin}/login?reset=1`,
+          handleCodeInApp: false,
+        });
+      } catch (continueError) {
+        const continueCode = (continueError as { code?: string } | null)?.code;
+        if (
+          continueCode === "auth/unauthorized-continue-uri" ||
+          continueCode === "auth/invalid-continue-uri" ||
+          continueCode === "auth/missing-continue-uri"
+        ) {
+          await sendPasswordResetEmail(auth, trimmed);
+        } else {
+          throw continueError;
+        }
+      }
+    } else {
+      await sendPasswordResetEmail(auth, trimmed);
+    }
   } catch (error) {
     const code = (error as { code?: string } | null)?.code;
 
-    // Said the same way whether the address has an account or not: nobody learns who is registered.
+    // Said the same way and with the same minimum duration whether the address has an account or not.
     if (code === "auth/user-not-found" || code === "auth/invalid-email") {
+      await enforceMinimumDuration(startedAt);
       return;
     }
 
+    await enforceMinimumDuration(startedAt);
     throw firebaseError(error);
   }
+
+  await enforceMinimumDuration(startedAt);
+}
+
+export async function verifyResetCode(oobCode: string): Promise<string> {
+  const trimmed = oobCode.trim();
+  if (!trimmed) {
+    throw new ApiError(
+      "INVALID_ACTION_CODE",
+      "Este link de redefinição é inválido ou já foi utilizado.",
+      400,
+    );
+  }
+
+  try {
+    return await verifyPasswordResetCode(getFirebase().auth, trimmed);
+  } catch (error) {
+    throw error instanceof ApiError ? error : firebaseError(error);
+  }
+}
+
+export async function confirmResetPassword(oobCode: string, newPassword: string): Promise<void> {
+  const trimmed = oobCode.trim();
+  if (!trimmed) {
+    throw new ApiError(
+      "INVALID_ACTION_CODE",
+      "Este link de redefinição é inválido ou já foi utilizado.",
+      400,
+    );
+  }
+
+  const passwordProblem = checkStrongPassword(newPassword);
+  if (passwordProblem) {
+    throw new ApiError("VALIDATION", passwordProblem, 400, "password");
+  }
+
+  const { auth } = getFirebase();
+  try {
+    await confirmPasswordReset(auth, trimmed, newPassword);
+    clearCachedProfile();
+    await firebaseSignOut(auth).catch(() => undefined);
+  } catch (error) {
+    throw error instanceof ApiError ? error : firebaseError(error);
+  }
+}
+
+export async function changeAuthenticatedPassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<void> {
+  if (!currentPassword) {
+    throw new ApiError("VALIDATION", "Informe sua senha atual.", 400, "currentPassword");
+  }
+  if (newPassword === currentPassword) {
+    throw new ApiError(
+      "VALIDATION",
+      "A nova senha deve ser diferente da senha atual.",
+      400,
+      "newPassword",
+    );
+  }
+  const passwordProblem = checkStrongPassword(newPassword);
+  if (passwordProblem) {
+    throw new ApiError("VALIDATION", passwordProblem, 400, "newPassword");
+  }
+
+  const { auth, db } = getFirebase();
+  const currentUser = auth.currentUser;
+  if (!currentUser || !currentUser.email) {
+    throw new ApiError(
+      "SESSION_EXPIRED",
+      "Sua sessão expirou. Faça login novamente antes de alterar a senha.",
+      401,
+    );
+  }
+
+  const credential = EmailAuthProvider.credential(currentUser.email, currentPassword);
+  try {
+    await reauthenticateWithCredential(currentUser, credential);
+  } catch (error) {
+    const code = (error as { code?: string } | null)?.code;
+    if (code === "auth/wrong-password" || code === "auth/invalid-credential") {
+      throw new ApiError("BAD_CREDENTIALS", "A senha atual está incorreta.", 401, "currentPassword");
+    }
+    throw error instanceof ApiError ? error : firebaseError(error);
+  }
+
+  try {
+    await updatePassword(currentUser, newPassword);
+  } catch (error) {
+    throw error instanceof ApiError ? error : firebaseError(error);
+  }
+
+  await updateDoc(doc(db, "users", currentUser.uid), {
+    updatedAt: new Date().toISOString(),
+  }).catch(() => undefined);
 }
 
 export async function signOutOfFirebase(): Promise<void> {

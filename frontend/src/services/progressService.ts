@@ -1,11 +1,12 @@
 import type { ConceptStatus } from "../types/Concept";
+import type { Course } from "../types/Course";
 import type { VideoProgress } from "../types/Progress";
 import {
   COMPLETION_THRESHOLD,
   isLearned,
   statusFromWatchedPercent,
 } from "../utils/status";
-import { concepts as generatedConcepts } from "./generatedData";
+import { concepts as generatedConcepts, knowledgeAreas as generatedAreas } from "./generatedData";
 import { isVideoId, parseTrackedVideo } from "./videoCoverage";
 import { applyYouTubeCheckpoint, coverageOf, resumeSeconds } from "./youtubeProgress";
 import type { Checkpoint } from "./youtubeProgress";
@@ -13,7 +14,11 @@ import { crossedMilestone, recordLearningEvent } from "../persistence/learningEv
 import { DEFAULT_COURSE_ID } from "./courseIdentity";
 import { getPlatformSession, subscribeToPlatformSession } from "../platform/identity/session";
 import { getLocalDataOwner } from "../platform/ownership/localOwnership";
-import { getStoredCustomLessonIds, isCustomCourseProgressId } from "./customCourseStorage";
+import {
+  getStoredCourseOverride,
+  getStoredCustomLessonIds,
+  isCustomCourseProgressId,
+} from "./customCourseStorage";
 import {
   hasCelebratedCourseCompletion,
   markCourseCompletionCelebrated,
@@ -105,15 +110,25 @@ interface ProgressScope {
 let activeScope: ProgressScope | null = null;
 
 function getPathIds(courseId = progressCourseId): string[] {
-  return courseId === DEFAULT_COURSE_ID
-    ? nativePathIds
-    : getStoredCustomLessonIds(courseId);
+  const storedIds = getStoredCustomLessonIds(courseId);
+  if (storedIds.length > 0) {
+    return storedIds;
+  }
+  if (courseId === DEFAULT_COURSE_ID) {
+    const override = getStoredCourseOverride(DEFAULT_COURSE_ID);
+    if (override && Array.isArray(override.lessons)) {
+      return [];
+    }
+    return nativePathIds;
+  }
+  return [];
 }
 
 function isAcceptedProgressId(id: string, courseId = progressCourseId): boolean {
-  return courseId === DEFAULT_COURSE_ID
-    ? nativePathIds.includes(id)
-    : isCustomCourseProgressId(courseId, id);
+  if (courseId === DEFAULT_COURSE_ID && nativePathIds.includes(id)) {
+    return true;
+  }
+  return isCustomCourseProgressId(courseId, id);
 }
 
 function isCurrentLessonId(id: string, courseId = progressCourseId): boolean {
@@ -300,7 +315,14 @@ function sanitize(value: unknown): VideoProgress | null {
   };
 }
 
-function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
+function readStoredRecordsOnly(
+  scope: ProgressScope,
+  extraAcceptedIds?: ReadonlySet<string>,
+): { loaded: Map<string, VideoProgress>; storedLastConceptId: string | null } | null {
+  if (typeof window === "undefined") {
+    return null;
+  }
+
   try {
     const owner = getLocalDataOwner();
     const raw =
@@ -329,24 +351,35 @@ function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
     const loaded = new Map<string, VideoProgress>();
 
     for (const [id, value] of Object.entries(stored.concepts)) {
-      const record = isAcceptedProgressId(id, scope.courseId) ? sanitize(value) : null;
+      const accepted =
+        isAcceptedProgressId(id, scope.courseId) || Boolean(extraAcceptedIds?.has(id));
+      const record = accepted ? sanitize(value) : null;
 
       if (record) {
         loaded.set(id, record);
       }
     }
 
-    lastConceptId =
+    const storedLastConceptId =
       typeof stored.lastConceptId === "string" &&
       isCurrentLessonId(stored.lastConceptId, scope.courseId)
         ? stored.lastConceptId
         : null;
 
-    return loaded;
+    return { loaded, storedLastConceptId };
   } catch {
     // Unavailable storage or corrupted JSON: behave as if nothing was saved.
     return null;
   }
+}
+
+function readStored(scope: ProgressScope): Map<string, VideoProgress> | null {
+  const parsed = readStoredRecordsOnly(scope);
+  if (parsed === null) {
+    return null;
+  }
+  lastConceptId = parsed.storedLastConceptId;
+  return parsed.loaded;
 }
 
 function readYouTubeResumeRecords(scope: ProgressScope): Map<string, YouTubeResumePosition> {
@@ -849,6 +882,80 @@ export function calculatePercentage(done: number, total: number): number {
   }
 
   return Math.round((done / total) * 10000) / 100;
+}
+
+function buildScopeForCourse(courseId: string, userId = String(getPlatformSession().userId)): ProgressScope {
+  return {
+    userId,
+    courseId,
+    key: `${userId}\u0000${courseId}`,
+    progressStorageKey: scopedStorageKey(STORAGE_KEY, userId, courseId),
+    youtubeStorageKey: scopedStorageKey(YOUTUBE_RESUME_STORAGE_KEY, userId, courseId),
+  };
+}
+
+export function getCompletedLessonIdsForCourse(
+  courseId: string,
+  lessonIds?: readonly string[],
+): ReadonlySet<string> {
+  const effectiveLessonIds =
+    lessonIds ??
+    (courseId === DEFAULT_COURSE_ID && !Array.isArray(getStoredCourseOverride(DEFAULT_COURSE_ID)?.lessons)
+      ? nativePathIds
+      : getPathIds(courseId));
+  if (effectiveLessonIds.length === 0) {
+    return new Set();
+  }
+
+  const active = ensureScope();
+  if (active.courseId === courseId) {
+    const activeRecords = getRecords();
+    return new Set(
+      effectiveLessonIds.filter((id) => isLearned(activeRecords.get(id)?.status ?? "NOT_STARTED")),
+    );
+  }
+
+  const targetScope = buildScopeForCourse(courseId, active.userId);
+  const acceptedSet = new Set(effectiveLessonIds);
+  const stored = readStoredRecordsOnly(targetScope, acceptedSet)?.loaded ?? seedRecords(targetScope);
+
+  return new Set(
+    effectiveLessonIds.filter((id) => isLearned(stored.get(id)?.status ?? "NOT_STARTED")),
+  );
+}
+
+export function withDynamicProgress(course: Course): Course {
+  const hasExplicitLessons = Array.isArray(course.lessons);
+  const isDefaultWithoutLessonOverride =
+    course.id === DEFAULT_COURSE_ID && !hasExplicitLessons;
+  const lessonIds = isDefaultWithoutLessonOverride
+    ? nativePathIds
+    : (course.lessons ?? []).map((lesson) => lesson.id);
+  const modulesCount = isDefaultWithoutLessonOverride && !Array.isArray(course.modules)
+    ? (generatedAreas.length || course.modulesCount)
+    : (course.modules?.length ?? course.modulesCount ?? 0);
+  const lessonsCount = lessonIds.length;
+  const isAvailable =
+    isDefaultWithoutLessonOverride
+      ? course.learningPathStatus !== "COMING_SOON"
+      : lessonsCount > 0;
+
+  if (!isAvailable || lessonsCount === 0) {
+    return {
+      ...course,
+      modulesCount,
+      lessonsCount: 0,
+      progress: 0,
+    };
+  }
+
+  const completed = getCompletedLessonIdsForCourse(course.id, lessonIds);
+  return {
+    ...course,
+    modulesCount,
+    lessonsCount,
+    progress: calculatePercentage(completed.size, lessonsCount),
+  };
 }
 
 // The current concept is the one being watched, otherwise the first of the path

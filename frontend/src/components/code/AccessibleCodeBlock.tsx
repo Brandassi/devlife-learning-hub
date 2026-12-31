@@ -65,7 +65,7 @@ export default function AccessibleCodeBlock({
           aria-pressed={wrap}
           onClick={() => setWrap((current) => !current)}
         >
-          <WrapText size={14} aria-hidden="true" />
+          {wrap ? <Check size={14} aria-hidden="true" /> : <WrapText size={14} aria-hidden="true" />}
           Quebrar linhas
         </Button>
         {copyState === "copied" && (

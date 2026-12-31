@@ -25,10 +25,14 @@ export default function AuthShell({ children }: { children: ReactNode }) {
       </aside>
 
       <main className="auth__panel">
-        <div className="auth__theme-switch">
-          <ThemeToggle />
+        <div className="auth__panel-topbar">
+          <div className="auth__theme-switch">
+            <ThemeToggle />
+          </div>
         </div>
-        {children}
+        <div className="auth__panel-stage">
+          {children}
+        </div>
       </main>
     </div>
   );

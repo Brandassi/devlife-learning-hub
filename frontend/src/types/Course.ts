@@ -58,6 +58,8 @@ export interface Course {
   youtubePlaylistId?: string;
   authorName?: string;
   thumbnailUrl?: string;
+  isCustomized?: boolean;
+  deleted?: boolean;
   modules?: CourseModuleItem[];
   lessons?: CourseVideoLesson[];
 }
@@ -78,4 +80,17 @@ export interface CreateCourseInput {
   thumbnailUrl?: string;
   modules?: CourseModuleItem[];
   lessons?: CourseVideoLesson[];
+}
+
+export interface PortableCourseDocument {
+  schema: "devlife.course.v1";
+  version: 1;
+  exportedAt: string;
+  course: Omit<Course, "progress" | "isDefault" | "isCustomized">;
+}
+
+export interface CourseStorageIssue {
+  key: string;
+  message: string;
+  detectedAt: string;
 }
